@@ -583,20 +583,6 @@ class PlanScreenTest : BitwardenComposeTest() {
     }
 
     @Test
-    fun `status badge should render with Paused label for PAUSED status`() {
-        mutableStateFlow.update {
-            it.copy(
-                viewState = DEFAULT_PREMIUM_VIEW_STATE.copy(
-                    status = PremiumSubscriptionStatus.PAUSED,
-                ),
-            )
-        }
-        composeTestRule
-            .onNodeWithText("Paused")
-            .assertIsDisplayed()
-    }
-
-    @Test
     fun `status badge should render with Pending cancellation label for PENDING_CANCELLATION`() {
         mutableStateFlow.update {
             it.copy(
@@ -621,7 +607,6 @@ class PlanScreenTest : BitwardenComposeTest() {
         composeTestRule.onNodeWithText("Canceled").assertDoesNotExist()
         composeTestRule.onNodeWithText("Expired").assertDoesNotExist()
         composeTestRule.onNodeWithText("Past due").assertDoesNotExist()
-        composeTestRule.onNodeWithText("Paused").assertDoesNotExist()
         composeTestRule.onNodeWithText("Pending cancellation").assertDoesNotExist()
         composeTestRule.onNodeWithText("Update payment").assertDoesNotExist()
     }
@@ -728,22 +713,6 @@ class PlanScreenTest : BitwardenComposeTest() {
     }
 
     @Test
-    fun `PAUSED description should render plain text`() {
-        mutableStateFlow.update {
-            it.copy(
-                viewState = DEFAULT_PREMIUM_VIEW_STATE.copy(
-                    status = PremiumSubscriptionStatus.PAUSED,
-                ),
-            )
-        }
-        composeTestRule
-            .onNodeWithText(
-                "Your subscription is paused. Resume to continue using premium features.",
-            )
-            .assertIsDisplayed()
-    }
-
-    @Test
     fun `PENDING_CANCELLATION description should bold the cancel-at date`() {
         mutableStateFlow.update {
             it.copy(
@@ -816,23 +785,126 @@ class PlanScreenTest : BitwardenComposeTest() {
     }
 
     @Test
-    fun `discount row should display discountAmountText value when populated`() {
+    fun `cart discount rows should display each label and amount below the subtotal`() {
         mutableStateFlow.update { it.copy(viewState = DEFAULT_PREMIUM_VIEW_STATE) }
         composeTestRule
-            .onNodeWithTag("DiscountRow")
+            .onNodeWithTag("SubtotalRow")
             .assertExists()
+        composeTestRule
+            .onNodeWithText("$43.80")
+            .assertIsDisplayed()
+        composeTestRule
+            .onNodeWithTag("CartDiscountRow")
+            .assertExists()
+        composeTestRule
+            .onNodeWithText("Welcome Coupon")
+            .assertIsDisplayed()
         composeTestRule
             .onNodeWithText("-$2.10")
             .assertIsDisplayed()
     }
 
     @Test
-    fun `discount row should not render when discountAmountText is null`() {
+    fun `cart discount and subtotal rows should not render when there are no cart discounts`() {
         mutableStateFlow.update {
-            it.copy(viewState = DEFAULT_PREMIUM_VIEW_STATE.copy(discountAmountText = null))
+            it.copy(
+                viewState = DEFAULT_PREMIUM_VIEW_STATE.copy(
+                    subtotalText = null,
+                    cartDiscountRows = emptyList(),
+                ),
+            )
         }
         composeTestRule
-            .onNodeWithTag("DiscountRow")
+            .onNodeWithTag("SubtotalRow")
+            .assertDoesNotExist()
+        composeTestRule
+            .onNodeWithTag("CartDiscountRow")
+            .assertDoesNotExist()
+    }
+
+    @Test
+    fun `seats and storage discount rows should display under their line items`() {
+        mutableStateFlow.update {
+            it.copy(
+                viewState = DEFAULT_PREMIUM_VIEW_STATE.copy(
+                    seatsDiscountRows = listOf(
+                        DiscountRow(label = "Seat Coupon".asText(), amountText = "-$1.98"),
+                    ),
+                    storageDiscountRows = listOf(
+                        DiscountRow(label = "Storage Coupon".asText(), amountText = "-$4.00"),
+                    ),
+                ),
+            )
+        }
+        composeTestRule
+            .onNodeWithTag("SeatsDiscountRow")
+            .assertExists()
+        composeTestRule
+            .onNodeWithText("Seat Coupon")
+            .assertIsDisplayed()
+        composeTestRule
+            .onNodeWithText("-$1.98")
+            .assertIsDisplayed()
+        composeTestRule
+            .onNodeWithTag("StorageDiscountRow")
+            .assertExists()
+        composeTestRule
+            .onNodeWithText("Storage Coupon")
+            .assertIsDisplayed()
+        composeTestRule
+            .onNodeWithText("-$4.00")
+            .assertIsDisplayed()
+    }
+
+    @Test
+    fun `seats and storage discount rows should not render when there are no item discounts`() {
+        mutableStateFlow.update { it.copy(viewState = DEFAULT_PREMIUM_VIEW_STATE) }
+        composeTestRule
+            .onNodeWithTag("SeatsDiscountRow")
+            .assertDoesNotExist()
+        composeTestRule
+            .onNodeWithTag("StorageDiscountRow")
+            .assertDoesNotExist()
+    }
+
+    @Test
+    fun `applied balance and amount due rows should display when account credit applies`() {
+        mutableStateFlow.update {
+            it.copy(
+                viewState = DEFAULT_PREMIUM_VIEW_STATE.copy(
+                    appliedBalanceText = "-$10.00",
+                    amountDueText = "$35.55",
+                ),
+            )
+        }
+        composeTestRule
+            .onNodeWithTag("AppliedBalanceRow")
+            .assertExists()
+        composeTestRule
+            .onNodeWithText("Applied balance")
+            .assertExists()
+        composeTestRule
+            .onNodeWithText("-$10.00")
+            .assertExists()
+        composeTestRule
+            .onNodeWithTag("AmountDueRow")
+            .assertExists()
+        composeTestRule
+            .onNodeWithText("Amount due")
+            .assertExists()
+        composeTestRule
+            .onNodeWithText("$35.55")
+            .assertExists()
+    }
+
+    @Test
+    fun `applied balance and amount due rows should not render without account credit`() {
+        mutableStateFlow.update { it.copy(viewState = DEFAULT_PREMIUM_VIEW_STATE) }
+        composeTestRule
+            .onNodeWithTag("AppliedBalanceRow")
+            .assertDoesNotExist()
+        composeTestRule
+            .onNodeWithTag("AmountDueRow")
             .assertDoesNotExist()
     }
 
@@ -868,6 +940,7 @@ class PlanScreenTest : BitwardenComposeTest() {
             .assertExists()
         composeTestRule
             .onNodeWithText("$45.55 / year")
+            .performScrollTo()
             .assertIsDisplayed()
     }
 
@@ -885,16 +958,18 @@ class PlanScreenTest : BitwardenComposeTest() {
             .assertExists()
         composeTestRule
             .onNodeWithText("$0.00 / month")
+            .performScrollTo()
             .assertIsDisplayed()
     }
 
     @Test
-    fun `discount and storage rows should both hide when both texts are null`() {
+    fun `discount and storage rows should both hide when there is no storage or discount`() {
         mutableStateFlow.update {
             it.copy(
                 viewState = DEFAULT_PREMIUM_VIEW_STATE.copy(
                     storageCostText = null,
-                    discountAmountText = null,
+                    subtotalText = null,
+                    cartDiscountRows = emptyList(),
                 ),
             )
         }
@@ -902,7 +977,7 @@ class PlanScreenTest : BitwardenComposeTest() {
             .onNodeWithTag("StorageCostRow")
             .assertDoesNotExist()
         composeTestRule
-            .onNodeWithTag("DiscountRow")
+            .onNodeWithTag("CartDiscountRow")
             .assertDoesNotExist()
         // Billing, Tax, and Total are always rendered.
         composeTestRule.onNodeWithTag("BillingAmountRow").assertExists()
@@ -929,7 +1004,7 @@ class PlanScreenTest : BitwardenComposeTest() {
         composeTestRule.onNodeWithText("Breach monitoring").assertIsDisplayed()
         composeTestRule.onNodeWithTag("BillingAmountRow").assertDoesNotExist()
         composeTestRule.onNodeWithTag("StorageCostRow").assertDoesNotExist()
-        composeTestRule.onNodeWithTag("DiscountRow").assertDoesNotExist()
+        composeTestRule.onNodeWithTag("CartDiscountRow").assertDoesNotExist()
         composeTestRule.onNodeWithTag("EstimatedTaxRow").assertDoesNotExist()
         composeTestRule.onNodeWithTag("TotalRow").assertDoesNotExist()
     }
@@ -949,7 +1024,7 @@ class PlanScreenTest : BitwardenComposeTest() {
         composeTestRule.onNodeWithText("Breach monitoring").assertIsDisplayed()
         composeTestRule.onNodeWithTag("BillingAmountRow").assertDoesNotExist()
         composeTestRule.onNodeWithTag("StorageCostRow").assertDoesNotExist()
-        composeTestRule.onNodeWithTag("DiscountRow").assertDoesNotExist()
+        composeTestRule.onNodeWithTag("CartDiscountRow").assertDoesNotExist()
         composeTestRule.onNodeWithTag("EstimatedTaxRow").assertDoesNotExist()
         composeTestRule.onNodeWithTag("TotalRow").assertDoesNotExist()
     }
@@ -1349,7 +1424,10 @@ private val DEFAULT_PREMIUM_VIEW_STATE = PlanState.ViewState.Content.Premium(
     status = PremiumSubscriptionStatus.ACTIVE,
     billingAmountText = BitwardenString.billing_rate_per_year.asText("$19.80"),
     storageCostText = "$24.00",
-    discountAmountText = "-$2.10",
+    subtotalText = "$43.80",
+    cartDiscountRows = listOf(
+        DiscountRow(label = "Welcome Coupon".asText(), amountText = "-$2.10"),
+    ),
     estimatedTaxText = "$3.85",
     totalText = BitwardenString.billing_rate_per_year.asText("$45.55"),
     nextChargeTotalText = "$45.55",

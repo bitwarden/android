@@ -1321,6 +1321,16 @@ Do you want to switch to this account?</string>
     <string name="discount">Discount</string>
     <string name="estimated_tax">Estimated tax</string>
     <string name="total">Total</string>
+    <string name="subtotal">Subtotal</string>
+    <string name="applied_balance">Applied balance</string>
+    <string name="amount_due">Amount due</string>
+    <string name="x_discount">%1$s discount</string>
+    <string name="x_percent_discount">%1$d%% discount</string>
+    <string name="x_for_one_year">%1$s for 1 year</string>
+    <plurals name="x_for_y_months">
+        <item quantity="one">%1$s for %2$d month</item>
+        <item quantity="other">%1$s for %2$d months</item>
+    </plurals>
     <string name="billing_rate_per_year">%1$s / year</string>
     <string name="billing_rate_per_month">%1$s / month</string>
     <string name="manage_plan">Manage plan</string>
@@ -1330,7 +1340,6 @@ Do you want to switch to this account?</string>
     <string name="subscription_status_canceled">Canceled</string>
     <string name="subscription_status_expired">Expired</string>
     <string name="subscription_status_past_due">Past due</string>
-    <string name="subscription_status_paused">Paused</string>
     <string name="subscription_status_unpaid">Unpaid</string>
     <string name="subscription_status_update_payment">Update payment</string>
     <string name="subscription_status_pending_cancellation">Pending cancellation</string>
@@ -1343,7 +1352,6 @@ Do you want to switch to this account?</string>
         <item quantity="one">You have a grace period of <annotation arg="0">%1$d</annotation> day from your subscription expiration date. Please resolve the past due invoices by <annotation emphasis="bold"><annotation arg="1">%2$s</annotation></annotation>.</item>
         <item quantity="other">You have a grace period of <annotation arg="0">%1$d</annotation> days from your subscription expiration date. Please resolve the past due invoices by <annotation emphasis="bold"><annotation arg="1">%2$s</annotation></annotation>.</item>
     </plurals>
-    <string name="subscription_paused_description">Your subscription is paused. Resume to continue using premium features.</string>
     <string name="subscription_expired_description">Your subscription expired on <annotation emphasis="bold"><annotation arg="0">%1$s</annotation></annotation>. Resubscribe to continue using Premium features.</string>
     <string name="loading_subscription">Loading subscription…</string>
     <string name="loading_portal">Loading portal…</string>

@@ -21,6 +21,7 @@ import com.x8bit.bitwarden.data.billing.repository.model.CheckoutSessionResult
 import com.x8bit.bitwarden.data.billing.repository.model.CustomerPortalResult
 import com.x8bit.bitwarden.data.billing.repository.model.PremiumPlanPricingResult
 import com.x8bit.bitwarden.data.billing.repository.model.PremiumSubscriptionStatus
+import com.x8bit.bitwarden.data.billing.repository.model.SubscriptionDiscount
 import com.x8bit.bitwarden.data.billing.repository.model.SubscriptionInfo
 import com.x8bit.bitwarden.data.billing.repository.model.SubscriptionResult
 import com.x8bit.bitwarden.data.billing.repository.model.SubscriptionStatusState
@@ -34,6 +35,7 @@ import com.x8bit.bitwarden.data.vault.manager.model.SyncVaultDataResult
 import com.x8bit.bitwarden.data.vault.repository.VaultRepository
 import com.x8bit.bitwarden.ui.platform.feature.premium.plan.util.toBillingAmountText
 import com.x8bit.bitwarden.ui.platform.feature.premium.plan.util.toDiscountMoneyText
+import com.x8bit.bitwarden.ui.platform.feature.premium.plan.util.toLabelText
 import com.x8bit.bitwarden.ui.platform.feature.premium.plan.util.toPresentMoneyText
 import com.x8bit.bitwarden.ui.platform.feature.premium.plan.util.toRequiredMoneyText
 import dagger.assisted.Assisted
@@ -49,6 +51,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.parcelize.Parcelize
 import kotlinx.serialization.Serializable
+import java.math.BigDecimal
+import java.math.RoundingMode
 import java.text.NumberFormat
 import java.time.Clock
 import java.time.Instant
@@ -56,7 +60,7 @@ import java.time.format.FormatStyle
 import java.util.Locale
 
 private const val KEY_STATE = "state"
-private const val MONTHS_PER_YEAR = 12
+private val MONTHS_PER_YEAR = BigDecimal("12")
 private const val PLACEHOLDER_TEXT = "--"
 
 /**
@@ -422,10 +426,9 @@ class PlanViewModel @AssistedInject constructor(
     ) {
         when (val result = action.result) {
             is SubscriptionResult.Success -> {
-                val info = result.subscription
                 mutableStateFlow.update {
                     it.copy(
-                        viewState = info.toPremiumViewState(),
+                        viewState = result.subscription.toPremiumViewState(),
                         dialogState = null,
                     )
                 }
@@ -661,7 +664,9 @@ class PlanViewModel @AssistedInject constructor(
                 mutableStateFlow.update {
                     it.copy(
                         viewState = PlanState.ViewState.Content.Free.Cloud(
-                            rate = currencyFormatter.format(result.annualPrice / MONTHS_PER_YEAR),
+                            rate = currencyFormatter.format(
+                                result.annualPrice.divide(MONTHS_PER_YEAR, 2, RoundingMode.HALF_UP),
+                            ),
                             checkoutUrl = null,
                             isAwaitingPremiumStatus = false,
                             isPremiumUpgradePending = premiumStateManager
@@ -717,20 +722,30 @@ class PlanViewModel @AssistedInject constructor(
     }
 
     private fun SubscriptionInfo.toPremiumViewState(): PlanState.ViewState.Content.Premium {
-        val formattedTotal = currencyFormatter.format(nextChargeTotal)
+        val formattedAmountDue = currencyFormatter.format(amountDue)
         val formattedDate = nextCharge?.toLocalizedDate()
         val formattedCancelAt = cancelAt?.toLocalizedDate()
         val formattedCanceled = canceledDate?.toLocalizedDate()
         val formattedSuspension = suspensionDate?.toLocalizedDate()
+        val cartDiscountRows = cartDiscounts.toDiscountRows()
+        // Account credit applies when the amount due is less than the invoice total.
+        val appliedBalance = (total - amountDue).takeIf { it.signum() > 0 }
 
         return PlanState.ViewState.Content.Premium(
             status = status,
             billingAmountText = seatsCost.toBillingAmountText(cadence, currencyFormatter),
+            seatsDiscountRows = seatsDiscounts.toDiscountRows(),
             storageCostText = storageCost.toPresentMoneyText(currencyFormatter),
-            discountAmountText = discountAmount.toDiscountMoneyText(currencyFormatter),
+            storageDiscountRows = storageDiscounts.toDiscountRows(),
+            subtotalText = subtotal
+                .takeIf { cartDiscountRows.isNotEmpty() }
+                ?.let { currencyFormatter.format(it) },
+            cartDiscountRows = cartDiscountRows,
             estimatedTaxText = estimatedTax.toRequiredMoneyText(currencyFormatter),
-            totalText = nextChargeTotal.toBillingAmountText(cadence, currencyFormatter),
-            nextChargeTotalText = formattedTotal,
+            totalText = total.toBillingAmountText(cadence, currencyFormatter),
+            appliedBalanceText = appliedBalance.toDiscountMoneyText(currencyFormatter),
+            amountDueText = appliedBalance?.let { formattedAmountDue },
+            nextChargeTotalText = formattedAmountDue,
             nextChargeDateText = formattedDate,
             cancelAtDateText = formattedCancelAt,
             canceledDateText = formattedCanceled,
@@ -739,6 +754,20 @@ class PlanViewModel @AssistedInject constructor(
             showCancelButton = status.canBeCanceled(),
         )
     }
+
+    /**
+     * Maps discounts to display rows, omitting any discount whose applied amount is not
+     * positive, mirroring the web cart summary.
+     */
+    private fun List<SubscriptionDiscount>.toDiscountRows(): List<DiscountRow> =
+        mapNotNull { discount ->
+            discount.amount.toDiscountMoneyText(currencyFormatter)?.let { amountText ->
+                DiscountRow(
+                    label = discount.toLabelText(currencyFormatter),
+                    amountText = amountText,
+                )
+            }
+        }
 
     private fun Instant.toLocalizedDate(): String =
         toFormattedDateStyle(
@@ -872,19 +901,33 @@ data class PlanState(
              *   during the initial load — the `DialogState.Loading` overlay covers
              *   the screen during the fetch, so these defaults are never surfaced
              *   to the user.
-             * - **Optional** ([storageCostText], [discountAmountText]): a `null`
-             *   value signals the screen to omit the row entirely (along with its
-             *   leading divider). When non-null, the value is fully formatted by
-             *   the view model — the screen renders it verbatim.
+             * - **Optional** ([storageCostText], [subtotalText], [appliedBalanceText],
+             *   [amountDueText]): a `null` value signals the screen to omit the row
+             *   entirely (along with its leading divider). When non-null, the value is
+             *   fully formatted by the view model — the screen renders it verbatim.
+             *   [subtotalText] is present only when [cartDiscountRows] is non-empty, and
+             *   [appliedBalanceText] and [amountDueText] are present only when account
+             *   credit applies to the next invoice.
+             * - **Discounts** ([seatsDiscountRows], [storageDiscountRows],
+             *   [cartDiscountRows]): one row per discount. Item-scoped discounts render
+             *   under their line item; cart-wide discounts render under the subtotal.
+             *
+             * [nextChargeTotalText] is the amount actually charged on the next invoice,
+             * after any account credit, while [totalText] is the invoice total before it.
              */
             @Parcelize
             data class Premium(
                 val status: PremiumSubscriptionStatus? = null,
                 val billingAmountText: Text = "".asText(),
+                val seatsDiscountRows: List<DiscountRow> = emptyList(),
                 val storageCostText: String? = null,
-                val discountAmountText: String? = null,
+                val storageDiscountRows: List<DiscountRow> = emptyList(),
+                val subtotalText: String? = null,
+                val cartDiscountRows: List<DiscountRow> = emptyList(),
                 val estimatedTaxText: String = "$0.00",
                 val totalText: Text = "".asText(),
+                val appliedBalanceText: String? = null,
+                val amountDueText: String? = null,
                 val nextChargeTotalText: String? = null,
                 val nextChargeDateText: String? = null,
                 val cancelAtDateText: String? = null,
@@ -950,6 +993,19 @@ data class PlanState(
         data object PortalError : DialogState()
     }
 }
+
+/**
+ * A single discount row in the Premium subscription cost breakdown.
+ *
+ * @property label The discount's display label (the coupon name, plus its duration for
+ * repeating coupons).
+ * @property amountText The fully formatted, negative discount amount (e.g. "−$2.10").
+ */
+@Parcelize
+data class DiscountRow(
+    val label: Text,
+    val amountText: String,
+) : Parcelable
 
 /**
  * Models events for the plan screen.
@@ -1175,6 +1231,5 @@ private fun PremiumSubscriptionStatus.canBeCanceled(): Boolean = when (this) {
 
     PremiumSubscriptionStatus.ACTIVE,
     PremiumSubscriptionStatus.PAST_DUE,
-    PremiumSubscriptionStatus.PAUSED,
         -> true
 }

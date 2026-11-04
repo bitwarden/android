@@ -20,7 +20,6 @@ fun PremiumSubscriptionStatus.labelRes(): Int = when (this) {
     }
 
     PremiumSubscriptionStatus.PAST_DUE -> BitwardenString.subscription_status_past_due
-    PremiumSubscriptionStatus.PAUSED -> BitwardenString.subscription_status_paused
     PremiumSubscriptionStatus.UNPAID -> BitwardenString.subscription_status_unpaid
     PremiumSubscriptionStatus.UPDATE_PAYMENT -> BitwardenString.subscription_status_update_payment
 }
@@ -37,7 +36,6 @@ fun PremiumSubscriptionStatus.showsFeatureList(): Boolean = when (this) {
 
     PremiumSubscriptionStatus.ACTIVE,
     PremiumSubscriptionStatus.PAST_DUE,
-    PremiumSubscriptionStatus.PAUSED,
     PremiumSubscriptionStatus.PENDING_CANCELLATION,
     PremiumSubscriptionStatus.UNPAID,
     PremiumSubscriptionStatus.UPDATE_PAYMENT,
@@ -58,7 +56,6 @@ fun PremiumSubscriptionStatus.badgeColors(): BitwardenColorScheme.StatusBadgeVar
             -> BitwardenTheme.colorScheme.statusBadge.error
 
         PremiumSubscriptionStatus.PAST_DUE,
-        PremiumSubscriptionStatus.PAUSED,
         PremiumSubscriptionStatus.PENDING_CANCELLATION,
         PremiumSubscriptionStatus.UPDATE_PAYMENT,
             -> BitwardenTheme.colorScheme.statusBadge.warning

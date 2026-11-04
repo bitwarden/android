@@ -1,58 +1,54 @@
 package com.x8bit.bitwarden.data.billing.repository.util
 
-import com.bitwarden.network.model.BitwardenDiscountJson
 import com.bitwarden.network.model.BitwardenSubscriptionResponseJson
 import com.bitwarden.network.model.CadenceTypeJson
-import com.bitwarden.network.model.CartItemJson
 import com.bitwarden.network.model.DiscountTypeJson
+import com.bitwarden.network.model.InvoicePreviewDiscountJson
+import com.bitwarden.network.model.InvoicePreviewItemJson
 import com.bitwarden.network.model.SubscriptionStatusJson
+import com.x8bit.bitwarden.data.billing.repository.model.DiscountType
 import com.x8bit.bitwarden.data.billing.repository.model.PlanCadence
 import com.x8bit.bitwarden.data.billing.repository.model.PremiumSubscriptionStatus
+import com.x8bit.bitwarden.data.billing.repository.model.SubscriptionDiscount
 import com.x8bit.bitwarden.data.billing.repository.model.SubscriptionInfo
 import java.math.BigDecimal
-import java.math.RoundingMode
-
-private const val MONEY_SCALE: Int = 2
 
 /**
- * Maps a [BitwardenSubscriptionResponseJson] into a [SubscriptionInfo] domain
- * model.
+ * Maps a [BitwardenSubscriptionResponseJson] into a [SubscriptionInfo] domain model.
  *
- * Each line item's `cost` is a per-unit price, so its contribution is
- * `cost * quantity`. Two discount channels are combined into `discountAmount`:
- * the cart-level discount applies to the password manager subtotal
- * (`seatsCost + storageCost`), and the Password Manager seats item-level
- * discount applies to the seats line total. Item-level discounts on other line
- * items are intentionally ignored, mirroring the web client. Fixed-amount
- * discounts pass through as-is; percent-off discounts treat a value below 1 as
- * an already-decimal fraction and round half-up. `nextChargeTotal` is computed
- * client-side as `subtotal - discountAmount + estimatedTax` because the server
- * does not expose a precomputed total.
+ * The invoice preview's monetary values come straight from Stripe, so the totals and discount
+ * amounts pass through as-is rather than being computed client-side. Each line item's `cost` is
+ * a per-unit price, so its contribution is `cost * quantity`. The `subtotal` is the sum of the
+ * line items net of their item-scoped discounts, which is the base the cart-wide discounts apply
+ * against. The `discountAmount` sums the applied amount of every discount: cart-wide, seats, and
+ * additional storage.
  */
 fun BitwardenSubscriptionResponseJson.toSubscriptionInfo(): SubscriptionInfo {
-    val seatsCost = cart.passwordManager.seats.lineTotal()
-    val storageCost = cart.passwordManager.additionalStorage?.lineTotal()
-    val subtotal = seatsCost + (storageCost ?: BigDecimal.ZERO)
-    val cartDiscount = cart.discount?.toDiscountAmount(baseAmount = subtotal)
-    val seatsDiscount = cart.passwordManager.seats.discount
-        ?.toDiscountAmount(baseAmount = seatsCost)
-    val discountAmount = listOfNotNull(cartDiscount, seatsDiscount)
-        .takeIf { it.isNotEmpty() }
-        ?.reduce(BigDecimal::add)
-    val estimatedTax = cart.estimatedTax
-    val nextChargeTotal = subtotal -
-        (discountAmount ?: BigDecimal.ZERO) +
-        estimatedTax
+    val passwordManager = invoicePreview.passwordManager
+    val seatsCost = passwordManager.seats?.lineTotal() ?: BigDecimal.ZERO
+    val seatsDiscounts = passwordManager.seats?.discounts.toSubscriptionDiscounts()
+    val storageCost = passwordManager.additionalStorage?.lineTotal()
+    val storageDiscounts = passwordManager.additionalStorage?.discounts.toSubscriptionDiscounts()
+    val cartDiscounts = invoicePreview.discounts.toSubscriptionDiscounts()
+    val itemDiscountAmount = (seatsDiscounts + storageDiscounts).sumOfAmounts()
+    val subtotal = seatsCost + (storageCost ?: BigDecimal.ZERO) -
+        (itemDiscountAmount ?: BigDecimal.ZERO)
+    val discountAmount = (cartDiscounts + seatsDiscounts + storageDiscounts).sumOfAmounts()
 
     return SubscriptionInfo(
         status = toPremiumSubscriptionStatus(),
-        cadence = cart.cadence.toPlanCadence(),
+        cadence = invoicePreview.cadence.toPlanCadence(),
         seatsCost = seatsCost,
+        seatsDiscounts = seatsDiscounts,
         storageCost = storageCost,
+        storageDiscounts = storageDiscounts,
+        subtotal = subtotal,
+        cartDiscounts = cartDiscounts,
         discountAmount = discountAmount,
-        estimatedTax = estimatedTax,
-        nextChargeTotal = nextChargeTotal,
-        nextCharge = nextCharge,
+        estimatedTax = invoicePreview.estimatedTax,
+        total = invoicePreview.total,
+        amountDue = invoicePreview.amountDue,
+        nextCharge = invoicePreview.nextPaymentAttempt,
         cancelAt = cancelAt,
         canceledDate = canceled,
         suspensionDate = suspension,
@@ -77,21 +73,34 @@ private fun BitwardenSubscriptionResponseJson.toPremiumSubscriptionStatus():
     SubscriptionStatusJson.INCOMPLETE -> PremiumSubscriptionStatus.UPDATE_PAYMENT
     SubscriptionStatusJson.UNPAID -> PremiumSubscriptionStatus.UNPAID
     SubscriptionStatusJson.PAST_DUE -> PremiumSubscriptionStatus.PAST_DUE
-    SubscriptionStatusJson.PAUSED -> PremiumSubscriptionStatus.PAUSED
 }
 
-private fun CartItemJson.lineTotal(): BigDecimal = cost.multiply(quantity.toBigDecimal())
+private fun InvoicePreviewItemJson.lineTotal(): BigDecimal = cost.multiply(quantity.toBigDecimal())
+
+private fun List<InvoicePreviewDiscountJson>?.toSubscriptionDiscounts():
+    List<SubscriptionDiscount> = this.orEmpty().map { it.toSubscriptionDiscount() }
+
+private fun InvoicePreviewDiscountJson.toSubscriptionDiscount(): SubscriptionDiscount =
+    SubscriptionDiscount(
+        type = type.toDiscountType(),
+        value = value,
+        amount = amount,
+        label = label,
+        durationInMonths = durationInMonths,
+    )
+
+private fun List<SubscriptionDiscount>.sumOfAmounts(): BigDecimal? =
+    this
+        .takeIf { it.isNotEmpty() }
+        ?.map { it.amount }
+        ?.reduce(operation = BigDecimal::add)
+
+private fun DiscountTypeJson.toDiscountType(): DiscountType = when (this) {
+    DiscountTypeJson.AMOUNT_OFF -> DiscountType.AMOUNT_OFF
+    DiscountTypeJson.PERCENT_OFF -> DiscountType.PERCENT_OFF
+}
 
 private fun CadenceTypeJson.toPlanCadence(): PlanCadence = when (this) {
     CadenceTypeJson.ANNUALLY -> PlanCadence.ANNUALLY
     CadenceTypeJson.MONTHLY -> PlanCadence.MONTHLY
 }
-
-private fun BitwardenDiscountJson.toDiscountAmount(baseAmount: BigDecimal): BigDecimal =
-    when (type) {
-        DiscountTypeJson.AMOUNT_OFF -> value
-        DiscountTypeJson.PERCENT_OFF -> {
-            val percentage = if (value < BigDecimal.ONE) value else value.movePointLeft(2)
-            baseAmount.multiply(percentage).setScale(MONEY_SCALE, RoundingMode.HALF_UP)
-        }
-    }
