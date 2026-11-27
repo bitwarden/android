@@ -30,6 +30,7 @@ import com.x8bit.bitwarden.data.platform.manager.PushManager
 import com.x8bit.bitwarden.data.platform.manager.ReviewPromptManager
 import com.x8bit.bitwarden.data.platform.manager.model.SyncCipherDeleteData
 import com.x8bit.bitwarden.data.platform.manager.model.SyncCipherUpsertData
+import com.x8bit.bitwarden.data.platform.util.isCipherMissingFromResponse
 import com.x8bit.bitwarden.data.platform.util.parseSdkErrorBodyOrNull
 import com.x8bit.bitwarden.data.platform.util.userFriendlyMessage
 import com.x8bit.bitwarden.data.vault.datasource.disk.VaultDiskSource
@@ -138,6 +139,8 @@ class CipherManagerImpl(
     ): CreateCipherResult {
         val userId = activeUserId
             ?: return CreateCipherResult.Error(error = NoActiveUserException())
+        // When removing the flag we can centralize creation in one method as both use
+        // the same SDK operation
         if (featureFlagManager.getFeatureFlag(FlagKey.SdkCipherOperations)) {
             return createCipherWithSdk(
                 userId = userId,
@@ -256,6 +259,14 @@ class CipherManagerImpl(
     override suspend fun hardDeleteCipher(cipherId: String): DeleteCipherResult {
         val userId = activeUserId
             ?: return DeleteCipherResult.Error(error = NoActiveUserException())
+        if (featureFlagManager.getFeatureFlag(FlagKey.SdkCipherOperations)) {
+            return vaultSdkSource
+                .deleteCipher(userId = userId, cipherId = cipherId)
+                .fold(
+                    onSuccess = { DeleteCipherResult.Success },
+                    onFailure = { DeleteCipherResult.Error(error = it) },
+                )
+        }
         return ciphersService
             .hardDeleteCipher(cipherId = cipherId)
             .onSuccess { vaultDiskSource.deleteCipher(userId = userId, cipherId = cipherId) }
@@ -271,6 +282,14 @@ class CipherManagerImpl(
     ): DeleteCipherResult {
         val userId = activeUserId
             ?: return DeleteCipherResult.Error(error = NoActiveUserException())
+        if (featureFlagManager.getFeatureFlag(FlagKey.SdkCipherOperations)) {
+            return vaultSdkSource
+                .softDeleteCipher(userId = userId, cipherId = cipherId)
+                .fold(
+                    onSuccess = { DeleteCipherResult.Success },
+                    onFailure = { DeleteCipherResult.Error(error = it) },
+                )
+        }
         // Unlike archive/unarchive, soft delete requires edit permissions, so the
         // migration check is intentional here to ensure the cipher is up-to-date
         // before deletion.
@@ -371,6 +390,14 @@ class CipherManagerImpl(
     ): RestoreCipherResult {
         val userId = activeUserId
             ?: return RestoreCipherResult.Error(error = NoActiveUserException())
+        if (featureFlagManager.getFeatureFlag(FlagKey.SdkCipherOperations)) {
+            return vaultSdkSource
+                .restoreCipher(userId = userId, cipherId = cipherId)
+                .fold(
+                    onSuccess = { RestoreCipherResult.Success },
+                    onFailure = { RestoreCipherResult.Error(error = it) },
+                )
+        }
         return ciphersService
             .restoreCipher(cipherId = cipherId)
             .onSuccess {
@@ -440,6 +467,21 @@ class CipherManagerImpl(
         collectionIds: List<String>,
     ): ShareCipherResult {
         val userId = activeUserId ?: return ShareCipherResult.Error(error = NoActiveUserException())
+        if (featureFlagManager.getFeatureFlag(FlagKey.SdkCipherOperations)) {
+            return migrateAttachments(userId = userId, cipherView = cipherView)
+                .flatMap {
+                    vaultSdkSource.shareCipher(
+                        userId = userId,
+                        cipherView = it,
+                        organizationId = organizationId,
+                        collectionIds = collectionIds,
+                    )
+                }
+                .fold(
+                    onSuccess = { ShareCipherResult.Success },
+                    onFailure = { ShareCipherResult.Error(error = it) },
+                )
+        }
         return migrateAttachments(userId = userId, cipherView = cipherView)
             .flatMap {
                 vaultSdkSource.moveToOrganization(
@@ -475,6 +517,27 @@ class CipherManagerImpl(
         collectionIds: List<String>,
     ): ShareCipherResult {
         val userId = activeUserId ?: return ShareCipherResult.Error(error = NoActiveUserException())
+        if (featureFlagManager.getFeatureFlag(FlagKey.SdkCipherOperations)) {
+            return vaultSdkSource
+                .updateCipherCollections(
+                    userId = userId,
+                    cipherId = cipherId,
+                    collectionIds = collectionIds,
+                )
+                .fold(
+                    onSuccess = { ShareCipherResult.Success },
+                    onFailure = {
+                        if (it.isCipherMissingFromResponse) {
+                            // The user no longer has any collection access to the cipher, so the
+                            // SDK has no cipher to store. Remove it from disk.
+                            vaultDiskSource.deleteCipher(userId = userId, cipherId = cipherId)
+                            ShareCipherResult.Success
+                        } else {
+                            ShareCipherResult.Error(error = it)
+                        }
+                    },
+                )
+        }
         return ciphersService
             .updateCipherCollections(
                 cipherId = cipherId,

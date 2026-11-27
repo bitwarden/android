@@ -3,6 +3,7 @@ package com.x8bit.bitwarden.data.vault.manager
 import com.bitwarden.collections.CollectionType
 import com.bitwarden.collections.CollectionView
 import com.bitwarden.core.data.manager.dispatcher.DispatcherManager
+import com.bitwarden.core.data.manager.model.FlagKey
 import com.bitwarden.core.data.util.asFailure
 import com.bitwarden.core.data.util.asSuccess
 import com.bitwarden.core.data.util.flatMap
@@ -15,6 +16,7 @@ import com.bitwarden.policies.PolicyType
 import com.bitwarden.vault.CipherView
 import com.x8bit.bitwarden.data.auth.datasource.disk.AuthDiskSource
 import com.x8bit.bitwarden.data.platform.datasource.disk.SettingsDiskSource
+import com.x8bit.bitwarden.data.platform.manager.FeatureFlagManager
 import com.x8bit.bitwarden.data.platform.manager.PolicyManager
 import com.x8bit.bitwarden.data.platform.manager.network.NetworkConnectionManager
 import com.x8bit.bitwarden.data.platform.repository.util.observeWhenSubscribedAndUnlocked
@@ -52,6 +54,7 @@ class VaultMigrationManagerImpl(
     private val vaultDiskSource: VaultDiskSource,
     private val vaultRepository: VaultRepository,
     private val vaultSdkSource: VaultSdkSource,
+    private val featureFlagManager: FeatureFlagManager,
     private val ciphersService: CiphersService,
     private val settingsDiskSource: SettingsDiskSource,
     private val policyManager: PolicyManager,
@@ -264,6 +267,18 @@ class VaultMigrationManagerImpl(
         encryptedCiphersMap: Map<String, SyncResponseJson.Cipher>,
         collectionIds: List<String>,
     ): Result<Unit> {
+        if (featureFlagManager.getFeatureFlag(FlagKey.SdkCipherOperations)) {
+            return vaultSdkSource
+                .shareCiphers(
+                    userId = userId,
+                    cipherViews = processedCipherViews,
+                    organizationId = organizationId,
+                    collectionIds = collectionIds,
+                )
+                .map {
+                    // Writing is done on sdk
+                }
+        }
         return vaultSdkSource
             .bulkMoveToOrganization(
                 userId = userId,

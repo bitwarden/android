@@ -811,6 +811,102 @@ class VaultSdkSourceTest {
     }
 
     @Test
+    fun `deleteCipher should call SDK and return a successful Result`() = runBlocking {
+        coEvery { ciphersClient.delete(cipherId = "cipherId") } just runs
+
+        val result = vaultSdkSource.deleteCipher(userId = "userId", cipherId = "cipherId")
+
+        assertEquals(Unit.asSuccess(), result)
+        coVerify { ciphersClient.delete(cipherId = "cipherId") }
+    }
+
+    @Test
+    fun `softDeleteCipher should call SDK and return a successful Result`() = runBlocking {
+        coEvery { ciphersClient.softDelete(cipherId = "cipherId") } just runs
+
+        val result = vaultSdkSource.softDeleteCipher(userId = "userId", cipherId = "cipherId")
+
+        assertEquals(Unit.asSuccess(), result)
+        coVerify { ciphersClient.softDelete(cipherId = "cipherId") }
+    }
+
+    @Test
+    fun `restoreCipher should call SDK and return a Result with correct data`() = runBlocking {
+        val expectedResult = mockk<CipherView>()
+        coEvery { ciphersClient.restore(cipherId = "cipherId") } returns expectedResult
+
+        val result = vaultSdkSource.restoreCipher(userId = "userId", cipherId = "cipherId")
+
+        assertEquals(expectedResult.asSuccess(), result)
+        coVerify { ciphersClient.restore(cipherId = "cipherId") }
+    }
+
+    @Test
+    fun `shareCipher should call SDK and return a Result with correct data`() = runBlocking {
+        val cipherView = mockk<CipherView>()
+        val expectedResult = mockk<CipherView>()
+        coEvery {
+            ciphersClient.shareCipher(
+                cipherView = cipherView,
+                organizationId = "organizationId",
+                collectionIds = listOf("collectionId"),
+                originalCipherView = null,
+            )
+        } returns expectedResult
+
+        val result = vaultSdkSource.shareCipher(
+            userId = "userId",
+            cipherView = cipherView,
+            organizationId = "organizationId",
+            collectionIds = listOf("collectionId"),
+        )
+
+        assertEquals(expectedResult.asSuccess(), result)
+    }
+
+    @Test
+    fun `shareCiphers should call SDK and return a Result with correct data`() = runBlocking {
+        val cipherViews = listOf(mockk<CipherView>())
+        val expectedResult = listOf(mockk<CipherView>())
+        coEvery {
+            ciphersClient.shareCiphersBulk(
+                cipherViews = cipherViews,
+                organizationId = "organizationId",
+                collectionIds = listOf("collectionId"),
+            )
+        } returns expectedResult
+
+        val result = vaultSdkSource.shareCiphers(
+            userId = "userId",
+            cipherViews = cipherViews,
+            organizationId = "organizationId",
+            collectionIds = listOf("collectionId"),
+        )
+
+        assertEquals(expectedResult.asSuccess(), result)
+    }
+
+    @Test
+    fun `updateCipherCollections should call SDK and return a Result with correct data`() =
+        runBlocking {
+            val expectedResult = mockk<CipherView>()
+            coEvery {
+                ciphersClient.updateCollection(
+                    cipherId = "cipherId",
+                    collectionIds = listOf("collectionId"),
+                )
+            } returns expectedResult
+
+            val result = vaultSdkSource.updateCipherCollections(
+                userId = "userId",
+                cipherId = "cipherId",
+                collectionIds = listOf("collectionId"),
+            )
+
+            assertEquals(expectedResult.asSuccess(), result)
+        }
+
+    @Test
     fun `decryptCipher should call SDK and return a Result with correct data`() = runBlocking {
         val userId = "userId"
         val mockCipher = mockk<CipherView>()

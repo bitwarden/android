@@ -228,6 +228,67 @@ interface VaultSdkSource {
     ): Result<CipherView>
 
     /**
+     * Permanently deletes the cipher with the given [cipherId] for the user with the given
+     * [userId].
+     */
+    suspend fun deleteCipher(
+        userId: String,
+        cipherId: String,
+    ): Result<Unit>
+
+    /**
+     * Moves the cipher with the given [cipherId] to the trash for the user with the given
+     * [userId].
+     */
+    suspend fun softDeleteCipher(
+        userId: String,
+        cipherId: String,
+    ): Result<Unit>
+
+    /**
+     * Restores the trashed cipher with the given [cipherId] for the user with the given
+     * [userId], returning the restored [CipherView] wrapped in a [Result].
+     */
+    suspend fun restoreCipher(
+        userId: String,
+        cipherId: String,
+    ): Result<CipherView>
+
+    /**
+     * Shares the given [cipherView] with the organization with the given [organizationId] and
+     * [collectionIds] for the user with the given [userId], returning the shared [CipherView]
+     * wrapped in a [Result].
+     */
+    suspend fun shareCipher(
+        userId: String,
+        cipherView: CipherView,
+        organizationId: String,
+        collectionIds: List<String>,
+    ): Result<CipherView>
+
+    /**
+     * Shares the given [cipherViews] with the organization with the given [organizationId] and
+     * [collectionIds] for the user with the given [userId], returning the shared ciphers wrapped
+     * in a [Result].
+     */
+    suspend fun shareCiphers(
+        userId: String,
+        cipherViews: List<CipherView>,
+        organizationId: String,
+        collectionIds: List<String>,
+    ): Result<List<CipherView>>
+
+    /**
+     * Sets the collections of the cipher with the given [cipherId] to [collectionIds] for the user
+     * with the given [userId], returning the updated [CipherView] wrapped in a [Result].
+     */
+    suspend fun updateCipherCollections(
+        userId: String,
+        cipherId: String,
+        collectionIds: List<String>,
+    ): Result<CipherView>
+
+    /**
      * Decrypts a [Cipher] for the user with the given [userId], returning a [CipherView] wrapped
      * in a [Result].
      *

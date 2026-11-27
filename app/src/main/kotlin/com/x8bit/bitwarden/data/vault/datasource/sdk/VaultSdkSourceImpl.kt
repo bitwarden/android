@@ -64,7 +64,7 @@ import java.time.Instant
  * Primary implementation of [VaultSdkSource] that serves as a convenience wrapper around a
  * [VaultClient].
  */
-@Suppress("TooManyFunctions")
+@Suppress("TooManyFunctions", "LargeClass")
 class VaultSdkSourceImpl(
     sdkClientManager: SdkClientManager,
     private val dispatcherManager: DispatcherManager,
@@ -352,6 +352,98 @@ class VaultSdkSourceImpl(
                     .vault()
                     .ciphers()
                     .edit(request = request)
+            }
+        }
+
+    override suspend fun deleteCipher(
+        userId: String,
+        cipherId: String,
+    ): Result<Unit> =
+        withContext(context = dispatcherManager.io) {
+            runCatchingWithLogs {
+                getClient(userId = userId)
+                    .vault()
+                    .ciphers()
+                    .delete(cipherId = cipherId)
+            }
+        }
+
+    override suspend fun softDeleteCipher(
+        userId: String,
+        cipherId: String,
+    ): Result<Unit> =
+        withContext(context = dispatcherManager.io) {
+            runCatchingWithLogs {
+                getClient(userId = userId)
+                    .vault()
+                    .ciphers()
+                    .softDelete(cipherId = cipherId)
+            }
+        }
+
+    override suspend fun restoreCipher(
+        userId: String,
+        cipherId: String,
+    ): Result<CipherView> =
+        withContext(context = dispatcherManager.io) {
+            runCatchingWithLogs {
+                getClient(userId = userId)
+                    .vault()
+                    .ciphers()
+                    .restore(cipherId = cipherId)
+            }
+        }
+
+    override suspend fun shareCipher(
+        userId: String,
+        cipherView: CipherView,
+        organizationId: String,
+        collectionIds: List<String>,
+    ): Result<CipherView> =
+        withContext(context = dispatcherManager.io) {
+            runCatchingWithLogs {
+                getClient(userId = userId)
+                    .vault()
+                    .ciphers()
+                    .shareCipher(
+                        cipherView = cipherView,
+                        organizationId = organizationId,
+                        collectionIds = collectionIds,
+                        originalCipherView = null,
+                    )
+            }
+        }
+
+    override suspend fun shareCiphers(
+        userId: String,
+        cipherViews: List<CipherView>,
+        organizationId: String,
+        collectionIds: List<String>,
+    ): Result<List<CipherView>> =
+        withContext(context = dispatcherManager.io) {
+            runCatchingWithLogs {
+                getClient(userId = userId)
+                    .vault()
+                    .ciphers()
+                    .shareCiphersBulk(
+                        cipherViews = cipherViews,
+                        organizationId = organizationId,
+                        collectionIds = collectionIds,
+                    )
+            }
+        }
+
+    override suspend fun updateCipherCollections(
+        userId: String,
+        cipherId: String,
+        collectionIds: List<String>,
+    ): Result<CipherView> =
+        withContext(context = dispatcherManager.io) {
+            runCatchingWithLogs {
+                getClient(userId = userId)
+                    .vault()
+                    .ciphers()
+                    .updateCollection(cipherId = cipherId, collectionIds = collectionIds)
             }
         }
 
