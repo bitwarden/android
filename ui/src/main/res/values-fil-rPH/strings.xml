@@ -4,7 +4,6 @@
     <string name="add_folder">Bagong Folder</string>
     <string name="add_item">Bagong Item</string>
     <string name="an_error_has_occurred">Nagkaproblema.</string>
-    <string name="apply">Ilapat</string>
     <string name="back">Bumalik</string>
     <string name="cancel">Kanselahin</string>
     <string name="copy">Kopyahin</string>
@@ -25,7 +24,7 @@
     <string name="folder_deleted">Binura ang folder.</string>
     <string name="folder_none">Walang Folder</string>
     <string name="folder_updated">Sinave ang folder</string>
-    <string name="folders">Mga Folder</string>
+    <string name="folders">Folders</string>
     <string name="hide">Itago</string>
     <string name="internet_connection_required_message">Mangyaring kumonekta sa internet bago magpatuloy.</string>
     <string name="internet_connection_required_title">Kailangang kumonekta sa internet</string>
@@ -208,7 +207,6 @@ Awtomatikong itong magsa-scan.</string>
     <string name="copy_totp">Kopyahin ang TOTP</string>
     <string name="copy_totp_automatically_description">Kung may authenticator key ang login, kopyahin ang TOTP verification code sa clipboard mo pagka-autofill ng login.</string>
     <string name="copy_totp_automatically">Awtomatikong kopyahin ang TOTP</string>
-    <string name="premium_required">Kailangan mo ng premium membership para magamit ang feature na ito.</string>
     <string name="attachment_deleted">Tinanggal ang attachment</string>
     <string name="attachments_are_a_premium_feature">Ang mga attachment ay isang Premium na feature. Ang iyong kasalukuyang plano ay hindi kasama ang access sa feature na ito.</string>
     <string name="choose_file">Pumili ng file</string>
@@ -291,15 +289,15 @@ Awtomatikong itong magsa-scan.</string>
     <string name="icons_url">URL ng server ng mga icon</string>
     <string name="vault_is_locked">Naka-lock ang vault</string>
     <string name="go_to_my_vault">Pumunta sa vault ko</string>
-    <string name="collections">Mga Koleksyon</string>
+    <string name="collections">Collections</string>
     <string name="shared_folders">Shared folders</string>
-    <string name="no_items_collection">Walang mga item sa koleksyong ito.</string>
+    <string name="no_items_collection">There are no items in this collection.</string>
     <string name="there_are_no_items_in_this_shared_folder">There are no items in this shared folder.</string>
     <string name="no_items_folder">Walang mga item sa folder na ito.</string>
     <string name="no_items_trash">Walang mga item sa basurahan.</string>
     <string name="autofill_accessibility_summary">Tulong sa pagpuno ng mga field ng username at password sa ibang mga app at sa web.</string>
     <string name="autofill_service_description">Gumagamit ng Android Autofill Framework ang serbisyo ng Bitwarden pang-autofill para tumulong maglagay ng impormasyon ng login sa iba pang mga app sa device mo.</string>
-    <string name="bitwarden_autofill_go_to_settings">Hindi namin awtomatikong mabuksan ang menu ng mga setting ng Android autofill para sayo. Manu-mano kang makakapunta roon sa pamamagitan ng Mga Setting &gt; System &gt; Mga wika at input &gt; Advanced &gt; Serbisyo ng autofill.</string>
+    <string name="we_were_unable_to_automatically_open_the_autofill_settings">We were unable to automatically open the Android autofill settings menu for you. You can navigate to the autofill settings menu manually from Android Settings.</string>
     <string name="custom_field_name">Pangalan ng pasadyang field</string>
     <string name="field_type_boolean">Boolean</string>
     <string name="field_type_hidden">Nakatago</string>
@@ -347,16 +345,16 @@ Awtomatikong itong magsa-scan.</string>
     <string name="type">Uri</string>
     <string name="move_down">Ilipat pababa</string>
     <string name="move_up">Ilipat Pataas</string>
-    <string name="owner">May-ari</string>
-    <string name="no_collections_to_list">Walang maililistang koleksyon.</string>
+    <string name="owner">Owner</string>
+    <string name="no_collections_to_list">There are no collections to list.</string>
     <string name="there_are_no_shared_folders_to_list">There are no shared folders to list.</string>
     <string name="moved_item_to_org">Nilipat ang %1$s sa %2$s.</string>
     <string name="select_one_collection">Kailangan mong pumili ng isa man lang na koleksyon.</string>
     <string name="you_must_select_at_least_one_shared_folder">You must select at least one shared folder.</string>
     <string name="share">Ibahagi</string>
-    <string name="move_to_organization">Ilipat sa Organisasyon</string>
-    <string name="no_orgs_to_list">Walang maililistang organisasyon.</string>
-    <string name="move_to_org_desc">Piliin kung saang organisasyon mo ililipat ang item na ito. Magiging pag-aari ng organisasyon ang anumang item na ililipat mo rito. Hindi ka na ang direktang may-ari ng item na ito pagkalipat.</string>
+    <string name="move_to_organization">Move to Organization</string>
+    <string name="no_orgs_to_list">No organizations to list.</string>
+    <string name="move_to_org_desc">Choose an organization that you wish to move this item to. Moving to an organization transfers ownership of the item to that organization. You will no longer be the direct owner of this item once it has been moved.</string>
     <string name="no_vaults_to_list">No vaults to list.</string>
     <string name="move_to_vault_desc">Choose a vault that you wish to move this item to. Moving to another vault transfers ownership of the item to that organization. You will no longer be the direct owner of this item once it has been moved.</string>
     <string name="number_of_words">Bilang ng mga salita</string>
@@ -471,7 +469,6 @@ Awtomatikong itong magsa-scan.</string>
     <string name="hide_text_by_default">Kung binubuksan ang Send na ito, itago ang teksto by default</string>
     <string name="type_file">File</string>
     <string name="deletion_date">Petsa kung kailan buburahin</string>
-    <string name="deletion_time">Oras kung kailan buburahin</string>
     <string name="deletion_date_info">Permanenteng mabubura ang Send sa napiling petsa at oras.</string>
     <string name="this_date_is_enforced_by_your_organization">This date is enforced by your organization</string>
     <string name="who_can_view">Sino ang maaaring tumingin</string>
@@ -605,7 +602,6 @@ pindutin ang Magdagdag ng TOTP para ligtas na mai-store ang key</string>
     <string name="are_you_sure_you_want_to_enable_screen_capture">Sigurado ka bang gusto mong payagan ang pag-capture sa screen?</string>
     <string name="access_requested">Access requested</string>
     <string name="account_access_requested">Account access requested</string>
-    <string name="are_you_trying_to_log_in">Sinusubukan mo bang mag-log in?</string>
     <string name="are_you_trying_to_access_your_account">Are you trying to access your account?</string>
     <string name="access_attempt_by_x_on_y">Access attempt by %1$s on %2$s</string>
     <string name="device_type">Uri ng device</string>
@@ -666,7 +662,6 @@ Do you want to switch to this account?</string>
     <string name="no_pending_requests">Walang nakabinbing kahilingan</string>
     <string name="enable_camer_permission_to_use_the_scanner">Pahintulutang ma-access ang kamera para magamit ang scanner</string>
     <string name="language">Wika</string>
-    <string name="language_change_x_description">Ginawang %1$s ang wika. I-restart ang app para mailapat ang pagbabago</string>
     <string name="default_system">Default (Sistema)</string>
     <string name="weak_master_password">Mahinang Master Password</string>
     <string name="weak_password_identified_use_a_strong_password_to_protect_your_account">Mahina ang password. Gumamit ng malakas na password para maprotektahan ang account mo. Sigurado ka bang gusto mong gumamit ng mahinang password?</string>
@@ -791,6 +786,7 @@ Do you want to switch to this account?</string>
     <string name="you_can_return_to_complete_this_step_anytime_from_account_security_in_settings">Maaari kang bumalik upang kumpletuhin ang hakbang na ito anumang oras mula sa Account Security sa Mga Setting.</string>
     <string name="confirm">Kumpirmahin</string>
     <string name="set_up_biometrics_or_choose_a_pin_code_to_quickly_access_your_vault_and_autofill_your_logins">Mag-set up ng biometrics o pumili ng PIN code upang mabilis na ma-access ang iyong baul at i-Autofill ang iyong mga login.</string>
+    <string name="set_up_biometrics_to_quickly_access_your_vault">Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.</string>
     <string name="never_lose_access_to_your_vault">Huwag mawalan ng access sa iyong baul</string>
     <string name="the_best_way_to_make_sure_you_can_always_access_your_vault">Ang pinakamahusay na paraan upang matiyak na palagi mong maa-access ang iyong baul ay ang mag-set up ng mga pananggalang mula sa simula.</string>
     <string name="one_of_the_best_ways_to_create_a_secure_and_memorable_password">Ang isa sa mga pinakamahusay na paraan upang lumikha ng isang secure at madaling tandaan na password ay ang paggamit ng passphrase. \nNarito kung paano:</string>
@@ -825,11 +821,13 @@ Do you want to switch to this account?</string>
     <string name="there_was_an_issue_validating_the_registration_token">Nagkaroon ng isyu sa pag-validate ng registration token.</string>
     <string name="turn_on_autofill">I-on ang autofill</string>
     <string name="autofill_setup">Pag-set up ng autofill</string>
+    <string name="choose_autofill_using_another_service_in_your_browser">Choose ‘Autofill using another service’ in your browser</string>
+    <string name="choose_autofill_using_another_service_in_your_browsers">Choose ‘Autofill using another service’ in your browsers</string>
     <string name="turn_on_browser_autofill_integration">I-on ang browser autofill integration</string>
     <string name="browser_requires_special_permissions_for_bitwarden_singular">Gumagamit ka ng browser na nangangailangan ng mga espesyal na pahintulot para ma-autofill ng Bitwarden ang iyong mga password.</string>
     <string name="browser_requires_special_permissions_for_bitwarden_plural">Gumagamit ka ng mga browser na nangangailangan ng mga espesyal na pahintulot para ma-autofill ng Bitwarden ang iyong mga password.</string>
     <string name="youre_using_a_browser_that_requires_special_permissions_singular">Gumagamit ka ng browser na nangangailangan ng mga espesyal na pahintulot para ma-autofill ng Bitwarden ang iyong mga password. I-enable ang iyong gustong autofill integration sa ibaba.</string>
-    <string name="youre_using_a_browser_that_requires_special_permissions_plural">Gumagamit ka ng mga browser na nangangailangan ng mga espesyal na pahintulot para ma-autofill ng Bitwarden ang iyong mga password. I-enable ang autofill para sa lahat ng iyong naka-install na browser upang magpatuloy.</string>
+    <string name="youre_using_browsers_that_require_special_permissions_plural">You’re using browsers that require special permissions for Bitwarden to autofill your passwords. Enable your preferred autofill integration below.</string>
     <string name="use_autofill_to_log_into_your_accounts">Gamitin ang autofill upang mag-log in sa iyong mga account sa pamamagitan ng isang tap.</string>
     <string name="turn_on_later">I-on mamaya</string>
     <string name="turn_on_autofill_later">I-on ang autofill mamaya?</string>
@@ -978,7 +976,6 @@ Do you want to switch to this account?</string>
     <string name="passkey_operation_failed_because_the_request_is_unsupported">Nabigo ang operasyon ng passkey dahil hindi sinusuportahan ang kahilingan.</string>
     <string name="password_operation_failed_because_the_selected_item_does_not_exist">Nabigo ang operasyon ng password dahil wala ang napiling item.</string>
     <string name="password_operation_failed_because_the_selected_item_does_not_have_a_valid_password">Nabigo ang operasyon ng password dahil ang napiling item ay walang wastong password.</string>
-    <string name="password_operation_failed_because_no_item_was_selected">Nabigo ang operasyon ng password dahil walang napiling item.</string>
     <string name="credential_operation_failed_because_the_request_is_invalid">Nabigo ang operasyon ng kredensyal dahil hindi wasto ang kahilingan.</string>
     <string name="credential_operation_failed_because_the_request_is_unsupported">Nabigo ang operasyon ng kredensyal dahil hindi sinusuportahan ang kahilingan.</string>
     <string name="credential_operation_failed_because_user_verification_attempts_exceeded">Nabigo ang operasyon ng kredensyal dahil lumampas ang mga pagtatangkang pag-verify ng user.</string>
@@ -1059,7 +1056,6 @@ Do you want to switch to this account?</string>
     <string name="learn_more_about_privileged_apps">Matuto pa tungkol sa mga privileged na app</string>
     <string name="privileged_apps">Mga privileged na app</string>
     <string name="unrecognized_browser">Hindi nakikilalang browser</string>
-    <string name="learn_more_about_using_passkeys_with_bitwarden">Matuto pa tungkol sa paggamit ng mga passkey sa Bitwarden.</string>
     <string name="all_trusted_apps">Lahat ng pinagkakatiwalaang app</string>
     <string name="are_you_sure_you_want_to_stop_trusting_x">Sigurado ka bang gusto mong ihinto ang pagtitiwala sa %s?</string>
     <string name="installed_apps">Mga naka-install na app</string>
@@ -1076,8 +1072,6 @@ Do you want to switch to this account?</string>
     <string name="verification_code_added">Naidagdag ang verification code</string>
     <string name="refresh_period">Panahon ng pag-refresh</string>
     <string name="algorithm">Algorithm</string>
-    <string name="advanced">Advanced</string>
-    <string name="collapse_advanced_options">I-collapse ang mga advanced na opsyon</string>
     <string name="number_of_digits">Bilang ng mga digit</string>
     <plurals name="refresh_period_seconds">
         <item quantity="one">%d segundo</item>
@@ -1160,7 +1154,6 @@ Do you want to switch to this account?</string>
     <string name="select_a_card_for_x">Pumili ng card para sa %s</string>
     <string name="choose_an_identity">Choose an identity</string>
     <string name="advanced_options">Mga advanced na opsyon</string>
-    <string name="more_about_match_detection"><annotation link="moreAboutMatchDetection">Higit pa tungkol sa match detection</annotation></string>
     <string name="keep_your_credential_secure">Panatilihing secure ang iyong mga kredensyal</string>
     <string name="learn_more_about_how_to_keep_credentirals_secure">Matuto pa tungkol sa kung paano panatilihing secure ang mga kredensyal kapag gumagamit ng “%1$s”.</string>
     <string name="are_you_sure_you_want_to_use">Sigurado ka bang gusto mong gamitin ang “%1$s”?</string>
@@ -1203,7 +1196,6 @@ Do you want to switch to this account?</string>
     <string name="import_passwords_passkeys_and_other_item_types_from_your_vault">Mag-import ng mga password, passkey, at iba pang uri ng item mula sa iyong Bitwarden vault.</string>
     <string name="items_to_import">Mga item na i-import</string>
     <string name="exporting_items">Nag-e-export ng mga item…</string>
-    <string name="export_failed">Nabigo ang pag-export</string>
     <string name="passwords">Mga password</string>
     <string name="passkeys">Mga passkey</string>
     <string name="why_is_this_step_required">Bakit kinakailangan ang hakbang na ito?</string>
@@ -1223,7 +1215,6 @@ Do you want to switch to this account?</string>
     <string name="transfer_items_to_org">Ilipat ang mga item sa %1$s</string>
     <string name="transfer_items_description"><annotation arg="0">%1$s</annotation> ay nangangailangan na ang lahat ng item ay pagmamay-ari ng organisasyon para sa seguridad at pagsunod. Mag-click ng accept upang ilipat ang pagmamay-ari ng iyong mga item. <annotation link="learnMore">Matuto pa</annotation></string>
     <string name="decline_and_leave">Tumanggi at umalis</string>
-    <string name="why_am_i_seeing_this">Bakit ko ito nakikita?</string>
     <string name="migrating_items_to_x">Inililipat ang mga item sa %s</string>
     <string name="failed_to_migrate_items_to_x">Nabigo ang paglipat ng mga item sa %s</string>
     <string name="search_archive">Maghanap sa archive</string>
@@ -1241,6 +1232,7 @@ Do you want to switch to this account?</string>
     <string name="archiving_items_is_a_premium_feature">Ang pag-archive ng mga item ay isang Premium na feature. Ang iyong kasalukuyang plano ay hindi kasama ang access sa feature na ito.</string>
     <string name="totp_is_a_premium_feature">Ang Authenticator key (TOTP) ay isang Premium na feature. Ang iyong kasalukuyang plano ay hindi kasama ang access sa feature na ito.</string>
     <string name="upgrade_to_premium">Mag-upgrade sa Premium</string>
+    <string name="explore_premium">Explore Premium</string>
     <string name="plan">Plano</string>
     <string name="to_manage_your_premium_subscription_youll_need_to_login_to_your_web_vault_on_a_computer">Upang pamahalaan ang iyong Premium subscription, kakailanganin mong mag-log in sa iyong web vault sa isang computer.</string>
     <string name="unlock_advanced_security_features">I-unlock ang mga advanced na feature ng seguridad</string>
@@ -1322,7 +1314,6 @@ Do you want to switch to this account?</string>
     <string name="archive_item">I-archive ang item</string>
     <string name="once_archived_this_item_will_be_excluded">Kapag na-archive, ang item na ito ay hindi isasama sa mga resulta ng paghahanap at mga mungkahi sa autofill.</string>
     <string name="pricing_unavailable">Hindi available ang pagpepresyo</string>
-    <string name="current_plan">Kasalukuyang plano</string>
     <string name="premium_plan_name">Premium</string>
     <string name="billing_amount">Halaga ng pagsingil</string>
     <string name="storage_cost">Gastos sa storage</string>
@@ -1398,8 +1389,6 @@ Do you want to switch to this account?</string>
     <string name="issuing_country">Bansang nag-isyu</string>
     <string name="issuing_state">Estado / lalawigan na nag-isyu</string>
     <string name="license_class">Klase ng lisensya</string>
-    <string name="surname">Apelyido</string>
-    <string name="given_name">Pangalan</string>
     <string name="date_of_birth">Petsa ng kapanganakan</string>
     <string name="nationality">Nasyonalidad</string>
     <string name="passport_type">Uri ng passport</string>

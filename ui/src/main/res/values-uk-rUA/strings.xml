@@ -4,7 +4,6 @@
     <string name="add_folder">Додати теку</string>
     <string name="add_item">Додати запис</string>
     <string name="an_error_has_occurred">Сталася помилка</string>
-    <string name="apply">Застосувати</string>
     <string name="back">Назад</string>
     <string name="cancel">Скасувати</string>
     <string name="copy">Копіювати</string>
@@ -210,7 +209,6 @@
     <string name="copy_totp">Копіювати TOTP</string>
     <string name="copy_totp_automatically_description">Якщо запис має ключ автентифікації, копіювати код підтвердження TOTP до буфера обміну під час автозаповнення.</string>
     <string name="copy_totp_automatically">Автоматично копіювати коди TOTP</string>
-    <string name="premium_required">Для використання цієї функції необхідна передплата Premium.</string>
     <string name="attachment_deleted">Вкладення видалено</string>
     <string name="attachments_are_a_premium_feature">Вкладення – це функція Premium. Ваш поточний тарифний план не передбачає доступ до цієї функції.</string>
     <string name="choose_file">Обрати файл</string>
@@ -301,7 +299,7 @@
     <string name="no_items_trash">У смітнику немає записів.</string>
     <string name="autofill_accessibility_summary">Допомога із заповненням полів імені користувача і пароля в інших програмах і в інтернеті.</string>
     <string name="autofill_service_description">Служба автозаповнення Bitwarden використовує Android Autofill Framework для введення облікових даних в інших програмах на вашому пристрої.</string>
-    <string name="bitwarden_autofill_go_to_settings">Не вдалося автоматично відкрити меню налаштувань автозаповнення Android. Ви можете перейти до меню налаштувань автозаповнення вручну в Налаштування &gt; Система &gt; Мова і введення &gt; Додатково &gt; Служба автозаповнення.</string>
+    <string name="we_were_unable_to_automatically_open_the_autofill_settings">Не вдалося автоматично відкрити меню налаштувань автозаповнення Android. Ви можете перейти до меню налаштувань автозаповнення вручну в налаштуваннях Android.</string>
     <string name="custom_field_name">Назва власного поля</string>
     <string name="field_type_boolean">Логічне значення</string>
     <string name="field_type_hidden">Приховано</string>
@@ -475,7 +473,6 @@
     <string name="hide_text_by_default">При доступі до відправлення типово приховувати текст</string>
     <string name="type_file">Файл</string>
     <string name="deletion_date">Термін дії</string>
-    <string name="deletion_time">Час видалення</string>
     <string name="deletion_date_info">Відправлення буде остаточно видалено у вказаний час.</string>
     <string name="this_date_is_enforced_by_your_organization">Цією датою керує ваша організація</string>
     <string name="who_can_view">Хто може переглядати</string>
@@ -613,7 +610,6 @@
     <string name="are_you_sure_you_want_to_enable_screen_capture">Ви дійсно хочете увімкнути знімки екрана?</string>
     <string name="access_requested">Запитано доступ</string>
     <string name="account_access_requested">Запитано доступ до облікового запису</string>
-    <string name="are_you_trying_to_log_in">Ви намагаєтесь увійти?</string>
     <string name="are_you_trying_to_access_your_account">Ви намагаєтесь отримати доступ до свого облікового запису?</string>
     <string name="access_attempt_by_x_on_y">Спроба отримання доступу від %1$s на %2$s</string>
     <string name="device_type">Тип пристрою</string>
@@ -674,7 +670,6 @@
     <string name="no_pending_requests">Немає необроблених запитів</string>
     <string name="enable_camer_permission_to_use_the_scanner">Увімкніть доступ до камери для використання сканера</string>
     <string name="language">Мова</string>
-    <string name="language_change_x_description">Мову змінено на %1$s. Для застосування змін перезапустіть програму</string>
     <string name="default_system">Типова (Система)</string>
     <string name="weak_master_password">Ненадійний головний пароль</string>
     <string name="weak_password_identified_use_a_strong_password_to_protect_your_account">Виявлено ненадійний пароль. Використовуйте надійний пароль для захисту свого облікового запису. Ви дійсно хочете використати ненадійний пароль?</string>
@@ -799,6 +794,7 @@
     <string name="you_can_return_to_complete_this_step_anytime_from_account_security_in_settings">Ви можете виконати цей крок будь-коли в розділі налаштувань \"Безпека облікового запису\".</string>
     <string name="confirm">Підтвердити</string>
     <string name="set_up_biometrics_or_choose_a_pin_code_to_quickly_access_your_vault_and_autofill_your_logins">Налаштуйте біометрію або PIN-код, щоб швидко відкривати сховище й автоматично заповнювати дані.</string>
+    <string name="set_up_biometrics_to_quickly_access_your_vault">Налаштуйте біометрію для швидкого доступу до свого сховища та автозаповнення входів. Перейдіть до налаштувань, щоб увімкнути додаткові опції розблокування.</string>
     <string name="never_lose_access_to_your_vault">Ніколи не втрачайте доступ до свого сховища</string>
     <string name="the_best_way_to_make_sure_you_can_always_access_your_vault">Для гарантованої безперебійної роботи зі сховищем варто налаштувати способи відновлення доступу.</string>
     <string name="one_of_the_best_ways_to_create_a_secure_and_memorable_password">Найкращим способом створення надійного пароля, який легко запам\'ятати, є використання парольної фрази. \nОсь, як це зробити:</string>
@@ -835,11 +831,13 @@
     <string name="there_was_an_issue_validating_the_registration_token">Під час перевірки токена реєстрації виникла проблема.</string>
     <string name="turn_on_autofill">Увімкніть автозаповнення</string>
     <string name="autofill_setup">Налаштування автозаповнення</string>
+    <string name="choose_autofill_using_another_service_in_your_browser">Виберіть у браузері опцію \"Автозаповнення за допомогою іншої служби\"</string>
+    <string name="choose_autofill_using_another_service_in_your_browsers">Виберіть у браузерах опцію \"Автозаповнення за допомогою іншої служби\"</string>
     <string name="turn_on_browser_autofill_integration">Увімкнути інтеграцію автозаповнення у браузері</string>
     <string name="browser_requires_special_permissions_for_bitwarden_singular">Ви використовуєте браузер, який потребує спеціальних дозволів для автозаповнення паролів Bitwarden.</string>
     <string name="browser_requires_special_permissions_for_bitwarden_plural">Ви використовуєте браузери, які потребують спеціальних дозволів для автозаповнення паролів Bitwarden.</string>
     <string name="youre_using_a_browser_that_requires_special_permissions_singular">Ви використовуєте браузер, який потребує спеціальних дозволів для автозаповнення паролів Bitwarden. Активуйте бажану інтеграцію автозаповнення нижче.</string>
-    <string name="youre_using_a_browser_that_requires_special_permissions_plural">Ви використовуєте браузери, які потребують спеціальних дозволів для автозаповнення паролів Bitwarden. Активуйте бажані інтеграції автозаповнення нижче.</string>
+    <string name="youre_using_browsers_that_require_special_permissions_plural">Ви використовуєте браузери, які потребують спеціальних дозволів для автозаповнення паролів Bitwarden. Активуйте бажану інтеграцію автозаповнення нижче.</string>
     <string name="use_autofill_to_log_into_your_accounts">Використовуйте автозаповнення для входу в облікові записи одним дотиком.</string>
     <string name="turn_on_later">Увімкнути пізніше</string>
     <string name="turn_on_autofill_later">Увімкнути автозаповнення пізніше?</string>
@@ -990,7 +988,6 @@
     <string name="passkey_operation_failed_because_the_request_is_unsupported">Не вдалося виконати операцію з ключем доступу, оскільки запит не підтримується.</string>
     <string name="password_operation_failed_because_the_selected_item_does_not_exist">Не вдалося виконати операцію з паролем, тому що вибраного елемента не існує.</string>
     <string name="password_operation_failed_because_the_selected_item_does_not_have_a_valid_password">Не вдалося виконати операцію з паролем, тому що вибраний запис не має дійсного пароля.</string>
-    <string name="password_operation_failed_because_no_item_was_selected">Не вдалося виконати операцію з паролем, тому що не вибрано жодного елемента.</string>
     <string name="credential_operation_failed_because_the_request_is_invalid">Не вдалося виконати операцію з обліковими даними, оскільки запит недійсний.</string>
     <string name="credential_operation_failed_because_the_request_is_unsupported">Не вдалося виконати операцію з обліковими даними, оскільки запит не підтримується.</string>
     <string name="credential_operation_failed_because_user_verification_attempts_exceeded">Не вдалося виконати операцію з обліковими даними через перевищення спроб перевірки користувача.</string>
@@ -1073,7 +1070,6 @@
     <string name="learn_more_about_privileged_apps">Докладніше про привілейовані програми</string>
     <string name="privileged_apps">Привілейовані програми</string>
     <string name="unrecognized_browser">Нерозпізнаний браузер</string>
-    <string name="learn_more_about_using_passkeys_with_bitwarden">Докладніше про ключі доступу в Bitwarden.</string>
     <string name="all_trusted_apps">Усі довірені програми</string>
     <string name="are_you_sure_you_want_to_stop_trusting_x">Ви дійсно хочете скасувати довіру для %s?</string>
     <string name="installed_apps">Встановлені програми</string>
@@ -1090,8 +1086,6 @@
     <string name="verification_code_added">Код підтвердження додано</string>
     <string name="refresh_period">Період оновлення</string>
     <string name="algorithm">Алгоритм</string>
-    <string name="advanced">Додатково</string>
-    <string name="collapse_advanced_options">Згорнути додаткові параметри</string>
     <string name="number_of_digits">Кількість цифр</string>
     <plurals name="refresh_period_seconds">
         <item quantity="one">%d секунда</item>
@@ -1178,7 +1172,6 @@
     <string name="select_a_card_for_x">Вибрати картку для %s</string>
     <string name="choose_an_identity">Виберіть посвідчення</string>
     <string name="advanced_options">Додаткові налаштування</string>
-    <string name="more_about_match_detection"><annotation link="moreAboutMatchDetection">Докладніше про виявлення збігів</annotation></string>
     <string name="keep_your_credential_secure">Захистіть свої облікові дані</string>
     <string name="learn_more_about_how_to_keep_credentirals_secure">Докладніше про захист облікових даних під час використання “%1$s”.</string>
     <string name="are_you_sure_you_want_to_use">Ви дійсно хочете використовувати “%1$s”?</string>
@@ -1223,7 +1216,6 @@
     <string name="import_passwords_passkeys_and_other_item_types_from_your_vault">Імпортуйте паролі, ключі доступу та інші типи записів зі свого сховища Bitwarden.</string>
     <string name="items_to_import">Записи для імпорту</string>
     <string name="exporting_items">Експортування записів…</string>
-    <string name="export_failed">Не вдалося експортувати</string>
     <string name="passwords">Паролі</string>
     <string name="passkeys">Ключі доступу</string>
     <string name="why_is_this_step_required">Навіщо потрібен цей крок?</string>
@@ -1243,7 +1235,6 @@
     <string name="transfer_items_to_org">Перемістити записи до %1$s</string>
     <string name="transfer_items_description"><annotation arg="0">%1$s</annotation> вимагає, щоб усіма записами володіла організація з міркувань безпеки та відповідності. Натисніть \"Погодитись\", щоб передати права власності на ваші записи. <annotation link="learnMore">Докладніше</annotation></string>
     <string name="decline_and_leave">Відхилити і покинути</string>
-    <string name="why_am_i_seeing_this">Чому я це бачу?</string>
     <string name="migrating_items_to_x">Перенесення записів до %s</string>
     <string name="failed_to_migrate_items_to_x">Не вдалося перенести записи до %s</string>
     <string name="search_archive">Пошук в архіві</string>
@@ -1261,6 +1252,7 @@
     <string name="archiving_items_is_a_premium_feature">Архівування записів є функцією Premium. Ваш поточний тарифний план не передбачає доступ до цієї функції.</string>
     <string name="totp_is_a_premium_feature">Ключ автентифікації (TOTP) – це функція Premium. Ваш поточний тарифний план не передбачає доступ до цієї функції.</string>
     <string name="upgrade_to_premium">Покращити до Premium</string>
+    <string name="explore_premium">Ознайомитися з Premium</string>
     <string name="plan">План</string>
     <string name="to_manage_your_premium_subscription_youll_need_to_login_to_your_web_vault_on_a_computer">Щоб керувати передплатою Premium, вам необхідно ввійти до свого вебсховища на комп\'ютері.</string>
     <string name="unlock_advanced_security_features">Розблокуйте розширені функції безпеки</string>
@@ -1342,7 +1334,6 @@
     <string name="archive_item">Архівувати запис</string>
     <string name="once_archived_this_item_will_be_excluded">Після архівації цей запис буде виключено з результатів пошуку і пропозицій автозаповнення.</string>
     <string name="pricing_unavailable">Ціни недоступні</string>
-    <string name="current_plan">Поточний тарифний план</string>
     <string name="premium_plan_name">Premium</string>
     <string name="billing_amount">Сума до сплати</string>
     <string name="storage_cost">Вартість сховища</string>
@@ -1420,8 +1411,6 @@
     <string name="issuing_country">Країна випуску</string>
     <string name="issuing_state">Штат / область видачі</string>
     <string name="license_class">Клас ліцензії</string>
-    <string name="surname">Прізвище</string>
-    <string name="given_name">Ім\'я</string>
     <string name="date_of_birth">Дата народження</string>
     <string name="nationality">Національність</string>
     <string name="passport_type">Тип паспорта</string>

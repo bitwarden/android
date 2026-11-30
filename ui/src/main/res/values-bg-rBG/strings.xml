@@ -4,7 +4,6 @@
     <string name="add_folder">Добавяне на папка</string>
     <string name="add_item">Добавяне на елемент</string>
     <string name="an_error_has_occurred">Възникна грешка.</string>
-    <string name="apply">Прилагане</string>
     <string name="back">Назад</string>
     <string name="cancel">Отказ</string>
     <string name="copy">Копиране</string>
@@ -208,7 +207,6 @@
     <string name="copy_totp">Копиране на кода за потвърждаване</string>
     <string name="copy_totp_automatically_description">Ако към вписването има и удостоверителен ключ, кодът за потвърждаване се копира автоматично в буфера при автоматично дописване.</string>
     <string name="copy_totp_automatically">Автоматично копиране на TOTP</string>
-    <string name="premium_required">За да се възползвате от тази възможност, трябва да ползвате платен абонамент.</string>
     <string name="attachment_deleted">Файлът е махнат</string>
     <string name="attachments_are_a_premium_feature">Прикачването на файлове е платена функционалност. Текущият Ви план не включва достъп до нея.</string>
     <string name="choose_file">Изберете файл</string>
@@ -299,7 +297,7 @@
     <string name="no_items_trash">Няма записи в кошчето.</string>
     <string name="autofill_accessibility_summary">Помощ с попълването на полета за потребителско име и парола в други приложения и в уеб сайтове.</string>
     <string name="autofill_service_description">Услугата на Битуорден за автоматично дописване разчита на инфраструктурата на Андроид на устройството ви за дописване, за да може да попълва полета с идентификационна информация и банкови карти.</string>
-    <string name="bitwarden_autofill_go_to_settings">Екранът за настройките за автоматично дописване не може да се отвори автоматично. Може да го достигнете през: Настройки (Android Settings) → Системни (System) → Езици и вход (Languages and input) → Допълнителни (Advanced) → Услуга за дописване (Autofill service).</string>
+    <string name="we_were_unable_to_automatically_open_the_autofill_settings">Екранът за настройките за автоматично дописване не може да се отвори автоматично. Може да го намерите в Настройките на Android.</string>
     <string name="custom_field_name">Име на допълнителното поле</string>
     <string name="field_type_boolean">Булево</string>
     <string name="field_type_hidden">Скрито</string>
@@ -471,7 +469,6 @@
     <string name="hide_text_by_default">При достъп до изпращането стандартно текстът да се скрива</string>
     <string name="type_file">Файл</string>
     <string name="deletion_date">Дата на изтриване</string>
-    <string name="deletion_time">Време на изтриване</string>
     <string name="deletion_date_info">Изпращането ще бъде окончателно изтрито на зададената дата и време.</string>
     <string name="this_date_is_enforced_by_your_organization">Тази дата е наложена от организацията Ви</string>
     <string name="who_can_view">Кой може да преглежда</string>
@@ -605,7 +602,6 @@
     <string name="are_you_sure_you_want_to_enable_screen_capture">Наистина ли искате да разрешите заснемането на екрана?</string>
     <string name="access_requested">Заявен е достъп</string>
     <string name="account_access_requested">Има заявка за достъп до акаунта</string>
-    <string name="are_you_trying_to_log_in">Опитвате се да се впишете ли?</string>
     <string name="are_you_trying_to_access_your_account">Опитвате ли се да получите достъп до акаунта си?</string>
     <string name="access_attempt_by_x_on_y">Опит за достъп от %1$s в %2$s</string>
     <string name="device_type">Вид устройство</string>
@@ -666,7 +662,6 @@
     <string name="no_pending_requests">Няма чакащи заявки</string>
     <string name="enable_camer_permission_to_use_the_scanner">Разрешете достъпа до камерата, за да използвате скенера</string>
     <string name="language">Език</string>
-    <string name="language_change_x_description">Езикът беше променен на %1$s. Рестартирайте приложението, за да влезе промяната в сила</string>
     <string name="default_system">По подразбиране (от системата)</string>
     <string name="weak_master_password">Слаба главна парола</string>
     <string name="weak_password_identified_use_a_strong_password_to_protect_your_account">Разпозната е слаба парола. Използвайте силна парола, за да защитете данните си. Наистина ли искате да използвате слаба парола?</string>
@@ -791,6 +786,7 @@
     <string name="you_can_return_to_complete_this_step_anytime_from_account_security_in_settings">Можете да се върнете и да завършите тази стъпка по всяко време в Настройките за сигурност на регистрацията.</string>
     <string name="confirm">Потвърждаване</string>
     <string name="set_up_biometrics_or_choose_a_pin_code_to_quickly_access_your_vault_and_autofill_your_logins">Настройте достъп чрез биометрични данни или изберете ПИН код, с който лесно да отключвате трезора си и да попълвате автоматично данните си за вписване.</string>
+    <string name="set_up_biometrics_to_quickly_access_your_vault">Настройте ползването на биометрични данни, за да получавате бързо достъп до трезора си и да попълвате автоматично данните си за вписване. Идете в Настройките за още възможности за отключване.</string>
     <string name="never_lose_access_to_your_vault">Никога не губете достъп до трезора си</string>
     <string name="the_best_way_to_make_sure_you_can_always_access_your_vault">Най-добрият начин да имате увереност, че винаги можете да достъпите трезора си, е да настроите предпазните мерки още в началото.</string>
     <string name="one_of_the_best_ways_to_create_a_secure_and_memorable_password">Един от най-добрите начини да създадете сигурна и лесна за помнене парола е да използвате парола-фраза. \nЕто как:</string>
@@ -825,11 +821,13 @@
     <string name="there_was_an_issue_validating_the_registration_token">Имаше проблем с проверката на идентификатора за регистриране.</string>
     <string name="turn_on_autofill">Включете автоматичното попълване</string>
     <string name="autofill_setup">Настройка на авт. попълване</string>
+    <string name="choose_autofill_using_another_service_in_your_browser">Изберете „Автоматично попълване чрез друга услуга“ в браузъра си</string>
+    <string name="choose_autofill_using_another_service_in_your_browsers">Изберете „Автоматично попълване чрез друга услуга“ в браузърите си</string>
     <string name="turn_on_browser_autofill_integration">Включете интеграцията с автоматичното попълване на браузъра</string>
     <string name="browser_requires_special_permissions_for_bitwarden_singular">Използвате браузър, който изисква специално разрешение, за да може Битуорден да попълва автоматично паролите.</string>
     <string name="browser_requires_special_permissions_for_bitwarden_plural">Използвате браузъри, които изискват специално разрешение, за да може Битуорден да попълва автоматично паролите.</string>
     <string name="youre_using_a_browser_that_requires_special_permissions_singular">Използвате браузър, който изисква специално разрешение, за да може Битуорден да попълва автоматично пароли. Включете предпочитаната интеграция за автоматично попълване по-долу.</string>
-    <string name="youre_using_a_browser_that_requires_special_permissions_plural">Използвате браузъри, които изискват специално разрешение, за да може Битуорден да попълва автоматично пароли. Включете предпочитаната интеграция за автоматично попълване във всички инсталирани браузъри, за да продължите.</string>
+    <string name="youre_using_browsers_that_require_special_permissions_plural">Използвате браузъри, който изискват специално разрешение, за да може Битуорден да попълва автоматично пароли. Включете предпочитаната интеграция за автоматично попълване по-долу.</string>
     <string name="use_autofill_to_log_into_your_accounts">Използвайте автоматичното попълване, за да се вписвате с едно докосване.</string>
     <string name="turn_on_later">Включване по-късно</string>
     <string name="turn_on_autofill_later">Искате да включите автоматичното попълване по-късно?</string>
@@ -978,7 +976,6 @@
     <string name="passkey_operation_failed_because_the_request_is_unsupported">Операцията със секретния ключ беше неуспешна, тъй като заявката не се поддържа.</string>
     <string name="password_operation_failed_because_the_selected_item_does_not_exist">Операцията с паролата беше неуспешна, тъй като избраният елемент не съществува.</string>
     <string name="password_operation_failed_because_the_selected_item_does_not_have_a_valid_password">Операцията с паролата беше неуспешна, тъй като избраният елемент няма правилно зададена парола.</string>
-    <string name="password_operation_failed_because_no_item_was_selected">Операцията с паролата беше неуспешна, тъй като няма избран елемент.</string>
     <string name="credential_operation_failed_because_the_request_is_invalid">Операцията с данни за вписване беше неуспешна, тъй като заявката е грешна.</string>
     <string name="credential_operation_failed_because_the_request_is_unsupported">Операцията с данни за вписване беше неуспешна, тъй като заявката не се поддържа.</string>
     <string name="credential_operation_failed_because_user_verification_attempts_exceeded">Операцията с удостоверителните данни беше неуспешна, тъй като е превишен броят на опитите за потвърждение на потребителя.</string>
@@ -1061,7 +1058,6 @@
     <string name="learn_more_about_privileged_apps">Научете повече за доверените приложения</string>
     <string name="privileged_apps">Доверени приложения</string>
     <string name="unrecognized_browser">Неразпознат браузър</string>
-    <string name="learn_more_about_using_passkeys_with_bitwarden">Научете повече относно използването на секретни ключове в Битуорден.</string>
     <string name="all_trusted_apps">Всички доверени приложения</string>
     <string name="are_you_sure_you_want_to_stop_trusting_x">Наистина ли искате да премахнете доверието от %s?</string>
     <string name="installed_apps">Инсталирани приложения</string>
@@ -1078,8 +1074,6 @@
     <string name="verification_code_added">Добавен е код за потвърждаване</string>
     <string name="refresh_period">Период на опресняване</string>
     <string name="algorithm">Алгоритъм</string>
-    <string name="advanced">Разширени</string>
-    <string name="collapse_advanced_options">Свиване на разширените настройки</string>
     <string name="number_of_digits">Брой цифри</string>
     <plurals name="refresh_period_seconds">
         <item quantity="one">%d секунда</item>
@@ -1162,7 +1156,6 @@
     <string name="select_a_card_for_x">Изберете карта за %s</string>
     <string name="choose_an_identity">Изберете самоличност</string>
     <string name="advanced_options">Разширени настройки</string>
-    <string name="more_about_match_detection"><annotation link="moreAboutMatchDetection">Повече относно разпознаването на съвпадения</annotation></string>
     <string name="keep_your_credential_secure">Защитете данните си за вписване</string>
     <string name="learn_more_about_how_to_keep_credentirals_secure">Научете повече относно това как да защитите данните си за вписване, когато ползвате „%1$s“.</string>
     <string name="are_you_sure_you_want_to_use">Наистина ли искате да се използвате „%1$s“?</string>
@@ -1205,7 +1198,6 @@
     <string name="import_passwords_passkeys_and_other_item_types_from_your_vault">Внасяне на пароли, секретни ключове и други видове елементи от Вашия трезор в Битуорден.</string>
     <string name="items_to_import">Елементи за внасяне</string>
     <string name="exporting_items">Изнасяне на елементи…</string>
-    <string name="export_failed">Изнасянето не беше успешно</string>
     <string name="passwords">Пароли</string>
     <string name="passkeys">Секретни ключове</string>
     <string name="why_is_this_step_required">Защо е нужна тази стъпка?</string>
@@ -1225,7 +1217,6 @@
     <string name="transfer_items_to_org">Прехвърляне на елементите в %1$s</string>
     <string name="transfer_items_description">%1$s изисква всички елементи да станат притежание на организацията, за по-добра сигурност и съвместимост. Изберете, че приемате, за да прехвърлите собствеността на елементите си към организацията.</string>
     <string name="decline_and_leave">Отказване и напускане</string>
-    <string name="why_am_i_seeing_this">Защо виждам това?</string>
     <string name="migrating_items_to_x">Преместване на елементите в %s</string>
     <string name="failed_to_migrate_items_to_x">Елементите не успяха да бъдат преместени в %s</string>
     <string name="search_archive">Търсене в архива</string>
@@ -1243,6 +1234,7 @@
     <string name="archiving_items_is_a_premium_feature">Архивирането на елементи е платена функционалност. Текущият Ви план не включва достъп до нея.</string>
     <string name="totp_is_a_premium_feature">Удостоверителният ключ (TOTP) е платена функционалност. Текущият Ви план не включва достъп до нея.</string>
     <string name="upgrade_to_premium">Надградете до Платения план</string>
+    <string name="explore_premium">Разгледайте платения план</string>
     <string name="plan">План</string>
     <string name="to_manage_your_premium_subscription_youll_need_to_login_to_your_web_vault_on_a_computer">За да управлявате своя платен абонамент, ще трябва да се впишете в трезора си чрез уеб браузър на компютър.</string>
     <string name="unlock_advanced_security_features">Отключване на разширените функционалности по сигурността</string>
@@ -1324,7 +1316,6 @@
     <string name="archive_item">Архивиране на елемента</string>
     <string name="once_archived_this_item_will_be_excluded">След като бъде архивиран, този елемент няма да се показва в резултатите при търсене, нито в предложенията за автоматично попълване.</string>
     <string name="pricing_unavailable">Няма налично таксуване</string>
-    <string name="current_plan">Текущ план</string>
     <string name="premium_plan_name">Платен</string>
     <string name="billing_amount">Сума за плащане</string>
     <string name="storage_cost">Цена за съхранение</string>
@@ -1400,8 +1391,6 @@
     <string name="issuing_country">Страна издател</string>
     <string name="issuing_state">Щат/провинция издател</string>
     <string name="license_class">Клас на лиценза</string>
-    <string name="surname">Фамилия</string>
-    <string name="given_name">Собствено име</string>
     <string name="date_of_birth">Дата на раждане</string>
     <string name="nationality">Националност</string>
     <string name="passport_type">Вид на паспорта</string>

@@ -4,7 +4,6 @@
     <string name="add_folder">Adicionar pasta</string>
     <string name="add_item">Adicionar item</string>
     <string name="an_error_has_occurred">Ocorreu um erro</string>
-    <string name="apply">Aplicar</string>
     <string name="back">Voltar</string>
     <string name="cancel">Cancelar</string>
     <string name="copy">Copiar</string>
@@ -25,7 +24,7 @@
     <string name="folder_deleted">Pasta apagada.</string>
     <string name="folder_none">Sem pasta</string>
     <string name="folder_updated">Pasta salva</string>
-    <string name="folders">Pastas</string>
+    <string name="folders">Folders</string>
     <string name="hide">Ocultar</string>
     <string name="internet_connection_required_message">Conecte-se à internet antes de continuar.</string>
     <string name="internet_connection_required_title">É necessária uma conexão com a internet</string>
@@ -207,7 +206,6 @@
     <string name="copy_totp">Copiar TOTP</string>
     <string name="copy_totp_automatically_description">Se uma credencial tiver uma chave de autenticador, copie o código de verificação TOTP para sua área de transferência ao preenchê-la.</string>
     <string name="copy_totp_automatically">Copiar TOTP automaticamente</string>
-    <string name="premium_required">Um plano Premium é necessário para usar este recurso.</string>
     <string name="attachment_deleted">Anexo apagado</string>
     <string name="attachments_are_a_premium_feature">Os anexos são um recurso Premium. O seu plano atual não inclui acesso a este recurso.</string>
     <string name="choose_file">Escolher arquivo</string>
@@ -290,15 +288,15 @@
     <string name="icons_url">URL do servidor de ícones</string>
     <string name="vault_is_locked">O cofre está bloqueado</string>
     <string name="go_to_my_vault">Ir ao meu cofre</string>
-    <string name="collections">Conjuntos</string>
+    <string name="collections">Collections</string>
     <string name="shared_folders">Pastas compartilhadas</string>
-    <string name="no_items_collection">Não há itens neste conjunto.</string>
+    <string name="no_items_collection">There are no items in this collection.</string>
     <string name="there_are_no_items_in_this_shared_folder">Não há itens nesta pasta compartilhada.</string>
     <string name="no_items_folder">Não há itens nesta pasta.</string>
     <string name="no_items_trash">Não há itens na lixeira.</string>
     <string name="autofill_accessibility_summary">Ajude a preencher campos de nomes de usuário e senhas em outros aplicativos e na web.</string>
     <string name="autofill_service_description">O serviço de preenchimento automático do Bitwarden usa a Estrutura de Preenchimento Automático do Android para auxiliar no preenchimento de credenciais em outros aplicativos no seu dispositivo.</string>
-    <string name="bitwarden_autofill_go_to_settings">Não foi possível abrir automaticamente o menu de configurações de preenchimento automático do Android para você. Você pode acessar o menu manualmente indo em Configurações do Android &gt; Senhas, chaves de acesso e contas &gt; Serviço preferido &gt; Mudar.</string>
+    <string name="we_were_unable_to_automatically_open_the_autofill_settings">Não foi possível abrir automaticamente o menu de configurações de preenchimento automático do Android para você. Você pode navegar para o menu manualmente a partir de Configurações do Android > Sistema > Idiomas e entrada > Avançado > Serviço de preenchimento automático.</string>
     <string name="custom_field_name">Nome do campo personalizado</string>
     <string name="field_type_boolean">Booleano</string>
     <string name="field_type_hidden">Oculto</string>
@@ -346,16 +344,16 @@
     <string name="type">Tipo</string>
     <string name="move_down">Mover para baixo</string>
     <string name="move_up">Mover para cima</string>
-    <string name="owner">Proprietário</string>
-    <string name="no_collections_to_list">Não há conjuntos para listar.</string>
+    <string name="owner">Owner</string>
+    <string name="no_collections_to_list">There are no collections to list.</string>
     <string name="there_are_no_shared_folders_to_list">Não há pastas para listar.</string>
     <string name="moved_item_to_org">%1$s movido para %2$s.</string>
     <string name="select_one_collection">Você deve selecionar pelo menos um conjunto.</string>
     <string name="you_must_select_at_least_one_shared_folder">Você deve selecionar pelo menos uma pasta compartilhada.</string>
     <string name="share">Compartilhar</string>
-    <string name="move_to_organization">Mover para organização</string>
-    <string name="no_orgs_to_list">Nenhuma organização para listar.</string>
-    <string name="move_to_org_desc">Escolha uma organização para a qual deseja mover este item. Mover para uma organização transfere a propriedade do item para essa organização. Você não será mais o proprietário direto deste item depois que ele for movido.</string>
+    <string name="move_to_organization">Move to Organization</string>
+    <string name="no_orgs_to_list">No organizations to list.</string>
+    <string name="move_to_org_desc">Choose an organization that you wish to move this item to. Moving to an organization transfers ownership of the item to that organization. You will no longer be the direct owner of this item once it has been moved.</string>
     <string name="no_vaults_to_list">Nenhum cofre para listar.</string>
     <string name="move_to_vault_desc">Escolha um cofre para o qual você deseja mover este item. Mover para outro cofre transfere a propriedade do item para aquela organização. Você não será mais o proprietário direto deste item depois que ele for movido.</string>
     <string name="number_of_words">Número de palavras</string>
@@ -470,7 +468,6 @@
     <string name="hide_text_by_default">Ao acessar o Send, ocultar o texto por padrão</string>
     <string name="type_file">Arquivo</string>
     <string name="deletion_date">Data de apagamento</string>
-    <string name="deletion_time">Horário de apagamento</string>
     <string name="deletion_date_info">O Send será apagado permanentemente no horário especificado.</string>
     <string name="this_date_is_enforced_by_your_organization">Esta data é aplicada pela sua organização</string>
     <string name="who_can_view">Quem pode visualizar</string>
@@ -602,22 +599,21 @@ toque em Adicionar TOTP para armazenar a chave de forma segura</string>
     <string name="generic_error_message">Não foi possível processar o seu pedido. Tente novamente ou entre em contato conosco.</string>
     <string name="allow_screen_capture">Permitir captura de tela</string>
     <string name="are_you_sure_you_want_to_enable_screen_capture">Tem certeza de que deseja ativar a captura de tela?</string>
-    <string name="access_requested">Access requested</string>
-    <string name="account_access_requested">Account access requested</string>
-    <string name="are_you_trying_to_log_in">Você está tentando se conectar?</string>
-    <string name="are_you_trying_to_access_your_account">Are you trying to access your account?</string>
-    <string name="access_attempt_by_x_on_y">Access attempt by %1$s on %2$s</string>
+    <string name="access_requested">Acesso solicitado</string>
+    <string name="account_access_requested">Acesso à conta solicitado</string>
+    <string name="are_you_trying_to_access_your_account">Você está tentando acessar a sua conta?</string>
+    <string name="access_attempt_by_x_on_y">Tentativa de acesso por %1$s em %2$s</string>
     <string name="device_type">Tipo de dispositivo</string>
     <string name="ip_address">Endereço de IP</string>
     <string name="time">Horário</string>
     <string name="select_time">Selecionar horário</string>
     <string name="switch_input_mode">Trocar modo de entrada</string>
-    <string name="confirm_access">Confirm access</string>
-    <string name="deny_access">Deny access</string>
-    <string name="access_denied">Access denied</string>
-    <string name="account_access_requests">Account access requests</string>
+    <string name="confirm_access">Confirmar acesso</string>
+    <string name="deny_access">Negar acesso</string>
+    <string name="access_denied">Acesso negado</string>
+    <string name="account_access_requests">Solicitações de acesso à conta</string>
     <string name="no_thanks">Não, obrigado</string>
-    <string name="confirm_access_attempt_for_x">Confirm access attempt for %1$s</string>
+    <string name="confirm_access_attempt_for_x">Confirmar tentativa de acesso para %1$s</string>
     <string name="username_type">Tipo do nome de usuário</string>
     <string name="plus_addressed_email">E-mail endereçado com +</string>
     <string name="catch_all_email">E-mail pega-tudo</string>
@@ -644,28 +640,27 @@ toque em Adicionar TOTP para armazenar a chave de forma segura</string>
     <string name="i_understand">Entendo</string>
     <string name="accept">Aceitar</string>
     <string name="decline">Recusar</string>
-    <string name="access_request_has_already_expired">Access request has already expired.</string>
-    <string name="access_attempt_from_x_do_you_want_to_switch_to_this_account">Access attempt from:
+    <string name="access_request_has_already_expired">A solicitação de acesso já expirou.</string>
+    <string name="access_attempt_from_x_do_you_want_to_switch_to_this_account">Tentativa de acesso de:
 %1$s
-Do you want to switch to this account?</string>
+Você deseja alternar para esta conta?</string>
     <string name="new_to_bitwarden">Novo no Bitwarden?</string>
     <string name="get_master_passwordword_hint">Receber dica da senha principal</string>
     <string name="logging_in_as_x_on_y">Conectando-se como %1$s em %2$s</string>
     <string name="not_you">Não é você?</string>
     <string name="log_in_with_master_password">Conectar-se com senha principal</string>
     <string name="log_in_initiated">Autenticação iniciada</string>
-    <string name="request_sent_to_your_device">Request sent to your device</string>
-    <string name="approve_this_request_in_your_bitwarden_account_on_another_unlocked_device_or_in_the_web_app">Approve this request in your Bitwarden account on another unlocked device or in the web app. Account access requests must be turned on in Settings.</string>
-    <string name="make_sure_the_fingerprint_phrase_matches_the_one_below_before_approving">Make sure the Fingerprint phrase matches the one below before approving.</string>
+    <string name="request_sent_to_your_device">Solicitação enviada para o seu dispositivo</string>
+    <string name="approve_this_request_in_your_bitwarden_account_on_another_unlocked_device_or_in_the_web_app">Aprove esta solicitação na sua conta do Bitwarden em outro dispositivo desbloqueado ou no aplicativo web. As solicitações de acesso à conta devem estar ativadas nas Configurações.</string>
+    <string name="make_sure_the_fingerprint_phrase_matches_the_one_below_before_approving">Certifique-se de que a frase biométrica corresponda à mostrada abaixo antes de aprovar.</string>
     <string name="resend_notification">Reenviar notificação</string>
     <string name="view_all_login_options">Ver todas as opções de autenticação</string>
-    <string name="pending_access_requests">Pending access requests</string>
+    <string name="pending_access_requests">Solicitações de acesso pendentes</string>
     <string name="decline_all_requests">Recusar todas as solicitações</string>
     <string name="are_you_sure_you_want_to_decline_all_pending_log_in_requests">Tem certeza de que deseja recusar todas as solicitações de acesso pendentes?</string>
     <string name="no_pending_requests">Nenhuma solicitação pendente</string>
     <string name="enable_camer_permission_to_use_the_scanner">Conceda permissão ao uso da câmera para usar o leitor</string>
     <string name="language">Idioma</string>
-    <string name="language_change_x_description">O idioma foi alterado para %1$s. Reinicie o aplicativo para ver a mudança</string>
     <string name="default_system">Padrão (Sistema)</string>
     <string name="weak_master_password">Senha principal fraca</string>
     <string name="weak_password_identified_use_a_strong_password_to_protect_your_account">Senha fraca identificada. Você deve usar uma senha principal forte para proteger a sua conta. Tem certeza de que deseja usar esta senha principal?</string>
@@ -692,8 +687,8 @@ Do you want to switch to this account?</string>
     <string name="the_passkey_will_not_be_copied_to_the_cloned_item_do_you_want_to_continue_cloning_this_item">A chave de acesso não será copiada para o item clonado. Deseja continuar clonando este item?</string>
     <string name="master_password_re_prompt_help">Ajuda com a resolicitação da senha principal</string>
     <string name="admin_approval_requested">Aprovação do administrador solicitada</string>
-    <string name="your_request_has_been_sent_to_your_admin_you_will_receive_an_email_once_approved">Your request has been sent to your admin. You will receive an email once approved.</string>
-    <string name="your_admin_may_ask_you_to_confirm_this_fingerprint_phrase">Your admin may ask you to confirm this Fingerprint phrase.</string>
+    <string name="your_request_has_been_sent_to_your_admin_you_will_receive_an_email_once_approved">Sua solicitação foi enviada para o seu administrador. Você receberá um e-mail assim que for aprovada.</string>
+    <string name="your_admin_may_ask_you_to_confirm_this_fingerprint_phrase">O seu administrador pode pedir para você confirmar esta frase biométrica.</string>
     <string name="block_auto_fill">Bloquear preenchimento automático</string>
     <string name="no_uris_blocked">Nenhum URI bloqueado</string>
     <string name="auto_fill_will_not_be_offered_for_these_ur_is">O preenchimento automático não será oferecido para estes URIs.</string>
@@ -704,7 +699,7 @@ Do you want to switch to this account?</string>
     <string name="format_x_separate_multiple_ur_is_with_a_comma">Formato: %1$s. Separe vários URIs com uma vírgula.</string>
     <string name="invalid_uri">URI inválido</string>
     <string name="the_urix_is_already_blocked">O URI %1$s já está bloqueado</string>
-    <string name="access_approved">Access approved</string>
+    <string name="access_approved">Acesso aprovado</string>
     <string name="need_another_option_view_all_login_options">Precisa de outra opção? <annotation link="viewAll">Ver todas as opções de autenticação</annotation></string>
     <string name="log_in_with_device">Conectar-se com dispositivo</string>
     <string name="logging_in_on">Acessando</string>
@@ -790,6 +785,7 @@ Do you want to switch to this account?</string>
     <string name="you_can_return_to_complete_this_step_anytime_from_account_security_in_settings">Você pode retornar para concluir esta etapa a qualquer momento a partir do menu de Segurança da Conta nas Configurações.</string>
     <string name="confirm">Confirmar</string>
     <string name="set_up_biometrics_or_choose_a_pin_code_to_quickly_access_your_vault_and_autofill_your_logins">Configure a biometria ou escolha um código PIN para acessar rapidamente o seu cofre e preencher as suas credenciais.</string>
+    <string name="set_up_biometrics_to_quickly_access_your_vault">Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.</string>
     <string name="never_lose_access_to_your_vault">Nunca perca o acesso ao seu cofre</string>
     <string name="the_best_way_to_make_sure_you_can_always_access_your_vault">A melhor maneira de garantir que você sempre possa acessar a sua conta é se prevenir desde o começo.</string>
     <string name="one_of_the_best_ways_to_create_a_secure_and_memorable_password">Uma das melhores maneiras de criar uma senha segura e memorável é usar uma frase secreta. \nVeja como:</string>
@@ -824,11 +820,13 @@ Do you want to switch to this account?</string>
     <string name="there_was_an_issue_validating_the_registration_token">Houve um problema ao validar o token de cadastro.</string>
     <string name="turn_on_autofill">Ativar preenchimento automático</string>
     <string name="autofill_setup">Configuração do preenchimento automático</string>
+    <string name="choose_autofill_using_another_service_in_your_browser">Choose ‘Autofill using another service’ in your browser</string>
+    <string name="choose_autofill_using_another_service_in_your_browsers">Choose ‘Autofill using another service’ in your browsers</string>
     <string name="turn_on_browser_autofill_integration">Ativar integração com o preenchimento do navegador</string>
     <string name="browser_requires_special_permissions_for_bitwarden_singular">Você está usando um navegador que requer permissões especiais para que o Bitwarden possa preencher suas senhas.</string>
     <string name="browser_requires_special_permissions_for_bitwarden_plural">Você está usando navegadores que requerem permissões especiais para que o Bitwarden possa preencher suas senhas.</string>
     <string name="youre_using_a_browser_that_requires_special_permissions_singular">Você está usando um navegador que requer permissões especiais para que o Bitwarden possa preencher senhas. Ative a sua integração preferida de preenchimento automático abaixo.</string>
-    <string name="youre_using_a_browser_that_requires_special_permissions_plural">Você está usando navegadores que requerem permissões especiais para que o Bitwarden possa preencher senhas. Ative o preenchimento automático para todos os seus navegadores instalados para continuar.</string>
+    <string name="youre_using_browsers_that_require_special_permissions_plural">You’re using browsers that require special permissions for Bitwarden to autofill your passwords. Enable your preferred autofill integration below.</string>
     <string name="use_autofill_to_log_into_your_accounts">Use o preenchimento automático para acessar suas contas com um único toque.</string>
     <string name="turn_on_later">Ativar mais tarde</string>
     <string name="turn_on_autofill_later">Ativar preenchimento automático mais tarde?</string>
@@ -977,7 +975,6 @@ Do you want to switch to this account?</string>
     <string name="passkey_operation_failed_because_the_request_is_unsupported">A operação de chave de acesso falhou porque a solicitação não é suportada.</string>
     <string name="password_operation_failed_because_the_selected_item_does_not_exist">A operação de senha falhou porque o item selecionado não existe.</string>
     <string name="password_operation_failed_because_the_selected_item_does_not_have_a_valid_password">A operação de senha falhou porque o item selecionado não possui uma senha válida.</string>
-    <string name="password_operation_failed_because_no_item_was_selected">A operação de senha falhou porque nenhum item foi selecionado.</string>
     <string name="credential_operation_failed_because_the_request_is_invalid">A operação de credencial falhou pois a solicitação é inválida.</string>
     <string name="credential_operation_failed_because_the_request_is_unsupported">A operação de credencial falhou pois a solicitação não é suportada.</string>
     <string name="credential_operation_failed_because_user_verification_attempts_exceeded">A operação de credencial falhou porque o número de tentativas de verificação do usuário foi excedido.</string>
@@ -1058,7 +1055,6 @@ Do you want to switch to this account?</string>
     <string name="learn_more_about_privileged_apps">Saiba mais sobre aplicativos privilegiados</string>
     <string name="privileged_apps">Aplicativos privilegiados</string>
     <string name="unrecognized_browser">Navegador não reconhecido</string>
-    <string name="learn_more_about_using_passkeys_with_bitwarden">Saiba mais sobre o uso de chaves de acesso com o Bitwarden.</string>
     <string name="all_trusted_apps">Todos os apps confiados</string>
     <string name="are_you_sure_you_want_to_stop_trusting_x">Tem certeza de que deseja parar de confiar em %s?</string>
     <string name="installed_apps">Aplicativos instalados</string>
@@ -1075,8 +1071,6 @@ Do you want to switch to this account?</string>
     <string name="verification_code_added">Código de verificação adicionado</string>
     <string name="refresh_period">Período de recarregamento</string>
     <string name="algorithm">Algoritmo</string>
-    <string name="advanced">Avançado</string>
-    <string name="collapse_advanced_options">Recolher opções avançadas</string>
     <string name="number_of_digits">Número de dígitos</string>
     <plurals name="refresh_period_seconds">
         <item quantity="one">%d segundo</item>
@@ -1159,7 +1153,6 @@ Do you want to switch to this account?</string>
     <string name="select_a_card_for_x">Selecione um cartão para %s</string>
     <string name="choose_an_identity">Escolha uma identidade</string>
     <string name="advanced_options">Opções avançadas</string>
-    <string name="more_about_match_detection"><annotation link="moreAboutMatchDetection">Mais sobre a detecção de correspondência</annotation></string>
     <string name="keep_your_credential_secure">Mantenha suas credenciais seguras</string>
     <string name="learn_more_about_how_to_keep_credentirals_secure">Saiba mais sobre como manter as credenciais seguras ao usar \"%1$s\".</string>
     <string name="are_you_sure_you_want_to_use">Tem certeza de que deseja usar \"%1$s\"?</string>
@@ -1202,7 +1195,6 @@ Do you want to switch to this account?</string>
     <string name="import_passwords_passkeys_and_other_item_types_from_your_vault">Importe senhas, chaves de acesso, e outros tipos de itens do seu cofre do Bitwarden.</string>
     <string name="items_to_import">Itens para importar</string>
     <string name="exporting_items">Exportando itens…</string>
-    <string name="export_failed">Falha na exportação</string>
     <string name="passwords">Senhas</string>
     <string name="passkeys">Chaves de acesso</string>
     <string name="why_is_this_step_required">Por que esta etapa é necessária?</string>
@@ -1222,7 +1214,6 @@ Do you want to switch to this account?</string>
     <string name="transfer_items_to_org">Transferir itens para %1$s</string>
     <string name="transfer_items_description"><annotation arg="0">%1$s</annotation> exige que todos os itens sejam propriedade da organização por segurança e conformidade. Clique em aceitar para transferir a propriedade dos seus itens. <annotation link="learnMore">Saiba mais</annotation></string>
     <string name="decline_and_leave">Recusar e sair</string>
-    <string name="why_am_i_seeing_this">Por que estou vendo isso?</string>
     <string name="migrating_items_to_x">Migrando itens para %s</string>
     <string name="failed_to_migrate_items_to_x">Falha ao migrar itens para %s</string>
     <string name="search_archive">Buscar no arquivo</string>
@@ -1240,6 +1231,7 @@ Do you want to switch to this account?</string>
     <string name="archiving_items_is_a_premium_feature">O arquivamento de itens é um recurso do Premium. O seu plano atual não inclui o acesso a este recurso.</string>
     <string name="totp_is_a_premium_feature">A chave do autenticador (TOTP) é um recurso do Premium. O seu plano atual não inclui o acesso a este recurso.</string>
     <string name="upgrade_to_premium">Fazer upgrade ao Premium</string>
+    <string name="explore_premium">Explorar o Premium</string>
     <string name="plan">Plano</string>
     <string name="to_manage_your_premium_subscription_youll_need_to_login_to_your_web_vault_on_a_computer">Para gerenciar sua assinatura Premium, você precisará entrar no seu cofre web em um computador.</string>
     <string name="unlock_advanced_security_features">Desbloqueie recursos avançados de segurança</string>
@@ -1321,7 +1313,6 @@ Do you want to switch to this account?</string>
     <string name="archive_item">Arquivar item</string>
     <string name="once_archived_this_item_will_be_excluded">Ao arquivar, o item será excluído dos resultados de busca e das sugestões de preenchimento automático.</string>
     <string name="pricing_unavailable">Preços indisponíveis</string>
-    <string name="current_plan">Plano atual</string>
     <string name="premium_plan_name">Premium</string>
     <string name="billing_amount">Valor de cobrança</string>
     <string name="storage_cost">Preço do armazenamento</string>
@@ -1397,8 +1388,6 @@ Do you want to switch to this account?</string>
     <string name="issuing_country">País de emissão</string>
     <string name="issuing_state">Estado de emissão</string>
     <string name="license_class">Classe da carteira de habilitação</string>
-    <string name="surname">Sobrenome</string>
-    <string name="given_name">Nome dado</string>
     <string name="date_of_birth">Data de nascimento</string>
     <string name="nationality">Nacionalidade</string>
     <string name="passport_type">Tipo do passaporte</string>
@@ -1448,5 +1437,5 @@ Do you want to switch to this account?</string>
     <string name="weve_made_a_security_update">Fizemos uma atualização de segurança. Confirme seus dados biométricos novamente para continuar usando-os para desbloquear o Bitwarden.</string>
     <string name="turn_off">Desativar</string>
     <string name="turn_off_biometric_question">Desativar biometria?</string>
-    <string name="unlocking_will_require_your_master_password">O desbloqueio exigirá a sua senha mestra. Você pode ativar os dados biométricos de volta nas Configurações.</string>
+    <string name="unlocking_will_require_your_master_password">O desbloqueio exigirá a sua senha principal. Você pode ativar os dados biométricos de volta nas Configurações.</string>
 </resources>

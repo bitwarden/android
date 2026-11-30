@@ -4,7 +4,6 @@
     <string name="add_folder">Map toevoegen</string>
     <string name="add_item">Item toevoegen</string>
     <string name="an_error_has_occurred">Er is een fout opgetreden</string>
-    <string name="apply">Toepassen</string>
     <string name="back">Terug</string>
     <string name="cancel">Annuleren</string>
     <string name="copy">Kopiëren</string>
@@ -208,7 +207,6 @@ Het scannen gebeurt automatisch.</string>
     <string name="copy_totp">TOTP kopiëren</string>
     <string name="copy_totp_automatically_description">Als een login een authenticatiecode heeft, de TOTP-verificatiecode automatisch naar het klembord kopiëren bij het automatisch invullen van de inloggegevens.</string>
     <string name="copy_totp_automatically">TOTP automatisch kopiëren</string>
-    <string name="premium_required">Je hebt een Premium-abonnement nodig om deze functionaliteit te kunnen gebruiken.</string>
     <string name="attachment_deleted">Bijlage is verwijderd</string>
     <string name="attachments_are_a_premium_feature">Bijlagen zijn een Premium-functionaliteit. Toegang tot deze functionaliteit is niet inbegrepen in je huidige abonnement.</string>
     <string name="choose_file">Bestand kiezen</string>
@@ -291,15 +289,15 @@ Het scannen gebeurt automatisch.</string>
     <string name="icons_url">Pictogrammenserver-URL</string>
     <string name="vault_is_locked">Kluis is vergrendeld</string>
     <string name="go_to_my_vault">Ga naar mijn kluis</string>
-    <string name="collections">Verzamelingen</string>
+    <string name="collections">Collecties</string>
     <string name="shared_folders">Gedeelde mappen</string>
-    <string name="no_items_collection">Er zijn geen items in deze verzameling.</string>
+    <string name="no_items_collection">Er zijn geen items in deze collectie.</string>
     <string name="there_are_no_items_in_this_shared_folder">Er zijn geen items in deze gedeelde map.</string>
     <string name="no_items_folder">Er zijn geen items in deze map.</string>
     <string name="no_items_trash">Er zijn geen items in de prullenbak.</string>
     <string name="autofill_accessibility_summary">Help met het invullen van velden voor gebruikersnaam en wachtwoord in andere apps en op het web.</string>
     <string name="autofill_service_description">De Dienst Automatisch aanvullen van Bitwarden gebruikt het Android Autofill Framework om je te helpen met het invullen van inloggegevens, creditcards en identiteitsinformatie in andere apps op je apparaat.</string>
-    <string name="bitwarden_autofill_go_to_settings">Het instellingenmenu Android Automatisch aanvullen is niet geopend. Je kunt het menu handmatig openen via Android-instellingen &gt; Systeem &gt; Taal en invoer &gt; Geavanceerd &gt; Automatische aanvuldienst.</string>
+    <string name="we_were_unable_to_automatically_open_the_autofill_settings">Het instellingenmenu Android Automatisch aanvullen is niet geopend. Je kunt het menu handmatig openen via Android-instellingen.</string>
     <string name="custom_field_name">Naam van aangepast veld</string>
     <string name="field_type_boolean">Boolean</string>
     <string name="field_type_hidden">Verborgen</string>
@@ -471,7 +469,6 @@ Het scannen gebeurt automatisch.</string>
     <string name="hide_text_by_default">Verberg de tekst standaard bij het gebruiken van de Send</string>
     <string name="type_file">Bestand</string>
     <string name="deletion_date">Verwijderingsdatum</string>
-    <string name="deletion_time">Verwijderingstijd</string>
     <string name="deletion_date_info">Deze Send wordt op de aangegeven datum en tijd definitief verwijderd.</string>
     <string name="this_date_is_enforced_by_your_organization">Deze datum is opgelegd door je organisatie</string>
     <string name="who_can_view">Wie kan weergeven</string>
@@ -605,7 +602,6 @@ kies je TOTP toevoegen om de sleutel veilig op te slaan</string>
     <string name="are_you_sure_you_want_to_enable_screen_capture">Weet je zeker dat je schermopname wilt inschakelen?</string>
     <string name="access_requested">Toegang aangevraagd</string>
     <string name="account_access_requested">Accounttoegang aangevraagd</string>
-    <string name="are_you_trying_to_log_in">Probeer je in te loggen?</string>
     <string name="are_you_trying_to_access_your_account">Probeer je toegang te krijgen tot je account?</string>
     <string name="access_attempt_by_x_on_y">Toegangspoging door %1$s op %2$s</string>
     <string name="device_type">Apparaattype</string>
@@ -666,7 +662,6 @@ Wil je naar dit account wisselen?</string>
     <string name="no_pending_requests">Geen verzoeken in behandeling</string>
     <string name="enable_camer_permission_to_use_the_scanner">Camera-toestemming inschakelen om de scanner te gebruiken</string>
     <string name="language">Taal</string>
-    <string name="language_change_x_description">De taal is veranderd in %1$s. Herstart de app om de verandering te zien</string>
     <string name="default_system">Standaard (Systeem)</string>
     <string name="weak_master_password">Zwak hoofdwachtwoord</string>
     <string name="weak_password_identified_use_a_strong_password_to_protect_your_account">Zwakke wachtwoord geïdentificeerd. Gebruik een sterk wachtwoord om uw account te beschermen. Weet u zeker dat u een zwak wachtwoord wilt gebruiken?</string>
@@ -791,6 +786,7 @@ Wil je naar dit account wisselen?</string>
     <string name="you_can_return_to_complete_this_step_anytime_from_account_security_in_settings">Je kunt ieder moment terugkeren via Accountbeveiliging in Instellingen voor het afronden van deze stap.</string>
     <string name="confirm">Bevestigen</string>
     <string name="set_up_biometrics_or_choose_a_pin_code_to_quickly_access_your_vault_and_autofill_your_logins">Biometrie instellen of een pincode kiezen om snel toegang tot je kluis te krijgen en je inloggegevens automatisch in te vullen.</string>
+    <string name="set_up_biometrics_to_quickly_access_your_vault">Stel biometrie in om snel toegang te krijgen tot je kluis en je inloggegevens automatisch in te vullen. Ga naar Instellingen voor extra ontgrendelopties.</string>
     <string name="never_lose_access_to_your_vault">Nooit de toegang tot je kluis verliezen</string>
     <string name="the_best_way_to_make_sure_you_can_always_access_your_vault">De beste manier om ervoor te zorgen dat je altijd toegang tot je kluis hebt, is het direct instellen van vangnetten.</string>
     <string name="one_of_the_best_ways_to_create_a_secure_and_memorable_password">Een van de beste manieren om een veilig en onthoudbaar wachtwoord te maken is door een wachtwoordzin te gebruiken. \nZo werkt het:</string>
@@ -825,11 +821,13 @@ Wil je naar dit account wisselen?</string>
     <string name="there_was_an_issue_validating_the_registration_token">Er is een probleem opgetreden bij het valideren van het registratietoken.</string>
     <string name="turn_on_autofill">2. Automatisch invullen inschakelen</string>
     <string name="autofill_setup">Instellingen automatisch invullen</string>
+    <string name="choose_autofill_using_another_service_in_your_browser">Kies ‘Autofill using another service’ in je browser</string>
+    <string name="choose_autofill_using_another_service_in_your_browsers">Kies ‘Autofill using another service’ in je browser</string>
     <string name="turn_on_browser_autofill_integration">Automatisch aanvullen in browser later inschakelen</string>
     <string name="browser_requires_special_permissions_for_bitwarden_singular">Je gebruikt een browser die speciale rechten voor Bitwarden nodig heeft voor eht automatisch invullen van je wachtwoorden.</string>
     <string name="browser_requires_special_permissions_for_bitwarden_plural">Je gebruikt browsers die speciale rechten voor Bitwarden nodig heeft voor eht automatisch invullen van je wachtwoorden.</string>
     <string name="youre_using_a_browser_that_requires_special_permissions_singular">Je gebruikt een browser die speciale rechten voor Bitwarden nodig heeft voor eht automatisch invullen van je wachtwoorden. Schakel hieronder je voorkeur voor automatisch invullen in.</string>
-    <string name="youre_using_a_browser_that_requires_special_permissions_plural">Je gebruikt browsers die speciale rechten voor Bitwarden nodig heeft voor eht automatisch invullen van je wachtwoorden. Schakel automatisch invullen voor al je geïnstalleerde browsers in om door te gaan.</string>
+    <string name="youre_using_browsers_that_require_special_permissions_plural">Je gebruikt browsers die speciale rechten voor Bitwarden nodig hebben voor het automatisch invullen van je wachtwoorden. Schakel hieronder je voorkeur voor automatisch invullen in.</string>
     <string name="use_autofill_to_log_into_your_accounts">Gebruik automatisch invullen om met een enkele tik in te loggen op je accounts.</string>
     <string name="turn_on_later">Later inschakelen</string>
     <string name="turn_on_autofill_later">Automatisch aanvullen later inschakelen?</string>
@@ -978,7 +976,6 @@ Wil je naar dit account wisselen?</string>
     <string name="passkey_operation_failed_because_the_request_is_unsupported">Passkey-bewerking mislukt omdat het verzoek niet ondersteund is.</string>
     <string name="password_operation_failed_because_the_selected_item_does_not_exist">Wachtwoord-bewerking mislukt omdat het geselecteerde item niet bestaat.</string>
     <string name="password_operation_failed_because_the_selected_item_does_not_have_a_valid_password">Wachtwoord-bewerking mislukt omdat het geselecteerde item geen geldig wachtwoord heeft.</string>
-    <string name="password_operation_failed_because_no_item_was_selected">Wachtwoord-bewerking mislukt omdat er geen item geselecteerd is.</string>
     <string name="credential_operation_failed_because_the_request_is_invalid">Bewerking op inloggegeven mislukt omdat het verzoek ongeldig is.</string>
     <string name="credential_operation_failed_because_the_request_is_unsupported">Bewerking op inloggegeven mislukt omdat het verzoek niet ondersteund is.</string>
     <string name="credential_operation_failed_because_user_verification_attempts_exceeded">Credential-bewerking mislukt omdat het aantal gebruikersverificatiepogingen is overschreden.</string>
@@ -1059,7 +1056,6 @@ Wil je naar dit account wisselen?</string>
     <string name="learn_more_about_privileged_apps">Meer informatie over bevoegde apps</string>
     <string name="privileged_apps">Bevoegde apps</string>
     <string name="unrecognized_browser">Onbekende browser</string>
-    <string name="learn_more_about_using_passkeys_with_bitwarden">Meer informatie over het gebruik van passkeys met Bitwarden.</string>
     <string name="all_trusted_apps">Alle vertrouwde apps</string>
     <string name="are_you_sure_you_want_to_stop_trusting_x">Weet je zeker dat je wilt stoppen met %s vertrouwen?</string>
     <string name="installed_apps">Geïnstalleerde apps</string>
@@ -1076,8 +1072,6 @@ Wil je naar dit account wisselen?</string>
     <string name="verification_code_added">Verificatiecode toegevoegd</string>
     <string name="refresh_period">Periode verversen</string>
     <string name="algorithm">Algoritme</string>
-    <string name="advanced">Geavanceerd</string>
-    <string name="collapse_advanced_options">Geavanceerde opties samenvouwen</string>
     <string name="number_of_digits">Aantal cijfers</string>
     <plurals name="refresh_period_seconds">
         <item quantity="one">%d seconde</item>
@@ -1160,7 +1154,6 @@ Wil je naar dit account wisselen?</string>
     <string name="select_a_card_for_x">Kies een kaart voor %s</string>
     <string name="choose_an_identity">Kies een identiteit</string>
     <string name="advanced_options">Geavanceerde opties</string>
-    <string name="more_about_match_detection"><annotation link="moreAboutMatchDetection">Lees meer over overeenkomstdetectie</annotation></string>
     <string name="keep_your_credential_secure">Houd je inloggegevens veilig</string>
     <string name="learn_more_about_how_to_keep_credentirals_secure">Leer meer over hoe je de inloggegevens veilig kunt houden bij het gebruik van “%1$s”.</string>
     <string name="are_you_sure_you_want_to_use">Weet je zeker dat je “%1$s” wilt gebruiken?</string>
@@ -1203,7 +1196,6 @@ Wil je naar dit account wisselen?</string>
     <string name="import_passwords_passkeys_and_other_item_types_from_your_vault">Wachtwoorden, passkeys en andere itemtypes uit je Bitwarden-kluis importeren.</string>
     <string name="items_to_import">Te importeren items</string>
     <string name="exporting_items">Items exporteren…</string>
-    <string name="export_failed">Exporteren mislukt</string>
     <string name="passwords">Wachtwoorden</string>
     <string name="passkeys">Passkeys</string>
     <string name="why_is_this_step_required">Waarom is deze stap nodig?</string>
@@ -1223,7 +1215,6 @@ Wil je naar dit account wisselen?</string>
     <string name="transfer_items_to_org">Items overdragen naar %1$s</string>
     <string name="transfer_items_description">%1$s vereist dat alle items eigendom zijn van de organisatie voor veiligheid en beleidsnaleving. Klik op accepteren voor het overdragen van eigendom van je items.</string>
     <string name="decline_and_leave">Weigeren en verlaten</string>
-    <string name="why_am_i_seeing_this">Waarom zie ik dit?</string>
     <string name="migrating_items_to_x">Items overdragen naar %s</string>
     <string name="failed_to_migrate_items_to_x">Overdracht naar %s mislukt</string>
     <string name="search_archive">Archief doorzoeken</string>
@@ -1241,6 +1232,7 @@ Wil je naar dit account wisselen?</string>
     <string name="archiving_items_is_a_premium_feature">Het archiveren van items is een Premium-functie. Toegang tot deze functie is niet inbegrepen in je huidige abonnement.</string>
     <string name="totp_is_a_premium_feature">Authenticatiesleutel (TOTP) is een Premium-functie. Toegang tot deze functie is niet inbegrepen in je huidige abonnement.</string>
     <string name="upgrade_to_premium">Naar Premium upgraden</string>
+    <string name="explore_premium">Explore Premium</string>
     <string name="plan">Abonnement</string>
     <string name="to_manage_your_premium_subscription_youll_need_to_login_to_your_web_vault_on_a_computer">Meld je aan bij je webkluis op een computer om je Premium-abonnement te beheren.</string>
     <string name="unlock_advanced_security_features">Geavanceerde beveiligingsfuncties ontgrendelen</string>
@@ -1322,7 +1314,6 @@ Wil je naar dit account wisselen?</string>
     <string name="archive_item">Item archiveren</string>
     <string name="once_archived_this_item_will_be_excluded">Eenmaal gearchiveerd wordt dit item uitgesloten van zoekresultaten en suggesties voor automatisch invullen.</string>
     <string name="pricing_unavailable">Prijzen niet beschikbaar</string>
-    <string name="current_plan">Huidig abonnement</string>
     <string name="premium_plan_name">Premium</string>
     <string name="billing_amount">Factuurbedrag</string>
     <string name="storage_cost">Kosten voor opslag</string>
@@ -1398,8 +1389,6 @@ Wil je naar dit account wisselen?</string>
     <string name="issuing_country">Land van uitgifte</string>
     <string name="issuing_state">Provincie van uitgifte</string>
     <string name="license_class">Rijbewijsklasse</string>
-    <string name="surname">Achternaam</string>
-    <string name="given_name">Voornaam</string>
     <string name="date_of_birth">Geboortedatum</string>
     <string name="nationality">Nationaliteit</string>
     <string name="passport_type">Soort paspoort</string>
