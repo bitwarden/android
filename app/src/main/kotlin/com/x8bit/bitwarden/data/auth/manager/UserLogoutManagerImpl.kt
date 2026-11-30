@@ -70,8 +70,7 @@ internal class UserLogoutManagerImpl(
             ioScope.launch { credentialExchangeRegistryManager.unregister() }
         }
 
-        clearData(userId = userId)
-        handleBiometrics(userId = userId, reason = reason)
+        clearData(userId = userId, reason = reason)
 
         mutableLogoutEventFlow.tryEmit(LogoutEvent(loggedOutUserId = userId))
     }
@@ -99,8 +98,7 @@ internal class UserLogoutManagerImpl(
             .getVaultPolicyBannerDismissedDate(userId = userId)
         val shouldShowPlanBadge = settingsDiskSource.getShouldShowPlanBadge(userId = userId)
 
-        clearData(userId = userId)
-        handleBiometrics(userId = userId, reason = reason)
+        clearData(userId = userId, reason = reason)
         mutableLogoutEventFlow.tryEmit(LogoutEvent(loggedOutUserId = userId))
 
         // Restore data that is still required
@@ -140,7 +138,7 @@ internal class UserLogoutManagerImpl(
      * When the key is cleared for a user who had biometrics on, that is remembered so they are
      * asked to turn biometrics back on the next time they unlock their vault.
      */
-    private fun handleBiometrics(userId: String, reason: LogoutReason) {
+    private fun clearBiometrics(userId: String, reason: LogoutReason) {
         if (!reason.shouldClearBiometrics()) return
         // Only a user who has biometrics on has anything to clear or to offer back.
         if (authDiskSource.getUserBiometricUnlockKey(userId = userId) == null) return
@@ -151,7 +149,7 @@ internal class UserLogoutManagerImpl(
         )
     }
 
-    private fun clearData(userId: String) {
+    private fun clearData(userId: String, reason: LogoutReason) {
         vaultSdkSource.clearCrypto(userId = userId)
         authDiskSource.clearData(userId = userId)
         generatorDiskSource.clearData(userId = userId)
@@ -161,6 +159,8 @@ internal class UserLogoutManagerImpl(
             passwordHistoryDiskSource.clearPasswordHistories(userId = userId)
             vaultDiskSource.deleteVaultData(userId = userId)
         }
+
+        clearBiometrics(userId = userId, reason = reason)
     }
 
     private fun showToast(@StringRes message: Int) {
