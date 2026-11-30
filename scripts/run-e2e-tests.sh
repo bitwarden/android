@@ -99,7 +99,6 @@ echo "📦 Installing the app and the tests"
 # clean start. The test APK goes with it, so both are reinstalled.
 adb uninstall "$APP_ID" > /dev/null 2>&1 || true
 adb uninstall "$TEST_APP_ID" > /dev/null 2>&1 || true
-# The test harness is the "other app" that cross-app tests ask Bitwarden for credentials.
 ./gradlew --quiet :app:installStandardDebug :app:installStandardDebugAndroidTest \
   :testharness:installDebug
 

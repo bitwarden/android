@@ -29,8 +29,6 @@ private const val HARNESS_ACTIVITY = "$HARNESS_PACKAGE/com.bitwarden.testharness
 private const val PROVIDER_SERVICE = "com.x8bit.bitwarden.Autofill.CredentialProviderService"
 private val PROVIDER_SETTINGS = listOf("credential_service", "credential_service_primary")
 private const val AUTOFILL_SETTING = "autofill_service"
-
-// The system credential picker: GMS on Play images, the platform app elsewhere.
 private val PICKER_PACKAGES =
     Pattern.compile("com\\.google\\.android\\.gms|com\\.android\\.credentialmanager")
 private const val PASSKEY_USERNAME = "passkey-user"
@@ -43,12 +41,9 @@ private const val TAG = "CredentialManagerTest"
 private const val LOG_CHUNK = 3_000
 
 /**
- * QA-2937 spike: cross-app Credential Manager flows. The `:testharness` app asks for a password or
- * passkey, the system picker offers Bitwarden, and the harness shows what it received.
- *
- * Unlike [BaseE2eTest], this drives Bitwarden through UiAutomator too: a Compose test rule in
- * Bitwarden's process stops the app's other activities (here, the provider's MainActivity) from
- * drawing, so the credential flow never renders.
+ * Cross-app Credential Manager tests: `:testharness` requests credentials and Bitwarden provides
+ * them. Driven with UiAutomator because a Compose test rule stops Bitwarden's other activities
+ * from drawing.
  */
 @RunWith(AndroidJUnit4::class)
 class CredentialManagerTest : SeededE2eTest() {
@@ -56,14 +51,10 @@ class CredentialManagerTest : SeededE2eTest() {
     private val device = UiDevice.getInstance(instrumentation)
     private val appPackage = instrumentation.targetContext.packageName
 
-    /**
-     * Secure settings this test changed, with their original values ("" when they were unset).
-     */
     private val originalSettings = mutableMapOf<String, String>()
 
     /**
-     * Puts back every secure setting the test changed, so the device's credential provider and
-     * autofill service don't stay changed for later tests or on a developer's own device.
+     * Restores the secure settings this test changed.
      */
     @After
     fun restoreSecureSettings() {
@@ -71,7 +62,7 @@ class CredentialManagerTest : SeededE2eTest() {
     }
 
     /**
-     * A native app (the harness) gets a saved password from Bitwarden. No Testmo case yet.
+     * The harness gets a saved password from Bitwarden. No Testmo case yet.
      */
     @Test
     fun getPasswordFromHarness() {
@@ -91,7 +82,7 @@ class CredentialManagerTest : SeededE2eTest() {
         tap(By.res("GetPasswordRow"))
         tap(By.res("GetPaswordExecuteButton"))
 
-        // The system picker preselects the only entry; Continue confirms it.
+        // The picker preselects the only entry.
         waitFor(By.pkg(PICKER_PACKAGES).text(item.username))
         tap(By.pkg(PICKER_PACKAGES).text("Continue"))
 
@@ -102,7 +93,7 @@ class CredentialManagerTest : SeededE2eTest() {
     }
 
     /**
-     * Testmo 6680682: a native app (the harness) creates a passkey that Bitwarden saves.
+     * Testmo 6680682: the harness creates a passkey that Bitwarden saves.
      */
     @Test
     fun test_6680682_createPasskey() {
@@ -117,7 +108,7 @@ class CredentialManagerTest : SeededE2eTest() {
     }
 
     /**
-     * Testmo 6680683: a native app (the harness) signs in with a passkey saved in Bitwarden.
+     * Testmo 6680683: the harness signs in with a passkey saved in Bitwarden.
      */
     @Test
     fun test_6680683_usePasskey() {
@@ -126,7 +117,6 @@ class CredentialManagerTest : SeededE2eTest() {
         logIn(account)
         createPasskeyInHarness(account)
 
-        // Restarted rather than navigated back, so the create screen's state can't interfere.
         start(HARNESS_ACTIVITY, forceStop = true)
         tap(By.res("CredentialManagerCategory"))
         tap(By.res("GetPasskeyRow"))
@@ -146,11 +136,6 @@ class CredentialManagerTest : SeededE2eTest() {
         }
     }
 
-    /**
-     * Creates a passkey from the harness and returns the harness result text. The harness sets an
-     * origin, so Bitwarden treats it as a privileged app and asks to trust it; user verification
-     * is the master password (the emulator has no screen lock).
-     */
     private fun createPasskeyInHarness(account: SeededAccount): String {
         start(HARNESS_ACTIVITY, forceStop = true)
         tap(By.res("CredentialManagerCategory"))
@@ -162,10 +147,10 @@ class CredentialManagerTest : SeededE2eTest() {
 
         waitFor(By.pkg(PICKER_PACKAGES).text(PASSKEY_USERNAME))
         tap(By.pkg(PICKER_PACKAGES).text("Continue"))
-        // Dialog buttons carry their label on a child node.
+        // The harness sets an origin, so Bitwarden asks to trust it. Labels are on a child node.
         tap(By.res("AcceptAlertButton").hasDescendant(By.desc(appString(BitwardenString.trust))))
         tap(By.desc(appString(BitwardenString.save_passkey_as_new_login)))
-        // The editor opens with a one-time "Bitwarden Autofill Service" tip on a fresh install.
+        // One-time autofill tip on a fresh install.
         tap(By.res("AcceptAlertButton").hasDescendant(By.desc(appString(BitwardenString.okay))))
         tap(By.res("SaveButton"))
         verifyMasterPassword(account)
@@ -178,13 +163,10 @@ class CredentialManagerTest : SeededE2eTest() {
         tap(By.res("AcceptAlertButton"))
     }
 
-    /**
-     * Makes Bitwarden the credential provider and turns off any autofill service, so a Bitwarden
-     * autofill setup can't add its post-login browser-autofill prompt. Both are restored after.
-     */
     private fun setBitwardenAsCredentialProvider() {
         val component = "$appPackage/$PROVIDER_SERVICE"
         PROVIDER_SETTINGS.forEach { changeSecureSetting(it, component) }
+        // Bitwarden as autofill service adds a post-login prompt.
         changeSecureSetting(AUTOFILL_SETTING, "")
     }
 
@@ -195,9 +177,6 @@ class CredentialManagerTest : SeededE2eTest() {
         setSecureSetting(key, value)
     }
 
-    /**
-     * Sets [key] to [value], or deletes it when [value] is empty, and checks the result.
-     */
     private fun setSecureSetting(key: String, value: String) {
         if (value.isEmpty()) {
             shell("settings delete secure $key")
@@ -209,7 +188,7 @@ class CredentialManagerTest : SeededE2eTest() {
     }
 
     private fun logIn(account: SeededAccount) {
-        // Not force-stopped: Bitwarden's process is this test's process.
+        // Never force-stopped: Bitwarden's process is the test's process.
         start("$appPackage/com.x8bit.bitwarden.MainActivity", forceStop = false)
         tap(By.desc(appString(BitwardenString.i_understand)))
         tap(By.res("ChooseLoginButton"))
@@ -217,8 +196,7 @@ class CredentialManagerTest : SeededE2eTest() {
         tap(By.text(appString(BitwardenString.self_hosted)))
         enterText(tag = "ServerUrlEntry", value = config.serverUrl)
         tap(By.res("SaveButton"))
-        // Saving shows an "environment saved" snackbar that can cover Continue; a tap there would
-        // hit it, so wait for it to come and go.
+        // The "environment saved" snackbar can cover Continue.
         val saved = By.text(appString(BitwardenString.environment_saved))
         waitFor(saved)
         check(device.wait(Until.gone(saved), TIMEOUT_MS)) { "The environment snackbar stayed up" }
@@ -229,16 +207,12 @@ class CredentialManagerTest : SeededE2eTest() {
         waitForAny(By.res(ScreenTags.VAULT), timeoutMs = LOGIN_TIMEOUT_MS)
     }
 
-    /**
-     * Types [value] into the field tagged [tag] and waits until the field holds it. Some tags sit
-     * on a wrapper around the EditText. Password fields read back masked, so only their length is
-     * checked.
-     */
     private fun enterText(tag: String, value: String, isPassword: Boolean = false) {
         val node = waitFor(By.res(tag))
         val field = node.findObject(By.clazz("android.widget.EditText")) ?: node
         field.text = value
         if (isPassword) {
+            // Password fields read back masked.
             val typed = device.wait({ field.text?.length == value.length }, TIMEOUT_MS)
             check(typed == true) {
                 "Field $tag holds ${field.text?.length} of ${value.length} characters"
@@ -249,9 +223,8 @@ class CredentialManagerTest : SeededE2eTest() {
     }
 
     private fun start(component: String, forceStop: Boolean) {
-        // The shell isn't subject to package visibility, so the test APK needs no <queries> entry.
         val stop = if (forceStop) "-S " else ""
-        // Bitwarden's MainActivity enforces its intent filter: explicit starts need MAIN/LAUNCHER.
+        // Via the shell to avoid package visibility; MainActivity enforces its intent filter.
         val output = shell(
             "am start -W $stop-a android.intent.action.MAIN -c android.intent.category.LAUNCHER " +
                 "-n $component",
@@ -261,10 +234,7 @@ class CredentialManagerTest : SeededE2eTest() {
 
     private fun waitFor(selector: BySelector): UiObject2 = waitForAny(selector)
 
-    /**
-     * Waits for [selector] and clicks it. A recomposition between the lookup and the click can
-     * drop the node, so a stale node is looked up again until the timeout.
-     */
+    // A recomposition between lookup and click can make the node stale.
     private fun tap(selector: BySelector) {
         val deadline = SystemClock.uptimeMillis() + TIMEOUT_MS
         while (true) {
@@ -277,9 +247,6 @@ class CredentialManagerTest : SeededE2eTest() {
         }
     }
 
-    /**
-     * Returns the first node matching any of [selectors], waiting up to [timeoutMs].
-     */
     private fun waitForAny(vararg selectors: BySelector, timeoutMs: Long = TIMEOUT_MS): UiObject2 {
         val deadline = SystemClock.uptimeMillis() + timeoutMs
         while (SystemClock.uptimeMillis() < deadline) {
@@ -287,7 +254,7 @@ class CredentialManagerTest : SeededE2eTest() {
             SystemClock.sleep(POLL_MS)
         }
         val dump = ByteArrayOutputStream().also { device.dumpWindowHierarchy(it) }.toString()
-        // Logcat truncates long entries, so the hierarchy is logged in chunks.
+        // Logcat truncates long entries.
         Log.e(TAG, "Not found: ${selectors.toList()}")
         dump.chunked(LOG_CHUNK).forEach { Log.e(TAG, it) }
         error("Timed out waiting for ${selectors.toList()}")

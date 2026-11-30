@@ -7,10 +7,9 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import org.junit.Rule
 
 /**
- * Base class for in-app end-to-end tests: launches [MainActivity] and drives its Compose UI, on top
- * of the seeding and cleanup from [SeededE2eTest]. Every test expects a cleared app and starts from
- * the accessibility disclosure: the orchestrator clears app data in Gradle runs, and
- * `scripts/run-e2e-tests.sh` runs `pm clear` before each test.
+ * Base class for in-app end-to-end tests: launches [MainActivity] for Compose tests. Every test
+ * expects a cleared app and starts from the accessibility disclosure: the orchestrator clears app
+ * data in Gradle runs, and `scripts/run-e2e-tests.sh` runs `pm clear` before each test.
  */
 abstract class BaseE2eTest : SeededE2eTest() {
     /**

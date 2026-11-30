@@ -5,9 +5,8 @@ import com.x8bit.bitwarden.e2e.seeder.SeederClient
 import org.junit.After
 
 /**
- * Base class for end-to-end tests against a real server: provides a [SeederClient] and deletes
- * seeded data after each test. It doesn't launch the app; [BaseE2eTest] adds the Compose rule for
- * in-app tests, and cross-app tests drive the app with UiAutomator instead.
+ * Base class for end-to-end tests against a real server: seeds data and deletes it after each
+ * test. It doesn't launch the app.
  */
 abstract class SeededE2eTest {
     /**

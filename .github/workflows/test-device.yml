@@ -115,7 +115,7 @@ jobs:
           disable-animations: true
           # The runner splits the script on newlines and runs each line on its own. The first line
           # waits for system_server to settle after the first boot; the last shows whether it
-          # restarted during the test run. The harness is the "other app" for cross-app tests.
+          # restarted during the test run.
           script: |
             grep -H '^target' "$HOME/.android/avd/test.ini" || true
             ./scripts/wait-for-stable-emulator.sh
@@ -124,8 +124,7 @@ jobs:
             adb shell pidof system_server || echo "system_server not running after the tests"
 
       # The connected test task can report success after failing to install, with no tests run, so
-      # the result files are checked directly. It also runs when the tests fail, to name the failed
-      # tests (outputs aren't uploaded, so this is the only place they show up).
+      # the result files are checked directly. It also runs on failure to name the failed tests.
       - name: Check that the tests ran and passed
         if: ${{ !cancelled() }}
         run: |
