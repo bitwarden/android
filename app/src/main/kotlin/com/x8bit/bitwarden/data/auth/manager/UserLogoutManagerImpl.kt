@@ -133,7 +133,8 @@ internal class UserLogoutManagerImpl(
     }
 
     /**
-     * Biometric data is handled independently of the blanket [clearData] call.
+     * Clears the biometric key for the logout reasons that require it. The disk sources keep
+     * biometric data when they are cleared, so a logout removes it only here.
      *
      * When the key is cleared for a user who had biometrics on, that is remembered so they are
      * asked to turn biometrics back on the next time they unlock their vault.
