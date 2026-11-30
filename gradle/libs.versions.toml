@@ -7,6 +7,7 @@ appVersionName = "2026.11.0"
 
 # SDK Versions
 compileSdk = "37"
+compileSdkMinor = "1"
 targetSdk = "37"
 minSdk = "29"
 
