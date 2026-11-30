@@ -124,8 +124,10 @@ jobs:
             adb shell pidof system_server || echo "system_server not running after the tests"
 
       # The connected test task can report success after failing to install, with no tests run, so
-      # the result files are checked directly.
+      # the result files are checked directly. It also runs when the tests fail, to name the failed
+      # tests (outputs aren't uploaded, so this is the only place they show up).
       - name: Check that the tests ran and passed
+        if: ${{ !cancelled() }}
         run: |
           python3 - << 'EOF'
           import glob
@@ -135,9 +137,14 @@ jobs:
           files = glob.glob("app/build/outputs/androidTest-results/connected/**/TEST-*.xml", recursive=True)
           tests = failures = 0
           for path in files:
-              for suite in ET.parse(path).getroot().iter("testsuite"):
+              root = ET.parse(path).getroot()
+              for suite in root.iter("testsuite"):
                   tests += int(suite.get("tests", 0))
                   failures += int(suite.get("failures", 0)) + int(suite.get("errors", 0))
+              for case in root.iter("testcase"):
+                  for problem in list(case.findall("failure")) + list(case.findall("error")):
+                      first_lines = "\n    ".join((problem.text or "").strip().splitlines()[:3])
+                      print(f"FAILED {case.get('classname')}#{case.get('name')}:\n    {first_lines}")
           print(f"{tests} test(s) ran, {failures} failed or errored ({len(files)} result file(s)).")
           if tests == 0 or failures:
               sys.exit(1)
