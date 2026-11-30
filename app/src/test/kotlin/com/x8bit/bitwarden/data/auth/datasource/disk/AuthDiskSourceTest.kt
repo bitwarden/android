@@ -313,9 +313,9 @@ class AuthDiskSourceTest {
         val deviceKey = "deviceKey"
         authDiskSource.storeDeviceKey(userId = userId, deviceKey = deviceKey)
 
-        val biometricIV = byteArrayOf(1, 2, 3)
+        val biometricIv = byteArrayOf(1, 2, 3)
         val biometricKey = "1234-9678-0192"
-        authDiskSource.storeUserBiometricInitVector(userId = userId, iv = biometricIV)
+        authDiskSource.storeUserBiometricInitVector(userId = userId, iv = biometricIv)
         authDiskSource.storeUserBiometricUnlockKey(
             userId = userId,
             biometricsKey = biometricKey,
@@ -406,7 +406,7 @@ class AuthDiskSourceTest {
 
         assertEquals(biometricKey, authDiskSource.getUserBiometricUnlockKey(userId = userId))
         assertTrue(
-            biometricIV.contentEquals(
+            biometricIv.contentEquals(
                 authDiskSource.getUserBiometricInitVector(userId = userId),
             ),
         )
