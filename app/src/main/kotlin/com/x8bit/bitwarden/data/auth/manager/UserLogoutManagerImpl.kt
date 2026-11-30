@@ -71,11 +71,7 @@ internal class UserLogoutManagerImpl(
         }
 
         clearData(userId = userId)
-
-        // biometric data is handled independently of blanket clearData() call
-        if (reason.shouldClearBiometrics()) {
-            biometricEncryptionManager.clearBiometrics(userId = userId)
-        }
+        handleBiometrics(userId = userId, reason = reason)
 
         mutableLogoutEventFlow.tryEmit(LogoutEvent(loggedOutUserId = userId))
     }
@@ -104,11 +100,7 @@ internal class UserLogoutManagerImpl(
         val shouldShowPlanBadge = settingsDiskSource.getShouldShowPlanBadge(userId = userId)
 
         clearData(userId = userId)
-
-        // biometric data is handled independently of blanket clearData() call
-        if (reason.shouldClearBiometrics()) {
-            biometricEncryptionManager.clearBiometrics(userId = userId)
-        }
+        handleBiometrics(userId = userId, reason = reason)
         mutableLogoutEventFlow.tryEmit(LogoutEvent(loggedOutUserId = userId))
 
         // Restore data that is still required
@@ -138,6 +130,24 @@ internal class UserLogoutManagerImpl(
             storePersistentPinProtectedUserKeyEnvelope(
                 userId = userId,
                 pinProtectedUserKeyEnvelope = persistentPinProtectedUserKeyEnvelope,
+            )
+        }
+    }
+
+    /**
+     * Biometric data is handled independently of the blanket [clearData] call.
+     *
+     * When the key is cleared for a user who had biometrics on, that is remembered so they are
+     * asked to turn biometrics back on the next time they unlock their vault.
+     */
+    private fun handleBiometrics(userId: String, reason: LogoutReason) {
+        if (!reason.shouldClearBiometrics()) return
+        val hadBiometrics = authDiskSource.getUserBiometricUnlockKey(userId = userId) != null
+        biometricEncryptionManager.clearBiometrics(userId = userId)
+        if (hadBiometrics) {
+            settingsDiskSource.storeShouldOfferBiometricsRestore(
+                userId = userId,
+                shouldOffer = true,
             )
         }
     }
@@ -197,28 +207,29 @@ internal class UserLogoutManagerImpl(
 
 /**
  * Whether biometric unlock data should be wiped for this logout reason.
- * Reasons that reflect an intentional or recoverable logout keep it so biometrics is
- * available again after next login
+ *
+ * Only a timeout, a token failure or a biometric lockout keep it, so biometrics is available
+ * again after the next login without asking. Every other reason, including a manual logout,
+ * clears it.
  */
 private fun LogoutReason.shouldClearBiometrics(): Boolean {
-    // TODO confirm cases for each logout reason with Product
     return when (this) {
         LogoutReason.AccountDelete,
+        is LogoutReason.Click,
+        LogoutReason.Notification,
         LogoutReason.PasswordReset,
         LogoutReason.SecurityStamp,
         LogoutReason.TooManyUnlockAttempts,
         LogoutReason.LeftOrganization,
         is LogoutReason.InvalidState,
-        LogoutReason.Biometrics.Lockout,
         LogoutReason.Biometrics.NoLongerSupported,
             -> true
 
-        is LogoutReason.Click,
         LogoutReason.Timeout,
         LogoutReason.InvalidGrant,
         LogoutReason.RefreshForbidden,
         LogoutReason.RefreshUnauthorized,
-        LogoutReason.Notification,
+        LogoutReason.Biometrics.Lockout,
             -> false
     }
 }

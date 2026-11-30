@@ -190,6 +190,7 @@ class SettingsDiskSourceTest {
             systemBioIntegrityState = systemBioIntegrityState,
             value = true,
         )
+        settingsDiskSource.storeShouldOfferBiometricsRestore(userId = userId, shouldOffer = true)
 
         settingsDiskSource.storeShowUnlockSettingBadge(userId = userId, showBadge = true)
         settingsDiskSource.storeShowBrowserAutofillSettingBadge(userId = userId, showBadge = true)
@@ -198,6 +199,13 @@ class SettingsDiskSourceTest {
         settingsDiskSource.clearData(userId = userId)
 
         // We do not clear these even when you call clear storage
+        assertTrue(
+            settingsDiskSource.getAccountBiometricIntegrityValidity(
+                userId = userId,
+                systemBioIntegrityState = systemBioIntegrityState,
+            ) ?: false,
+        )
+        assertTrue(settingsDiskSource.getShouldOfferBiometricsRestore(userId = userId) ?: false)
         assertTrue(settingsDiskSource.getShowUnlockSettingBadge(userId = userId) ?: false)
         assertTrue(settingsDiskSource.getShowBrowserAutofillSettingBadge(userId = userId) ?: false)
         assertTrue(settingsDiskSource.getShowAutoFillSettingBadge(userId = userId) ?: false)
@@ -220,12 +228,6 @@ class SettingsDiskSourceTest {
         assertNull(settingsDiskSource.getBlockedAutofillUris(userId = userId))
         assertNull(settingsDiskSource.getLastSyncTime(userId = userId))
         assertNull(settingsDiskSource.getClearClipboardFrequencySeconds(userId = userId))
-        assertNull(
-            settingsDiskSource.getAccountBiometricIntegrityValidity(
-                userId = userId,
-                systemBioIntegrityState = systemBioIntegrityState,
-            ),
-        )
         assertNull(settingsDiskSource.getVaultPolicyBannerDismissedDate(userId = userId))
         assertNull(settingsDiskSource.getCollapsedVaultSections(userId = userId))
         assertNull(settingsDiskSource.getShouldShowPlanBadge(userId = userId))
@@ -1272,6 +1274,70 @@ class SettingsDiskSourceTest {
                         shouldShow = false,
                     )
                     assertEquals(false, awaitItem())
+                }
+        }
+
+    @Test
+    fun `getShouldOfferBiometricsRestore when present should pull from SharedPreferences`() {
+        val baseKey = "bwPreferencesStorage:shouldOfferBiometricsRestore"
+        val mockUserId = "mockUserId"
+        val key = "${baseKey}_$mockUserId"
+        assertNull(settingsDiskSource.getShouldOfferBiometricsRestore(userId = mockUserId))
+        fakeSharedPreferences.edit { putBoolean(key, true) }
+        assertEquals(
+            true,
+            settingsDiskSource.getShouldOfferBiometricsRestore(userId = mockUserId),
+        )
+    }
+
+    @Test
+    fun `storeShouldOfferBiometricsRestore for non-null values should update SharedPreferences`() {
+        val baseKey = "bwPreferencesStorage:shouldOfferBiometricsRestore"
+        val mockUserId = "mockUserId"
+        val key = "${baseKey}_$mockUserId"
+        settingsDiskSource.storeShouldOfferBiometricsRestore(
+            userId = mockUserId,
+            shouldOffer = true,
+        )
+        assertTrue(fakeSharedPreferences.getBoolean(key, false))
+    }
+
+    @Test
+    fun `storeShouldOfferBiometricsRestore for null values should clear SharedPreferences`() {
+        val baseKey = "bwPreferencesStorage:shouldOfferBiometricsRestore"
+        val mockUserId = "mockUserId"
+        val key = "${baseKey}_$mockUserId"
+        fakeSharedPreferences.edit { putBoolean(key, true) }
+        settingsDiskSource.storeShouldOfferBiometricsRestore(
+            userId = mockUserId,
+            shouldOffer = null,
+        )
+        assertFalse(fakeSharedPreferences.contains(key))
+    }
+
+    @Test
+    fun `getShouldOfferBiometricsRestoreFlow should react to changes in the stored value`() =
+        runTest {
+            val mockUserId = "mockUserId"
+            settingsDiskSource
+                .getShouldOfferBiometricsRestoreFlow(userId = mockUserId)
+                .test {
+                    assertNull(
+                        settingsDiskSource.getShouldOfferBiometricsRestore(userId = mockUserId),
+                    )
+                    assertNull(awaitItem())
+
+                    settingsDiskSource.storeShouldOfferBiometricsRestore(
+                        userId = mockUserId,
+                        shouldOffer = true,
+                    )
+                    assertEquals(true, awaitItem())
+
+                    settingsDiskSource.storeShouldOfferBiometricsRestore(
+                        userId = mockUserId,
+                        shouldOffer = null,
+                    )
+                    assertNull(awaitItem())
                 }
         }
 

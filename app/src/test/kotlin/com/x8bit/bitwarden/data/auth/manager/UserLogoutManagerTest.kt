@@ -37,6 +37,7 @@ class UserLogoutManagerTest {
     private val authDiskSource: AuthDiskSource = mockk {
         every { userState = any() } just runs
         every { clearData(any()) } just runs
+        every { getUserBiometricUnlockKey(userId = any()) } returns null
     }
     private val generatorDiskSource: GeneratorDiskSource = mockk {
         every { clearData(any()) } just runs
@@ -49,6 +50,9 @@ class UserLogoutManagerTest {
         every { getVaultPolicyBannerDismissedDate(userId = any()) } returns null
         every { getShouldShowPlanBadge(userId = any()) } returns null
         every { storeShouldShowPlanBadge(userId = any(), shouldShow = any()) } just runs
+        every {
+            storeShouldOfferBiometricsRestore(userId = any(), shouldOffer = any())
+        } just runs
         every {
             storeVaultPolicyBannerDismissedDate(userId = any(), dismissalRevisionDate = any())
         } just runs
@@ -414,7 +418,7 @@ class UserLogoutManagerTest {
         BIOMETRICS_KEEP_REASONS.forEach { reason ->
             userLogoutManager.logout(
                 userId = userId,
-                reason = reason
+                reason = reason,
             )
         }
 
@@ -433,7 +437,7 @@ class UserLogoutManagerTest {
         BIOMETRICS_DELETE_REASONS.forEach { reason ->
             userLogoutManager.logout(
                 userId = userId,
-                reason = reason
+                reason = reason,
             )
         }
 
@@ -453,7 +457,7 @@ class UserLogoutManagerTest {
         BIOMETRICS_KEEP_REASONS.forEach { reason ->
             userLogoutManager.softLogout(
                 userId = userId,
-                reason = reason
+                reason = reason,
             )
         }
 
@@ -473,12 +477,85 @@ class UserLogoutManagerTest {
         BIOMETRICS_DELETE_REASONS.forEach { reason ->
             userLogoutManager.softLogout(
                 userId = userId,
-                reason = reason
+                reason = reason,
             )
         }
 
         verify(exactly = BIOMETRICS_DELETE_REASONS.size) {
             biometricsEncryptionManager.clearBiometrics(userId = any())
+        }
+    }
+
+    @Test
+    fun `logout that deletes biometrics should offer restore if biometrics were on`() {
+        val userId = USER_ID_1
+        every { authDiskSource.userState } returns SINGLE_USER_STATE_1
+        every { authDiskSource.getUserBiometricUnlockKey(userId = userId) } returns "biometricKey"
+
+        BIOMETRICS_DELETE_REASONS.forEach { reason ->
+            userLogoutManager.logout(userId = userId, reason = reason)
+        }
+
+        verify(exactly = BIOMETRICS_DELETE_REASONS.size) {
+            settingsDiskSource.storeShouldOfferBiometricsRestore(
+                userId = userId,
+                shouldOffer = true,
+            )
+        }
+    }
+
+    @Test
+    fun `soft logout that deletes biometrics should offer restore if biometrics were on`() {
+        val userId = USER_ID_1
+        every { authDiskSource.userState } returns SINGLE_USER_STATE_1
+        every { authDiskSource.getUserBiometricUnlockKey(userId = userId) } returns "biometricKey"
+        setupSoftLogoutStubs(userId = userId)
+
+        BIOMETRICS_DELETE_REASONS.forEach { reason ->
+            userLogoutManager.softLogout(userId = userId, reason = reason)
+        }
+
+        verify(exactly = BIOMETRICS_DELETE_REASONS.size) {
+            settingsDiskSource.storeShouldOfferBiometricsRestore(
+                userId = userId,
+                shouldOffer = true,
+            )
+        }
+    }
+
+    @Test
+    fun `logout that deletes biometrics should not offer restore if biometrics were off`() {
+        val userId = USER_ID_1
+        every { authDiskSource.userState } returns SINGLE_USER_STATE_1
+        every { authDiskSource.getUserBiometricUnlockKey(userId = userId) } returns null
+
+        BIOMETRICS_DELETE_REASONS.forEach { reason ->
+            userLogoutManager.logout(userId = userId, reason = reason)
+        }
+
+        verify(exactly = 0) {
+            settingsDiskSource.storeShouldOfferBiometricsRestore(
+                userId = any(),
+                shouldOffer = any(),
+            )
+        }
+    }
+
+    @Test
+    fun `logout that keeps biometrics should not offer restore`() {
+        val userId = USER_ID_1
+        every { authDiskSource.userState } returns SINGLE_USER_STATE_1
+        every { authDiskSource.getUserBiometricUnlockKey(userId = userId) } returns "biometricKey"
+
+        BIOMETRICS_KEEP_REASONS.forEach { reason ->
+            userLogoutManager.logout(userId = userId, reason = reason)
+        }
+
+        verify(exactly = 0) {
+            settingsDiskSource.storeShouldOfferBiometricsRestore(
+                userId = any(),
+                shouldOffer = any(),
+            )
         }
     }
 
@@ -631,12 +708,11 @@ private val MULTI_USER_STATE = UserStateJson(
  * Logout reasons after which biometric data must NOT be cleared from device
  */
 private val BIOMETRICS_KEEP_REASONS: List<LogoutReason> = listOf(
-    LogoutReason.Click(source = "test"),
     LogoutReason.Timeout,
     LogoutReason.InvalidGrant,
     LogoutReason.RefreshForbidden,
     LogoutReason.RefreshUnauthorized,
-    LogoutReason.Notification
+    LogoutReason.Biometrics.Lockout,
 )
 
 /**
@@ -644,11 +720,12 @@ private val BIOMETRICS_KEEP_REASONS: List<LogoutReason> = listOf(
  */
 private val BIOMETRICS_DELETE_REASONS: List<LogoutReason> = listOf(
     LogoutReason.AccountDelete,
+    LogoutReason.Click(source = "test"),
+    LogoutReason.Notification,
     LogoutReason.PasswordReset,
     LogoutReason.SecurityStamp,
     LogoutReason.TooManyUnlockAttempts,
     LogoutReason.LeftOrganization,
     LogoutReason.InvalidState(source = "test"),
-    LogoutReason.Biometrics.Lockout,
-    LogoutReason.Biometrics.NoLongerSupported
+    LogoutReason.Biometrics.NoLongerSupported,
 )
