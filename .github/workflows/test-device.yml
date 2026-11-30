@@ -71,7 +71,7 @@ jobs:
       - name: Build the app and the tests
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: ./gradlew :app:assembleStandardDebug :app:assembleStandardDebugAndroidTest
+        run: ./gradlew :app:assembleStandardDebug :app:assembleStandardDebugAndroidTest :testharness:assembleDebug
 
       - name: Enable KVM
         run: |
