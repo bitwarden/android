@@ -404,6 +404,7 @@ class AuthDiskSourceTest {
             authDiskSource.getV2EncryptedMigrationsGracePeriodStart(userId = userId),
         )
 
+        assertEquals(biometricKey, authDiskSource.getUserBiometricUnlockKey(userId = userId))
         assertTrue(
             biometricIV.contentEquals(
                 authDiskSource.getUserBiometricInitVector(userId = userId),

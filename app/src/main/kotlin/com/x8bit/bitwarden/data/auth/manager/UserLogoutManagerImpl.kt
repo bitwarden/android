@@ -38,7 +38,7 @@ internal class UserLogoutManagerImpl(
     private val vaultDiskSource: VaultDiskSource,
     private val vaultSdkSource: VaultSdkSource,
     private val credentialExchangeRegistryManager: CredentialExchangeRegistryManager,
-    private val biometricEncryptionManager: BiometricsEncryptionManager,
+    private val biometricsEncryptionManager: BiometricsEncryptionManager,
     private val userNotificationPolicyManager: UserNotificationPolicyManager,
     dispatcherManager: DispatcherManager,
 ) : UserLogoutManager {
@@ -142,14 +142,13 @@ internal class UserLogoutManagerImpl(
      */
     private fun handleBiometrics(userId: String, reason: LogoutReason) {
         if (!reason.shouldClearBiometrics()) return
-        val hadBiometrics = authDiskSource.getUserBiometricUnlockKey(userId = userId) != null
-        biometricEncryptionManager.clearBiometrics(userId = userId)
-        if (hadBiometrics) {
-            settingsDiskSource.storeShouldOfferBiometricsRestore(
-                userId = userId,
-                shouldOffer = true,
-            )
-        }
+        // Only a user who has biometrics on has anything to clear or to offer back.
+        if (authDiskSource.getUserBiometricUnlockKey(userId = userId) == null) return
+        biometricsEncryptionManager.clearBiometrics(userId = userId)
+        settingsDiskSource.storeShouldOfferBiometricsRestore(
+            userId = userId,
+            shouldOffer = true,
+        )
     }
 
     private fun clearData(userId: String) {

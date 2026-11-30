@@ -92,7 +92,7 @@ class UserLogoutManagerTest {
             toastManager = toastManager,
             vaultDiskSource = vaultDiskSource,
             vaultSdkSource = vaultSdkSource,
-            biometricEncryptionManager = biometricsEncryptionManager,
+            biometricsEncryptionManager = biometricsEncryptionManager,
             dispatcherManager = FakeDispatcherManager(),
             credentialExchangeRegistryManager = credentialExchangeRegistryManager,
             userNotificationPolicyManager = userNotificationPolicyManager,
@@ -433,6 +433,7 @@ class UserLogoutManagerTest {
         every {
             authDiskSource.userState
         } returns SINGLE_USER_STATE_1
+        every { authDiskSource.getUserBiometricUnlockKey(userId = userId) } returns "biometricKey"
 
         BIOMETRICS_DELETE_REASONS.forEach { reason ->
             userLogoutManager.logout(
@@ -472,6 +473,7 @@ class UserLogoutManagerTest {
         every {
             authDiskSource.userState
         } returns SINGLE_USER_STATE_1
+        every { authDiskSource.getUserBiometricUnlockKey(userId = userId) } returns "biometricKey"
         setupSoftLogoutStubs(userId = userId)
 
         BIOMETRICS_DELETE_REASONS.forEach { reason ->
@@ -524,7 +526,7 @@ class UserLogoutManagerTest {
     }
 
     @Test
-    fun `logout that deletes biometrics should not offer restore if biometrics were off`() {
+    fun `logout that deletes biometrics should do nothing if biometrics were off`() {
         val userId = USER_ID_1
         every { authDiskSource.userState } returns SINGLE_USER_STATE_1
         every { authDiskSource.getUserBiometricUnlockKey(userId = userId) } returns null
@@ -534,6 +536,7 @@ class UserLogoutManagerTest {
         }
 
         verify(exactly = 0) {
+            biometricsEncryptionManager.clearBiometrics(userId = any())
             settingsDiskSource.storeShouldOfferBiometricsRestore(
                 userId = any(),
                 shouldOffer = any(),

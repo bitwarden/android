@@ -185,7 +185,7 @@ object AuthManagerModule {
             vaultDiskSource = vaultDiskSource,
             vaultSdkSource = vaultSdkSource,
             dispatcherManager = dispatcherManager,
-            biometricEncryptionManager = biometricsEncryptionManager,
+            biometricsEncryptionManager = biometricsEncryptionManager,
             credentialExchangeRegistryManager = credentialExchangeRegistryManager,
             userNotificationPolicyManager = userNotificationPolicyManager,
         )
