@@ -9,13 +9,14 @@ import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
-import com.x8bit.bitwarden.e2e.config.E2eConfig
-import com.x8bit.bitwarden.ui.platform.util.ScreenTags
+import androidx.test.uiautomator.Until
+import com.bitwarden.ui.platform.resource.BitwardenString
 import com.x8bit.bitwarden.e2e.seeder.LoginItem
 import com.x8bit.bitwarden.e2e.seeder.SeededAccount
-import com.x8bit.bitwarden.e2e.seeder.SeederClient
 import com.x8bit.bitwarden.e2e.seeder.addLoginItem
 import com.x8bit.bitwarden.e2e.seeder.createFreeUser
+import com.x8bit.bitwarden.e2e.util.appString
+import com.x8bit.bitwarden.ui.platform.util.ScreenTags
 import org.junit.After
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -24,6 +25,7 @@ import java.io.ByteArrayOutputStream
 private const val HARNESS_PACKAGE = "com.bitwarden.testharness.dev"
 private const val HARNESS_ACTIVITY = "$HARNESS_PACKAGE/com.bitwarden.testharness.MainActivity"
 private const val PROVIDER_SERVICE = "com.x8bit.bitwarden.Autofill.CredentialProviderService"
+private val PROVIDER_SETTINGS = listOf("credential_service", "credential_service_primary")
 private const val PASSKEY_USERNAME = "passkey-user"
 private const val PASSKEY_RP_ID = "passkeys.example.com"
 private const val PASSKEY_ORIGIN = "https://$PASSKEY_RP_ID"
@@ -41,16 +43,29 @@ private const val TAG = "CredentialManagerTest"
  * drawing, so the credential flow never renders.
  */
 @RunWith(AndroidJUnit4::class)
-class CredentialManagerTest {
+class CredentialManagerTest : SeededE2eTest() {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val device = UiDevice.getInstance(instrumentation)
     private val appPackage = instrumentation.targetContext.packageName
-    private val config = E2eConfig.fromInstrumentationArguments()
-    private val seeder = SeederClient(config)
 
+    /**
+     * The device's provider settings before this test changed them; empty if it didn't.
+     */
+    private val originalProviderSettings = mutableMapOf<String, String>()
+
+    /**
+     * Puts back the device's credential provider, so it doesn't stay Bitwarden for later tests or
+     * on a developer's own device.
+     */
     @After
-    fun deleteSeededData() {
-        seeder.deleteSeededData()
+    fun restoreCredentialProvider() {
+        originalProviderSettings.forEach { (key, value) ->
+            if (value == "null") {
+                shell("settings delete secure $key")
+            } else {
+                shell("settings put secure $key $value")
+            }
+        }
     }
 
     @Test
@@ -142,11 +157,11 @@ class CredentialManagerTest {
 
         waitFor(By.text(PASSKEY_USERNAME))
         waitFor(By.text("Continue")).click()
+        // Dialog buttons carry their label on a child node.
         waitFor(By.res("AcceptAlertButton").hasDescendant(By.desc("Trust"))).click()
         waitFor(By.desc("Save passkey as new login")).click()
-        // A one-time "Bitwarden Autofill Service" tip can appear before the item editor.
-        val saveOrTip = waitForAny(By.res("SaveButton"), By.res("AcceptAlertButton"))
-        if (saveOrTip.resourceName == "AcceptAlertButton") saveOrTip.click()
+        // The editor opens with a one-time "Bitwarden Autofill Service" tip on a fresh install.
+        waitFor(By.res("AcceptAlertButton").hasDescendant(By.desc("Okay"))).click()
         waitFor(By.res("SaveButton")).click()
         verifyMasterPassword(account)
 
@@ -160,8 +175,10 @@ class CredentialManagerTest {
 
     private fun setBitwardenAsCredentialProvider() {
         val component = "$appPackage/$PROVIDER_SERVICE"
-        shell("settings put secure credential_service $component")
-        shell("settings put secure credential_service_primary $component")
+        PROVIDER_SETTINGS.forEach { key ->
+            originalProviderSettings.getOrPut(key) { shell("settings get secure $key").trim() }
+            shell("settings put secure $key $component")
+        }
     }
 
     private fun logIn(account: SeededAccount) {
@@ -174,6 +191,9 @@ class CredentialManagerTest {
         enterText(tag = "ServerUrlEntry", value = config.serverUrl)
         waitFor(By.res("SaveButton")).click()
         enterText(tag = "EmailAddressEntry", value = account.email)
+        // The "environment saved" snackbar can cover Continue, and a tap there would hit it.
+        val saved = By.text(appString(BitwardenString.environment_saved))
+        check(device.wait(Until.gone(saved), TIMEOUT_MS)) { "The environment snackbar stayed up" }
         waitFor(By.res("ContinueButton")).click()
         enterText(tag = "MasterPasswordEntry", value = account.password, isPassword = true)
         waitFor(By.res("LogInWithMasterPasswordButton")).click()
@@ -191,14 +211,20 @@ class CredentialManagerTest {
     }
 
     /**
-     * Types [value] into the field tagged [tag]. Some tags sit on a wrapper around the EditText.
-     * Password fields read back masked, so only other fields are checked.
+     * Types [value] into the field tagged [tag] and waits until the field holds it. Some tags sit
+     * on a wrapper around the EditText. Password fields read back masked, so only their length is
+     * checked.
      */
     private fun enterText(tag: String, value: String, isPassword: Boolean = false) {
         val node = waitFor(By.res(tag))
         val field = node.findObject(By.clazz("android.widget.EditText")) ?: node
         field.text = value
-        if (!isPassword) {
+        if (isPassword) {
+            val typed = device.wait({ field.text?.length == value.length }, TIMEOUT_MS)
+            check(typed == true) {
+                "Field $tag holds ${field.text?.length} of ${value.length} characters"
+            }
+        } else {
             waitForAny(By.res(tag).text(value), By.res(tag).hasDescendant(By.text(value)))
         }
     }
