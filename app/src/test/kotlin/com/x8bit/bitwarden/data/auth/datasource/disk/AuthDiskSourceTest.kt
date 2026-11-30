@@ -406,8 +406,8 @@ class AuthDiskSourceTest {
 
         assertTrue(
             biometricIV.contentEquals(
-                authDiskSource.getUserBiometricInitVector(userId = userId)
-            )
+                authDiskSource.getUserBiometricInitVector(userId = userId),
+            ),
         )
 
         // These should be cleared
