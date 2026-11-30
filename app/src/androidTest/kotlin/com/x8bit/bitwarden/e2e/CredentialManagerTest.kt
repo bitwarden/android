@@ -81,14 +81,57 @@ class CredentialManagerTest {
         }
     }
 
+    /**
+     * Testmo 6680682: a native app (the harness) creates a passkey that Bitwarden saves.
+     */
     @Test
-    fun createAndUsePasskeyFromHarness() {
+    fun test_6680682_createPasskey() {
         val account = seeder.createFreeUser()
         setBitwardenAsCredentialProvider()
         logIn(account)
 
-        // Create: the harness sets an origin, so Bitwarden treats it as a privileged app and asks
-        // to trust it; user verification is the master password (the emulator has no screen lock).
+        val resultText = createPasskeyInHarness(account)
+        check("\"attestationObject\"" in resultText) {
+            "Harness result has no registration response:\n$resultText"
+        }
+    }
+
+    /**
+     * Testmo 6680683: a native app (the harness) signs in with a passkey saved in Bitwarden.
+     */
+    @Test
+    fun test_6680683_usePasskey() {
+        val account = seeder.createFreeUser()
+        setBitwardenAsCredentialProvider()
+        logIn(account)
+        createPasskeyInHarness(account)
+
+        // Restarted rather than navigated back, so the create screen's state can't interfere.
+        start(HARNESS_ACTIVITY, forceStop = true)
+        waitFor(By.res("CredentialManagerCategory")).click()
+        waitFor(By.res("GetPasskeyRow")).click()
+        enterText(tag = "PasskeyRelyingPartyIdField", value = PASSKEY_RP_ID)
+        enterText(tag = "PasskeyOriginField", value = PASSKEY_ORIGIN)
+        waitFor(By.res("GetPasskeyExecuteButton")).click()
+
+        waitFor(By.text(PASSKEY_USERNAME))
+        waitFor(By.text("Continue")).click()
+        verifyMasterPassword(account)
+
+        val resultText = waitFor(
+            By.textContains("SUCCESS: Passkey authenticated successfully"),
+        ).text
+        check("\"authenticatorData\"" in resultText && "\"signature\"" in resultText) {
+            "Harness result has no assertion:\n$resultText"
+        }
+    }
+
+    /**
+     * Creates a passkey from the harness and returns the harness result text. The harness sets an
+     * origin, so Bitwarden treats it as a privileged app and asks to trust it; user verification
+     * is the master password (the emulator has no screen lock).
+     */
+    private fun createPasskeyInHarness(account: SeededAccount): String {
         start(HARNESS_ACTIVITY, forceStop = true)
         waitFor(By.res("CredentialManagerCategory")).click()
         waitFor(By.res("CreatePasskeyRow")).click()
@@ -107,25 +150,7 @@ class CredentialManagerTest {
         waitFor(By.res("SaveButton")).click()
         verifyMasterPassword(account)
 
-        waitFor(By.textContains("SUCCESS: Passkey created successfully"))
-
-        // Use: the same harness asks for an assertion for the passkey it just created.
-        device.pressBack()
-        waitFor(By.res("GetPasskeyRow")).click()
-        enterText(tag = "PasskeyRelyingPartyIdField", value = PASSKEY_RP_ID)
-        enterText(tag = "PasskeyOriginField", value = PASSKEY_ORIGIN)
-        waitFor(By.res("GetPasskeyExecuteButton")).click()
-
-        waitFor(By.text(PASSKEY_USERNAME))
-        waitFor(By.text("Continue")).click()
-        verifyMasterPassword(account)
-
-        val resultText = waitFor(
-            By.textContains("SUCCESS: Passkey authenticated successfully"),
-        ).text
-        check("\"authenticatorData\"" in resultText && "\"signature\"" in resultText) {
-            "Harness result has no assertion:\n$resultText"
-        }
+        return waitFor(By.textContains("SUCCESS: Passkey created successfully")).text
     }
 
     private fun verifyMasterPassword(account: SeededAccount) {
