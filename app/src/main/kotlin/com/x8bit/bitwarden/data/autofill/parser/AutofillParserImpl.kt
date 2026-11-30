@@ -142,14 +142,10 @@ internal class AutofillParserImpl(
     private fun unfillable(
         reason: UnfillableReason,
         requestId: Int?,
-        context: String = "",
+        context: String? = null,
     ): AutofillRequest.Unfillable {
-        val contextSuffix = context
-            .takeUnless { it.isEmpty() }
-            ?.let { " $it" }
-            .orEmpty()
-        val message = "Autofill unfillable: $reason" + contextSuffix + " -- $requestId"
-        Timber.d(message)
+        val contextSuffix = context?.let { " $it" }.orEmpty()
+        Timber.d("Autofill unfillable: $reason$contextSuffix -- $requestId")
         return AutofillRequest.Unfillable
     }
 
