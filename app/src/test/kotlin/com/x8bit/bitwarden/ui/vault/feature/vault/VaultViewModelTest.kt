@@ -260,8 +260,10 @@ class VaultViewModelTest : BaseViewModelTest() {
     }
     private val mutableNewItemTypesFlagFlow = MutableStateFlow(false)
     private val mutableAutofillOffBannerFlagFlow = MutableStateFlow(true)
+    private val mutableVfo1FoundationFlagFlow = MutableStateFlow(false)
     private val featureFlagManager: FeatureFlagManager = mockk {
         every { getFeatureFlagFlow(FlagKey.NewItemTypes) } returns mutableNewItemTypesFlagFlow
+        every { getFeatureFlagFlow(FlagKey.Vfo1Foundation) } returns mutableVfo1FoundationFlagFlow
         every {
             getFeatureFlagFlow(FlagKey.AutofillOffBanner)
         } returns mutableAutofillOffBannerFlagFlow

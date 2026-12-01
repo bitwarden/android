@@ -42,11 +42,13 @@ sealed class FlagKey<out T : Any> {
                 DebugDisableSelfHostPremiumCheck,
                 FillAssistTargetingRules,
                 FedRamp,
+                Vfo1Foundation,
                 SendControls,
                 SendControlsExistingSends,
                 IdentityAutofill,
                 SdkPinUnlock,
                 SdkPreLogin,
+                SdkCipherOperations,
                 UpdatedOnboardingFlow,
                 AutofillOffBanner,
             )
@@ -151,6 +153,15 @@ sealed class FlagKey<out T : Any> {
     }
 
     /**
+     * Data object holding the feature flag key for gating the VFO-1 naming (terminology rename)
+     * work.
+     */
+    data object Vfo1Foundation : FlagKey<Boolean>() {
+        override val keyName: String = "vfo1-foundation"
+        override val defaultValue: Boolean = false
+    }
+
+    /**
      * Debug-only flag that, when enabled, makes self-hosted environments behave as cloud
      * environments for premium-upgrade gating. Used by QA to test the premium upgrade flow
      * against internal self-hosted environments.
@@ -199,6 +210,15 @@ sealed class FlagKey<out T : Any> {
      */
     data object SdkPreLogin : FlagKey<Boolean>() {
         override val keyName: String = "pm-27060-password-prelogin-from-sdk"
+        override val defaultValue: Boolean = false
+    }
+
+    /**
+     * Data object holding the feature flag key for performing cipher operations (create, edit,
+     * delete, restore, share, collections, and attachments) through the SDK.
+     */
+    data object SdkCipherOperations : FlagKey<Boolean>() {
+        override val keyName: String = "pm-44389-mobile-sdk-cipher-operations"
         override val defaultValue: Boolean = false
     }
 

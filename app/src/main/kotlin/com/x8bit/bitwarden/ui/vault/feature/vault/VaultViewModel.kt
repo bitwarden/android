@@ -24,7 +24,6 @@ import com.bitwarden.ui.platform.resource.BitwardenDrawable
 import com.bitwarden.ui.platform.resource.BitwardenString
 import com.bitwarden.ui.util.Text
 import com.bitwarden.ui.util.asText
-import com.bitwarden.ui.util.concat
 import com.bitwarden.vault.CipherView
 import com.bitwarden.vault.DecryptCipherListResult
 import com.x8bit.bitwarden.data.auth.repository.AuthRepository
@@ -79,10 +78,8 @@ import com.x8bit.bitwarden.ui.vault.feature.vault.util.toSnackbarData
 import com.x8bit.bitwarden.ui.vault.feature.vault.util.toVaultFilterData
 import com.x8bit.bitwarden.ui.vault.feature.vault.util.toViewState
 import com.x8bit.bitwarden.ui.vault.feature.vault.util.vaultFilterDataIfRequired
-import com.x8bit.bitwarden.ui.vault.model.VaultCardBrand
 import com.x8bit.bitwarden.ui.vault.model.VaultItemCipherType
 import com.x8bit.bitwarden.ui.vault.model.VaultItemListingType
-import com.x8bit.bitwarden.ui.vault.util.shortName
 import com.x8bit.bitwarden.ui.vault.util.toVaultItemCipherType
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.ImmutableList
@@ -341,6 +338,11 @@ class VaultViewModel @Inject constructor(
 
         featureFlagManager.getFeatureFlagFlow(FlagKey.NewItemTypes)
             .map { VaultAction.Internal.NewItemTypesFlagUpdateReceive(isEnabled = it) }
+            .onEach(::sendAction)
+            .launchIn(viewModelScope)
+
+        featureFlagManager.getFeatureFlagFlow(FlagKey.Vfo1Foundation)
+            .map { VaultAction.Internal.Vfo1FoundationFlagUpdateReceive(isEnabled = it) }
             .onEach(::sendAction)
             .launchIn(viewModelScope)
 
@@ -1247,6 +1249,10 @@ class VaultViewModel @Inject constructor(
                 handleNewItemTypesFlagUpdateReceive(action)
             }
 
+            is VaultAction.Internal.Vfo1FoundationFlagUpdateReceive -> {
+                handleVfo1FoundationFlagUpdateReceive(action)
+            }
+
             is VaultAction.Internal.ArchiveCipherReceive -> handleArchiveCipherReceive(action)
             is VaultAction.Internal.UnarchiveCipherReceive -> handleUnarchiveCipherReceive(action)
             is VaultAction.Internal.IntroducingArchiveActionCardDismissedFlowReceive -> {
@@ -1369,6 +1375,22 @@ class VaultViewModel @Inject constructor(
     ) {
         mutableStateFlow.update {
             it.copy(isNewItemTypesEnabled = action.isEnabled)
+        }
+
+        vaultRepository.vaultDataStateFlow.value.data?.let { vaultData ->
+            updateVaultState(
+                vaultData = vaultData,
+                dialog = state.dialog,
+                validTotpIds = state.validTotpIds,
+            )
+        }
+    }
+
+    private fun handleVfo1FoundationFlagUpdateReceive(
+        action: VaultAction.Internal.Vfo1FoundationFlagUpdateReceive,
+    ) {
+        mutableStateFlow.update {
+            it.copy(isVfo1FoundationEnabled = action.isEnabled)
         }
 
         vaultRepository.vaultDataStateFlow.value.data?.let { vaultData ->
@@ -1654,6 +1676,7 @@ class VaultViewModel @Inject constructor(
                             restrictItemTypesPolicyOrgIds = state.restrictItemTypesPolicyOrgIds,
                             validTotpIds = validTotpIds,
                             isNewItemTypesEnabled = state.isNewItemTypesEnabled,
+                            isVfo1FoundationEnabled = state.isVfo1FoundationEnabled,
                         ),
                         dialog = VaultState.DialogState.SyncError(
                             title = BitwardenString.vault_sync_unsuccessful.asText(),
@@ -1738,6 +1761,7 @@ class VaultViewModel @Inject constructor(
                     restrictItemTypesPolicyOrgIds = state.restrictItemTypesPolicyOrgIds,
                     validTotpIds = validTotpIds,
                     isNewItemTypesEnabled = state.isNewItemTypesEnabled,
+                    isVfo1FoundationEnabled = state.isVfo1FoundationEnabled,
                 ),
                 dialog = dialog,
                 isRefreshing = false,
@@ -1797,6 +1821,7 @@ class VaultViewModel @Inject constructor(
                     restrictItemTypesPolicyOrgIds = state.restrictItemTypesPolicyOrgIds,
                     validTotpIds = validTotpIds,
                     isNewItemTypesEnabled = state.isNewItemTypesEnabled,
+                    isVfo1FoundationEnabled = state.isVfo1FoundationEnabled,
                 ),
                 validTotpIds = validTotpIds.toImmutableSet(),
             )
@@ -1979,6 +2004,7 @@ data class VaultState(
     val validTotpIds: ImmutableSet<String>,
     val collapsedSections: ImmutableSet<VaultSection> = persistentSetOf(),
     val isNewItemTypesEnabled: Boolean = false,
+    val isVfo1FoundationEnabled: Boolean = false,
     val policyBanner: PolicyBanner?,
 ) : Parcelable {
 
@@ -2280,8 +2306,7 @@ data class VaultState(
             /**
              * Represents a card item within the vault, storing details about a user's payment card.
              *
-             * @property brand The brand of the card, e.g., Visa, MasterCard.
-             * @property lastFourDigits The last four digits of the card number.
+             * @property subtitle The card summary from the SDK, e.g. "Visa, *4242".
              */
             @Parcelize
             data class Card(
@@ -2295,18 +2320,9 @@ data class VaultState(
                 override val overflowOptions: ImmutableList<ListingItemOverflowAction.VaultAction>,
                 override val shouldShowMasterPasswordReprompt: Boolean,
                 override val hasDecryptionError: Boolean,
-                private val brand: VaultCardBrand? = null,
-                val lastFourDigits: Text? = null,
+                val subtitle: Text? = null,
             ) : VaultItem() {
-                override val supportingLabel: Text?
-                    get() = when {
-                        brand != null && lastFourDigits != null ->
-                            brand.shortName.concat(", *".asText(), lastFourDigits)
-
-                        brand != null -> brand.shortName
-                        lastFourDigits != null -> "*".asText().concat(lastFourDigits)
-                        else -> null
-                    }
+                override val supportingLabel: Text? get() = subtitle
 
                 override val type: VaultItemCipherType get() = VaultItemCipherType.CARD
             }
@@ -3089,6 +3105,13 @@ sealed class VaultAction {
          * Indicates that the New Item Types feature flag has been updated.
          */
         data class NewItemTypesFlagUpdateReceive(
+            val isEnabled: Boolean,
+        ) : Internal()
+
+        /**
+         * Indicates that the VFO-1 foundation feature flag has been updated.
+         */
+        data class Vfo1FoundationFlagUpdateReceive(
             val isEnabled: Boolean,
         ) : Internal()
 

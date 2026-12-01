@@ -95,8 +95,6 @@ class FakeAuthDiskSource : AuthDiskSource {
         storedOrganizations.remove(userId)
         storedPolicies.remove(userId)
         storedAccountTokens.remove(userId)
-        storedBiometricInitVectors.remove(userId)
-        storedBiometricKeys.remove(userId)
         storedOrganizationKeys.remove(userId)
         storedEphemeralPinProtectedUserKeyEnvelopes.remove(userId)
         storedPersistentPinProtectedUserKeyEnvelopes.remove(userId)
@@ -118,6 +116,8 @@ class FakeAuthDiskSource : AuthDiskSource {
         // * PendingAuthRequest
         // * OnboardingStatus
         // * V2EncryptedMigrationsGracePeriodStart
+        // * Biometric IV
+        // * Biometric Key
     }
 
     override fun getShouldUseKeyConnectorFlow(
