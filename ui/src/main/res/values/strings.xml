@@ -48,6 +48,7 @@
     <string name="my_vault">My vault</string>
     <string name="name">Name</string>
     <string name="item_name_required">Item name (required)</string>
+    <string name="send_name">Send name</string>
     <string name="send_name_required">Send name (required)</string>
     <string name="no">No</string>
     <string name="notes">Notes</string>

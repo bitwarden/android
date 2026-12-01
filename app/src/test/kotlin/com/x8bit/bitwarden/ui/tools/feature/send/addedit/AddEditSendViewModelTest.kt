@@ -958,7 +958,7 @@ class AddEditSendViewModelTest : BaseViewModelTest() {
                 dialogState = AddEditSendState.DialogState.Error(
                     title = BitwardenString.an_error_has_occurred.asText(),
                     message = BitwardenString.validation_field_required.asText(
-                        BitwardenString.name.asText(),
+                        BitwardenString.send_name.asText(),
                     ),
                 ),
             ),
