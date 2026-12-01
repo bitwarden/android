@@ -744,6 +744,7 @@ class AddEditSendViewModelTest : BaseViewModelTest() {
         runTest {
             val viewState = DEFAULT_VIEW_STATE.copy(
                 common = DEFAULT_COMMON_STATE.copy(name = "input"),
+                selectedType = VALID_TEXT_TYPE_STATE,
             )
             val initialState = DEFAULT_STATE.copy(
                 shouldFinishOnComplete = false,
@@ -782,6 +783,7 @@ class AddEditSendViewModelTest : BaseViewModelTest() {
         runTest {
             val viewState = DEFAULT_VIEW_STATE.copy(
                 common = DEFAULT_COMMON_STATE.copy(name = "input"),
+                selectedType = VALID_TEXT_TYPE_STATE,
             )
             val initialState = DEFAULT_STATE.copy(
                 shouldFinishOnComplete = true,
@@ -818,6 +820,7 @@ class AddEditSendViewModelTest : BaseViewModelTest() {
     fun `SaveClick with createSend failure should show error dialog`() = runTest {
         val viewState = DEFAULT_VIEW_STATE.copy(
             common = DEFAULT_COMMON_STATE.copy(name = "input"),
+            selectedType = VALID_TEXT_TYPE_STATE,
         )
         val initialState = DEFAULT_STATE.copy(viewState = viewState)
         val mockSendView = mockk<SendView>()
@@ -859,6 +862,7 @@ class AddEditSendViewModelTest : BaseViewModelTest() {
             val sendId = "sendId-1"
             val viewState = DEFAULT_VIEW_STATE.copy(
                 common = DEFAULT_COMMON_STATE.copy(name = "input"),
+                selectedType = VALID_TEXT_TYPE_STATE,
             )
             val initialState = DEFAULT_STATE.copy(
                 addEditSendType = AddEditSendType.EditItem(sendId),
@@ -899,6 +903,7 @@ class AddEditSendViewModelTest : BaseViewModelTest() {
         val sendId = "sendId-1"
         val viewState = DEFAULT_VIEW_STATE.copy(
             common = DEFAULT_COMMON_STATE.copy(name = "input"),
+            selectedType = VALID_TEXT_TYPE_STATE,
         )
         val initialState = DEFAULT_STATE.copy(
             addEditSendType = AddEditSendType.EditItem(sendId),
@@ -967,6 +972,70 @@ class AddEditSendViewModelTest : BaseViewModelTest() {
     }
 
     @Test
+    fun `SaveClick with empty text should show error dialog`() {
+        val viewState = DEFAULT_VIEW_STATE.copy(
+            common = DEFAULT_COMMON_STATE.copy(name = "test"),
+        )
+        val viewModel = createViewModel(DEFAULT_STATE.copy(viewState = viewState))
+
+        viewModel.trySendAction(AddEditSendAction.SaveClick)
+
+        assertEquals(
+            DEFAULT_STATE.copy(
+                viewState = viewState,
+                dialogState = AddEditSendState.DialogState.Error(
+                    title = BitwardenString.an_error_has_occurred.asText(),
+                    message = BitwardenString.validation_field_required.asText(
+                        BitwardenString.text_to_share.asText(),
+                    ),
+                ),
+            ),
+            viewModel.stateFlow.value,
+        )
+        coVerify(exactly = 0) { vaultRepository.createSend(any(), any()) }
+    }
+
+    @Test
+    fun `SaveClick with empty text and hide by default checked should show error dialog`() {
+        val viewState = DEFAULT_VIEW_STATE.copy(
+            common = DEFAULT_COMMON_STATE.copy(name = "test"),
+            selectedType = DEFAULT_SELECTED_TYPE_STATE.copy(isHideByDefaultChecked = true),
+        )
+        val viewModel = createViewModel(DEFAULT_STATE.copy(viewState = viewState))
+
+        viewModel.trySendAction(AddEditSendAction.SaveClick)
+
+        assertEquals(
+            DEFAULT_STATE.copy(
+                viewState = viewState,
+                dialogState = AddEditSendState.DialogState.Error(
+                    title = BitwardenString.an_error_has_occurred.asText(),
+                    message = BitwardenString.validation_field_required.asText(
+                        BitwardenString.text_to_share.asText(),
+                    ),
+                ),
+            ),
+            viewModel.stateFlow.value,
+        )
+    }
+
+    @Test
+    fun `SaveClick with whitespace-only text should save`() {
+        val viewState = DEFAULT_VIEW_STATE.copy(
+            common = DEFAULT_COMMON_STATE.copy(name = "test"),
+            selectedType = DEFAULT_SELECTED_TYPE_STATE.copy(input = "   "),
+        )
+        val mockSendView = stubCreateSend(viewState = viewState)
+        val viewModel = createViewModel(DEFAULT_STATE.copy(viewState = viewState))
+
+        viewModel.trySendAction(AddEditSendAction.SaveClick)
+
+        coVerify(exactly = 1) {
+            vaultRepository.createSend(sendView = mockSendView, fileUri = null)
+        }
+    }
+
+    @Test
     fun `SaveClick with EMAIL auth type and blank emails should show error dialog`() {
         val viewState = DEFAULT_VIEW_STATE.copy(
             common = DEFAULT_COMMON_STATE.copy(
@@ -978,6 +1047,7 @@ class AddEditSendViewModelTest : BaseViewModelTest() {
                     ),
                 ),
             ),
+            selectedType = VALID_TEXT_TYPE_STATE,
         )
         val viewModel = createViewModel(DEFAULT_STATE.copy(viewState = viewState))
 
@@ -1009,6 +1079,7 @@ class AddEditSendViewModelTest : BaseViewModelTest() {
                     ),
                 ),
             ),
+            selectedType = VALID_TEXT_TYPE_STATE,
         )
         val viewModel = createViewModel(DEFAULT_STATE.copy(viewState = viewState))
 
@@ -1154,6 +1225,7 @@ class AddEditSendViewModelTest : BaseViewModelTest() {
     fun `SaveClick should skip domain validation for other access types`() {
         val viewState = DEFAULT_VIEW_STATE.copy(
             common = DEFAULT_COMMON_STATE.copy(name = "test", sendAuth = SendAuth.Password),
+            selectedType = VALID_TEXT_TYPE_STATE,
         )
         val mockSendView = stubCreateSend(viewState = viewState)
         val viewModel = createViewModelWithDomainPolicy(
@@ -1837,6 +1909,7 @@ class AddEditSendViewModelTest : BaseViewModelTest() {
     fun `If there is no network connection, show dialog and do not attempt add send`() = runTest {
         val viewState = DEFAULT_VIEW_STATE.copy(
             common = DEFAULT_COMMON_STATE.copy(name = "input"),
+            selectedType = VALID_TEXT_TYPE_STATE,
         )
         val initialState = DEFAULT_STATE.copy(
             shouldFinishOnComplete = true,
@@ -2256,6 +2329,8 @@ private val DEFAULT_SELECTED_TYPE_STATE = AddEditSendState.ViewState.Content.Sen
     isHideByDefaultChecked = false,
 )
 
+private val VALID_TEXT_TYPE_STATE = DEFAULT_SELECTED_TYPE_STATE.copy(input = "text")
+
 private val DEFAULT_VIEW_STATE = AddEditSendState.ViewState.Content(
     common = DEFAULT_COMMON_STATE,
     selectedType = DEFAULT_SELECTED_TYPE_STATE,
@@ -2304,6 +2379,7 @@ private fun emailViewState(emails: List<String>): AddEditSendState.ViewState.Con
                 emails = emails.map { AuthEmail(value = it) }.toImmutableList(),
             ),
         ),
+        selectedType = VALID_TEXT_TYPE_STATE,
     )
 
 /**
