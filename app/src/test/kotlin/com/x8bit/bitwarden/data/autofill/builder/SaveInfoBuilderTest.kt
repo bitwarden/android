@@ -1,5 +1,6 @@
 package com.x8bit.bitwarden.data.autofill.builder
 
+import android.os.Build
 import android.service.autofill.FillRequest
 import android.service.autofill.SaveInfo
 import android.view.View
@@ -67,6 +68,14 @@ class SaveInfoBuilderTest {
             ),
         ),
     )
+    private val autofillPartitionLoginUsernameOnly: AutofillPartition.Login =
+        AutofillPartition.Login(
+            views = listOf(
+                AutofillView.Login.Username(
+                    data = autofillViewDataValid,
+                ),
+            ),
+        )
     private val saveInfo: SaveInfo = mockk()
 
     @BeforeEach
@@ -183,6 +192,61 @@ class SaveInfoBuilderTest {
             anyConstructed<SaveInfo.Builder>().setOptionalIds(arrayOf(autofillIdOptional))
             anyConstructed<SaveInfo.Builder>().setFlags(SaveInfo.FLAG_SAVE_ON_ALL_VIEWS_INVISIBLE)
         }
+    }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `build should return SaveInfo with the delay save flag for a username only login on Android 12 or newer`() {
+        // Setup: the first screen of a login split over two screens. The save is delayed so it
+        // waits for the password screen instead of asking as soon as the username screen is left.
+        saveInfoBuilder = SaveInfoBuilderImpl(
+            settingsRepository = settingsRepository,
+            sdkInt = Build.VERSION_CODES.S,
+        )
+        every { settingsRepository.isAutofillSavePromptDisabled } returns false
+        every { fillRequest.flags } returns 0
+        mockBuilder<SaveInfo.Builder> {
+            it.setFlags(SaveInfo.FLAG_DELAY_SAVE)
+        }
+
+        // Test
+        val actual = saveInfoBuilder.build(
+            autofillPartition = autofillPartitionLoginUsernameOnly,
+            fillRequest = fillRequest,
+            packageName = PACKAGE_NAME,
+        )
+
+        // Verify
+        assertEquals(saveInfo, actual)
+        verify(exactly = 1) {
+            anyConstructed<SaveInfo.Builder>().setFlags(SaveInfo.FLAG_DELAY_SAVE)
+        }
+        verify(exactly = 0) {
+            anyConstructed<SaveInfo.Builder>().setFlags(SaveInfo.FLAG_SAVE_ON_ALL_VIEWS_INVISIBLE)
+        }
+    }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `build should return null for a username only login before Android 12`() {
+        // Setup: the delay save flag does not exist before Android 12, so without it Android would
+        // ask to save as soon as the username screen is left, with no password to save
+        saveInfoBuilder = SaveInfoBuilderImpl(
+            settingsRepository = settingsRepository,
+            sdkInt = Build.VERSION_CODES.R,
+        )
+        every { settingsRepository.isAutofillSavePromptDisabled } returns false
+        every { fillRequest.flags } returns 0
+
+        // Test
+        val actual = saveInfoBuilder.build(
+            autofillPartition = autofillPartitionLoginUsernameOnly,
+            fillRequest = fillRequest,
+            packageName = PACKAGE_NAME,
+        )
+
+        // Verify
+        assertNull(actual)
     }
 }
 

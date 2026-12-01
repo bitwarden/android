@@ -12,9 +12,11 @@ import com.x8bit.bitwarden.data.autofill.builder.FilledDataBuilder
 import com.x8bit.bitwarden.data.autofill.builder.SaveInfoBuilder
 import com.x8bit.bitwarden.data.autofill.model.AutofillAppInfo
 import com.x8bit.bitwarden.data.autofill.model.AutofillRequest
+import com.x8bit.bitwarden.data.autofill.model.AutofillSaveItem
 import com.x8bit.bitwarden.data.autofill.parser.AutofillParser
 import com.x8bit.bitwarden.data.autofill.util.createAutofillSavedItemIntentSender
 import com.x8bit.bitwarden.data.autofill.util.toAutofillSaveItem
+import com.x8bit.bitwarden.data.autofill.util.toSaveItemWithEarlierUsername
 import com.x8bit.bitwarden.data.platform.manager.PolicyManager
 import com.x8bit.bitwarden.data.platform.repository.SettingsRepository
 import kotlinx.coroutines.CoroutineScope
@@ -85,33 +87,57 @@ class AutofillProcessorImpl(
             return
         }
 
-        request
+        // A login split over more than one screen has one fill context per screen, so every
+        // context is parsed. Each entry is null when that context has nothing to save.
+        val saveItems = request
             .fillContexts
-            .lastOrNull()
-            ?.structure
-            ?.let { assistStructure ->
-                val autofillRequest = parser.parse(
-                    assistStructure = assistStructure,
-                    autofillAppInfo = autofillAppInfo,
-                )
-
-                when (autofillRequest) {
-                    is AutofillRequest.Fillable -> {
-                        autofillRequest
-                            .toAutofillSaveItem()
-                            ?.let { autofillSaveItem ->
-                                createAutofillSavedItemIntentSender(
-                                    autofillAppInfo = autofillAppInfo,
-                                    autofillSaveItem = autofillSaveItem,
-                                )
-                            }
-                            ?.let { saveCallback.onSuccess(it) }
-                            ?: saveCallback.onSuccess()
+            .map { fillContext ->
+                fillContext.structure?.let { assistStructure ->
+                    val autofillRequest = parser.parse(
+                        assistStructure = assistStructure,
+                        autofillAppInfo = autofillAppInfo,
+                    )
+                    when (autofillRequest) {
+                        is AutofillRequest.Fillable -> autofillRequest.toAutofillSaveItem()
+                        AutofillRequest.Unfillable -> null
                     }
-
-                    AutofillRequest.Unfillable -> saveCallback.onSuccess()
                 }
             }
+
+        Timber.d(
+            "Autofill save request: contexts=${saveItems.size} " +
+                "withItem=${saveItems.count { it != null }}",
+        )
+
+        // The last screen decides whether there is anything to save, the same as when there is
+        // only one screen. Earlier screens only add to it, see below.
+        if (saveItems.lastOrNull() == null) {
+            saveCallback.onSuccess()
+            return
+        }
+
+        saveItems
+            .filterNotNull()
+            .toSaveItemWithEarlierUsername()
+            ?.also { saveItem ->
+                // Presence only, never the values.
+                val login = saveItem as? AutofillSaveItem.Login
+                Timber.d(
+                    "Autofill save request item=${saveItem::class.simpleName} " +
+                        "hasUsername=${!login?.username.isNullOrBlank()} " +
+                        "hasPassword=${!login?.password.isNullOrBlank()}",
+                )
+            }
+            // A login with no password (for example, when the flow stopped on the username
+            // screen) is not worth saving.
+            ?.takeUnless { it is AutofillSaveItem.Login && it.password.isNullOrBlank() }
+            ?.let { autofillSaveItem ->
+                createAutofillSavedItemIntentSender(
+                    autofillAppInfo = autofillAppInfo,
+                    autofillSaveItem = autofillSaveItem,
+                )
+            }
+            ?.let { saveCallback.onSuccess(it) }
             ?: saveCallback.onSuccess()
     }
 

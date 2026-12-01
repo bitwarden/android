@@ -1,5 +1,6 @@
 package com.x8bit.bitwarden.data.autofill.builder
 
+import android.os.Build
 import android.service.autofill.FillRequest
 import android.service.autofill.SaveInfo
 import com.x8bit.bitwarden.data.autofill.model.AutofillPartition
@@ -12,6 +13,8 @@ import timber.log.Timber
  */
 class SaveInfoBuilderImpl(
     val settingsRepository: SettingsRepository,
+    // The Android version, injectable so that the version specific flags can be tested.
+    private val sdkInt: Int = Build.VERSION.SDK_INT,
 ) : SaveInfoBuilder {
 
     override fun build(
@@ -23,6 +26,17 @@ class SaveInfoBuilderImpl(
         // Make sure that the save prompt is possible.
         val canPerformSaveRequest = autofillPartition.canPerformSaveRequest
         if (settingsRepository.isAutofillSavePromptDisabled || !canPerformSaveRequest) return null
+
+        // A username only screen can only take part in a save request when the save can be
+        // delayed until the password screen, which needs Android 12. Without it Android would ask
+        // to save as soon as the username screen is left, with no password to save.
+        if (
+            autofillPartition is AutofillPartition.Login &&
+            autofillPartition.isUsernameOnly &&
+            sdkInt < Build.VERSION_CODES.S
+        ) {
+            return null
+        }
 
         // Docs state that password fields cannot be reliably saved
         // in Compat mode since they show as masked values.
@@ -47,6 +61,21 @@ class SaveInfoBuilderImpl(
                         .takeUnless { it.isEmpty() }
                         ?.let { setOptionalIds(it.toTypedArray()) }
                     if (isInCompatMode) setFlags(SaveInfo.FLAG_SAVE_ON_ALL_VIEWS_INVISIBLE)
+                    // setFlags replaces the flags rather than adding to them, so this has to come
+                    // after the compat mode flag. The two can't both apply today, because a login
+                    // in compat mode is skipped above and a username only screen is always a login.
+                    if (
+                        autofillPartition is AutofillPartition.Login &&
+                        autofillPartition.isUsernameOnly &&
+                        sdkInt >= Build.VERSION_CODES.S
+                    ) {
+                        // This is the first screen of a login that is split over more than one
+                        // screen. Ask Android to delay the save so that it waits for the password
+                        // screen and the username is included in the save request, instead of
+                        // asking to save as soon as the username screen is left. Android only
+                        // supports this flag from Android 12.
+                        setFlags(SaveInfo.FLAG_DELAY_SAVE)
+                    }
                 }
                 .build()
         }

@@ -61,16 +61,44 @@ sealed class AutofillPartition {
     data class Login(
         override val views: List<AutofillView.Login>,
     ) : AutofillPartition() {
+        /**
+         * Whether this screen has a username (or email) field but no password field. This is the
+         * first step of a login that is split over more than one screen, where the password is
+         * asked for on the next screen.
+         */
+        val isUsernameOnly: Boolean
+            get() = views.none { it is AutofillView.Login.Password } &&
+                views.any { it is AutofillView.Login.Username || it is AutofillView.Login.Email }
+
         override val optionalSaveIds: List<AutofillId>
-            get() = views
-                .filter { it !is AutofillView.Login.Password }
-                .map { it.data.autofillId }
+            get() = if (isUsernameOnly) {
+                // Every view is already required, see [requiredSaveIds].
+                emptyList()
+            } else {
+                views
+                    .filter { it !is AutofillView.Login.Password }
+                    .map { it.data.autofillId }
+            }
         override val requiredSaveIds: List<AutofillId>
-            get() = views
-                .filterIsInstance<AutofillView.Login.Password>()
-                .map { it.data.autofillId }
+            get() = if (isUsernameOnly) {
+                // Without a password field there is nothing else to require. Requiring the
+                // username lets the first screen of a split login take part in a save request.
+                views
+                    .filter {
+                        it is AutofillView.Login.Username || it is AutofillView.Login.Email
+                    }
+                    .map { it.data.autofillId }
+            } else {
+                views
+                    .filterIsInstance<AutofillView.Login.Password>()
+                    .map { it.data.autofillId }
+            }
         override val saveType: Int
-            get() = SaveInfo.SAVE_DATA_TYPE_PASSWORD
+            get() = if (isUsernameOnly) {
+                SaveInfo.SAVE_DATA_TYPE_USERNAME
+            } else {
+                SaveInfo.SAVE_DATA_TYPE_PASSWORD
+            }
     }
 
     /**
