@@ -815,7 +815,7 @@ class AddEditSendViewModel @AssistedInject constructor(
         }
     }
 
-    @Suppress("LongMethod")
+    @Suppress("LongMethod", "CyclomaticComplexMethod")
     private fun handleSaveClick() {
         onContent { content ->
             if (content.common.name.isBlank()) {
@@ -825,6 +825,22 @@ class AddEditSendViewModel @AssistedInject constructor(
                             title = BitwardenString.an_error_has_occurred.asText(),
                             message = BitwardenString.validation_field_required.asText(
                                 BitwardenString.name.asText(),
+                            ),
+                        ),
+                    )
+                }
+                return@onContent
+            }
+
+            // Whitespace-only text is intentionally allowed to match web behavior.
+            val textType = content.selectedType as? AddEditSendState.ViewState.Content.SendType.Text
+            if (textType?.input?.isEmpty() == true) {
+                mutableStateFlow.update {
+                    it.copy(
+                        dialogState = AddEditSendState.DialogState.Error(
+                            title = BitwardenString.an_error_has_occurred.asText(),
+                            message = BitwardenString.validation_field_required.asText(
+                                BitwardenString.text_to_share.asText(),
                             ),
                         ),
                     )

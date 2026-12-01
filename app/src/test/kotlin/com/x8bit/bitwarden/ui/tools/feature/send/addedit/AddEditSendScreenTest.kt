@@ -751,7 +751,7 @@ class AddEditSendScreenTest : BitwardenComposeTest() {
     @Test
     fun `text input change should send TextChange`() {
         composeTestRule
-            .onAllNodesWithText("Text to share")
+            .onAllNodesWithText("Text to share (required)")
             .filterToOne(isEditableText)
             .performScrollTo()
             .performTextInput("input")
@@ -763,9 +763,9 @@ class AddEditSendScreenTest : BitwardenComposeTest() {
     @Test
     fun `text input should change according to the state`() {
         composeTestRule
-            .onAllNodesWithText("Text to share")
+            .onAllNodesWithText("Text to share (required)")
             .filterToOne(hasSetTextAction())
-            .assertTextEquals("Text to share", "")
+            .assertTextEquals("Text to share (required)", "")
 
         mutableStateFlow.update {
             it.copy(
@@ -778,9 +778,9 @@ class AddEditSendScreenTest : BitwardenComposeTest() {
             )
         }
         composeTestRule
-            .onAllNodesWithText("Text to share")
+            .onAllNodesWithText("Text to share (required)")
             .filterToOne(hasSetTextAction())
-            .assertTextEquals("Text to share", "input")
+            .assertTextEquals("Text to share (required)", "input")
     }
 
     @Test
