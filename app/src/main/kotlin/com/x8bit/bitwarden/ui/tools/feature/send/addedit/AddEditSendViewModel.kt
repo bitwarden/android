@@ -530,6 +530,27 @@ class AddEditSendViewModel @AssistedInject constructor(
     }
 
     /**
+     * Returns the error to show when a required field is missing, or `null` when every required
+     * field is filled in.
+     */
+    private fun AddEditSendState.ViewState.Content.requiredFieldErrorOrNull():
+        AddEditSendState.DialogState.Error? {
+        // Whitespace-only text is intentionally allowed to match web behavior.
+        val isTextMissing = (selectedType as? AddEditSendState.ViewState.Content.SendType.Text)
+            ?.input
+            ?.isEmpty() == true
+        val missingField = when {
+            common.name.isBlank() -> BitwardenString.name
+            isTextMissing -> BitwardenString.text_to_share
+            else -> return null
+        }
+        return AddEditSendState.DialogState.Error(
+            title = BitwardenString.an_error_has_occurred.asText(),
+            message = BitwardenString.validation_field_required.asText(missingField.asText()),
+        )
+    }
+
+    /**
      * Returns the error to show when any of [emails] falls outside the recipient domains the
      * SendControls policy allows, or `null` when every recipient is acceptable.
      */
@@ -815,36 +836,11 @@ class AddEditSendViewModel @AssistedInject constructor(
         }
     }
 
-    @Suppress("LongMethod", "CyclomaticComplexMethod")
+    @Suppress("LongMethod")
     private fun handleSaveClick() {
         onContent { content ->
-            if (content.common.name.isBlank()) {
-                mutableStateFlow.update {
-                    it.copy(
-                        dialogState = AddEditSendState.DialogState.Error(
-                            title = BitwardenString.an_error_has_occurred.asText(),
-                            message = BitwardenString.validation_field_required.asText(
-                                BitwardenString.name.asText(),
-                            ),
-                        ),
-                    )
-                }
-                return@onContent
-            }
-
-            // Whitespace-only text is intentionally allowed to match web behavior.
-            val textType = content.selectedType as? AddEditSendState.ViewState.Content.SendType.Text
-            if (textType?.input?.isEmpty() == true) {
-                mutableStateFlow.update {
-                    it.copy(
-                        dialogState = AddEditSendState.DialogState.Error(
-                            title = BitwardenString.an_error_has_occurred.asText(),
-                            message = BitwardenString.validation_field_required.asText(
-                                BitwardenString.text_to_share.asText(),
-                            ),
-                        ),
-                    )
-                }
+            content.requiredFieldErrorOrNull()?.let { error ->
+                mutableStateFlow.update { it.copy(dialogState = error) }
                 return@onContent
             }
 
