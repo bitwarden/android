@@ -61,6 +61,7 @@ private const val UPGRADED_TO_PREMIUM_CARD_CONSUMED = "upgradedToPremiumCardCons
 private const val UPGRADED_TO_PREMIUM_CARD_PENDING = "upgradedToPremiumCardPending"
 private const val PREMIUM_UPGRADE_PENDING = "premiumUpgradePending"
 private const val SHOULD_SHOW_PLAN_BADGE = "shouldShowPlanBadge"
+private const val SHOULD_OFFER_BIOMETRICS_RESTORE = "shouldOfferBiometricsRestore"
 
 /**
  * Primary implementation of [SettingsDiskSource].
@@ -124,6 +125,9 @@ class SettingsDiskSourceImpl(
         mutableMapOf<String, MutableSharedFlow<Boolean?>>()
 
     private val mutableShouldShowPlanBadgeFlowMap =
+        mutableMapOf<String, MutableSharedFlow<Boolean?>>()
+
+    private val mutableShouldOfferBiometricsRestoreFlowMap =
         mutableMapOf<String, MutableSharedFlow<Boolean?>>()
 
     private val mutableIsIconLoadingDisabledFlow = bufferedMutableSharedFlow<Boolean?>()
@@ -283,7 +287,6 @@ class SettingsDiskSourceImpl(
         storeBlockedAutofillUris(userId = userId, blockedAutofillUris = null)
         storeLastSyncTime(userId = userId, lastSyncTime = null)
         storeClearClipboardFrequencySeconds(userId = userId, frequency = null)
-        removeWithPrefix(prefix = ACCOUNT_BIOMETRIC_INTEGRITY_VALID_KEY.appendIdentifier(userId))
         storeAppResumeScreen(userId = userId, screenData = null)
         storeVaultPolicyBannerDismissedDate(userId = userId, dismissalRevisionDate = null)
         storeCollapsedVaultSections(userId = userId, collapsedVaultSections = null)
@@ -302,6 +305,8 @@ class SettingsDiskSourceImpl(
         // - Upgraded to Premium action card pending
         // - Premium upgrade pending
         // - Has shown accessibility disclaimer dialog
+        // - Account Biometric Integrity
+        // - Should offer biometrics restore
     }
 
     override fun getIntroducingArchiveActionCardDismissed(userId: String): Boolean? =
@@ -470,6 +475,24 @@ class SettingsDiskSourceImpl(
     override fun getShouldShowPlanBadgeFlow(userId: String): Flow<Boolean?> =
         getMutableShouldShowPlanBadgeFlow(userId = userId)
             .onSubscription { emit(getShouldShowPlanBadge(userId = userId)) }
+
+    override fun getShouldOfferBiometricsRestore(
+        userId: String,
+    ): Boolean? = getBoolean(
+        key = SHOULD_OFFER_BIOMETRICS_RESTORE.appendIdentifier(identifier = userId),
+    )
+
+    override fun storeShouldOfferBiometricsRestore(userId: String, shouldOffer: Boolean?) {
+        putBoolean(
+            key = SHOULD_OFFER_BIOMETRICS_RESTORE.appendIdentifier(identifier = userId),
+            value = shouldOffer,
+        )
+        getMutableShouldOfferBiometricsRestoreFlow(userId = userId).tryEmit(shouldOffer)
+    }
+
+    override fun getShouldOfferBiometricsRestoreFlow(userId: String): Flow<Boolean?> =
+        getMutableShouldOfferBiometricsRestoreFlow(userId = userId)
+            .onSubscription { emit(getShouldOfferBiometricsRestore(userId = userId)) }
 
     override fun getAccountBiometricIntegrityValidity(
         userId: String,
@@ -876,6 +899,13 @@ class SettingsDiskSourceImpl(
         userId: String,
     ): MutableSharedFlow<Boolean?> =
         mutableShouldShowPlanBadgeFlowMap.getOrPut(userId) {
+            bufferedMutableSharedFlow(replay = 1)
+        }
+
+    private fun getMutableShouldOfferBiometricsRestoreFlow(
+        userId: String,
+    ): MutableSharedFlow<Boolean?> =
+        mutableShouldOfferBiometricsRestoreFlowMap.getOrPut(userId) {
             bufferedMutableSharedFlow(replay = 1)
         }
 

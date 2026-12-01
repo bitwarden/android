@@ -286,6 +286,21 @@ class SettingsRepositoryImpl(
             }
             ?: flowOf(false)
 
+    @OptIn(ExperimentalCoroutinesApi::class)
+    override val shouldOfferBiometricsRestoreFlow: Flow<Boolean> = authDiskSource
+        .activeUserIdChangesFlow
+        .flatMapLatest { userId ->
+            userId
+                ?.let { settingsDiskSource.getShouldOfferBiometricsRestoreFlow(userId = it) }
+                ?.map { it ?: false }
+                ?: flowOf(false)
+        }
+
+    override fun clearShouldOfferBiometricsRestore() {
+        val userId = activeUserId ?: return
+        settingsDiskSource.storeShouldOfferBiometricsRestore(userId = userId, shouldOffer = null)
+    }
+
     override val isUnlockWithPinEnabled: Boolean
         get() = activeUserId
             ?.let { authDiskSource.getEncryptedPin(userId = it) != null }
