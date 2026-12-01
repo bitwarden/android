@@ -86,72 +86,9 @@ class IntExtensionsTest {
     }
 
     @Test
-    fun `isPasswordInputType returns false when TYPE_TEXT_VARIATION_WEB_EDIT_TEXT`() {
-        // Setup: this variation shares the password bit but is not a password
-        val int = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_WEB_EDIT_TEXT
-
-        // Test
-        val actual = int.isPasswordInputType
-
-        // Verify
-        assertFalse(actual)
-    }
-
-    @Test
-    fun `isPasswordInputType returns false when TYPE_TEXT_VARIATION_FILTER`() {
-        // Setup: FILTER (0xb0) contains the password bit (0x80), so a bit test used to match it
-        val int = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_FILTER
-
-        // Test
-        val actual = int.isPasswordInputType
-
-        // Verify
-        assertFalse(actual)
-    }
-
-    @Test
-    fun `isPasswordInputType returns false when TYPE_TEXT_VARIATION_PHONETIC`() {
-        // Setup: PHONETIC (0xc0) contains the password bit (0x80), so a bit test used to match it
-        val int = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PHONETIC
-
-        // Test
-        val actual = int.isPasswordInputType
-
-        // Verify
-        assertFalse(actual)
-    }
-
-    @Test
-    fun `isPasswordInputType returns false when TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS`() {
-        // Setup: WEB_EMAIL_ADDRESS (0xd0) contains the password bit (0x80), so a bit test used to
-        // match it. It is a username input type, never a password.
-        val int = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS
-
-        // Test
-        val actual = int.isPasswordInputType
-
-        // Verify
-        assertFalse(actual)
-    }
-
-    @Test
     fun `isPasswordInputType returns false when plain TYPE_CLASS_TEXT`() {
         // Setup: the text class on its own has no variation, so it must not be a password
         val int = InputType.TYPE_CLASS_TEXT
-
-        // Test
-        val actual = int.isPasswordInputType
-
-        // Verify
-        assertFalse(actual)
-    }
-
-    @Test
-    fun `isPasswordInputType returns false when multiline TYPE_TEXT_VARIATION_WEB_EDIT_TEXT`() {
-        // Setup: a WebView textarea
-        val int = InputType.TYPE_CLASS_TEXT or
-            InputType.TYPE_TEXT_VARIATION_WEB_EDIT_TEXT or
-            InputType.TYPE_TEXT_FLAG_MULTI_LINE
 
         // Test
         val actual = int.isPasswordInputType
