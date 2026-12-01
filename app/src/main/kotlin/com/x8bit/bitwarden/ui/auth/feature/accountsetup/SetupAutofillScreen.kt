@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -54,7 +53,6 @@ import com.x8bit.bitwarden.ui.auth.feature.accountsetup.handlers.rememberSetupAu
  * Top level composable for the Auto-fill setup screen.
  */
 @Suppress("LongMethod")
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SetupAutoFillScreen(
     onNavigateBack: () -> Unit,

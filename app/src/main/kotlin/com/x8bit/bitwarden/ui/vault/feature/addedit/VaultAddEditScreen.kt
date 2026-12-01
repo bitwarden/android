@@ -17,7 +17,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -105,7 +104,6 @@ import kotlinx.coroutines.launch
 /**
  * Top level composable for the vault add item screen.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Suppress("LongMethod", "CyclomaticComplexMethod")
 @Composable
 fun VaultAddEditScreen(
@@ -700,7 +698,6 @@ private fun FolderSelectionBottomSheet(
                 isEnabled = selectedOptionState.isNotBlank(),
             )
         },
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         modifier = modifier.statusBarsPadding(),
     ) {
         FolderSelectionBottomSheetContent(
@@ -845,7 +842,6 @@ private fun OwnerSelectionBottomSheet(
                 isEnabled = selectedOwner != null,
             )
         },
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         modifier = modifier.statusBarsPadding(),
     ) {
         OwnerSelectionBottomSheetContent(

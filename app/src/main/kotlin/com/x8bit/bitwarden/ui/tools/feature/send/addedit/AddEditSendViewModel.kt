@@ -537,7 +537,7 @@ class AddEditSendViewModel @AssistedInject constructor(
     private fun AddEditSendState.ViewState.Content.Common.missingRequiredFieldErrorOrNull():
         AddEditSendState.DialogState.Error? {
         val missingField = when {
-            name.isBlank() -> BitwardenString.name
+            name.isBlank() -> BitwardenString.send_name
             sendAuth is SendAuth.Password && passwordInput.isBlank() && !hasPassword -> {
                 BitwardenString.password
             }
