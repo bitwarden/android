@@ -48,6 +48,7 @@
     <string name="my_vault">Môj trezor</string>
     <string name="name">Meno</string>
     <string name="item_name_required">Názov položky (povinné)</string>
+    <string name="send_name">Názov Sendu</string>
     <string name="send_name_required">Názov Sendu (povinné)</string>
     <string name="no">Nie</string>
     <string name="notes">Poznámky</string>
@@ -794,7 +795,7 @@ Chcete prepnúť na tento účet?</string>
     <string name="you_can_return_to_complete_this_step_anytime_from_account_security_in_settings">K tomuto nastaveniu sa môžete kedykoľvek vrátiť a dokončiť ho v Nastaveniach v časti Zabezpečenie účtu.</string>
     <string name="confirm">Potvrdiť</string>
     <string name="set_up_biometrics_or_choose_a_pin_code_to_quickly_access_your_vault_and_autofill_your_logins">Nastavte biometriu alebo PIN kód na rýchly prístup k trezoru a automatické vypĺňanie prihlasovacích údajov.</string>
-    <string name="set_up_biometrics_to_quickly_access_your_vault">Nastavte si biometrické údaje, aby ste mali rýchly prístup k trezoru a automatické vypĺňanie prihlasovacích údajov. Ďalšie možnosti odomknutia nájdete v Nastavenia &gt; Zabezpečenie účtu.</string>
+    <string name="set_up_biometrics_to_quickly_access_your_vault">Nastavte si biometrické údaje, aby ste mali rýchly prístup k trezoru a automatické vypĺňanie prihlasovacích údajov. Ďalšie možnosti odomknutia nájdete v nastaveniach.</string>
     <string name="never_lose_access_to_your_vault">Nikdy nestraťte svoj účet</string>
     <string name="the_best_way_to_make_sure_you_can_always_access_your_vault">Najlepší spôsob, ako zabezpečiť, aby ste mali vždy prístup k svojmu trezoru, je nastaviť ochranné opatrenia hneď od začiatku.</string>
     <string name="one_of_the_best_ways_to_create_a_secure_and_memorable_password">Jedným z najlepších spôsobov, ako vytvoriť bezpečné a zapamätateľné heslo, je použitie prístupovej frázy. \nAko to urobiť:</string>
@@ -1459,4 +1460,12 @@ Chcete prepnúť na tento účet?</string>
     <string name="turn_off">Vypnúť</string>
     <string name="turn_off_biometric_question">Vypnúť biometriu?</string>
     <string name="unlocking_will_require_your_master_password">Odomknutie bude vyžadovať vaše hlavné heslo. Biometriu môžete znova zapnúť v nastaveniach.</string>
+    <string name="set_up_autofill">Nastaviť automatické vypĺňanie</string>
+    <string name="bitwarden_can_suggest_your_passwords_and_other_credentials">Bitwarden vám môže navrhovať heslá a ďalšie prihlasovacie údaje pri prihlasovaní do aplikácií a na webové stránky.</string>
+    <string name="dont_remind_me_again">Don’t remind me again</string>
+    <string name="turn_on_autofill_in_x">Turn on autofill in %1$s</string>
+    <string name="x_needs_one_more_setting_before_bitwarden_can_fill_your_passwords">%1$s needs one more setting before Bitwarden can fill your passwords.</string>
+    <string name="turn_on_in_x">Turn on in %1$s</string>
+    <string name="having_trouble_get_help">Having trouble? Get help</string>
+    <string name="text_to_share_required">Text na zdieľanie (povinné)</string>
 </resources>
