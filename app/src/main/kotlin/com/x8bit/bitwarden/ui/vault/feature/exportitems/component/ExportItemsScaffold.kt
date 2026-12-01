@@ -1,6 +1,5 @@
 package com.x8bit.bitwarden.ui.vault.feature.exportitems.component
 
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -20,7 +19,6 @@ import com.bitwarden.ui.platform.resource.BitwardenString
  * @param modifier The modifier to be applied to the scaffold.
  * @param content The content to be displayed inside the scaffold.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ExportItemsScaffold(
     navIcon: Painter,

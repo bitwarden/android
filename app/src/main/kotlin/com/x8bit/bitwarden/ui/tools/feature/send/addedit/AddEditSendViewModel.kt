@@ -540,7 +540,7 @@ class AddEditSendViewModel @AssistedInject constructor(
             ?.input
             ?.isEmpty() == true
         val missingField = when {
-            common.name.isBlank() -> BitwardenString.name
+            common.name.isBlank() -> BitwardenString.send_name
             isTextMissing -> BitwardenString.text_to_share
             else -> return null
         }

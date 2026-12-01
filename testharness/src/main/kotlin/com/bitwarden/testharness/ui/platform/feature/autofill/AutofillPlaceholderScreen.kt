@@ -3,7 +3,6 @@ package com.bitwarden.testharness.ui.platform.feature.autofill
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
@@ -27,7 +26,6 @@ import com.bitwarden.ui.platform.theme.BitwardenTheme
 /**
  * Placeholder screen for Autofill testing (not yet implemented).
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AutofillPlaceholderScreen(
     onNavigateBack: () -> Unit,
