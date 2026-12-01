@@ -63,6 +63,7 @@
     <string name="sdk_pre_login">SDK PreLogin</string>
     <string name="sdk_cipher_operations">SDK Cipher Operations</string>
     <string name="updated_onboarding_flow">Updated Onboarding Flow</string>
+    <string name="autofill_improvements">Autofill Improvements</string>
 
     <!-- endregion Debug Menu -->
 </resources>

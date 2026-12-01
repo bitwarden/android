@@ -5,15 +5,18 @@ import android.service.autofill.FillRequest
 import android.service.autofill.SaveInfo
 import android.view.View
 import android.view.autofill.AutofillId
+import com.bitwarden.core.data.manager.model.FlagKey
 import com.bitwarden.core.data.util.mockBuilder
 import com.x8bit.bitwarden.data.autofill.model.AutofillPartition
 import com.x8bit.bitwarden.data.autofill.model.AutofillView
+import com.x8bit.bitwarden.data.platform.manager.FeatureFlagManager
 import com.x8bit.bitwarden.data.platform.repository.SettingsRepository
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkConstructor
 import io.mockk.unmockkConstructor
 import io.mockk.verify
+import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
@@ -23,6 +26,12 @@ import org.junit.jupiter.api.Test
 class SaveInfoBuilderTest {
     private lateinit var saveInfoBuilder: SaveInfoBuilder
 
+    private val mutableAutofillImprovementsFlag = MutableStateFlow(true)
+    private val featureFlagManager: FeatureFlagManager = mockk {
+        every {
+            getFeatureFlag(FlagKey.AutofillImprovements)
+        } answers { mutableAutofillImprovementsFlag.value }
+    }
     private val settingsRepository: SettingsRepository = mockk()
 
     private val fillRequest: FillRequest = mockk {
@@ -82,6 +91,7 @@ class SaveInfoBuilderTest {
     fun setup() {
         mockkConstructor(SaveInfo.Builder::class)
         saveInfoBuilder = SaveInfoBuilderImpl(
+            featureFlagManager = featureFlagManager,
             settingsRepository = settingsRepository,
         )
         every { anyConstructed<SaveInfo.Builder>().build() } returns saveInfo
@@ -200,6 +210,7 @@ class SaveInfoBuilderTest {
         // Setup: the first screen of a login split over two screens. The save is delayed so it
         // waits for the password screen instead of asking as soon as the username screen is left.
         saveInfoBuilder = SaveInfoBuilderImpl(
+            featureFlagManager = featureFlagManager,
             settingsRepository = settingsRepository,
             sdkInt = Build.VERSION_CODES.S,
         )
@@ -232,8 +243,33 @@ class SaveInfoBuilderTest {
         // Setup: the delay save flag does not exist before Android 12, so without it Android would
         // ask to save as soon as the username screen is left, with no password to save
         saveInfoBuilder = SaveInfoBuilderImpl(
+            featureFlagManager = featureFlagManager,
             settingsRepository = settingsRepository,
             sdkInt = Build.VERSION_CODES.R,
+        )
+        every { settingsRepository.isAutofillSavePromptDisabled } returns false
+        every { fillRequest.flags } returns 0
+
+        // Test
+        val actual = saveInfoBuilder.build(
+            autofillPartition = autofillPartitionLoginUsernameOnly,
+            fillRequest = fillRequest,
+            packageName = PACKAGE_NAME,
+        )
+
+        // Verify
+        assertNull(actual)
+    }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `build should return null for a username only login when the improvements are disabled`() {
+        // Setup: the original behavior, a username only screen has no save info
+        mutableAutofillImprovementsFlag.value = false
+        saveInfoBuilder = SaveInfoBuilderImpl(
+            featureFlagManager = featureFlagManager,
+            settingsRepository = settingsRepository,
+            sdkInt = Build.VERSION_CODES.S,
         )
         every { settingsRepository.isAutofillSavePromptDisabled } returns false
         every { fillRequest.flags } returns 0

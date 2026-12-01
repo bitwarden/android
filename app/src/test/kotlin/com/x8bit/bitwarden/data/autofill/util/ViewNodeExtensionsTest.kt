@@ -14,6 +14,7 @@ import io.mockk.unmockkStatic
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
@@ -801,7 +802,7 @@ class ViewNodeExtensionsTest {
     }
 
     @Test
-    fun `isUsernameField returns true for an input field whose content description is a username term`() {
+    fun `isUsernameFieldWithImprovements returns true for an input with a username description`() {
         // Setup: Mazda Financial Services labels its username field only with `contentDescription`
         every { viewNode.idEntry } returns null
         every { viewNode.hint } returns ""
@@ -810,19 +811,35 @@ class ViewNodeExtensionsTest {
         every { viewNode.contentDescription } returns "Username"
 
         // Test
-        val actual = viewNode.isUsernameField
+        val actual = viewNode.isUsernameFieldWithImprovements
 
         // Verify
         assertTrue(actual)
     }
 
     @Test
-    fun `isUsernameField returns false for a non-input view whose content description is a username term`() {
+    fun `isUsernameFieldWithImprovements returns false for a non-input username label`() {
         // Setup: a label such as `TextView contentDescription=Username` is not the field
         every { viewNode.idEntry } returns null
         every { viewNode.hint } returns null
         every { viewNode.htmlInfo.isUsernameField() } returns false
         every { viewNode.htmlInfo.isInputField } returns false
+        every { viewNode.contentDescription } returns "Username"
+
+        // Test
+        val actual = viewNode.isUsernameFieldWithImprovements
+
+        // Verify
+        assertFalse(actual)
+    }
+
+    @Test
+    fun `isUsernameField returns false for an input with a username description`() {
+        // Setup: the original check does not read the content description
+        every { viewNode.idEntry } returns null
+        every { viewNode.hint } returns ""
+        every { viewNode.htmlInfo.isUsernameField() } returns false
+        every { viewNode.htmlInfo.isInputField } returns true
         every { viewNode.contentDescription } returns "Username"
 
         // Test
@@ -1474,10 +1491,40 @@ class ViewNodeExtensionsTest {
         val actual = viewNode.toAutofillView(
             parentWebsite = null,
             isIdentityAutofillEnabled = true,
+            isAutofillImprovementsEnabled = true,
         )
 
         // Verify
         assertNull(actual)
+    }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `toAutofillView should redirect to the child of a container with a hint when the improvements are disabled`() {
+        // Setup: a container like `username_password_ll` that matches a username term, wrapping a
+        // password field. The password field must keep its own classification, so the container
+        // must not claim its autofillId.
+        val childNode: AssistStructure.ViewNode = mockk {
+            every { autofillId } returns mockk()
+            every { autofillType } returns View.AUTOFILL_TYPE_TEXT
+            every { childCount } returns 0
+            every { className } returns null
+            every { htmlInfo } returns mockHtmlInfo
+            every { autofillHints } returns arrayOf(View.AUTOFILL_HINT_PASSWORD)
+        }
+        every { viewNode.autofillHints } returns arrayOf(View.AUTOFILL_HINT_USERNAME)
+        every { viewNode.autofillType } returns View.AUTOFILL_TYPE_NONE
+        every { viewNode.childCount } returns 1
+        every { viewNode.getChildAt(0) } returns childNode
+
+        // Test
+        val actual = viewNode.toAutofillView(
+            parentWebsite = null,
+            isIdentityAutofillEnabled = true,
+        )
+
+        // Verify
+        assertNotNull(actual)
     }
 
     @Suppress("MaxLineLength")

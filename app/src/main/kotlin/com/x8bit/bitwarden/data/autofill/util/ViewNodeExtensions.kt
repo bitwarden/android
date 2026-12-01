@@ -1,3 +1,5 @@
+@file:Suppress("TooManyFunctions")
+
 package com.x8bit.bitwarden.data.autofill.util
 
 import android.app.assist.AssistStructure
@@ -86,9 +88,13 @@ private val AssistStructure.ViewNode.isInputField: Boolean
 fun AssistStructure.ViewNode.toAutofillView(
     parentWebsite: String?,
     isIdentityAutofillEnabled: Boolean,
+    isAutofillImprovementsEnabled: Boolean = false,
 ): AutofillView? {
     val nonNullAutofillId = this.autofillId ?: return null
-    val hint = this.supportedAutofillHint(isIdentityAutofillEnabled = isIdentityAutofillEnabled)
+    val hint = this.supportedAutofillHint(
+        isIdentityAutofillEnabled = isIdentityAutofillEnabled,
+        isAutofillImprovementsEnabled = isAutofillImprovementsEnabled,
+    )
     val isInput = this.isInputField
     if (hint == null && !isInput) return null
 
@@ -99,7 +105,10 @@ fun AssistStructure.ViewNode.toAutofillView(
     // buildFilledItemOrNull to return null and drop the field from the fill dataset entirely.
     val autofillableChild =
         if (hint != null && autofillType == View.AUTOFILL_TYPE_NONE) {
-            findFirstAutofillableChild(isIdentityAutofillEnabled = isIdentityAutofillEnabled)
+            findFirstAutofillableChild(
+                isIdentityAutofillEnabled = isIdentityAutofillEnabled,
+                isAutofillImprovementsEnabled = isAutofillImprovementsEnabled,
+            )
         } else {
             null
         }
@@ -107,7 +116,8 @@ fun AssistStructure.ViewNode.toAutofillView(
     // loose id or hint match (for example, an id like `username_password_ll`), so redirecting would
     // claim the child's autofillId for the container's classification and the child's own, more
     // specific classification would be dropped as a duplicate. Returning null is safe because a
-    // container cannot be filled anyway, and its id is then simply ignored.
+    // container cannot be filled anyway, and its id is then simply ignored. `hasOwnHint` is only
+    // ever true when the autofill improvements are enabled.
     if (autofillableChild?.hasOwnHint == true) return null
     val effectiveAutofillId = autofillableChild?.autofillId ?: nonNullAutofillId
     val effectiveAutofillType = autofillableChild?.autofillType ?: autofillType
@@ -136,7 +146,8 @@ fun AssistStructure.ViewNode.toAutofillView(
  * The first autofillable descendant of a container.
  *
  * @property hasOwnHint Whether the descendant classifies itself with a supported hint. When it
- * does, the container must not take over its [autofillId], see [toAutofillView].
+ * does, the container must not take over its [autofillId], see [toAutofillView]. This is only
+ * looked up when the autofill improvements are enabled, and is false otherwise.
  */
 private data class AutofillableChild(
     val autofillId: AutofillId,
@@ -146,11 +157,14 @@ private data class AutofillableChild(
 
 /**
  * Find the first descendant of this container that can receive an autofill value, and whether that
- * descendant classifies itself. [isIdentityAutofillEnabled] is needed because the descendant's
- * own classification depends on it, the same as it does for any other node.
+ * descendant classifies itself. [isIdentityAutofillEnabled] and [isAutofillImprovementsEnabled] are
+ * needed because the descendant's own classification depends on them, the same as it does for any
+ * other node. Whether the descendant classifies itself is only looked up when
+ * [isAutofillImprovementsEnabled] is true.
  */
 private fun AssistStructure.ViewNode.findFirstAutofillableChild(
     isIdentityAutofillEnabled: Boolean,
+    isAutofillImprovementsEnabled: Boolean,
 ): AutofillableChild? {
     for (i in 0 until childCount) {
         val child = getChildAt(i)
@@ -161,13 +175,18 @@ private fun AssistStructure.ViewNode.findFirstAutofillableChild(
                 autofillType = child.autofillType,
                 // A non-null hint means the child will be classified on its own when it is
                 // traversed, so the container does not need to redirect to it.
-                hasOwnHint = child.supportedAutofillHint(
-                    isIdentityAutofillEnabled = isIdentityAutofillEnabled,
-                ) != null,
+                hasOwnHint = isAutofillImprovementsEnabled &&
+                    child.supportedAutofillHint(
+                        isIdentityAutofillEnabled = isIdentityAutofillEnabled,
+                        isAutofillImprovementsEnabled = true,
+                    ) != null,
             )
         }
         child
-            .findFirstAutofillableChild(isIdentityAutofillEnabled = isIdentityAutofillEnabled)
+            .findFirstAutofillableChild(
+                isIdentityAutofillEnabled = isIdentityAutofillEnabled,
+                isAutofillImprovementsEnabled = isAutofillImprovementsEnabled,
+            )
             ?.let { return it }
     }
     return null
@@ -199,12 +218,13 @@ internal fun AssistStructure.ViewNode.toAutofillViewData(
 @Suppress("CyclomaticComplexMethod")
 private fun AssistStructure.ViewNode.supportedAutofillHint(
     isIdentityAutofillEnabled: Boolean,
+    isAutofillImprovementsEnabled: Boolean,
 ): AutofillHint? = firstSupportedAutofillHintOrNull(
     isIdentityAutofillEnabled = isIdentityAutofillEnabled,
 )
     ?: when {
-        this.isUsernameField -> AutofillHint.Login.USERNAME
-        this.isPasswordField -> AutofillHint.Login.PASSWORD
+        this.isLoginUsername(isAutofillImprovementsEnabled) -> AutofillHint.Login.USERNAME
+        this.isLoginPassword(isAutofillImprovementsEnabled) -> AutofillHint.Login.PASSWORD
         this.isCardExpirationMonthField -> AutofillHint.Card.EXPIRATION_MONTH
         this.isCardExpirationYearField -> AutofillHint.Card.EXPIRATION_YEAR
         this.isCardExpirationDateField -> AutofillHint.Card.EXPIRATION_DATE
@@ -337,23 +357,62 @@ private fun AssistStructure.ViewNode.buildAutofillView(
 }
 
 /**
+ * Whether this [AssistStructure.ViewNode] is a username field, using the checks of the autofill
+ * improvements when [isAutofillImprovementsEnabled] is true and the original checks when it is
+ * false. This is the one place that chooses between them.
+ */
+private fun AssistStructure.ViewNode.isLoginUsername(
+    isAutofillImprovementsEnabled: Boolean,
+): Boolean =
+    if (isAutofillImprovementsEnabled) isUsernameFieldWithImprovements else isUsernameField
+
+/**
+ * Whether this [AssistStructure.ViewNode] is a password field, using the checks of the autofill
+ * improvements when [isAutofillImprovementsEnabled] is true and the original checks when it is
+ * false. This is the one place that chooses between them.
+ */
+private fun AssistStructure.ViewNode.isLoginPassword(
+    isAutofillImprovementsEnabled: Boolean,
+): Boolean =
+    if (isAutofillImprovementsEnabled) isPasswordFieldWithImprovements else isPasswordField
+
+/**
  * Check whether this [AssistStructure.ViewNode] represents a password field.
  */
 @VisibleForTesting(otherwise = VisibleForTesting.PRIVATE)
 internal val AssistStructure.ViewNode.isPasswordField: Boolean
-    get() {
-        val isUsernameField = this.isUsernameField
-        if (
-            this.inputType.isPasswordInputType &&
-            !this.containsIgnoredHintTerms() &&
-            !isUsernameField
-        ) {
-            return true
-        }
+    get() = isPasswordField(
+        isUsernameField = this.isUsernameField,
+        isPasswordInputType = this.inputType.isPasswordInputType,
+    )
 
-        return hint?.containsAnyTerms(SUPPORTED_RAW_PASSWORD_HINTS) == true ||
-            htmlInfo.isPasswordField()
+/**
+ * Check whether this [AssistStructure.ViewNode] represents a password field, with the checks of
+ * the autofill improvements: a password input type needs the text class, and a field labelled as a
+ * username by its content description is not a password.
+ */
+@VisibleForTesting(otherwise = VisibleForTesting.PRIVATE)
+internal val AssistStructure.ViewNode.isPasswordFieldWithImprovements: Boolean
+    get() = isPasswordField(
+        isUsernameField = this.isUsernameFieldWithImprovements,
+        isPasswordInputType = this.inputType.isTextClassPasswordInputType,
+    )
+
+/**
+ * The password field check that [isPasswordField] and [isPasswordFieldWithImprovements] share. They
+ * only differ in how the username check and the input type check are made.
+ */
+private fun AssistStructure.ViewNode.isPasswordField(
+    isUsernameField: Boolean,
+    isPasswordInputType: Boolean,
+): Boolean {
+    if (isPasswordInputType && !this.containsIgnoredHintTerms() && !isUsernameField) {
+        return true
     }
+
+    return hint?.containsAnyTerms(SUPPORTED_RAW_PASSWORD_HINTS) == true ||
+        htmlInfo.isPasswordField()
+}
 
 /**
  * Check whether this [AssistStructure.ViewNode] includes any password specific terms.
@@ -372,8 +431,16 @@ internal val AssistStructure.ViewNode.isUsernameField: Boolean
     get() = inputType.isUsernameInputType ||
         idEntry?.containsAnyTerms(SUPPORTED_RAW_USERNAME_HINTS) == true ||
         hint?.containsAnyTerms(SUPPORTED_RAW_USERNAME_HINTS) == true ||
-        htmlInfo.isUsernameField() ||
-        hasUsernameContentDescription
+        htmlInfo.isUsernameField()
+
+/**
+ * Check whether this [AssistStructure.ViewNode] represents a username field, with the checks of
+ * the autofill improvements: [isUsernameField], or an input labelled as a username by its content
+ * description.
+ */
+@VisibleForTesting(otherwise = VisibleForTesting.PRIVATE)
+internal val AssistStructure.ViewNode.isUsernameFieldWithImprovements: Boolean
+    get() = isUsernameField || hasUsernameContentDescription
 
 /**
  * Check whether this [AssistStructure.ViewNode] is an input that is labelled as a username only

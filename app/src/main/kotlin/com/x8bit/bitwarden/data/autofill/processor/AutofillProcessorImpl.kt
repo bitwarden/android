@@ -6,6 +6,7 @@ import android.service.autofill.FillRequest
 import android.service.autofill.SaveCallback
 import android.service.autofill.SaveRequest
 import com.bitwarden.core.data.manager.dispatcher.DispatcherManager
+import com.bitwarden.core.data.manager.model.FlagKey
 import com.bitwarden.policies.PolicyType
 import com.x8bit.bitwarden.data.autofill.builder.FillResponseBuilder
 import com.x8bit.bitwarden.data.autofill.builder.FilledDataBuilder
@@ -17,6 +18,7 @@ import com.x8bit.bitwarden.data.autofill.parser.AutofillParser
 import com.x8bit.bitwarden.data.autofill.util.createAutofillSavedItemIntentSender
 import com.x8bit.bitwarden.data.autofill.util.toAutofillSaveItem
 import com.x8bit.bitwarden.data.autofill.util.toSaveItemWithEarlierUsername
+import com.x8bit.bitwarden.data.platform.manager.FeatureFlagManager
 import com.x8bit.bitwarden.data.platform.manager.PolicyManager
 import com.x8bit.bitwarden.data.platform.repository.SettingsRepository
 import kotlinx.coroutines.CoroutineScope
@@ -31,6 +33,7 @@ import timber.log.Timber
 @Suppress("LongParameterList")
 class AutofillProcessorImpl(
     dispatcherManager: DispatcherManager,
+    private val featureFlagManager: FeatureFlagManager,
     private val policyManager: PolicyManager,
     private val filledDataBuilder: FilledDataBuilder,
     private val fillResponseBuilder: FillResponseBuilder,
@@ -87,6 +90,70 @@ class AutofillProcessorImpl(
             return
         }
 
+        if (featureFlagManager.getFeatureFlag(FlagKey.AutofillImprovements)) {
+            saveFromAllScreens(
+                autofillAppInfo = autofillAppInfo,
+                request = request,
+                saveCallback = saveCallback,
+            )
+        } else {
+            saveFromLastScreen(
+                autofillAppInfo = autofillAppInfo,
+                request = request,
+                saveCallback = saveCallback,
+            )
+        }
+    }
+
+    /**
+     * Process the [request] using only the last fill context. This is how a save request is
+     * handled when the autofill improvements are not enabled.
+     */
+    private fun saveFromLastScreen(
+        autofillAppInfo: AutofillAppInfo,
+        request: SaveRequest,
+        saveCallback: SaveCallback,
+    ) {
+        request
+            .fillContexts
+            .lastOrNull()
+            ?.structure
+            ?.let { assistStructure ->
+                val autofillRequest = parser.parse(
+                    assistStructure = assistStructure,
+                    autofillAppInfo = autofillAppInfo,
+                )
+
+                when (autofillRequest) {
+                    is AutofillRequest.Fillable -> {
+                        autofillRequest
+                            .toAutofillSaveItem()
+                            ?.let { autofillSaveItem ->
+                                createAutofillSavedItemIntentSender(
+                                    autofillAppInfo = autofillAppInfo,
+                                    autofillSaveItem = autofillSaveItem,
+                                )
+                            }
+                            ?.let { saveCallback.onSuccess(it) }
+                            ?: saveCallback.onSuccess()
+                    }
+
+                    AutofillRequest.Unfillable -> saveCallback.onSuccess()
+                }
+            }
+            ?: saveCallback.onSuccess()
+    }
+
+    /**
+     * Process the [request] using every fill context, so that a login that is split over more
+     * than one screen is saved with the username from an earlier screen. This is how a save
+     * request is handled when the autofill improvements are enabled.
+     */
+    private fun saveFromAllScreens(
+        autofillAppInfo: AutofillAppInfo,
+        request: SaveRequest,
+        saveCallback: SaveCallback,
+    ) {
         // A login split over more than one screen has one fill context per screen, so every
         // context is parsed. Each entry is null when that context has nothing to save.
         val saveItems = request

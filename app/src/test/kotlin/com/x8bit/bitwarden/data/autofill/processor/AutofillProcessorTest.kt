@@ -11,6 +11,7 @@ import android.service.autofill.SaveCallback
 import android.service.autofill.SaveInfo
 import android.service.autofill.SaveRequest
 import com.bitwarden.core.data.manager.dispatcher.FakeDispatcherManager
+import com.bitwarden.core.data.manager.model.FlagKey
 import com.bitwarden.policies.Policy
 import com.bitwarden.policies.PolicyType
 import com.x8bit.bitwarden.data.autofill.builder.FillResponseBuilder
@@ -24,6 +25,7 @@ import com.x8bit.bitwarden.data.autofill.model.FilledData
 import com.x8bit.bitwarden.data.autofill.parser.AutofillParser
 import com.x8bit.bitwarden.data.autofill.util.createAutofillSavedItemIntentSender
 import com.x8bit.bitwarden.data.autofill.util.toAutofillSaveItem
+import com.x8bit.bitwarden.data.platform.manager.FeatureFlagManager
 import com.x8bit.bitwarden.data.platform.manager.PolicyManager
 import com.x8bit.bitwarden.data.platform.repository.SettingsRepository
 import io.mockk.clearMocks
@@ -43,6 +45,7 @@ import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
+@Suppress("LargeClass")
 class AutofillProcessorTest {
     private lateinit var autofillProcessor: AutofillProcessor
 
@@ -50,6 +53,9 @@ class AutofillProcessorTest {
     private val dispatcherManager: FakeDispatcherManager =
         FakeDispatcherManager(unconfined = testDispatcher)
     private val cancellationSignal: CancellationSignal = mockk()
+    private val featureFlagManager: FeatureFlagManager = mockk {
+        every { getFeatureFlag(FlagKey.AutofillImprovements) } returns true
+    }
     private val filledDataBuilder: FilledDataBuilder = mockk()
     private val fillResponseBuilder: FillResponseBuilder = mockk()
     private val parser: AutofillParser = mockk()
@@ -71,6 +77,7 @@ class AutofillProcessorTest {
 
         autofillProcessor = AutofillProcessorImpl(
             dispatcherManager = dispatcherManager,
+            featureFlagManager = featureFlagManager,
             filledDataBuilder = filledDataBuilder,
             fillResponseBuilder = fillResponseBuilder,
             parser = parser,
@@ -475,6 +482,66 @@ class AutofillProcessorTest {
         )
 
         // Verify
+        verify(exactly = 1) {
+            createAutofillSavedItemIntentSender(
+                autofillAppInfo = appInfo,
+                autofillSaveItem = expectedItem,
+            )
+            saveCallback.onSuccess(intentSender)
+        }
+    }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `processSaveRequest should only use the last fill context when the improvements are disabled`() {
+        // Setup: a login split over two screens. The username is on the first screen and only
+        // the password is on the last, so the save needs both contexts.
+        val intentSender: IntentSender = mockk()
+        val saveCallback: SaveCallback = mockk {
+            every { onSuccess(intentSender) } just runs
+        }
+        val usernameStructure: AssistStructure = mockk()
+        val passwordStructure: AssistStructure = mockk()
+        val saveRequest: SaveRequest = mockk {
+            every { fillContexts } returns listOf(
+                mockk<FillContext> { every { structure } returns usernameStructure },
+                mockk<FillContext> { every { structure } returns passwordStructure },
+            )
+        }
+        val passwordItem = AutofillSaveItem.Login(
+            username = null,
+            password = "password",
+            uri = "androidapp://com.example",
+        )
+        val expectedItem = passwordItem
+        every { featureFlagManager.getFeatureFlag(FlagKey.AutofillImprovements) } returns false
+        every { settingsRepository.isAutofillSavePromptDisabled } returns false
+        every {
+            policyManager.getActivePolicies(PolicyType.ORGANIZATION_DATA_OWNERSHIP)
+        } returns emptyList()
+        every {
+            parser.parse(autofillAppInfo = appInfo, assistStructure = passwordStructure)
+        } returns mockk<AutofillRequest.Fillable> {
+            every { toAutofillSaveItem() } returns passwordItem
+        }
+        every {
+            createAutofillSavedItemIntentSender(
+                autofillAppInfo = appInfo,
+                autofillSaveItem = expectedItem,
+            )
+        } returns intentSender
+
+        // Test
+        autofillProcessor.processSaveRequest(
+            autofillAppInfo = appInfo,
+            request = saveRequest,
+            saveCallback = saveCallback,
+        )
+
+        // Verify
+        verify(exactly = 0) {
+            parser.parse(autofillAppInfo = appInfo, assistStructure = usernameStructure)
+        }
         verify(exactly = 1) {
             createAutofillSavedItemIntentSender(
                 autofillAppInfo = appInfo,

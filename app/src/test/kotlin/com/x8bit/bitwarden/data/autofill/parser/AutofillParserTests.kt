@@ -102,6 +102,7 @@ class AutofillParserTests {
     private val fillAssistManager: FillAssistManager = mockk()
     private val mutableFillAssistFlagFlow = MutableStateFlow(false)
     private val mutableIdentityAutofillFlagFlow = MutableStateFlow(false)
+    private val mutableAutofillImprovementsFlagFlow = MutableStateFlow(false)
     private val featureFlagManager: FeatureFlagManager = mockk {
         every {
             getFeatureFlag(FlagKey.FillAssistTargetingRules)
@@ -116,6 +117,12 @@ class AutofillParserTests {
             getFeatureFlag(FlagKey.IdentityAutofill)
         } answers {
             mutableIdentityAutofillFlagFlow.value
+        }
+
+        every {
+            getFeatureFlag(FlagKey.AutofillImprovements)
+        } answers {
+            mutableAutofillImprovementsFlagFlow.value
         }
     }
 
@@ -938,6 +945,7 @@ class AutofillParserTests {
     @Suppress("MaxLineLength")
     @Test
     fun `parse should demote a Password view without password terms directly above a Password view with password terms to Username`() {
+        mutableAutofillImprovementsFlagFlow.value = true
         // Setup: a user ID field that reports a password input type (for example
         // `textVisiblePassword`, used to turn off suggestions) and has no username term. It is a
         // Login.Password with no password terms, directly above the real password field, so the
@@ -997,7 +1005,69 @@ class AutofillParserTests {
 
     @Suppress("MaxLineLength")
     @Test
+    fun `parse should not demote a Password view above a Password view with password terms when the improvements are disabled`() {
+        mutableAutofillImprovementsFlagFlow.value = false
+        // Setup: a user ID field that reports a password input type (for example
+        // `textVisiblePassword`, used to turn off suggestions) and has no username term. It is a
+        // Login.Password with no password terms, directly above the real password field, so the
+        // password must not be filled into it.
+        val passwordAutofillId = mockk<AutofillId>()
+        val userIdPasswordView = AutofillView.Login.Password(
+            data = AutofillView.Data(
+                autofillId = loginAutofillId,
+                autofillOptions = emptyList(),
+                autofillType = AUTOFILL_TYPE,
+                isFocused = true,
+                textValue = null,
+                hasPasswordTerms = false,
+                website = URI,
+            ),
+        )
+        val passwordView = AutofillView.Login.Password(
+            data = AutofillView.Data(
+                autofillId = passwordAutofillId,
+                autofillOptions = emptyList(),
+                autofillType = AUTOFILL_TYPE,
+                isFocused = false,
+                textValue = null,
+                hasPasswordTerms = true,
+                website = URI,
+            ),
+        )
+        val rootAutofillId = setupRootWithTwoViews(
+            firstAutofillId = loginAutofillId,
+            firstView = userIdPasswordView,
+            secondAutofillId = passwordAutofillId,
+            secondView = passwordView,
+        )
+        val expected = AutofillRequest.Fillable(
+            ignoreAutofillIds = listOf(rootAutofillId),
+            inlinePresentationSpecs = inlinePresentationSpecs,
+            maxInlineSuggestionsCount = MAX_INLINE_SUGGESTION_COUNT,
+            packageName = PACKAGE_NAME,
+            partition = AutofillPartition.Login(
+                views = listOf(
+                    userIdPasswordView,
+                    passwordView,
+                ),
+            ),
+            uri = URI,
+        )
+
+        // Test
+        val actual = parser.parse(
+            autofillAppInfo = autofillAppInfo,
+            fillRequest = fillRequest,
+        )
+
+        // Verify
+        assertEquals(expected, actual)
+    }
+
+    @Suppress("MaxLineLength")
+    @Test
     fun `parse should not demote a Password view without password terms that is below a Password view with password terms`() {
+        mutableAutofillImprovementsFlagFlow.value = true
         // Setup: a field below the password field that has no password terms of its own, like a
         // confirm-password field. It is a real password, so demoting it to a username would stop it
         // from being filled.
@@ -1089,13 +1159,25 @@ class AutofillParserTests {
         every { assistStructure.windowNodeCount } returns 1
         every { assistStructure.getWindowNodeAt(0) } returns windowNode
         every {
-            rootViewNode.toAutofillView(parentWebsite = any(), isIdentityAutofillEnabled = any())
+            rootViewNode.toAutofillView(
+                parentWebsite = any(),
+                isIdentityAutofillEnabled = any(),
+                isAutofillImprovementsEnabled = any(),
+            )
         } returns null
         every {
-            firstViewNode.toAutofillView(parentWebsite = any(), isIdentityAutofillEnabled = any())
+            firstViewNode.toAutofillView(
+                parentWebsite = any(),
+                isIdentityAutofillEnabled = any(),
+                isAutofillImprovementsEnabled = any(),
+            )
         } returns firstView
         every {
-            secondViewNode.toAutofillView(parentWebsite = any(), isIdentityAutofillEnabled = any())
+            secondViewNode.toAutofillView(
+                parentWebsite = any(),
+                isIdentityAutofillEnabled = any(),
+                isAutofillImprovementsEnabled = any(),
+            )
         } returns secondView
         return rootAutofillId
     }
@@ -2295,7 +2377,11 @@ class AutofillParserTests {
             )
         } returns identityAutofillView
         every {
-            loginViewNode.toAutofillView(parentWebsite = any(), isIdentityAutofillEnabled = any())
+            loginViewNode.toAutofillView(
+                parentWebsite = any(),
+                isIdentityAutofillEnabled = any(),
+                isAutofillImprovementsEnabled = any(),
+            )
         } returns loginAutofillView
 
         // Test
@@ -2387,10 +2473,18 @@ class AutofillParserTests {
         every { assistStructure.getWindowNodeAt(0) } returns identityWindowNode
         every { assistStructure.getWindowNodeAt(1) } returns loginWindowNode
         every {
-            identityViewNode.toAutofillView(parentWebsite = any(), isIdentityAutofillEnabled = any())
+            identityViewNode.toAutofillView(
+                parentWebsite = any(),
+                isIdentityAutofillEnabled = any(),
+                isAutofillImprovementsEnabled = any(),
+            )
         } returns unusedIdentityView
         every {
-            loginViewNode.toAutofillView(parentWebsite = any(), isIdentityAutofillEnabled = any())
+            loginViewNode.toAutofillView(
+                parentWebsite = any(),
+                isIdentityAutofillEnabled = any(),
+                isAutofillImprovementsEnabled = any(),
+            )
         } returns unusedLoginView
 
         // Test
@@ -2599,7 +2693,11 @@ class AutofillParserTests {
             every { this@mockk.getChildAt(0) } returns phoneHintedViewNode
             every { this@mockk.getChildAt(1) } returns passwordViewNode
             every {
-                this@mockk.toAutofillView(parentWebsite = any(), isIdentityAutofillEnabled = any())
+                this@mockk.toAutofillView(
+                parentWebsite = any(),
+                isIdentityAutofillEnabled = any(),
+                isAutofillImprovementsEnabled = any(),
+            )
             } returns null
         }
         return PhoneAbovePasswordNodes(
