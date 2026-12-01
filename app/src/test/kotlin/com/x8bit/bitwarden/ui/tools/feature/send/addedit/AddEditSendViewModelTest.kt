@@ -703,6 +703,8 @@ class AddEditSendViewModelTest : BaseViewModelTest() {
             val viewModel = createViewModel(
                 addEditSendType = AddEditSendType.CopyItem(sendItemId = sendId),
             )
+            // The original password is not copied, so a new one is required to save.
+            viewModel.trySendAction(AddEditSendAction.AuthPasswordChange(password = "password"))
             val content = viewModel.stateFlow.value.viewState as AddEditSendState.ViewState.Content
             val createdSendView = mockk<SendView>()
             every { content.toSendView(clock) } returns createdSendView
@@ -967,6 +969,54 @@ class AddEditSendViewModelTest : BaseViewModelTest() {
     }
 
     @Test
+    fun `SaveClick with PASSWORD auth type and blank password should show error dialog`() {
+        val viewState = DEFAULT_VIEW_STATE.copy(
+            common = DEFAULT_COMMON_STATE.copy(
+                name = "test",
+                sendAuth = SendAuth.Password,
+                passwordInput = "  ",
+            ),
+        )
+        val viewModel = createViewModel(DEFAULT_STATE.copy(viewState = viewState))
+
+        viewModel.trySendAction(AddEditSendAction.SaveClick)
+
+        assertEquals(
+            DEFAULT_STATE.copy(
+                viewState = viewState,
+                dialogState = AddEditSendState.DialogState.Error(
+                    title = BitwardenString.an_error_has_occurred.asText(),
+                    message = BitwardenString.validation_field_required.asText(
+                        BitwardenString.password.asText(),
+                    ),
+                ),
+            ),
+            viewModel.stateFlow.value,
+        )
+        coVerify(exactly = 0) { vaultRepository.createSend(sendView = any(), fileUri = any()) }
+    }
+
+    @Test
+    fun `SaveClick with PASSWORD auth type and an existing password should save`() {
+        val viewState = DEFAULT_VIEW_STATE.copy(
+            common = DEFAULT_COMMON_STATE.copy(
+                name = "test",
+                sendAuth = SendAuth.Password,
+                passwordInput = "",
+                hasPassword = true,
+            ),
+        )
+        val mockSendView = stubCreateSend(viewState = viewState)
+        val viewModel = createViewModel(DEFAULT_STATE.copy(viewState = viewState))
+
+        viewModel.trySendAction(AddEditSendAction.SaveClick)
+
+        coVerify(exactly = 1) {
+            vaultRepository.createSend(sendView = mockSendView, fileUri = null)
+        }
+    }
+
+    @Test
     fun `SaveClick with EMAIL auth type and blank emails should show error dialog`() {
         val viewState = DEFAULT_VIEW_STATE.copy(
             common = DEFAULT_COMMON_STATE.copy(
@@ -1153,7 +1203,11 @@ class AddEditSendViewModelTest : BaseViewModelTest() {
     @Test
     fun `SaveClick should skip domain validation for other access types`() {
         val viewState = DEFAULT_VIEW_STATE.copy(
-            common = DEFAULT_COMMON_STATE.copy(name = "test", sendAuth = SendAuth.Password),
+            common = DEFAULT_COMMON_STATE.copy(
+                name = "test",
+                sendAuth = SendAuth.Password,
+                passwordInput = "password",
+            ),
         )
         val mockSendView = stubCreateSend(viewState = viewState)
         val viewModel = createViewModelWithDomainPolicy(

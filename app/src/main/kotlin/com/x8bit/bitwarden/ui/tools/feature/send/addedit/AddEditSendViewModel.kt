@@ -530,6 +530,27 @@ class AddEditSendViewModel @AssistedInject constructor(
     }
 
     /**
+     * Returns the error to show when a required field is blank, or `null` when every required
+     * field is filled in. A password is required for password protected Sends unless an existing
+     * one is being kept.
+     */
+    private fun AddEditSendState.ViewState.Content.Common.missingRequiredFieldErrorOrNull():
+        AddEditSendState.DialogState.Error? {
+        val missingField = when {
+            name.isBlank() -> BitwardenString.name
+            sendAuth is SendAuth.Password && passwordInput.isBlank() && !hasPassword -> {
+                BitwardenString.password
+            }
+
+            else -> return null
+        }
+        return AddEditSendState.DialogState.Error(
+            title = BitwardenString.an_error_has_occurred.asText(),
+            message = BitwardenString.validation_field_required.asText(missingField.asText()),
+        )
+    }
+
+    /**
      * Returns the error to show when any of [emails] falls outside the recipient domains the
      * SendControls policy allows, or `null` when every recipient is acceptable.
      */
@@ -818,17 +839,8 @@ class AddEditSendViewModel @AssistedInject constructor(
     @Suppress("LongMethod")
     private fun handleSaveClick() {
         onContent { content ->
-            if (content.common.name.isBlank()) {
-                mutableStateFlow.update {
-                    it.copy(
-                        dialogState = AddEditSendState.DialogState.Error(
-                            title = BitwardenString.an_error_has_occurred.asText(),
-                            message = BitwardenString.validation_field_required.asText(
-                                BitwardenString.name.asText(),
-                            ),
-                        ),
-                    )
-                }
+            content.common.missingRequiredFieldErrorOrNull()?.let { error ->
+                mutableStateFlow.update { it.copy(dialogState = error) }
                 return@onContent
             }
 
