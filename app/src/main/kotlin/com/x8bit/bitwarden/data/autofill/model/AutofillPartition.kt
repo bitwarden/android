@@ -65,6 +65,12 @@ sealed class AutofillPartition {
          * Whether this screen has a username (or email) field but no password field. This is the
          * first step of a login that is split over more than one screen, where the password is
          * asked for on the next screen.
+         *
+         * This changes [requiredSaveIds], [optionalSaveIds], [saveType] and
+         * [canPerformSaveRequest] for such a screen, and is not gated by a feature flag here.
+         * `SaveInfoBuilderImpl` is what gates it: it only builds save info for a username only
+         * screen when `FlagKey.AutofillImprovements` is on, and returns null otherwise, as it did
+         * before. Anything else that reads those values needs to do the same.
          */
         val isUsernameOnly: Boolean
             get() = views.none { it is AutofillView.Login.Password } &&
