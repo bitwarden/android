@@ -22,7 +22,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -116,7 +115,6 @@ fun ManageDevicesScreen(
         showBottomSheet = !hideBottomSheet,
         sheetTitle = stringResource(BitwardenString.enable_notifications),
         onDismiss = { viewModel.trySendAction(ManageDevicesAction.HideBottomSheet) },
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         modifier = Modifier.statusBarsPadding(),
     ) { animatedOnDismiss ->
         ManageDevicesBottomSheetContent(
