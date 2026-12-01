@@ -24,7 +24,7 @@
     <string name="folder_deleted">Folder je izbrisan.</string>
     <string name="folder_none">Nema foldera</string>
     <string name="folder_updated">Folder ažuriran.</string>
-    <string name="folders">Folders</string>
+    <string name="folders">Folderi</string>
     <string name="hide">Sakrij</string>
     <string name="internet_connection_required_message">Molimo da se povežete na internet prije nego što nastavite.</string>
     <string name="internet_connection_required_title">Neophodna je internet veza</string>
@@ -48,6 +48,7 @@
     <string name="my_vault">Moj trezor</string>
     <string name="name">Ime</string>
     <string name="item_name_required">Naziv stavke (obavezno)</string>
+    <string name="send_name">Send name</string>
     <string name="send_name_required">Naziv slanja (obavezno)</string>
     <string name="no">Ne</string>
     <string name="notes">Bilješke</string>
@@ -290,9 +291,9 @@ Skeniranje će biti izvršeno automatski.</string>
     <string name="icons_url">URL adresa servera ikona</string>
     <string name="vault_is_locked">Trezor je zaključan</string>
     <string name="go_to_my_vault">Idi na moj trezor</string>
-    <string name="collections">Collections</string>
+    <string name="collections">Zbirke</string>
     <string name="shared_folders">Dijeljene fascikle</string>
-    <string name="no_items_collection">There are no items in this collection.</string>
+    <string name="no_items_collection">Nema stavki u ovoj kolekciji.</string>
     <string name="there_are_no_items_in_this_shared_folder">Nema stavki u ovoj dijeljenoj fascikli.</string>
     <string name="no_items_folder">U ovom folderu nema stavki.</string>
     <string name="no_items_trash">U smeću nema predmeta.</string>
@@ -347,16 +348,16 @@ Skeniranje će biti izvršeno automatski.</string>
     <string name="type">Vrsta</string>
     <string name="move_down">Pomjeri dole</string>
     <string name="move_up">Pomjeri gore</string>
-    <string name="owner">Owner</string>
-    <string name="no_collections_to_list">There are no collections to list.</string>
+    <string name="owner">Vlasnik</string>
+    <string name="no_collections_to_list">Nema kolekcija za prikazati.</string>
     <string name="there_are_no_shared_folders_to_list">Nema dijeljenih fascikli za prikaz.</string>
     <string name="moved_item_to_org">%1$s premješteno u %2$s.</string>
     <string name="select_one_collection">Morate odabrati barem jednu kategoriju</string>
     <string name="you_must_select_at_least_one_shared_folder">Morate odabrati barem jednu dijeljenu fasciklu.</string>
     <string name="share">Podijeli</string>
-    <string name="move_to_organization">Move to Organization</string>
-    <string name="no_orgs_to_list">No organizations to list.</string>
-    <string name="move_to_org_desc">Choose an organization that you wish to move this item to. Moving to an organization transfers ownership of the item to that organization. You will no longer be the direct owner of this item once it has been moved.</string>
+    <string name="move_to_organization">Premjesti u organizaciju</string>
+    <string name="no_orgs_to_list">Nema organizacija za prikaz.</string>
+    <string name="move_to_org_desc">Odaberi organizaciju u koju želiš premjestiti ovu stavku. Premještanje prenosi vlasništvo stavke na organizaciju. Nakon premještanja više nećeš biti izravni vlasnik ove stavke.</string>
     <string name="no_vaults_to_list">Nema trezora za prikaz.</string>
     <string name="move_to_vault_desc">Odaberite trezor u koji želite premjestiti ovu stavku. Premještanje u drugi trezor prenosi vlasništvo nad stavkom na tu organizaciju. Nakon što se premjesti, više nećete biti izravni vlasnik ove stavke.</string>
     <string name="number_of_words">Broj riječi</string>
@@ -1448,4 +1449,12 @@ Do you want to switch to this account?</string>
     <string name="turn_off">Turn off</string>
     <string name="turn_off_biometric_question">Turn off biometrics?</string>
     <string name="unlocking_will_require_your_master_password">Unlocking will require your master password. You can turn biometrics back on in Settings.</string>
+    <string name="set_up_autofill">Postavite automatsko popunjavanje</string>
+    <string name="bitwarden_can_suggest_your_passwords_and_other_credentials">Bitwarden može predložiti vaše lozinke i druge vjerodajnice kada se prijavljujete u aplikacije i na web stranice.</string>
+    <string name="dont_remind_me_again">Don’t remind me again</string>
+    <string name="turn_on_autofill_in_x">Turn on autofill in %1$s</string>
+    <string name="x_needs_one_more_setting_before_bitwarden_can_fill_your_passwords">%1$s needs one more setting before Bitwarden can fill your passwords.</string>
+    <string name="turn_on_in_x">Turn on in %1$s</string>
+    <string name="having_trouble_get_help">Having trouble? Get help</string>
+    <string name="text_to_share_required">Text to share (required)</string>
 </resources>

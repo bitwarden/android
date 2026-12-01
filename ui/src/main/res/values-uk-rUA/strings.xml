@@ -48,6 +48,7 @@
     <string name="my_vault">Моє сховище</string>
     <string name="name">Назва</string>
     <string name="item_name_required">Назва запису (обов\'язково)</string>
+    <string name="send_name">Send name</string>
     <string name="send_name_required">Назва відправлення (обов\'язково)</string>
     <string name="no">Ні</string>
     <string name="notes">Нотатки</string>
@@ -1461,4 +1462,12 @@
     <string name="turn_off">Вимкнути</string>
     <string name="turn_off_biometric_question">Вимкнути біометрію?</string>
     <string name="unlocking_will_require_your_master_password">Для розблокування знадобиться ваш головний пароль. Ви можете знову ввімкнути біометрію в налаштуваннях.</string>
+    <string name="set_up_autofill">Налаштувати автозаповнення</string>
+    <string name="bitwarden_can_suggest_your_passwords_and_other_credentials">Bitwarden може пропонувати ваші паролі та інші облікові дані під час входу в програмах і на вебсайтах.</string>
+    <string name="dont_remind_me_again">Don’t remind me again</string>
+    <string name="turn_on_autofill_in_x">Turn on autofill in %1$s</string>
+    <string name="x_needs_one_more_setting_before_bitwarden_can_fill_your_passwords">%1$s needs one more setting before Bitwarden can fill your passwords.</string>
+    <string name="turn_on_in_x">Turn on in %1$s</string>
+    <string name="having_trouble_get_help">Having trouble? Get help</string>
+    <string name="text_to_share_required">Текст для надсилання (обов\'язково)</string>
 </resources>
