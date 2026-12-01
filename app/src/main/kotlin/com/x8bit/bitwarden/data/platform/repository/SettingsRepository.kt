@@ -132,6 +132,18 @@ interface SettingsRepository : FlightRecorderManager {
     val isUnlockWithBiometricsEnabledFlow: Flow<Boolean>
 
     /**
+     * Emits whether the current user should be asked to turn biometric unlock back on after
+     * logging in again.
+     */
+    val shouldOfferBiometricsRestoreFlow: Flow<Boolean>
+
+    /**
+     * Marks the offer to turn biometric unlock back on as handled for the current user so they
+     * are not asked again.
+     */
+    fun clearShouldOfferBiometricsRestore()
+
+    /**
      * Whether PIN unlocking is enabled for the current user.
      */
     val isUnlockWithPinEnabled: Boolean

@@ -8,7 +8,9 @@ plugins {
 configure<LibraryExtension> {
     namespace = "com.bitwarden.annotation"
     compileSdk {
-        version = release(libs.versions.compileSdk.get().toInt())
+        version = release(libs.versions.compileSdk.get().toInt()) {
+            minorApiLevel = libs.versions.compileSdkMinor.get().toInt()
+        }
     }
 
     defaultConfig {

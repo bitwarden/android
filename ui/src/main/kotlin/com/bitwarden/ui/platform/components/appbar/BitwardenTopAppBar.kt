@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.union
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MediumTopAppBar
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -51,7 +50,6 @@ import com.bitwarden.ui.platform.theme.BitwardenTheme
  * @param dividerStyle Applies a bottom divider based on the [TopAppBarDividerStyle] provided.
  * @param actions A [Composable] lambda of action to display in the app bar.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BitwardenTopAppBar(
     title: String,
@@ -92,7 +90,6 @@ fun BitwardenTopAppBar(
  * @param actions A [Composable] lambda of action to display in the app bar.
  * @param minimumHeight The minimum height of the app bar.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BitwardenTopAppBar(
     title: String,
@@ -157,7 +154,6 @@ fun BitwardenTopAppBar(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun InternalMediumTopAppBar(
     title: String,
@@ -184,7 +180,6 @@ private fun InternalMediumTopAppBar(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun InternalDefaultTopAppBar(
     title: String,
@@ -255,7 +250,6 @@ private fun TitleText(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun Modifier.topAppBarModifier(
     scrollBehavior: TopAppBarScrollBehavior,
@@ -278,7 +272,6 @@ private fun Modifier.topAppBarModifier(
         },
     )
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Preview
 @Composable
 private fun BitwardenTopAppBar_preview() {
@@ -298,7 +291,6 @@ private fun BitwardenTopAppBar_preview() {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Preview
 @Composable
 private fun BitwardenTopAppBarOverflow_preview() {
@@ -318,7 +310,6 @@ private fun BitwardenTopAppBarOverflow_preview() {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Preview
 @Composable
 private fun BitwardenTopAppBarOverflowCutoff_preview() {
