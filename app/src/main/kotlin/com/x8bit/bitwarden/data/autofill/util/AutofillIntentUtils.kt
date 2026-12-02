@@ -7,9 +7,9 @@ import android.app.assist.AssistStructure
 import android.content.Context
 import android.content.Intent
 import android.content.IntentSender
+import android.os.Bundle
 import android.service.autofill.Dataset
 import android.view.autofill.AutofillManager
-import androidx.core.os.bundleOf
 import com.bitwarden.annotation.OmitFromCoverage
 import com.bitwarden.core.util.toPendingIntentMutabilityFlag
 import com.bitwarden.data.autofill.util.AUTOFILL_BUNDLE_KEY
@@ -42,13 +42,12 @@ fun createAutofillSelectionIntent(
             }
             putExtra(
                 AUTOFILL_BUNDLE_KEY,
-                bundleOf(
-                    AUTOFILL_SELECTION_DATA_KEY to AutofillSelectionData(
-                        framework = framework,
-                        type = type,
-                        uri = uri,
-                    ),
-                ),
+                Bundle().apply {
+                    putParcelable(
+                        AUTOFILL_SELECTION_DATA_KEY,
+                        AutofillSelectionData(framework = framework, type = type, uri = uri),
+                    )
+                },
             )
         }
 
@@ -66,9 +65,9 @@ fun createAutofillCallbackIntentSender(
     )
         .putExtra(
             AUTOFILL_BUNDLE_KEY,
-            bundleOf(
-                AUTOFILL_CALLBACK_DATA_KEY to AutofillCallbackData(cipherId = cipherId),
-            ),
+            Bundle().apply {
+                putParcelable(AUTOFILL_CALLBACK_DATA_KEY, AutofillCallbackData(cipherId = cipherId))
+            },
         )
     return PendingIntent
         .getActivity(
