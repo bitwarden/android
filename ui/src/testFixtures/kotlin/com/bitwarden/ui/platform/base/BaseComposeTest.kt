@@ -3,8 +3,8 @@ package com.bitwarden.ui.platform.base
 import androidx.activity.OnBackPressedDispatcher
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.ComposeUiTestConfig
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import org.junit.Rule
@@ -17,9 +17,10 @@ abstract class BaseComposeTest : BaseRobolectricTest() {
     @OptIn(ExperimentalCoroutinesApi::class)
     protected val dispatcher = UnconfinedTestDispatcher()
 
-    @OptIn(ExperimentalTestApi::class)
     @get:Rule
-    val composeTestRule = createComposeRule(effectContext = dispatcher)
+    val composeTestRule = createComposeRule(
+        config = ComposeUiTestConfig(effectContext = dispatcher),
+    )
 
     /**
      * instance of [OnBackPressedDispatcher] made available if testing using [setTestContent].
