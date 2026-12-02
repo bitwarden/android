@@ -358,30 +358,6 @@ class AutofillProcessorTest {
     }
 
     @Test
-    fun `processSaveRequest should log ORG_DATA_OWNERSHIP_POLICY when policy applies`() {
-        // Setup
-        val saveCallback: SaveCallback = mockk {
-            every { onSuccess() } just runs
-        }
-        val saveRequest: SaveRequest = mockk()
-        val policies: List<Policy> = listOf(mockk())
-        every { settingsRepository.isAutofillSavePromptDisabled } returns false
-        every {
-            policyManager.getActivePolicies(PolicyType.ORGANIZATION_DATA_OWNERSHIP)
-        } returns policies
-
-        // Test
-        autofillProcessor.processSaveRequest(
-            autofillAppInfo = appInfo,
-            request = saveRequest,
-            saveCallback = saveCallback,
-        )
-
-        // Verify
-        verifyLogged("ORG_DATA_OWNERSHIP_POLICY")
-    }
-
-    @Test
     fun `processSaveRequest should invoke empty callback when no fill contexts`() {
         // Setup
         val saveCallback: SaveCallback = mockk {

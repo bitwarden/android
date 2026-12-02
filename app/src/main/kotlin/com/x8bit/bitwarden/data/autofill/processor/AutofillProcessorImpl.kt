@@ -83,7 +83,6 @@ class AutofillProcessorImpl(
         }
 
         if (policyManager.getActivePolicies(PolicyType.ORGANIZATION_DATA_OWNERSHIP).any()) {
-            Timber.d("Autofill save skipped: ORG_DATA_OWNERSHIP_POLICY")
             saveCallback.onSuccess()
             return
         }
