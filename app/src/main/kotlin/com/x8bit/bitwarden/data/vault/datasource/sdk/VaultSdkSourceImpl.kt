@@ -43,6 +43,7 @@ import com.bitwarden.vault.TotpException
 import com.bitwarden.vault.TotpResponse
 import com.x8bit.bitwarden.data.platform.datasource.sdk.BaseSdkSource
 import com.x8bit.bitwarden.data.platform.manager.SdkClientManager
+import com.x8bit.bitwarden.data.platform.util.parseSdkErrorBodyOrNull
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.AuthenticateFido2CredentialRequest
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.DeriveKeyConnectorResult
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.Fido2CredentialAuthenticationUserInterfaceImpl
@@ -50,6 +51,7 @@ import com.x8bit.bitwarden.data.vault.datasource.sdk.model.Fido2CredentialRegist
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.Fido2CredentialSearchUserInterfaceImpl
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.InitializeCryptoResult
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.RegisterFido2CredentialRequest
+import com.x8bit.bitwarden.data.vault.datasource.sdk.model.SdkApiResult
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.channels.awaitClose
@@ -64,7 +66,7 @@ import java.time.Instant
  * Primary implementation of [VaultSdkSource] that serves as a convenience wrapper around a
  * [VaultClient].
  */
-@Suppress("TooManyFunctions")
+@Suppress("TooManyFunctions", "LargeClass")
 class VaultSdkSourceImpl(
     sdkClientManager: SdkClientManager,
     private val dispatcherManager: DispatcherManager,
@@ -332,26 +334,38 @@ class VaultSdkSourceImpl(
     override suspend fun createCipher(
         userId: String,
         request: CipherCreateRequest,
-    ): Result<CipherView> =
-        withContext(context = dispatcherManager.io) {
-            runCatchingWithLogs {
-                getClient(userId = userId)
-                    .vault()
-                    .ciphers()
-                    .create(request = request)
+    ): Result<SdkApiResult<CipherView>> =
+        runCatchingWithLogs {
+            withContext(context = dispatcherManager.io) {
+                try {
+                    SdkApiResult.Success(
+                        data = getClient(userId = userId)
+                            .vault()
+                            .ciphers()
+                            .create(request = request),
+                    )
+                } catch (exception: BitwardenException.CreateCipher) {
+                    exception.toRejectedOrThrow()
+                }
             }
         }
 
     override suspend fun editCipher(
         userId: String,
         request: CipherEditRequest,
-    ): Result<CipherView> =
-        withContext(context = dispatcherManager.io) {
-            runCatchingWithLogs {
-                getClient(userId = userId)
-                    .vault()
-                    .ciphers()
-                    .edit(request = request)
+    ): Result<SdkApiResult<CipherView>> =
+        runCatchingWithLogs {
+            withContext(context = dispatcherManager.io) {
+                try {
+                    SdkApiResult.Success(
+                        data = getClient(userId = userId)
+                            .vault()
+                            .ciphers()
+                            .edit(request = request),
+                    )
+                } catch (exception: BitwardenException.EditCipher) {
+                    exception.toRejectedOrThrow()
+                }
             }
         }
 
@@ -715,3 +729,12 @@ class VaultSdkSourceImpl(
             .makeUpdateKdf(password = password, kdf = kdf)
     }
 }
+
+/**
+ * Returns the [SdkApiResult.Rejected] for the server error body at the end of this exception's
+ * message, or throws this exception when there is no readable body.
+ */
+private fun BitwardenException.toRejectedOrThrow(): SdkApiResult.Rejected =
+    parseSdkErrorBodyOrNull()
+        ?.let { SdkApiResult.Rejected(errorResponse = it) }
+        ?: throw this

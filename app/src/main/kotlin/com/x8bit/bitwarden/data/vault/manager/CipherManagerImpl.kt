@@ -30,10 +30,9 @@ import com.x8bit.bitwarden.data.platform.manager.PushManager
 import com.x8bit.bitwarden.data.platform.manager.ReviewPromptManager
 import com.x8bit.bitwarden.data.platform.manager.model.SyncCipherDeleteData
 import com.x8bit.bitwarden.data.platform.manager.model.SyncCipherUpsertData
-import com.x8bit.bitwarden.data.platform.util.parseSdkErrorBodyOrNull
-import com.x8bit.bitwarden.data.platform.util.userFriendlyMessage
 import com.x8bit.bitwarden.data.vault.datasource.disk.VaultDiskSource
 import com.x8bit.bitwarden.data.vault.datasource.sdk.VaultSdkSource
+import com.x8bit.bitwarden.data.vault.datasource.sdk.model.SdkApiResult
 import com.x8bit.bitwarden.data.vault.manager.model.GetCipherResult
 import com.x8bit.bitwarden.data.vault.repository.model.ArchiveCipherResult
 import com.x8bit.bitwarden.data.vault.repository.model.CreateAttachmentResult
@@ -688,22 +687,29 @@ class CipherManagerImpl(
         return vaultSdkSource
             .createCipher(userId = userId, request = request)
             .fold(
-                onFailure = {
-                    CreateCipherResult.Error(
-                        error = it,
-                        errorMessage = it.parseSdkErrorBodyOrNull()?.firstValidationErrorMessage
-                            ?: it.userFriendlyMessage,
-                    )
-                },
-                onSuccess = { createdCipher ->
-                    val cipherId = createdCipher.id
-                        ?: return IllegalStateException("Created cipher is missing its ID.")
-                            .let {
-                                Timber.w(it)
-                                CreateCipherResult.Error(error = it)
-                            }
-                    reviewPromptManager.registerAddCipherAction()
-                    CreateCipherResult.Success(cipherId = cipherId)
+                onFailure = { CreateCipherResult.Error(error = it) },
+                onSuccess = { result ->
+                    when (result) {
+                        is SdkApiResult.Rejected -> {
+                            CreateCipherResult.Error(
+                                errorMessage = result.errorResponse.firstValidationErrorMessage,
+                                error = null,
+                            )
+                        }
+
+                        is SdkApiResult.Success -> {
+                            val cipherId = result.data.id
+                                ?: return IllegalStateException(
+                                    "Created cipher is missing its ID.",
+                                )
+                                    .let {
+                                        Timber.w(it)
+                                        CreateCipherResult.Error(error = it)
+                                    }
+                            reviewPromptManager.registerAddCipherAction()
+                            CreateCipherResult.Success(cipherId = cipherId)
+                        }
+                    }
                 },
             )
     }
@@ -723,14 +729,19 @@ class CipherManagerImpl(
         return vaultSdkSource
             .editCipher(userId = userId, request = request)
             .fold(
-                onFailure = {
-                    UpdateCipherResult.Error(
-                        error = it,
-                        errorMessage = it.parseSdkErrorBodyOrNull()?.firstValidationErrorMessage
-                            ?: it.userFriendlyMessage,
-                    )
+                onFailure = { UpdateCipherResult.Error(error = it) },
+                onSuccess = { result ->
+                    when (result) {
+                        is SdkApiResult.Rejected -> {
+                            UpdateCipherResult.Error(
+                                errorMessage = result.errorResponse.firstValidationErrorMessage,
+                                error = null,
+                            )
+                        }
+
+                        is SdkApiResult.Success -> UpdateCipherResult.Success
+                    }
                 },
-                onSuccess = { UpdateCipherResult.Success },
             )
     }
 

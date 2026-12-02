@@ -39,6 +39,7 @@ import com.x8bit.bitwarden.data.vault.datasource.sdk.model.AuthenticateFido2Cred
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.DeriveKeyConnectorResult
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.InitializeCryptoResult
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.RegisterFido2CredentialRequest
+import com.x8bit.bitwarden.data.vault.datasource.sdk.model.SdkApiResult
 import java.io.File
 import java.time.Instant
 
@@ -211,21 +212,21 @@ interface VaultSdkSource {
 
     /**
      * Creates the cipher described by [request] for the user with the given [userId], returning
-     * the created [CipherView] wrapped in a [Result].
+     * the created [CipherView], or the server's rejection, wrapped in a [Result].
      */
     suspend fun createCipher(
         userId: String,
         request: CipherCreateRequest,
-    ): Result<CipherView>
+    ): Result<SdkApiResult<CipherView>>
 
     /**
      * Edits the cipher described by [request] for the user with the given [userId], returning
-     * the updated [CipherView] wrapped in a [Result].
+     * the updated [CipherView], or the server's rejection, wrapped in a [Result].
      */
     suspend fun editCipher(
         userId: String,
         request: CipherEditRequest,
-    ): Result<CipherView>
+    ): Result<SdkApiResult<CipherView>>
 
     /**
      * Decrypts a [Cipher] for the user with the given [userId], returning a [CipherView] wrapped
