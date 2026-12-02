@@ -236,7 +236,7 @@ sealed class FlagKey<out T : Any> {
      * split over more than one screen.
      */
     data object AutofillImprovements : FlagKey<Boolean>() {
-        override val keyName: String = "mobile-autofill-improvements"
+        override val keyName: String = "pm-47903-mobile-autofill-improvements"
         override val defaultValue: Boolean = false
     }
 

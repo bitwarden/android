@@ -82,7 +82,7 @@ class FlagKeyTest {
         )
         assertEquals(
             FlagKey.AutofillImprovements.keyName,
-            "mobile-autofill-improvements",
+            "pm-47903-mobile-autofill-improvements",
         )
     }
 
