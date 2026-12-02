@@ -4,5 +4,9 @@
         <!-- This is the SHA-256 digest for Debug signing key of the Bitwarden App debug
         variant: -->
         <item>0418ff9b3a883040ee3e1931093a7edca19b2f87f455388f28906bf262e32de7</item>
+
+        <!-- This is the SHA-256 digest for the dev signing key of the Bitwarden App debug
+        variant, used when devKeystorePassword is set in user.properties: -->
+        <item>51504b41c6acd912e5499f1f87f2978a90f73e4f2c3e9a2a9c408bf79e7bd8f7</item>
     </string-array>
 </resources>
