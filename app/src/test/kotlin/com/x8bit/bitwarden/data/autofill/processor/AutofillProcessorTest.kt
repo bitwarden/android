@@ -598,6 +598,57 @@ class AutofillProcessorTest {
 
     @Suppress("MaxLineLength")
     @Test
+    fun `processSaveRequest should invoke empty callback when the last fill context has nothing to save`() {
+        // Setup: an earlier screen has a username, but the last screen has no item, so the last
+        // screen decides that there is nothing to save
+        val saveCallback: SaveCallback = mockk {
+            every { onSuccess() } just runs
+        }
+        val usernameStructure: AssistStructure = mockk()
+        val lastStructure: AssistStructure = mockk()
+        val saveRequest: SaveRequest = mockk {
+            every { fillContexts } returns listOf(
+                mockk<FillContext> { every { structure } returns usernameStructure },
+                mockk<FillContext> { every { structure } returns lastStructure },
+            )
+        }
+        val usernameItem = AutofillSaveItem.Login(
+            username = "user@example.com",
+            password = null,
+            uri = "androidapp://com.example",
+        )
+        every { settingsRepository.isAutofillSavePromptDisabled } returns false
+        every {
+            policyManager.getActivePolicies(PolicyType.ORGANIZATION_DATA_OWNERSHIP)
+        } returns emptyList()
+        every {
+            parser.parse(autofillAppInfo = appInfo, assistStructure = usernameStructure)
+        } returns mockk<AutofillRequest.Fillable> {
+            every { toAutofillSaveItem() } returns usernameItem
+        }
+        every {
+            parser.parse(autofillAppInfo = appInfo, assistStructure = lastStructure)
+        } returns AutofillRequest.Unfillable
+
+        // Test
+        autofillProcessor.processSaveRequest(
+            autofillAppInfo = appInfo,
+            request = saveRequest,
+            saveCallback = saveCallback,
+        )
+
+        // Verify
+        verify(exactly = 1) { saveCallback.onSuccess() }
+        verify(exactly = 0) {
+            createAutofillSavedItemIntentSender(
+                autofillAppInfo = any(),
+                autofillSaveItem = any(),
+            )
+        }
+    }
+
+    @Suppress("MaxLineLength")
+    @Test
     fun `processSaveRequest should invoke empty callback when autofill enabled, has fill contexts, and toAutofillSaveItem returns null`() {
         // Setup
         val saveCallback: SaveCallback = mockk {

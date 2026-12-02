@@ -90,6 +90,9 @@ class AutofillProcessorImpl(
             return
         }
 
+        // The flag is read again here, so if it changed since the fill request this can differ from
+        // what was used to build the save info. The worst case is the original behavior, a save
+        // from the last screen only, without the username from an earlier screen.
         if (featureFlagManager.getFeatureFlag(FlagKey.AutofillImprovements)) {
             saveFromAllScreens(
                 autofillAppInfo = autofillAppInfo,

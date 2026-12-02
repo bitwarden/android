@@ -16,7 +16,8 @@ fun List<AutofillSaveItem>.toSaveItemWithEarlierUsername(): AutofillSaveItem? {
     if (last !is AutofillSaveItem.Login || !last.username.isNullOrBlank()) return last
 
     // Only a login for the same URI is used, so that a username from some other app or site is
-    // never combined with this password.
+    // never combined with this password. The URI is compared exactly, so a login split over screens
+    // on different hosts (for example, accounts. and login. subdomains) is not merged.
     val earlierUsername = dropLast(1)
         .filterIsInstance<AutofillSaveItem.Login>()
         .lastOrNull { it.uri == last.uri && !it.username.isNullOrBlank() }

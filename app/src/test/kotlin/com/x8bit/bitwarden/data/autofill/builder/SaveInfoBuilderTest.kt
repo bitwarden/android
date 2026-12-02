@@ -1,6 +1,5 @@
 package com.x8bit.bitwarden.data.autofill.builder
 
-import android.os.Build
 import android.service.autofill.FillRequest
 import android.service.autofill.SaveInfo
 import android.view.View
@@ -81,6 +80,14 @@ class SaveInfoBuilderTest {
         AutofillPartition.Login(
             views = listOf(
                 AutofillView.Login.Username(
+                    data = autofillViewDataValid,
+                ),
+            ),
+        )
+    private val autofillPartitionLoginEmailOnly: AutofillPartition.Login =
+        AutofillPartition.Login(
+            views = listOf(
+                AutofillView.Login.Email(
                     data = autofillViewDataValid,
                 ),
             ),
@@ -206,13 +213,12 @@ class SaveInfoBuilderTest {
 
     @Suppress("MaxLineLength")
     @Test
-    fun `build should return SaveInfo with the delay save flag for a username only login on Android 12 or newer`() {
+    fun `build should return SaveInfo with the delay save flag for a username only login when the improvements are enabled`() {
         // Setup: the first screen of a login split over two screens. The save is delayed so it
         // waits for the password screen instead of asking as soon as the username screen is left.
         saveInfoBuilder = SaveInfoBuilderImpl(
             featureFlagManager = featureFlagManager,
             settingsRepository = settingsRepository,
-            sdkInt = Build.VERSION_CODES.S,
         )
         every { settingsRepository.isAutofillSavePromptDisabled } returns false
         every { fillRequest.flags } returns 0
@@ -239,26 +245,34 @@ class SaveInfoBuilderTest {
 
     @Suppress("MaxLineLength")
     @Test
-    fun `build should return null for a username only login before Android 12`() {
-        // Setup: the delay save flag does not exist before Android 12, so without it Android would
-        // ask to save as soon as the username screen is left, with no password to save
+    fun `build should return SaveInfo with the delay save flag for an email only login when the improvements are enabled`() {
+        // Setup: an email only first screen. The save is delayed so it
+        // waits for the password screen instead of asking as soon as the username screen is left.
         saveInfoBuilder = SaveInfoBuilderImpl(
             featureFlagManager = featureFlagManager,
             settingsRepository = settingsRepository,
-            sdkInt = Build.VERSION_CODES.R,
         )
         every { settingsRepository.isAutofillSavePromptDisabled } returns false
         every { fillRequest.flags } returns 0
+        mockBuilder<SaveInfo.Builder> {
+            it.setFlags(SaveInfo.FLAG_DELAY_SAVE)
+        }
 
         // Test
         val actual = saveInfoBuilder.build(
-            autofillPartition = autofillPartitionLoginUsernameOnly,
+            autofillPartition = autofillPartitionLoginEmailOnly,
             fillRequest = fillRequest,
             packageName = PACKAGE_NAME,
         )
 
         // Verify
-        assertNull(actual)
+        assertEquals(saveInfo, actual)
+        verify(exactly = 1) {
+            anyConstructed<SaveInfo.Builder>().setFlags(SaveInfo.FLAG_DELAY_SAVE)
+        }
+        verify(exactly = 0) {
+            anyConstructed<SaveInfo.Builder>().setFlags(SaveInfo.FLAG_SAVE_ON_ALL_VIEWS_INVISIBLE)
+        }
     }
 
     @Suppress("MaxLineLength")
@@ -269,7 +283,6 @@ class SaveInfoBuilderTest {
         saveInfoBuilder = SaveInfoBuilderImpl(
             featureFlagManager = featureFlagManager,
             settingsRepository = settingsRepository,
-            sdkInt = Build.VERSION_CODES.S,
         )
         every { settingsRepository.isAutofillSavePromptDisabled } returns false
         every { fillRequest.flags } returns 0

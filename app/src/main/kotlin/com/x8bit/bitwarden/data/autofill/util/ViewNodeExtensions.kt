@@ -88,7 +88,7 @@ private val AssistStructure.ViewNode.isInputField: Boolean
 fun AssistStructure.ViewNode.toAutofillView(
     parentWebsite: String?,
     isIdentityAutofillEnabled: Boolean,
-    isAutofillImprovementsEnabled: Boolean = false,
+    isAutofillImprovementsEnabled: Boolean,
 ): AutofillView? {
     val nonNullAutofillId = this.autofillId ?: return null
     val hint = this.supportedAutofillHint(

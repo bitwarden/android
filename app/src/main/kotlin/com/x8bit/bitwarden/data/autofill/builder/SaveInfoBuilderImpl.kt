@@ -1,6 +1,5 @@
 package com.x8bit.bitwarden.data.autofill.builder
 
-import android.os.Build
 import android.service.autofill.FillRequest
 import android.service.autofill.SaveInfo
 import com.bitwarden.core.data.manager.model.FlagKey
@@ -16,8 +15,6 @@ import timber.log.Timber
 class SaveInfoBuilderImpl(
     private val featureFlagManager: FeatureFlagManager,
     val settingsRepository: SettingsRepository,
-    // The Android version, injectable so that the version specific flags can be tested.
-    private val sdkInt: Int = Build.VERSION.SDK_INT,
 ) : SaveInfoBuilder {
 
     override fun build(
@@ -31,13 +28,12 @@ class SaveInfoBuilderImpl(
         if (settingsRepository.isAutofillSavePromptDisabled || !canPerformSaveRequest) return null
 
         // A username only screen can only take part in a save request when the autofill
-        // improvements are enabled and the save can be delayed until the password screen, which
-        // needs Android 12. Without that Android would ask to save as soon as the username screen
-        // is left, with no password to save, so there is no save info for it (as before).
+        // improvements are enabled and the save can be delayed until the password screen.
+        // Without that Android would ask to save as soon as the username screen is left, with no
+        // password to save, so there is no save info for it (as before).
         val isUsernameOnlyLogin =
             autofillPartition is AutofillPartition.Login && autofillPartition.isUsernameOnly
         val isDelayedSave = isUsernameOnlyLogin &&
-            sdkInt >= Build.VERSION_CODES.S &&
             featureFlagManager.getFeatureFlag(FlagKey.AutofillImprovements)
         if (isUsernameOnlyLogin && !isDelayedSave) return null
 
@@ -63,18 +59,20 @@ class SaveInfoBuilderImpl(
                         .optionalSaveIds
                         .takeUnless { it.isEmpty() }
                         ?.let { setOptionalIds(it.toTypedArray()) }
-                    if (isInCompatMode) setFlags(SaveInfo.FLAG_SAVE_ON_ALL_VIEWS_INVISIBLE)
-                    // setFlags replaces the flags rather than adding to them, so this has to come
-                    // after the compat mode flag. The two can't both apply today, because a login
-                    // in compat mode is skipped above and a username only screen is always a login.
+                    // setFlags replaces the flags rather than adding to them, so the flags that
+                    // apply are combined and set once. The compat mode and delayed save flags
+                    // can't both apply today, because a login in compat mode is skipped above and
+                    // a username only screen is always a login.
+                    var flags = 0
+                    if (isInCompatMode) flags = flags or SaveInfo.FLAG_SAVE_ON_ALL_VIEWS_INVISIBLE
                     if (isDelayedSave) {
                         // This is the first screen of a login that is split over more than one
                         // screen. Ask Android to delay the save so that it waits for the password
                         // screen and the username is included in the save request, instead of
-                        // asking to save as soon as the username screen is left. Android only
-                        // supports this flag from Android 12.
-                        setFlags(SaveInfo.FLAG_DELAY_SAVE)
+                        // asking to save as soon as the username screen is left.
+                        flags = flags or SaveInfo.FLAG_DELAY_SAVE
                     }
+                    if (flags != 0) setFlags(flags)
                 }
                 .build()
         }
