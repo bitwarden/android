@@ -28,6 +28,8 @@ import com.bitwarden.vault.CipherCreateRequest
 import com.bitwarden.vault.CipherEditRequest
 import com.bitwarden.vault.CipherListView
 import com.bitwarden.vault.CipherView
+import com.bitwarden.vault.CreateAttachmentRequest
+import com.bitwarden.vault.CreatedAttachment
 import com.bitwarden.vault.DecryptCipherListResult
 import com.bitwarden.vault.EncryptionContext
 import com.bitwarden.vault.Folder
@@ -287,6 +289,27 @@ interface VaultSdkSource {
         cipherId: String,
         collectionIds: List<String>,
     ): Result<CipherView>
+
+    /**
+     * Registers an attachment for the cipher with the given [cipherId] for the user with the
+     * given [userId], returning where to upload the encrypted file wrapped in a [Result].
+     */
+    suspend fun createAttachment(
+        userId: String,
+        cipherId: String,
+        request: CreateAttachmentRequest,
+    ): Result<CreatedAttachment>
+
+    /**
+     * Deletes the attachment with the given [attachmentId] from the cipher with the given
+     * [cipherId] for the user with the given [userId], returning the updated [Cipher] wrapped in
+     * a [Result].
+     */
+    suspend fun deleteAttachment(
+        userId: String,
+        cipherId: String,
+        attachmentId: String,
+    ): Result<Cipher>
 
     /**
      * Decrypts a [Cipher] for the user with the given [userId], returning a [CipherView] wrapped
