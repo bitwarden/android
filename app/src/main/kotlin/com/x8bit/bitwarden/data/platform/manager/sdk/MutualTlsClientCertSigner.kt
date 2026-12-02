@@ -1,10 +1,12 @@
 package com.x8bit.bitwarden.data.platform.manager.sdk
 
+import android.os.Build
 import android.security.keystore.KeyInfo
 import android.security.keystore.KeyProperties
 import com.bitwarden.api.base.ClientCertSigner
 import com.bitwarden.api.base.ClientCertSignerException
 import com.bitwarden.api.base.TlsSigScheme
+import com.bitwarden.core.util.isBuildVersionAtLeast
 import timber.log.Timber
 import java.security.GeneralSecurityException
 import java.security.KeyFactory
@@ -27,30 +29,31 @@ import java.security.spec.PSSParameterSpec
  * @param keyInfo The KeyStore authorizations of [privateKey], or `null` when it is not a KeyStore
  * key.
  */
-class MutualTlsClientCertSigner(
+internal class MutualTlsClientCertSigner(
     private val privateKey: PrivateKey,
     publicKey: PublicKey,
     keyInfo: KeyInfo? = privateKey.androidKeyInfoOrNull(),
 ) : ClientCertSigner {
 
-    private val supportedSchemes: List<TlsSigScheme> = supportedSchemes(publicKey, keyInfo)
+    private val supportedSchemes: List<TlsSigScheme> = supportedSchemes(
+        publicKey = publicKey,
+        keyInfo = keyInfo,
+    )
     private val isKeyStoreKey: Boolean = keyInfo != null
 
     override fun schemes(): List<TlsSigScheme> = supportedSchemes
 
     override fun sign(scheme: TlsSigScheme, message: ByteArray): ByteArray =
         try {
-            initSignature(scheme)
-                .apply { update(message) }
-                .sign()
+            initSignature(scheme).apply { update(message) }.sign()
         } catch (e: GeneralSecurityException) {
-            throw signingFailed(scheme, e)
+            throw signingFailed(scheme = scheme, cause = e)
         } catch (e: ProviderException) {
             // AndroidKeyStore reports KeyStore failures as ProviderException.
-            throw signingFailed(scheme, e)
+            throw signingFailed(scheme = scheme, cause = e)
         } catch (e: UnsupportedOperationException) {
             // Thrown by providers that do not accept explicit PSS parameters.
-            throw signingFailed(scheme, e)
+            throw signingFailed(scheme = scheme, cause = e)
         }
 
     private fun initSignature(scheme: TlsSigScheme): Signature {
@@ -69,7 +72,7 @@ class MutualTlsClientCertSigner(
         scheme: TlsSigScheme,
         cause: Throwable,
     ): ClientCertSignerException {
-        Timber.e(cause, "Failed to sign the mTLS handshake with $scheme")
+        Timber.e(t = cause, message = "Failed to sign the mTLS handshake with $scheme")
         return ClientCertSignerException.SigningFailed(reason = "${scheme.name}: $cause")
     }
 }
@@ -102,11 +105,15 @@ private fun supportedSchemes(publicKey: PublicKey, keyInfo: KeyInfo?): List<TlsS
 
         else -> emptyList()
     }
-    keyInfo ?: return candidates
-    if (keyInfo.purposes and KeyProperties.PURPOSE_SIGN == 0) return emptyList()
-    return candidates.filter { scheme ->
-        scheme.digest in keyInfo.digests &&
-            (scheme.padding == null || scheme.padding in keyInfo.signaturePaddings)
+    return if (keyInfo == null) {
+        candidates
+    } else if (keyInfo.purposes and KeyProperties.PURPOSE_SIGN == 0) {
+        emptyList()
+    } else {
+        candidates.filter { scheme ->
+            scheme.digest in keyInfo.digests &&
+                (scheme.padding == null || scheme.padding in keyInfo.signaturePaddings)
+        }
     }
 }
 
@@ -193,8 +200,11 @@ private val TlsSigScheme.pssParameterSpec: PSSParameterSpec?
             "MGF1",
             MGF1ParameterSpec(digest),
             MessageDigest.getInstance(digest).digestLength,
-            // PSSParameterSpec.TRAILER_FIELD_BC needs a newer API than minSdk.
-            1,
+            if (isBuildVersionAtLeast(version = Build.VERSION_CODES.VANILLA_ICE_CREAM)) {
+                PSSParameterSpec.TRAILER_FIELD_BC
+            } else {
+                1
+            },
         )
     } else {
         null

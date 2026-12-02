@@ -18,7 +18,6 @@ import com.bitwarden.ui.util.Text
 import com.bitwarden.ui.util.asText
 import com.x8bit.bitwarden.data.platform.datasource.disk.model.MutualTlsKeyHost
 import com.x8bit.bitwarden.data.platform.manager.CertificateManager
-import com.x8bit.bitwarden.data.platform.manager.SdkClientManager
 import com.x8bit.bitwarden.data.platform.manager.model.ImportPrivateKeyResult
 import com.x8bit.bitwarden.data.platform.manager.model.ValidateClientSettingsResult
 import com.x8bit.bitwarden.data.platform.repository.util.FakeEnvironmentRepository
@@ -43,11 +42,6 @@ class EnvironmentViewModelTest : BaseViewModelTest() {
         every { getMutualTlsKeyAliases() } returns emptyList()
     }
     private val mockFileManager = mockk<FileManager>()
-    private val mockSdkClientManager = mockk<SdkClientManager> {
-        coEvery {
-            validateClientSettings(environmentUrlData = any())
-        } returns ValidateClientSettingsResult.Success
-    }
     private val snackbarRelayManager = mockk<SnackbarRelayManager<SnackbarRelay>> {
         every { sendSnackbarData(data = any(), relay = any()) } just runs
     }
@@ -170,7 +164,10 @@ class EnvironmentViewModelTest : BaseViewModelTest() {
             Environment.Prod.Us,
             fakeEnvironmentRepository.environment,
         )
-        coVerify(exactly = 0) { mockSdkClientManager.validateClientSettings(any()) }
+        assertEquals(
+            emptyList<EnvironmentUrlDataJson>(),
+            fakeEnvironmentRepository.validateClientSettingsCalls,
+        )
     }
 
     @Suppress("MaxLineLength")
@@ -268,9 +265,9 @@ class EnvironmentViewModelTest : BaseViewModelTest() {
                     fakeEnvironmentRepository.environment,
                 )
             }
-            coVerify(exactly = 1) {
-                mockSdkClientManager.validateClientSettings(
-                    environmentUrlData = EnvironmentUrlDataJson(
+            assertEquals(
+                listOf(
+                    EnvironmentUrlDataJson(
                         base = "https://server-url",
                         api = "https://api-url",
                         identity = "https://identity-url",
@@ -278,8 +275,9 @@ class EnvironmentViewModelTest : BaseViewModelTest() {
                         webVault = "http://web-vault-url",
                         keyUri = "cert://KEY_CHAIN/mockAlias",
                     ),
-                )
-            }
+                ),
+                fakeEnvironmentRepository.validateClientSettingsCalls,
+            )
             verify(exactly = 1) {
                 snackbarRelayManager.sendSnackbarData(
                     data = BitwardenSnackbarData(message = BitwardenString.environment_saved.asText()),
@@ -712,7 +710,8 @@ class EnvironmentViewModelTest : BaseViewModelTest() {
                 DEFAULT_STATE.copy(
                     dialog = EnvironmentState.DialogState.ConfirmOverwriteAlias(
                         title = BitwardenString.replace_existing_certificate.asText(),
-                        message = BitwardenString.a_certificate_with_the_alias_x_already_exists_do_you_want_to_replace_it
+                        message = BitwardenString
+                            .a_certificate_with_the_alias_x_already_exists_do_you_want_to_replace_it
                             .asText("mockAlias"),
                         triggeringAction = action,
                     ),
@@ -720,8 +719,12 @@ class EnvironmentViewModelTest : BaseViewModelTest() {
                 viewModel.stateFlow.value,
             )
 
-            verify(exactly = 0) {
-                mockCertificateManager.importMutualTlsCertificate(any(), any(), any())
+            coVerify(exactly = 0) {
+                mockCertificateManager.importMutualTlsCertificate(
+                    key = any(),
+                    alias = any(),
+                    password = any(),
+                )
             }
         }
 
@@ -876,9 +879,7 @@ class EnvironmentViewModelTest : BaseViewModelTest() {
         error: ValidateClientSettingsResult.Error,
         expectedMessage: Text,
     ) = runTest {
-        coEvery {
-            mockSdkClientManager.validateClientSettings(environmentUrlData = any())
-        } returns error
+        fakeEnvironmentRepository.validateClientSettingsResult = error
         val viewModel = createViewModel()
         viewModel.trySendAction(EnvironmentAction.ServerUrlChange(serverUrl = "server-url"))
 
@@ -907,7 +908,6 @@ class EnvironmentViewModelTest : BaseViewModelTest() {
         EnvironmentViewModel(
             environmentRepository = fakeEnvironmentRepository,
             certificateManager = mockCertificateManager,
-            sdkClientManager = mockSdkClientManager,
             fileManager = mockFileManager,
             snackbarRelayManager = snackbarRelayManager,
             buildInfoManager = buildInfoManager,
