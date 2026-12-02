@@ -84,6 +84,10 @@ class FlagKeyTest {
             FlagKey.AutofillImprovements.keyName,
             "pm-47903-mobile-autofill-improvements",
         )
+        assertEquals(
+            FlagKey.AutofillOffBanner.keyName,
+            "pm-42672-autofill-off-banner",
+        )
     }
 
     @Test
@@ -109,6 +113,7 @@ class FlagKeyTest {
                 FlagKey.SdkCipherOperations,
                 FlagKey.UpdatedOnboardingFlow,
                 FlagKey.AutofillImprovements,
+                FlagKey.AutofillOffBanner,
             ).all {
                 !it.defaultValue
             },

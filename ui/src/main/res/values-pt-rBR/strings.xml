@@ -24,7 +24,7 @@
     <string name="folder_deleted">Pasta apagada.</string>
     <string name="folder_none">Sem pasta</string>
     <string name="folder_updated">Pasta salva</string>
-    <string name="folders">Folders</string>
+    <string name="folders">Pastas</string>
     <string name="hide">Ocultar</string>
     <string name="internet_connection_required_message">Conecte-se à internet antes de continuar.</string>
     <string name="internet_connection_required_title">É necessária uma conexão com a internet</string>
@@ -48,6 +48,7 @@
     <string name="my_vault">Meu cofre</string>
     <string name="name">Nome</string>
     <string name="item_name_required">Nome do item (obrigatório)</string>
+    <string name="send_name">Send name</string>
     <string name="send_name_required">Nome do Send (obrigatório)</string>
     <string name="no">Não</string>
     <string name="notes">Anotações</string>
@@ -288,9 +289,9 @@
     <string name="icons_url">URL do servidor de ícones</string>
     <string name="vault_is_locked">O cofre está bloqueado</string>
     <string name="go_to_my_vault">Ir ao meu cofre</string>
-    <string name="collections">Collections</string>
+    <string name="collections">Conjuntos</string>
     <string name="shared_folders">Pastas compartilhadas</string>
-    <string name="no_items_collection">There are no items in this collection.</string>
+    <string name="no_items_collection">Não há itens neste conjunto.</string>
     <string name="there_are_no_items_in_this_shared_folder">Não há itens nesta pasta compartilhada.</string>
     <string name="no_items_folder">Não há itens nesta pasta.</string>
     <string name="no_items_trash">Não há itens na lixeira.</string>
@@ -344,16 +345,16 @@
     <string name="type">Tipo</string>
     <string name="move_down">Mover para baixo</string>
     <string name="move_up">Mover para cima</string>
-    <string name="owner">Owner</string>
-    <string name="no_collections_to_list">There are no collections to list.</string>
+    <string name="owner">Proprietário</string>
+    <string name="no_collections_to_list">Não há conjuntos para listar.</string>
     <string name="there_are_no_shared_folders_to_list">Não há pastas para listar.</string>
     <string name="moved_item_to_org">%1$s movido para %2$s.</string>
     <string name="select_one_collection">Você deve selecionar pelo menos um conjunto.</string>
     <string name="you_must_select_at_least_one_shared_folder">Você deve selecionar pelo menos uma pasta compartilhada.</string>
     <string name="share">Compartilhar</string>
-    <string name="move_to_organization">Move to Organization</string>
-    <string name="no_orgs_to_list">No organizations to list.</string>
-    <string name="move_to_org_desc">Choose an organization that you wish to move this item to. Moving to an organization transfers ownership of the item to that organization. You will no longer be the direct owner of this item once it has been moved.</string>
+    <string name="move_to_organization">Mover para organização</string>
+    <string name="no_orgs_to_list">Nenhuma organização para listar.</string>
+    <string name="move_to_org_desc">Escolha uma organização para a qual deseja mover este item. Mover para uma organização transfere a propriedade do item para essa organização. Você não será mais o proprietário direto deste item depois que ele for movido.</string>
     <string name="no_vaults_to_list">Nenhum cofre para listar.</string>
     <string name="move_to_vault_desc">Escolha um cofre para o qual você deseja mover este item. Mover para outro cofre transfere a propriedade do item para aquela organização. Você não será mais o proprietário direto deste item depois que ele for movido.</string>
     <string name="number_of_words">Número de palavras</string>
@@ -1438,4 +1439,12 @@ Você deseja alternar para esta conta?</string>
     <string name="turn_off">Desativar</string>
     <string name="turn_off_biometric_question">Desativar biometria?</string>
     <string name="unlocking_will_require_your_master_password">O desbloqueio exigirá a sua senha principal. Você pode ativar os dados biométricos de volta nas Configurações.</string>
+    <string name="set_up_autofill">Configurar preenchimento automático</string>
+    <string name="bitwarden_can_suggest_your_passwords_and_other_credentials">O Bitwarden pode sugerir suas senhas e outras credenciais ao se conectar a apps e sites.</string>
+    <string name="dont_remind_me_again">Don’t remind me again</string>
+    <string name="turn_on_autofill_in_x">Turn on autofill in %1$s</string>
+    <string name="x_needs_one_more_setting_before_bitwarden_can_fill_your_passwords">%1$s needs one more setting before Bitwarden can fill your passwords.</string>
+    <string name="turn_on_in_x">Turn on in %1$s</string>
+    <string name="having_trouble_get_help">Having trouble? Get help</string>
+    <string name="text_to_share_required">Texto para compartilhar (obrigatório)</string>
 </resources>
