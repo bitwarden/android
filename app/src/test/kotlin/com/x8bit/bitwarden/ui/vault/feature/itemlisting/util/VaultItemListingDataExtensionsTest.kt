@@ -1257,6 +1257,7 @@ class VaultItemListingDataExtensionsTest {
             val result = sendViewList.toViewState(
                 itemListingType = VaultItemListingState.ItemListingType.Send.SendFile,
                 baseWebSendUrl = Environment.Prod.Us.baseWebSendUrl,
+                policyDisablesRemovePassword = false,
                 clock = clock,
             )
 
@@ -1279,6 +1280,7 @@ class VaultItemListingDataExtensionsTest {
         val result = emptyList<SendView>().toViewState(
             itemListingType = VaultItemListingState.ItemListingType.Send.SendFile,
             baseWebSendUrl = Environment.Prod.Us.baseWebSendUrl,
+            policyDisablesRemovePassword = false,
             clock = clock,
         )
 
@@ -1297,6 +1299,7 @@ class VaultItemListingDataExtensionsTest {
         val result = emptyList<SendView>().toViewState(
             itemListingType = VaultItemListingState.ItemListingType.Send.SendText,
             baseWebSendUrl = Environment.Prod.Us.baseWebSendUrl,
+            policyDisablesRemovePassword = false,
             clock = clock,
         )
 

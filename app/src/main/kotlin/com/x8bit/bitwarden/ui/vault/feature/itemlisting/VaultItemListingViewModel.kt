@@ -177,6 +177,7 @@ class VaultItemListingViewModel @AssistedInject constructor(
         val providerGetCredentialsRequest = specialCircumstance?.toGetCredentialsRequestOrNull()
         val fido2AssertCredentialRequest = specialCircumstance?.toFido2AssertionRequestOrNull()
         val passwordGetCredentialRequest = specialCircumstance?.toPasswordGetRequestOrNull()
+        val effectiveSendPolicy = policyManager.getEffectiveSendPolicy()
         VaultItemListingState(
             itemListingType = vaultItemListingType.toItemListingType(),
             activeAccountSummary = activeAccountSummary,
@@ -192,7 +193,8 @@ class VaultItemListingViewModel @AssistedInject constructor(
                 ?.let {
                     VaultItemListingState.DialogState.Loading(BitwardenString.loading.asText())
                 },
-            policyDisablesSend = policyManager.getEffectiveSendPolicy().disableSend,
+            policyDisablesSend = effectiveSendPolicy.disableSend,
+            policyDisablesRemovePassword = effectiveSendPolicy.disablesRemovePassword,
             restrictItemTypesPolicyOrgIds = persistentListOf(),
             autofillSelectionData = specialCircumstance?.toAutofillSelectionDataOrNull(),
             hasMasterPassword = activeAccount.hasMasterPassword,
@@ -231,7 +233,12 @@ class VaultItemListingViewModel @AssistedInject constructor(
 
         policyManager
             .getEffectiveSendPolicyFlow()
-            .map { VaultItemListingsAction.Internal.PolicyUpdateReceive(it.disableSend) }
+            .map {
+                VaultItemListingsAction.Internal.PolicyUpdateReceive(
+                    policyDisablesSend = it.disableSend,
+                    policyDisablesRemovePassword = it.disablesRemovePassword,
+                )
+            }
             .onEach(::sendAction)
             .launchIn(viewModelScope)
 
@@ -2315,7 +2322,11 @@ class VaultItemListingViewModel @AssistedInject constructor(
         mutableStateFlow.update {
             it.copy(
                 policyDisablesSend = action.policyDisablesSend,
+                policyDisablesRemovePassword = action.policyDisablesRemovePassword,
             )
+        }
+        vaultRepository.vaultDataStateFlow.value.data?.let { vaultData ->
+            updateStateWithVaultData(vaultData = vaultData, clearDialogState = false)
         }
     }
 
@@ -2798,6 +2809,7 @@ class VaultItemListingViewModel @AssistedInject constructor(
                             .toViewState(
                                 itemListingType = listingType,
                                 baseWebSendUrl = state.baseWebSendUrl,
+                                policyDisablesRemovePassword = state.policyDisablesRemovePassword,
                                 clock = clock,
                             )
                     }
@@ -2995,6 +3007,7 @@ data class VaultItemListingState(
     val isIconLoadingDisabled: Boolean,
     val dialogState: DialogState?,
     val policyDisablesSend: Boolean,
+    val policyDisablesRemovePassword: Boolean,
     val restrictItemTypesPolicyOrgIds: ImmutableList<String>,
     // Internal
     private val isPullToRefreshSettingEnabled: Boolean,
@@ -4082,6 +4095,7 @@ sealed class VaultItemListingsAction {
          */
         data class PolicyUpdateReceive(
             val policyDisablesSend: Boolean,
+            val policyDisablesRemovePassword: Boolean,
         ) : Internal()
 
         /**

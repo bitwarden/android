@@ -32,9 +32,13 @@ fun SendView.toLabelIcons(clock: Clock = Clock.systemDefaultZone()): ImmutableLi
 
 /**
  * Creates the list of overflow actions to be displayed for a [SendView].
+ *
+ * @param baseWebSendUrl The base URL used to build the Send's sharable link.
+ * @param policyDisablesRemovePassword Whether a policy prevents removing the Send's password.
  */
 fun SendView.toOverflowActions(
     baseWebSendUrl: String,
+    policyDisablesRemovePassword: Boolean,
 ): ImmutableList<ListingItemOverflowAction.SendAction> =
     this
         .id
@@ -49,7 +53,9 @@ fun SendView.toOverflowActions(
                 ListingItemOverflowAction.SendAction.EditClick(sendId = sendId, sendType = type)
                     .takeUnless { this.disabled },
                 ListingItemOverflowAction.SendAction.RemovePasswordClick(sendId = sendId)
-                    .takeIf { this.hasPassword && !this.disabled },
+                    .takeIf {
+                        this.hasPassword && !this.disabled && !policyDisablesRemovePassword
+                    },
                 ListingItemOverflowAction.SendAction.DeleteClick(sendId = sendId),
             )
         }

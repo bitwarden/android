@@ -76,7 +76,10 @@ class SendViewExtensionsTest {
             hasPassword = true,
         )
 
-        val result = sendView.toOverflowActions(baseWebSendUrl = baseWebSendUrl)
+        val result = sendView.toOverflowActions(
+            baseWebSendUrl = baseWebSendUrl,
+            policyDisablesRemovePassword = false,
+        )
 
         assertEquals(ALL_SEND_OVERFLOW_OPTIONS, result)
     }
@@ -91,7 +94,32 @@ class SendViewExtensionsTest {
             hasPassword = false,
         )
 
-        val result = sendView.toOverflowActions(baseWebSendUrl = baseWebSendUrl)
+        val result = sendView.toOverflowActions(
+            baseWebSendUrl = baseWebSendUrl,
+            policyDisablesRemovePassword = false,
+        )
+
+        assertEquals(
+            ALL_SEND_OVERFLOW_OPTIONS.filter {
+                it !is ListingItemOverflowAction.SendAction.RemovePasswordClick
+            },
+            result,
+        )
+    }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `toOverflowActions should return overflow options without Remove Password when the policy disables removing the password`() {
+        val baseWebSendUrl = "www.test.com"
+        val sendView = createMockSendView(
+            number = 1,
+            hasPassword = true,
+        )
+
+        val result = sendView.toOverflowActions(
+            baseWebSendUrl = baseWebSendUrl,
+            policyDisablesRemovePassword = true,
+        )
 
         assertEquals(
             ALL_SEND_OVERFLOW_OPTIONS.filter {
@@ -111,7 +139,10 @@ class SendViewExtensionsTest {
             disabled = true,
         )
 
-        val result = sendView.toOverflowActions(baseWebSendUrl = baseWebSendUrl)
+        val result = sendView.toOverflowActions(
+            baseWebSendUrl = baseWebSendUrl,
+            policyDisablesRemovePassword = false,
+        )
 
         assertEquals(
             ALL_SEND_OVERFLOW_OPTIONS.filter {
@@ -129,7 +160,10 @@ class SendViewExtensionsTest {
         val baseWebSendUrl = "www.test.com"
         val sendView = createMockSendView(number = 1, id = null)
 
-        val result = sendView.toOverflowActions(baseWebSendUrl = baseWebSendUrl)
+        val result = sendView.toOverflowActions(
+            baseWebSendUrl = baseWebSendUrl,
+            policyDisablesRemovePassword = false,
+        )
 
         assertEquals(emptyList<ListingItemOverflowAction>(), result)
     }

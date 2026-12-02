@@ -24,6 +24,7 @@ import com.bitwarden.core.data.util.asSuccess
 import com.bitwarden.data.repository.model.Environment
 import com.bitwarden.data.repository.util.baseIconUrl
 import com.bitwarden.data.repository.util.baseWebSendUrl
+import com.bitwarden.network.model.SendAccessTypeJson
 import com.bitwarden.policies.Policy
 import com.bitwarden.policies.PolicyType
 import com.bitwarden.send.SendType
@@ -139,7 +140,6 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runTest
@@ -221,9 +221,10 @@ class VaultItemListingViewModelTest : BaseViewModelTest() {
         )
     private val mutableActivePoliciesFlow: MutableStateFlow<List<Policy>> =
         MutableStateFlow(emptyList())
+    private val mutableEffectiveSendPolicyFlow = MutableStateFlow(DEFAULT_EFFECTIVE_SEND_POLICY)
     private val policyManager: PolicyManager = mockk {
-        every { getEffectiveSendPolicy() } returns DEFAULT_EFFECTIVE_SEND_POLICY
-        every { getEffectiveSendPolicyFlow() } returns emptyFlow()
+        every { getEffectiveSendPolicy() } answers { mutableEffectiveSendPolicyFlow.value }
+        every { getEffectiveSendPolicyFlow() } returns mutableEffectiveSendPolicyFlow
         every {
             getActivePoliciesFlow(type = PolicyType.RESTRICTED_ITEM_TYPES)
         } returns mutableActivePoliciesFlow
@@ -3363,6 +3364,35 @@ class VaultItemListingViewModelTest : BaseViewModelTest() {
                 ),
                 viewModel.stateFlow.value,
             )
+        }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `EffectiveSendPolicy update should update policyDisablesRemovePassword and hide the remove password overflow action`() =
+        runTest {
+            val dataState = DataState.Loaded(
+                data = VaultData(
+                    decryptCipherListResult = createMockDecryptCipherListResult(
+                        number = 1,
+                        successes = emptyList(),
+                    ),
+                    folderViewList = emptyList(),
+                    collectionViewList = emptyList(),
+                    sendViewList = listOf(createMockSendView(number = 1, hasPassword = true)),
+                ),
+            )
+            val viewModel = createVaultItemListingViewModel(
+                vaultItemListingType = VaultItemListingType.SendFile,
+            )
+            mutableVaultDataStateFlow.tryEmit(value = dataState)
+            assertTrue(viewModel.hasRemovePasswordOverflowAction())
+
+            mutableEffectiveSendPolicyFlow.value = DEFAULT_EFFECTIVE_SEND_POLICY.copy(
+                whoCanAccess = SendAccessTypeJson.PASSWORD_PROTECTED,
+            )
+
+            assertTrue(viewModel.stateFlow.value.policyDisablesRemovePassword)
+            assertFalse(viewModel.hasRemovePasswordOverflowAction())
         }
 
     @Suppress("MaxLineLength")
@@ -6805,6 +6835,12 @@ class VaultItemListingViewModelTest : BaseViewModelTest() {
             featureFlagManager = featureFlagManager,
         )
 
+    private fun VaultItemListingViewModel.hasRemovePasswordOverflowAction(): Boolean =
+        (stateFlow.value.viewState as VaultItemListingState.ViewState.Content)
+            .displayItemList
+            .flatMap { it.overflowOptions }
+            .any { it is ListingItemOverflowAction.SendAction.RemovePasswordClick }
+
     @Suppress("MaxLineLength")
     private fun createVaultItemListingState(
         itemListingType: VaultItemListingState.ItemListingType = VaultItemListingState.ItemListingType.Vault.Login,
@@ -6827,6 +6863,7 @@ class VaultItemListingViewModelTest : BaseViewModelTest() {
             totpData = null,
             autofillSelectionData = null,
             policyDisablesSend = false,
+            policyDisablesRemovePassword = false,
             hasMasterPassword = true,
             createCredentialRequest = null,
             isPremium = isPremium,

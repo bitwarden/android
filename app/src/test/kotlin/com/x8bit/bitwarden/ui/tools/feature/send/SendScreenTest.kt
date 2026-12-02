@@ -1218,6 +1218,7 @@ private val DEFAULT_STATE: SendState = SendState(
     dialogState = null,
     isPullToRefreshSettingEnabled = false,
     policyDisablesSend = false,
+    policyDisablesRemovePassword = false,
     singleAllowedSendType = null,
     isRefreshing = false,
     isPremiumUser = false,

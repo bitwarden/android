@@ -2717,6 +2717,7 @@ private val DEFAULT_STATE = VaultItemListingState(
     isPullToRefreshSettingEnabled = false,
     dialogState = null,
     policyDisablesSend = false,
+    policyDisablesRemovePassword = false,
     hasMasterPassword = true,
     isPremium = false,
     isRefreshing = false,
