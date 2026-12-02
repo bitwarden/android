@@ -8,8 +8,6 @@ import com.bitwarden.core.util.isBuildVersionAtLeast
 import com.bitwarden.network.exception.CookieRedirectException
 import com.bitwarden.network.exception.LocalNetworkAccessException
 import com.bitwarden.network.model.SdkInvalidJsonResponse
-import com.bitwarden.sdk.BitwardenException
-import com.bitwarden.vault.EditCipherException
 import kotlinx.serialization.json.Json
 
 /**
@@ -55,13 +53,6 @@ fun Throwable.isKeystoreUserAuthenticationRequired(): Boolean {
     }
     return hasUserAuthenticationRequiredKeystoreCause()
 }
-
-/**
- * Returns true when the SDK failed because the server's response had no cipher, which is
- * what an update of the collections returns when the user no longer has access to it.
- */
-val Throwable.isCipherMissingFromResponse: Boolean
-    get() = (this as? BitwardenException.EditCipher)?.v1 is EditCipherException.MissingField
 
 /**
  * Returns true when this [Throwable] or one of its causes is a [KeyStoreException] reporting

@@ -39,6 +39,7 @@ import com.x8bit.bitwarden.data.vault.datasource.sdk.model.AuthenticateFido2Cred
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.DeriveKeyConnectorResult
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.InitializeCryptoResult
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.RegisterFido2CredentialRequest
+import com.x8bit.bitwarden.data.vault.datasource.sdk.model.UpdateCipherCollectionsResult
 import java.io.File
 import java.time.Instant
 
@@ -280,13 +281,13 @@ interface VaultSdkSource {
 
     /**
      * Sets the collections of the cipher with the given [cipherId] to [collectionIds] for the user
-     * with the given [userId], returning the updated [CipherView] wrapped in a [Result].
+     * with the given [userId], returning the [UpdateCipherCollectionsResult] wrapped in a [Result].
      */
     suspend fun updateCipherCollections(
         userId: String,
         cipherId: String,
         collectionIds: List<String>,
-    ): Result<CipherView>
+    ): Result<UpdateCipherCollectionsResult>
 
     /**
      * Decrypts a [Cipher] for the user with the given [userId], returning a [CipherView] wrapped

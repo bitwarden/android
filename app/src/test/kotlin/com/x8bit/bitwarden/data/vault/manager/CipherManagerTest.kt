@@ -28,7 +28,6 @@ import com.bitwarden.network.model.createMockCollection
 import com.bitwarden.network.model.createMockLogin
 import com.bitwarden.network.service.CiphersService
 import com.bitwarden.network.service.DownloadService
-import com.bitwarden.sdk.BitwardenException
 import com.bitwarden.vault.Attachment
 import com.bitwarden.vault.AttachmentView
 import com.bitwarden.vault.Cipher
@@ -48,6 +47,7 @@ import com.x8bit.bitwarden.data.platform.manager.model.SyncCipherDeleteData
 import com.x8bit.bitwarden.data.platform.manager.model.SyncCipherUpsertData
 import com.x8bit.bitwarden.data.vault.datasource.disk.VaultDiskSource
 import com.x8bit.bitwarden.data.vault.datasource.sdk.VaultSdkSource
+import com.x8bit.bitwarden.data.vault.datasource.sdk.model.UpdateCipherCollectionsResult
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.createMockAttachmentView
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.createMockCipherView
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.createMockEncryptionContext
@@ -505,7 +505,9 @@ class CipherManagerTest {
                     cipherId = "mockId-1",
                     collectionIds = collectionIds,
                 )
-            } returns createMockCipherView(number = 1).asSuccess()
+            } returns UpdateCipherCollectionsResult
+                .Updated(cipherView = createMockCipherView(number = 1))
+                .asSuccess()
 
             val result = cipherManager.updateCipherCollections(
                 cipherId = "mockId-1",
@@ -521,18 +523,13 @@ class CipherManagerTest {
 
     @Test
     @Suppress("MaxLineLength")
-    fun `updateCipherCollections with SdkCipherOperations enabled and no cipher in the response should delete it from disk`() =
+    fun `updateCipherCollections with SdkCipherOperations enabled and no longer accessible should delete it from disk`() =
         runTest {
             every { featureFlagManager.getFeatureFlag(FlagKey.SdkCipherOperations) } returns true
             fakeAuthDiskSource.userState = MOCK_USER_STATE
-            val error = BitwardenException.EditCipher(
-                v1 = EditCipherException.MissingField(
-                    message = "The response received was missing a required field: cipher",
-                ),
-            )
             coEvery {
                 vaultSdkSource.updateCipherCollections(any(), any(), any())
-            } returns error.asFailure()
+            } returns UpdateCipherCollectionsResult.NoLongerAccessible.asSuccess()
             coEvery { vaultDiskSource.deleteCipher("mockId-1", "mockId-1") } just runs
 
             val result = cipherManager.updateCipherCollections(

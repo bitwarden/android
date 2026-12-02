@@ -30,11 +30,11 @@ import com.x8bit.bitwarden.data.platform.manager.PushManager
 import com.x8bit.bitwarden.data.platform.manager.ReviewPromptManager
 import com.x8bit.bitwarden.data.platform.manager.model.SyncCipherDeleteData
 import com.x8bit.bitwarden.data.platform.manager.model.SyncCipherUpsertData
-import com.x8bit.bitwarden.data.platform.util.isCipherMissingFromResponse
 import com.x8bit.bitwarden.data.platform.util.parseSdkErrorBodyOrNull
 import com.x8bit.bitwarden.data.platform.util.userFriendlyMessage
 import com.x8bit.bitwarden.data.vault.datasource.disk.VaultDiskSource
 import com.x8bit.bitwarden.data.vault.datasource.sdk.VaultSdkSource
+import com.x8bit.bitwarden.data.vault.datasource.sdk.model.UpdateCipherCollectionsResult
 import com.x8bit.bitwarden.data.vault.manager.model.GetCipherResult
 import com.x8bit.bitwarden.data.vault.repository.model.ArchiveCipherResult
 import com.x8bit.bitwarden.data.vault.repository.model.CreateAttachmentResult
@@ -525,17 +525,19 @@ class CipherManagerImpl(
                     collectionIds = collectionIds,
                 )
                 .fold(
-                    onSuccess = { ShareCipherResult.Success },
-                    onFailure = {
-                        if (it.isCipherMissingFromResponse) {
-                            // The user no longer has any collection access to the cipher, so the
-                            // SDK has no cipher to store. Remove it from disk.
-                            vaultDiskSource.deleteCipher(userId = userId, cipherId = cipherId)
-                            ShareCipherResult.Success
-                        } else {
-                            ShareCipherResult.Error(error = it)
+                    onSuccess = { result ->
+                        when (result) {
+                            is UpdateCipherCollectionsResult.Updated -> Unit
+
+                            UpdateCipherCollectionsResult.NoLongerAccessible -> {
+                                // The user no longer has any collection access to the cipher, so
+                                // the SDK has no cipher to store. Remove it from disk.
+                                vaultDiskSource.deleteCipher(userId = userId, cipherId = cipherId)
+                            }
                         }
+                        ShareCipherResult.Success
                     },
+                    onFailure = { ShareCipherResult.Error(error = it) },
                 )
         }
         return ciphersService

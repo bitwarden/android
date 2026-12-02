@@ -34,6 +34,7 @@ import com.bitwarden.vault.CipherEditRequest
 import com.bitwarden.vault.CipherListView
 import com.bitwarden.vault.CipherView
 import com.bitwarden.vault.DecryptCipherListResult
+import com.bitwarden.vault.EditCipherException
 import com.bitwarden.vault.EncryptionContext
 import com.bitwarden.vault.Folder
 import com.bitwarden.vault.FolderView
@@ -50,6 +51,7 @@ import com.x8bit.bitwarden.data.vault.datasource.sdk.model.Fido2CredentialRegist
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.Fido2CredentialSearchUserInterfaceImpl
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.InitializeCryptoResult
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.RegisterFido2CredentialRequest
+import com.x8bit.bitwarden.data.vault.datasource.sdk.model.UpdateCipherCollectionsResult
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.channels.awaitClose
@@ -359,8 +361,8 @@ class VaultSdkSourceImpl(
         userId: String,
         cipherId: String,
     ): Result<Unit> =
-        withContext(context = dispatcherManager.io) {
-            runCatchingWithLogs {
+        runCatchingWithLogs {
+            withContext(context = dispatcherManager.io) {
                 getClient(userId = userId)
                     .vault()
                     .ciphers()
@@ -372,8 +374,8 @@ class VaultSdkSourceImpl(
         userId: String,
         cipherId: String,
     ): Result<Unit> =
-        withContext(context = dispatcherManager.io) {
-            runCatchingWithLogs {
+        runCatchingWithLogs {
+            withContext(context = dispatcherManager.io) {
                 getClient(userId = userId)
                     .vault()
                     .ciphers()
@@ -385,8 +387,8 @@ class VaultSdkSourceImpl(
         userId: String,
         cipherId: String,
     ): Result<CipherView> =
-        withContext(context = dispatcherManager.io) {
-            runCatchingWithLogs {
+        runCatchingWithLogs {
+            withContext(context = dispatcherManager.io) {
                 getClient(userId = userId)
                     .vault()
                     .ciphers()
@@ -400,8 +402,8 @@ class VaultSdkSourceImpl(
         organizationId: String,
         collectionIds: List<String>,
     ): Result<CipherView> =
-        withContext(context = dispatcherManager.io) {
-            runCatchingWithLogs {
+        runCatchingWithLogs {
+            withContext(context = dispatcherManager.io) {
                 getClient(userId = userId)
                     .vault()
                     .ciphers()
@@ -409,7 +411,7 @@ class VaultSdkSourceImpl(
                         cipherView = cipherView,
                         organizationId = organizationId,
                         collectionIds = collectionIds,
-                        originalCipherView = null,
+                        originalCipherView = cipherView,
                     )
             }
         }
@@ -420,8 +422,8 @@ class VaultSdkSourceImpl(
         organizationId: String,
         collectionIds: List<String>,
     ): Result<List<CipherView>> =
-        withContext(context = dispatcherManager.io) {
-            runCatchingWithLogs {
+        runCatchingWithLogs {
+            withContext(context = dispatcherManager.io) {
                 getClient(userId = userId)
                     .vault()
                     .ciphers()
@@ -437,13 +439,24 @@ class VaultSdkSourceImpl(
         userId: String,
         cipherId: String,
         collectionIds: List<String>,
-    ): Result<CipherView> =
-        withContext(context = dispatcherManager.io) {
-            runCatchingWithLogs {
-                getClient(userId = userId)
-                    .vault()
-                    .ciphers()
-                    .updateCollection(cipherId = cipherId, collectionIds = collectionIds)
+    ): Result<UpdateCipherCollectionsResult> =
+        runCatchingWithLogs {
+            withContext(context = dispatcherManager.io) {
+                try {
+                    UpdateCipherCollectionsResult.Updated(
+                        cipherView = getClient(userId = userId)
+                            .vault()
+                            .ciphers()
+                            .updateCollection(cipherId = cipherId, collectionIds = collectionIds),
+                    )
+                } catch (exception: BitwardenException.EditCipher) {
+                    // The server returns no cipher when the user no longer has access to it.
+                    if (exception.v1 is EditCipherException.MissingField) {
+                        UpdateCipherCollectionsResult.NoLongerAccessible
+                    } else {
+                        throw exception
+                    }
+                }
             }
         }
 

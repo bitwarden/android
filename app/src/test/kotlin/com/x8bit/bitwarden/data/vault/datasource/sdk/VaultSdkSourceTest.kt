@@ -53,6 +53,7 @@ import com.bitwarden.vault.CipherEditRequest
 import com.bitwarden.vault.CipherView
 import com.bitwarden.vault.DecryptCipherListResult
 import com.bitwarden.vault.DecryptException
+import com.bitwarden.vault.EditCipherException
 import com.bitwarden.vault.EncryptionContext
 import com.bitwarden.vault.Folder
 import com.bitwarden.vault.FolderView
@@ -65,6 +66,7 @@ import com.x8bit.bitwarden.data.vault.datasource.sdk.model.DeriveKeyConnectorRes
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.Fido2CredentialSearchUserInterfaceImpl
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.InitializeCryptoResult
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.RegisterFido2CredentialRequest
+import com.x8bit.bitwarden.data.vault.datasource.sdk.model.UpdateCipherCollectionsResult
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.createMockCipherView
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.createMockEncryptionContext
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.createMockSdkCipher
@@ -850,7 +852,7 @@ class VaultSdkSourceTest {
                 cipherView = cipherView,
                 organizationId = "organizationId",
                 collectionIds = listOf("collectionId"),
-                originalCipherView = null,
+                originalCipherView = cipherView,
             )
         } returns expectedResult
 
@@ -903,7 +905,44 @@ class VaultSdkSourceTest {
                 collectionIds = listOf("collectionId"),
             )
 
-            assertEquals(expectedResult.asSuccess(), result)
+            assertEquals(UpdateCipherCollectionsResult.Updated(expectedResult).asSuccess(), result)
+        }
+
+    @Test
+    fun `updateCipherCollections should return NoLongerAccessible when there is no cipher`() =
+        runBlocking {
+            coEvery {
+                ciphersClient.updateCollection(any(), any())
+            } throws BitwardenException.EditCipher(
+                v1 = EditCipherException.MissingField(
+                    message = "The response received was missing a required field: cipher",
+                ),
+            )
+
+            val result = vaultSdkSource.updateCipherCollections(
+                userId = "userId",
+                cipherId = "cipherId",
+                collectionIds = listOf("collectionId"),
+            )
+
+            assertEquals(UpdateCipherCollectionsResult.NoLongerAccessible.asSuccess(), result)
+        }
+
+    @Test
+    fun `updateCipherCollections should return a failure for another SDK error`() =
+        runBlocking {
+            val error = BitwardenException.EditCipher(
+                v1 = EditCipherException.ItemNotFound(message = "Item not found"),
+            )
+            coEvery { ciphersClient.updateCollection(any(), any()) } throws error
+
+            val result = vaultSdkSource.updateCipherCollections(
+                userId = "userId",
+                cipherId = "cipherId",
+                collectionIds = listOf("collectionId"),
+            )
+
+            assertEquals(error.asFailure(), result)
         }
 
     @Test
