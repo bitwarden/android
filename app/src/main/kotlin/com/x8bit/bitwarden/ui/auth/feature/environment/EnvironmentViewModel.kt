@@ -21,7 +21,6 @@ import com.bitwarden.ui.util.Text
 import com.bitwarden.ui.util.asText
 import com.x8bit.bitwarden.data.platform.datasource.disk.model.MutualTlsKeyHost
 import com.x8bit.bitwarden.data.platform.manager.CertificateManager
-import com.x8bit.bitwarden.data.platform.manager.SdkClientManager
 import com.x8bit.bitwarden.data.platform.manager.model.ImportPrivateKeyResult
 import com.x8bit.bitwarden.data.platform.manager.model.ValidateClientSettingsResult
 import com.x8bit.bitwarden.data.platform.repository.EnvironmentRepository
@@ -49,7 +48,6 @@ class EnvironmentViewModel @Inject constructor(
     private val environmentRepository: EnvironmentRepository,
     private val fileManager: FileManager,
     private val certificateManager: CertificateManager,
-    private val sdkClientManager: SdkClientManager,
     private val snackbarRelayManager: SnackbarRelayManager<SnackbarRelay>,
     private val savedStateHandle: SavedStateHandle,
     buildInfoManager: BuildInfoManager,
@@ -167,7 +165,7 @@ class EnvironmentViewModel @Inject constructor(
             sendAction(
                 EnvironmentAction.Internal.ValidateClientSettingsResultReceive(
                     environmentUrlData = environmentUrlData,
-                    result = sdkClientManager.validateClientSettings(
+                    result = environmentRepository.validateClientSettings(
                         environmentUrlData = environmentUrlData,
                     ),
                 ),
