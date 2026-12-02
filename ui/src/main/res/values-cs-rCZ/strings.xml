@@ -48,6 +48,7 @@
     <string name="my_vault">Můj trezor</string>
     <string name="name">Název</string>
     <string name="item_name_required">Název položky (povinné)</string>
+    <string name="send_name">Název Send</string>
     <string name="send_name_required">Název Send (vyžadován)</string>
     <string name="no">Ne</string>
     <string name="notes">Poznámky</string>
@@ -1460,4 +1461,12 @@ při opakování problémů.</string>
     <string name="turn_off">Vypnout</string>
     <string name="turn_off_biometric_question">Vypnout biometriku?</string>
     <string name="unlocking_will_require_your_master_password">Odemknutí bude vyžadovat hlavní heslo. V nastavení můžete znovu zapnout biometriku.</string>
+    <string name="set_up_autofill">Nastavit automatické vyplňování</string>
+    <string name="bitwarden_can_suggest_your_passwords_and_other_credentials">Bitwarden může při přihlášení k aplikacím a webovým stránkám navrhnout Vaše hesla a další přihlašovací údaje.</string>
+    <string name="dont_remind_me_again">Don’t remind me again</string>
+    <string name="turn_on_autofill_in_x">Turn on autofill in %1$s</string>
+    <string name="x_needs_one_more_setting_before_bitwarden_can_fill_your_passwords">%1$s needs one more setting before Bitwarden can fill your passwords.</string>
+    <string name="turn_on_in_x">Turn on in %1$s</string>
+    <string name="having_trouble_get_help">Having trouble? Get help</string>
+    <string name="text_to_share_required">Text ke sdílení (povinný)</string>
 </resources>

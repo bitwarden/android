@@ -24,7 +24,7 @@
     <string name="folder_deleted">Klasör silindi.</string>
     <string name="folder_none">Klasör yok</string>
     <string name="folder_updated">Klasör kaydedildi</string>
-    <string name="folders">Folders</string>
+    <string name="folders">Klasörler</string>
     <string name="hide">Gizle</string>
     <string name="internet_connection_required_message">Devam etmeden önce lütfen internete bağlanın.</string>
     <string name="internet_connection_required_title">İnternet bağlantısı gerekli</string>
@@ -48,6 +48,7 @@
     <string name="my_vault">Kasam</string>
     <string name="name">Ad</string>
     <string name="item_name_required">Hesap adı (gerekli)</string>
+    <string name="send_name">Send name</string>
     <string name="send_name_required">Send adı (gerekli)</string>
     <string name="no">Hayır</string>
     <string name="notes">Notlar</string>
@@ -289,9 +290,9 @@ Kod otomatik olarak taranacaktır.</string>
     <string name="icons_url">Simge sunucusu URL\'si</string>
     <string name="vault_is_locked">Kasa kilitli</string>
     <string name="go_to_my_vault">Kasama git</string>
-    <string name="collections">Collections</string>
+    <string name="collections">Koleksiyonlar</string>
     <string name="shared_folders">Paylaşılan klasörler</string>
-    <string name="no_items_collection">There are no items in this collection.</string>
+    <string name="no_items_collection">Bu koleksiyonda hiç kayıt yok.</string>
     <string name="there_are_no_items_in_this_shared_folder">Bu paylaşılan klasörde hiç kayıt yok.</string>
     <string name="no_items_folder">Bu klasörde hiç kayıt yok.</string>
     <string name="no_items_trash">Çöp kutusunda hiç kayıt yok.</string>
@@ -345,16 +346,16 @@ Kod otomatik olarak taranacaktır.</string>
     <string name="type">Tür</string>
     <string name="move_down">Aşağı taşı</string>
     <string name="move_up">Yukarı taşı</string>
-    <string name="owner">Owner</string>
-    <string name="no_collections_to_list">There are no collections to list.</string>
+    <string name="owner">Sahibi</string>
+    <string name="no_collections_to_list">Listelenecek koleksiyon yok.</string>
     <string name="there_are_no_shared_folders_to_list">Listelenecek paylaşılan klasör yok.</string>
     <string name="moved_item_to_org">%1$s, %2$s kuruluşuna taşındı.</string>
     <string name="select_one_collection">En az bir koleksiyon seçmelisiniz.</string>
     <string name="you_must_select_at_least_one_shared_folder">En az bir paylaşılan klasör seçmelisiniz.</string>
     <string name="share">Paylaş</string>
-    <string name="move_to_organization">Move to Organization</string>
-    <string name="no_orgs_to_list">No organizations to list.</string>
-    <string name="move_to_org_desc">Choose an organization that you wish to move this item to. Moving to an organization transfers ownership of the item to that organization. You will no longer be the direct owner of this item once it has been moved.</string>
+    <string name="move_to_organization">Kuruluşa taşı</string>
+    <string name="no_orgs_to_list">Listelenecek kuruluş yok.</string>
+    <string name="move_to_org_desc">Bu kaydı taşımak istediğiniz kuruluşu seçin. Taşıdığınız kaydın sahipliği seçtiğiniz kuruluşa aktarılacak. Artık bu kaydın doğrudan sahibi olmayacaksınız.</string>
     <string name="no_vaults_to_list">Listelenecek kasa yok.</string>
     <string name="move_to_vault_desc">Bu kaydı taşımak istediğiniz kasayı seçin. Başka bir kasaya taşımak, kaydın sahipliğini o kuruluşa devreder. Taşındıktan sonra bu kaydın doğrudan sahibi artık siz olmayacaksınız.</string>
     <string name="number_of_words">Kelime sayısı</string>
@@ -1438,4 +1439,12 @@ Bu hesaba geçmek ister misiniz?</string>
     <string name="turn_off">Devre dışı bırak</string>
     <string name="turn_off_biometric_question">Biyometri devre dışı bırakılsın mı?</string>
     <string name="unlocking_will_require_your_master_password">Kilidi açmak için ana parolanızı kullanmanız gerekecek. İstediğiniz zaman Ayarlar menüsünden biyometriyi yeniden etkinleştirebilirsiniz.</string>
+    <string name="set_up_autofill">Otomatik doldurmayı ayarla</string>
+    <string name="bitwarden_can_suggest_your_passwords_and_other_credentials">Bitwarden, uygulamalarda ve web sitelerinde oturum açarken parolalarını ve diğer kimlik bilgilerini önerebilir.</string>
+    <string name="dont_remind_me_again">Don’t remind me again</string>
+    <string name="turn_on_autofill_in_x">Turn on autofill in %1$s</string>
+    <string name="x_needs_one_more_setting_before_bitwarden_can_fill_your_passwords">%1$s needs one more setting before Bitwarden can fill your passwords.</string>
+    <string name="turn_on_in_x">Turn on in %1$s</string>
+    <string name="having_trouble_get_help">Having trouble? Get help</string>
+    <string name="text_to_share_required">Paylaşılacak metin (gerekli)</string>
 </resources>
