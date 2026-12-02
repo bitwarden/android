@@ -1,7 +1,6 @@
 package com.bitwarden.authenticator.ui.authenticator.feature.search
 
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
@@ -31,7 +30,6 @@ import com.bitwarden.ui.platform.resource.BitwardenString
 /**
  * The search screen for authenticator items.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ItemSearchScreen(
     viewModel: ItemSearchViewModel = hiltViewModel(),

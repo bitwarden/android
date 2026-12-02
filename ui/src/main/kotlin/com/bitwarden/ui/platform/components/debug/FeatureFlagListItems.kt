@@ -36,6 +36,7 @@ fun <T : Any> FlagKey<T>.ListItemContent(
     FlagKey.FillAssistTargetingRules,
     FlagKey.DebugDisableSelfHostPremiumCheck,
     FlagKey.FedRamp,
+    FlagKey.Vfo1Foundation,
     FlagKey.SendControls,
     FlagKey.SendControlsExistingSends,
     FlagKey.IdentityAutofill,
@@ -43,6 +44,7 @@ fun <T : Any> FlagKey<T>.ListItemContent(
     FlagKey.SdkPreLogin,
     FlagKey.SdkCipherOperations,
     FlagKey.UpdatedOnboardingFlow,
+    FlagKey.AutofillOffBanner,
         -> {
         @Suppress("UNCHECKED_CAST")
         BooleanFlagItem(
@@ -103,6 +105,7 @@ private fun <T : Any> FlagKey<T>.getDisplayLabel(): String = when (this) {
     }
 
     FlagKey.FedRamp -> stringResource(BitwardenString.fed_ramp)
+    FlagKey.Vfo1Foundation -> stringResource(BitwardenString.vfo1_foundation)
     FlagKey.SendControls -> stringResource(BitwardenString.send_controls)
     FlagKey.SendControlsExistingSends -> {
         stringResource(BitwardenString.send_controls_existing_sends)
@@ -113,4 +116,5 @@ private fun <T : Any> FlagKey<T>.getDisplayLabel(): String = when (this) {
     FlagKey.SdkPreLogin -> stringResource(BitwardenString.sdk_pre_login)
     FlagKey.SdkCipherOperations -> stringResource(BitwardenString.sdk_cipher_operations)
     FlagKey.UpdatedOnboardingFlow -> stringResource(BitwardenString.updated_onboarding_flow)
+    FlagKey.AutofillOffBanner -> stringResource(BitwardenString.autofill_off_banner)
 }

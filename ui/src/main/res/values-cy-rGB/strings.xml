@@ -24,6 +24,7 @@
     <string name="folder_deleted">Ffolder wedi\'i dileu.</string>
     <string name="folder_none">Dim ffolder</string>
     <string name="folder_updated">Ffolder wedi\'i chadw</string>
+    <string name="folders">Ffolderi</string>
     <string name="hide">Cuddio</string>
     <string name="internet_connection_required_message">Cysylltwch â\'r rhyngrwyd cyn parhau.</string>
     <string name="internet_connection_required_title">Mae angen cysylltiad â\'r we</string>
@@ -47,6 +48,7 @@
     <string name="my_vault">Fy nghell</string>
     <string name="name">Enw</string>
     <string name="item_name_required">Enw eitem (gofynnol)</string>
+    <string name="send_name">Send name</string>
     <string name="send_name_required">Enw Anfon (gofynnol)</string>
     <string name="no">Na</string>
     <string name="notes">Nodiadau</string>
@@ -292,13 +294,15 @@ Bydd sganio yn digwydd yn awtomatig.</string>
     <string name="icons_url">URL gweinydd eiconau</string>
     <string name="vault_is_locked">Mae\'r cwpwrdd wedi\'i gloi</string>
     <string name="go_to_my_vault">Ewch i fy nghwpwrdd</string>
+    <string name="collections">Casgliadau</string>
     <string name="shared_folders">Ffolderi a rennir</string>
+    <string name="no_items_collection">Nid oes eitemau yn y casgliad hwn.</string>
     <string name="there_are_no_items_in_this_shared_folder">Nid oes eitemau yn y ffolder a rennir hon.</string>
     <string name="no_items_folder">Does dim eitemau yn y ffolder hon.</string>
     <string name="no_items_trash">Does dim eitemau yn y bin sbwriel.</string>
     <string name="autofill_accessibility_summary">Cynorthwyo gyda llenwi meysydd enw defnyddiwr a chyfrinair mewn apiau eraill ac ar y we.</string>
     <string name="autofill_service_description">Mae gwasanaeth llenwi awtomatig Bitwarden yn defnyddio Fframwaith Llenwi Awtomatig Android i gynorthwyo i lenwi gwybodaeth mewngofnodi i apiau eraill ar eich dyfais.</string>
-    <string name="bitwarden_autofill_go_to_settings">Ni allem agor dewislen gosodiadau llenwi awtomatig Android yn awtomatig i chi. Gallwch lywio i\'r ddewislen gosodiadau llenwi awtomatig â llaw o Gosodiadau Android &gt; System &gt; Ieithoedd a mewnbwn &gt; Uwch &gt; Gwasanaeth llenwi awtomatig.</string>
+    <string name="we_were_unable_to_automatically_open_the_autofill_settings">We were unable to automatically open the Android autofill settings menu for you. You can navigate to the autofill settings menu manually from Android Settings.</string>
     <string name="custom_field_name">Enw maes personol</string>
     <string name="field_type_boolean">Gwerth Boole</string>
     <string name="field_type_hidden">Cudd</string>
@@ -350,11 +354,16 @@ Bydd sganio yn digwydd yn awtomatig.</string>
     <string name="type">Math</string>
     <string name="move_down">Symud i lawr</string>
     <string name="move_up">Symud i fyny</string>
+    <string name="owner">Perchennog</string>
+    <string name="no_collections_to_list">Nid oes casgliadau i\'w rhestru.</string>
     <string name="there_are_no_shared_folders_to_list">Nid oes ffolderi a rennir i\'w rhestru.</string>
     <string name="moved_item_to_org">Symudwyd %1$s i %2$s.</string>
     <string name="select_one_collection">Rhaid i chi ddewis o leiaf un casgliad.</string>
     <string name="you_must_select_at_least_one_shared_folder">Rhaid i chi ddewis o leiaf un ffolder a rennir.</string>
     <string name="share">Rhannu</string>
+    <string name="move_to_organization">Symud i Sefydliad</string>
+    <string name="no_orgs_to_list">Dim sefydliadau i\'w rhestru.</string>
+    <string name="move_to_org_desc">Dewiswch sefydliad yr hoffech symud yr eitem hon iddo. Mae symud i sefydliad yn trosglwyddo perchnogaeth yr eitem i\'r sefydliad hwnnw. Ni fyddwch mwyach yn berchennog uniongyrchol yr eitem hon ar ôl iddi gael ei symud.</string>
     <string name="no_vaults_to_list">Dim cypyrddau i\'w rhestru.</string>
     <string name="move_to_vault_desc">Dewiswch gwpwrdd yr hoffech symud yr eitem hon iddo. Mae symud i gwpwrdd arall yn trosglwyddo perchnogaeth yr eitem i\'r sefydliad hwnnw. Ni fyddwch mwyach yn berchennog uniongyrchol yr eitem hon ar ôl iddi gael ei symud.</string>
     <string name="number_of_words">Nifer o eiriau</string>
@@ -794,6 +803,7 @@ Do you want to switch to this account?</string>
     <string name="you_can_return_to_complete_this_step_anytime_from_account_security_in_settings">Gallwch ddychwelyd i gwblhau\'r cam hwn unrhyw bryd o Ddiogelwch Cyfrif yn Gosodiadau.</string>
     <string name="confirm">Cadarnhau</string>
     <string name="set_up_biometrics_or_choose_a_pin_code_to_quickly_access_your_vault_and_autofill_your_logins">Sefydlwch fiometreg neu dewiswch god PIN i gael mynediad cyflym i\'ch cwpwrdd a llenwi\'ch mewngofnodiadau yn awtomatig.</string>
+    <string name="set_up_biometrics_to_quickly_access_your_vault">Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.</string>
     <string name="never_lose_access_to_your_vault">Peidiwch byth â cholli mynediad i\'ch cwpwrdd</string>
     <string name="the_best_way_to_make_sure_you_can_always_access_your_vault">Y ffordd orau o sicrhau y gallwch gael mynediad i\'ch cwpwrdd bob amser yw sefydlu diogelwch o\'r cychwyn.</string>
     <string name="one_of_the_best_ways_to_create_a_secure_and_memorable_password">Un o\'r ffyrdd gorau o greu cyfrinair diogel a chofiadwy yw defnyddio ymadrodd cyfrinair. \nDyma sut:</string>
@@ -832,11 +842,13 @@ Do you want to switch to this account?</string>
     <string name="there_was_an_issue_validating_the_registration_token">Cafwyd problem wrth ddilysu\'r tocyn cofrestru.</string>
     <string name="turn_on_autofill">Trowch llenwi awtomatig ymlaen</string>
     <string name="autofill_setup">Sefydlu llenwi awtomatig</string>
+    <string name="choose_autofill_using_another_service_in_your_browser">Choose ‘Autofill using another service’ in your browser</string>
+    <string name="choose_autofill_using_another_service_in_your_browsers">Choose ‘Autofill using another service’ in your browsers</string>
     <string name="turn_on_browser_autofill_integration">Troi integreiddio llenwi awtomatig porwr ymlaen</string>
     <string name="browser_requires_special_permissions_for_bitwarden_singular">Rydych chi\'n defnyddio porwr sy\'n gofyn am ganiatadau arbennig i Bitwarden lenwi\'ch cyfrineiriau yn awtomatig.</string>
     <string name="browser_requires_special_permissions_for_bitwarden_plural">Rydych chi\'n defnyddio porwyr sy\'n gofyn am ganiatadau arbennig i Bitwarden lenwi\'ch cyfrineiriau yn awtomatig.</string>
     <string name="youre_using_a_browser_that_requires_special_permissions_singular">Rydych chi\'n defnyddio porwr sy\'n gofyn am ganiatadau arbennig i Bitwarden lenwi\'ch cyfrineiriau yn awtomatig. Galluogwch eich integreiddio llenwi awtomatig dewisol isod.</string>
-    <string name="youre_using_a_browser_that_requires_special_permissions_plural">Rydych chi\'n defnyddio porwyr sy\'n gofyn am ganiatadau arbennig i Bitwarden lenwi\'ch cyfrineiriau yn awtomatig. Galluogwch lenwi awtomatig ar gyfer eich holl borwyr sydd wedi\'u gosod i barhau.</string>
+    <string name="youre_using_browsers_that_require_special_permissions_plural">You’re using browsers that require special permissions for Bitwarden to autofill your passwords. Enable your preferred autofill integration below.</string>
     <string name="use_autofill_to_log_into_your_accounts">Defnyddiwch lenwi awtomatig i fewngofnodi i\'ch cyfrifon gydag un tapiad.</string>
     <string name="turn_on_later">Troi ymlaen yn hwyrach</string>
     <string name="turn_on_autofill_later">Troi llenwi awtomatig ymlaen yn hwyrach?</string>
@@ -1468,4 +1480,12 @@ Do you want to switch to this account?</string>
     <string name="turn_off">Turn off</string>
     <string name="turn_off_biometric_question">Turn off biometrics?</string>
     <string name="unlocking_will_require_your_master_password">Unlocking will require your master password. You can turn biometrics back on in Settings.</string>
+    <string name="set_up_autofill">Sefydlu llenwi awtomatig</string>
+    <string name="bitwarden_can_suggest_your_passwords_and_other_credentials">Gall Bitwarden awgrymu\'ch cyfrineiriau a thystlythyrau eraill pan fyddwch yn mewngofnodi i apiau a gwefannau.</string>
+    <string name="dont_remind_me_again">Don’t remind me again</string>
+    <string name="turn_on_autofill_in_x">Turn on autofill in %1$s</string>
+    <string name="x_needs_one_more_setting_before_bitwarden_can_fill_your_passwords">%1$s needs one more setting before Bitwarden can fill your passwords.</string>
+    <string name="turn_on_in_x">Turn on in %1$s</string>
+    <string name="having_trouble_get_help">Having trouble? Get help</string>
+    <string name="text_to_share_required">Text to share (required)</string>
 </resources>

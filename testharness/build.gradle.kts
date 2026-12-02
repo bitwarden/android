@@ -14,7 +14,9 @@ plugins {
 configure<ApplicationExtension> {
     namespace = "com.bitwarden.testharness"
     compileSdk {
-        version = release(libs.versions.compileSdk.get().toInt())
+        version = release(libs.versions.compileSdk.get().toInt()) {
+            minorApiLevel = libs.versions.compileSdkMinor.get().toInt()
+        }
     }
 
     defaultConfig {
