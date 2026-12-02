@@ -16,6 +16,7 @@ import com.x8bit.bitwarden.data.autofill.model.AutofillRequest
 import com.x8bit.bitwarden.data.autofill.model.AutofillSaveItem
 import com.x8bit.bitwarden.data.autofill.parser.AutofillParser
 import com.x8bit.bitwarden.data.autofill.util.createAutofillSavedItemIntentSender
+import com.x8bit.bitwarden.data.autofill.util.logName
 import com.x8bit.bitwarden.data.autofill.util.toAutofillSaveItem
 import com.x8bit.bitwarden.data.autofill.util.toSaveItemWithEarlierUsername
 import com.x8bit.bitwarden.data.platform.manager.FeatureFlagManager
@@ -81,6 +82,7 @@ class AutofillProcessorImpl(
         saveCallback: SaveCallback,
     ) {
         if (settingsRepository.isAutofillSavePromptDisabled) {
+            Timber.d("Autofill save skipped: SAVE_PROMPT_DISABLED")
             saveCallback.onSuccess()
             return
         }
@@ -138,13 +140,22 @@ class AutofillProcessorImpl(
                                 )
                             }
                             ?.let { saveCallback.onSuccess(it) }
-                            ?: saveCallback.onSuccess()
+                            ?: run {
+                                Timber.d(
+                                    "Autofill save skipped: NO_SAVE_ITEM " +
+                                        "partition=${autofillRequest.partition.logName}",
+                                )
+                                saveCallback.onSuccess()
+                            }
                     }
 
                     AutofillRequest.Unfillable -> saveCallback.onSuccess()
                 }
             }
-            ?: saveCallback.onSuccess()
+            ?: run {
+                Timber.d("Autofill save skipped: SAVE_NO_FILL_CONTEXT")
+                saveCallback.onSuccess()
+            }
     }
 
     /**
@@ -157,6 +168,12 @@ class AutofillProcessorImpl(
         request: SaveRequest,
         saveCallback: SaveCallback,
     ) {
+        if (request.fillContexts.lastOrNull()?.structure == null) {
+            Timber.d("Autofill save skipped: SAVE_NO_FILL_CONTEXT")
+            saveCallback.onSuccess()
+            return
+        }
+
         // A login split over more than one screen has one fill context per screen, so every
         // context is parsed. Each entry is null when that context has nothing to save.
         val saveItems = request
@@ -168,7 +185,17 @@ class AutofillProcessorImpl(
                         autofillAppInfo = autofillAppInfo,
                     )
                     when (autofillRequest) {
-                        is AutofillRequest.Fillable -> autofillRequest.toAutofillSaveItem()
+                        is AutofillRequest.Fillable -> {
+                            autofillRequest.toAutofillSaveItem().also { saveItem ->
+                                if (saveItem == null) {
+                                    Timber.d(
+                                        "Autofill save skipped: NO_SAVE_ITEM " +
+                                            "partition=${autofillRequest.partition.logName}",
+                                    )
+                                }
+                            }
+                        }
+
                         AutofillRequest.Unfillable -> null
                     }
                 }
