@@ -24,6 +24,7 @@
     <string name="folder_deleted">ఫోల్డర్ తొలగించబడింది.</string>
     <string name="folder_none">ఫోల్డర్ లేదు</string>
     <string name="folder_updated">ఫోల్డర్ భద్రపరచబడింది</string>
+    <string name="folders">ఫోల్డర్‌లు</string>
     <string name="hide">దాచు</string>
     <string name="internet_connection_required_message">కొనసాగించే ముందు దయచేసి ఇంటర్నెట్‌కు కనెక్ట్ అవ్వండి.</string>
     <string name="internet_connection_required_title">ఇంటర్నెట్ కనెక్షన్ అవసరం</string>
@@ -47,6 +48,7 @@
     <string name="my_vault">నా ఖజానా</string>
     <string name="name">పేరు</string>
     <string name="item_name_required">అంశం పేరు (అవసరం)</string>
+    <string name="send_name">Send name</string>
     <string name="send_name_required">Send పేరు (అవసరం)</string>
     <string name="no">కాదు</string>
     <string name="notes">గమనికలు</string>
@@ -288,13 +290,15 @@
     <string name="icons_url">చిహ్నాల సర్వర్ URL</string>
     <string name="vault_is_locked">ఖజానా లాక్ చేయబడింది</string>
     <string name="go_to_my_vault">నా ఖజానాకు వెళ్ళు</string>
+    <string name="collections">సేకరణలు</string>
     <string name="shared_folders">భాగస్వామ్య ఫోల్డర్‌లు</string>
+    <string name="no_items_collection">ఈ సేకరణలో అంశాలు లేవు.</string>
     <string name="there_are_no_items_in_this_shared_folder">ఈ భాగస్వామ్య ఫోల్డర్‌లో అంశాలు లేవు.</string>
     <string name="no_items_folder">ఈ ఫోల్డర్‌లో అంశాలు లేవు.</string>
     <string name="no_items_trash">ట్రాష్‌లో అంశాలు లేవు.</string>
     <string name="autofill_accessibility_summary">ఇతర యాప్‌లు మరియు వెబ్‌లో వినియోగదారు పేరు మరియు పాస్వర్డ్ ఫీల్డ్‌లను పూరించడంలో సహాయపడండి.</string>
     <string name="autofill_service_description">Bitwarden ఆటోఫిల్ సేవ మీ పరికరంలోని ఇతర యాప్‌లలో లాగిన్ సమాచారాన్ని పూరించడంలో సహాయపడటానికి Android ఆటోఫిల్ ఫ్రేమ్‌వర్క్‌ను ఉపయోగిస్తుంది.</string>
-    <string name="bitwarden_autofill_go_to_settings">మేము మీ కోసం Android ఆటోఫిల్ సెట్టింగ్‌ల మెనూ ఆటోమేటిక్‌గా తెరవలేకపోయాము. మీరు Android సెట్టింగ్‌లు &gt; సిస్టమ్ &gt; భాషలు మరియు ఇన్‌పుట్ &gt; అధునాతన &gt; ఆటోఫిల్ సేవ నుండి ఆటోఫిల్ సెట్టింగ్‌ల మెనూ‌కు మాన్యువల్‌గా నావిగేట్ చేయవచ్చు.</string>
+    <string name="we_were_unable_to_automatically_open_the_autofill_settings">We were unable to automatically open the Android autofill settings menu for you. You can navigate to the autofill settings menu manually from Android Settings.</string>
     <string name="custom_field_name">అనుకూల ఫీల్డ్ పేరు</string>
     <string name="field_type_boolean">బూలియన్</string>
     <string name="field_type_hidden">దాచబడింది</string>
@@ -342,11 +346,16 @@
     <string name="type">రకం</string>
     <string name="move_down">క్రిందికి తరలించు</string>
     <string name="move_up">పైకి తరలించు</string>
+    <string name="owner">యజమాని</string>
+    <string name="no_collections_to_list">జాబితా చేయడానికి సేకరణలు లేవు.</string>
     <string name="there_are_no_shared_folders_to_list">జాబితా చేయడానికి భాగస్వామ్య ఫోల్డర్‌లు లేవు.</string>
     <string name="moved_item_to_org">%1$s %2$sకి తరలించబడింది.</string>
     <string name="select_one_collection">మీరు కనీసం ఒక సేకరణను ఎంచుకోవాలి.</string>
     <string name="you_must_select_at_least_one_shared_folder">మీరు కనీసం ఒక భాగస్వామ్య ఫోల్డర్‌ను ఎంచుకోవాలి.</string>
     <string name="share">భాగస్వామ్యం చేయి</string>
+    <string name="move_to_organization">సంస్థకు తరలించు</string>
+    <string name="no_orgs_to_list">జాబితా చేయడానికి సంస్థలు లేవు.</string>
+    <string name="move_to_org_desc">మీరు ఈ అంశాన్ని తరలించాలనుకుంటున్న సంస్థను ఎంచుకోండి. సంస్థకు తరలించడం అంశం యొక్క యాజమాన్యాన్ని ఆ సంస్థకు బదిలీ చేస్తుంది. ఇది తరలించబడిన తర్వాత మీరు ఈ అంశానికి ప్రత్యక్ష యజమానిగా ఉండరు.</string>
     <string name="no_vaults_to_list">జాబితా చేయడానికి ఖజానాలు లేవు.</string>
     <string name="move_to_vault_desc">మీరు ఈ అంశాన్ని తరలించాలనుకుంటున్న ఖజానాను ఎంచుకోండి. మరొక ఖజానాకు తరలించడం అంశం యొక్క యాజమాన్యాన్ని ఆ సంస్థకు బదిలీ చేస్తుంది. ఇది తరలించబడిన తర్వాత మీరు ఈ అంశానికి ప్రత్యక్ష యజమానిగా ఉండరు.</string>
     <string name="number_of_words">పదాల సంఖ్య</string>
@@ -778,6 +787,7 @@ Do you want to switch to this account?</string>
     <string name="you_can_return_to_complete_this_step_anytime_from_account_security_in_settings">మీరు సెట్టింగ్‌లలోని ఖాతా భద్రత నుండి ఎప్పుడైనా ఈ దశను పూర్తి చేయడానికి తిరిగి రావచ్చు.</string>
     <string name="confirm">నిర్ధారించు</string>
     <string name="set_up_biometrics_or_choose_a_pin_code_to_quickly_access_your_vault_and_autofill_your_logins">మీ ఖజానాను త్వరగా యాక్సెస్ చేయడానికి మరియు మీ లాగిన్‌లను ఆటోఫిల్ చేయడానికి బయోమెట్రిక్స్ సెటప్ చేయండి లేదా PIN కోడ్ ఎంచుకోండి.</string>
+    <string name="set_up_biometrics_to_quickly_access_your_vault">Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.</string>
     <string name="never_lose_access_to_your_vault">మీ ఖజానాకు ప్రాప్యతను ఎప్పుడూ కోల్పోకండి</string>
     <string name="the_best_way_to_make_sure_you_can_always_access_your_vault">మీరు ఎల్లప్పుడూ మీ ఖజానాను యాక్సెస్ చేయగలరని నిర్ధారించుకోవడానికి ఉత్తమ మార్గం ప్రారంభం నుండి రక్షణ చర్యలను సెటప్ చేయడం.</string>
     <string name="one_of_the_best_ways_to_create_a_secure_and_memorable_password">సురక్షితమైన మరియు గుర్తుండిపోయే పాస్వర్డ్ సృష్టించడానికి ఉత్తమ మార్గాలలో ఒకటి పాస్ఫ్రేజ్ ఉపయోగించడం. \nఇలా చేయండి:</string>
@@ -812,11 +822,13 @@ Do you want to switch to this account?</string>
     <string name="there_was_an_issue_validating_the_registration_token">నమోదు టోకెన్‌ను ధృవీకరించడంలో సమస్య ఉంది.</string>
     <string name="turn_on_autofill">ఆటోఫిల్ ఆన్ చేయి</string>
     <string name="autofill_setup">ఆటోఫిల్ సెటప్</string>
+    <string name="choose_autofill_using_another_service_in_your_browser">Choose ‘Autofill using another service’ in your browser</string>
+    <string name="choose_autofill_using_another_service_in_your_browsers">Choose ‘Autofill using another service’ in your browsers</string>
     <string name="turn_on_browser_autofill_integration">బ్రౌజర్ ఆటోఫిల్ ఇంటిగ్రేషన్ ఆన్ చేయి</string>
     <string name="browser_requires_special_permissions_for_bitwarden_singular">మీరు Bitwarden మీ పాస్వర్డ్‌లను ఆటోఫిల్ చేయడానికి ప్రత్యేక అనుమతులు అవసరమయ్యే బ్రౌజర్‌ను ఉపయోగిస్తున్నారు.</string>
     <string name="browser_requires_special_permissions_for_bitwarden_plural">మీరు Bitwarden మీ పాస్వర్డ్‌లను ఆటోఫిల్ చేయడానికి ప్రత్యేక అనుమతులు అవసరమయ్యే బ్రౌజర్‌లను ఉపయోగిస్తున్నారు.</string>
     <string name="youre_using_a_browser_that_requires_special_permissions_singular">మీరు Bitwarden మీ పాస్వర్డ్‌లను ఆటోఫిల్ చేయడానికి ప్రత్యేక అనుమతులు అవసరమయ్యే బ్రౌజర్‌ను ఉపయోగిస్తున్నారు. క్రింద మీకు ఇష్టమైన ఆటోఫిల్ ఇంటిగ్రేషన్ ప్రారంభించండి.</string>
-    <string name="youre_using_a_browser_that_requires_special_permissions_plural">మీరు Bitwarden మీ పాస్వర్డ్‌లను ఆటోఫిల్ చేయడానికి ప్రత్యేక అనుమతులు అవసరమయ్యే బ్రౌజర్‌లను ఉపయోగిస్తున్నారు. కొనసాగించడానికి మీ అన్ని ఇన్‌స్టాల్ చేసిన బ్రౌజర్‌ల కోసం ఆటోఫిల్ ప్రారంభించండి.</string>
+    <string name="youre_using_browsers_that_require_special_permissions_plural">You’re using browsers that require special permissions for Bitwarden to autofill your passwords. Enable your preferred autofill integration below.</string>
     <string name="use_autofill_to_log_into_your_accounts">ఒకే ట్యాప్‌తో మీ ఖాతాలలో లాగిన్ అవ్వడానికి ఆటోఫిల్ ఉపయోగించండి.</string>
     <string name="turn_on_later">తర్వాత ఆన్ చేయి</string>
     <string name="turn_on_autofill_later">తర్వాత ఆటోఫిల్ ఆన్ చేయాలా?</string>
@@ -1428,4 +1440,12 @@ Do you want to switch to this account?</string>
     <string name="turn_off">Turn off</string>
     <string name="turn_off_biometric_question">Turn off biometrics?</string>
     <string name="unlocking_will_require_your_master_password">Unlocking will require your master password. You can turn biometrics back on in Settings.</string>
+    <string name="set_up_autofill">ఆటోఫిల్ సెటప్ చేయి</string>
+    <string name="bitwarden_can_suggest_your_passwords_and_other_credentials">మీరు యాప్‌లు మరియు వెబ్‌సైట్‌లలో సైన్ ఇన్ చేసినప్పుడు Bitwarden మీ పాస్వర్డ్‌లు మరియు ఇతర ధృవీకరణ పత్రాలను సూచించగలదు.</string>
+    <string name="dont_remind_me_again">Don’t remind me again</string>
+    <string name="turn_on_autofill_in_x">Turn on autofill in %1$s</string>
+    <string name="x_needs_one_more_setting_before_bitwarden_can_fill_your_passwords">%1$s needs one more setting before Bitwarden can fill your passwords.</string>
+    <string name="turn_on_in_x">Turn on in %1$s</string>
+    <string name="having_trouble_get_help">Having trouble? Get help</string>
+    <string name="text_to_share_required">Text to share (required)</string>
 </resources>

@@ -56,7 +56,9 @@ room3 {
 configure<ApplicationExtension> {
     namespace = "com.x8bit.bitwarden"
     compileSdk {
-        version = release(libs.versions.compileSdk.get().toInt())
+        version = release(libs.versions.compileSdk.get().toInt()) {
+            minorApiLevel = libs.versions.compileSdkMinor.get().toInt()
+        }
     }
 
     defaultConfig {

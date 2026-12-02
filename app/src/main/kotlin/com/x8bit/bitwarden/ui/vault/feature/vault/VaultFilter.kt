@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
@@ -47,7 +46,6 @@ import kotlinx.collections.immutable.ImmutableList
  * @param modifier A [Modifier] for the composable.
  * @param windowInsets The insets to be applied to this composable.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun VaultFilter(
     selectedVaultFilterType: VaultFilterType,

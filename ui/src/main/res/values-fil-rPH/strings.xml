@@ -24,6 +24,7 @@
     <string name="folder_deleted">Binura ang folder.</string>
     <string name="folder_none">Walang Folder</string>
     <string name="folder_updated">Sinave ang folder</string>
+    <string name="folders">Mga Folder</string>
     <string name="hide">Itago</string>
     <string name="internet_connection_required_message">Mangyaring kumonekta sa internet bago magpatuloy.</string>
     <string name="internet_connection_required_title">Kailangang kumonekta sa internet</string>
@@ -47,6 +48,7 @@
     <string name="my_vault">Vault ko</string>
     <string name="name">Pangalan</string>
     <string name="item_name_required">Pangalan ng item (kinakailangan)</string>
+    <string name="send_name">Send name</string>
     <string name="send_name_required">Pangalan ng Send (kinakailangan)</string>
     <string name="no">Hindi</string>
     <string name="notes">Mga Tala</string>
@@ -288,13 +290,15 @@ Awtomatikong itong magsa-scan.</string>
     <string name="icons_url">URL ng server ng mga icon</string>
     <string name="vault_is_locked">Naka-lock ang vault</string>
     <string name="go_to_my_vault">Pumunta sa vault ko</string>
+    <string name="collections">Mga Koleksyon</string>
     <string name="shared_folders">Shared folders</string>
+    <string name="no_items_collection">Walang mga item sa koleksyong ito.</string>
     <string name="there_are_no_items_in_this_shared_folder">There are no items in this shared folder.</string>
     <string name="no_items_folder">Walang mga item sa folder na ito.</string>
     <string name="no_items_trash">Walang mga item sa basurahan.</string>
     <string name="autofill_accessibility_summary">Tulong sa pagpuno ng mga field ng username at password sa ibang mga app at sa web.</string>
     <string name="autofill_service_description">Gumagamit ng Android Autofill Framework ang serbisyo ng Bitwarden pang-autofill para tumulong maglagay ng impormasyon ng login sa iba pang mga app sa device mo.</string>
-    <string name="bitwarden_autofill_go_to_settings">Hindi namin awtomatikong mabuksan ang menu ng mga setting ng Android autofill para sayo. Manu-mano kang makakapunta roon sa pamamagitan ng Mga Setting &gt; System &gt; Mga wika at input &gt; Advanced &gt; Serbisyo ng autofill.</string>
+    <string name="we_were_unable_to_automatically_open_the_autofill_settings">We were unable to automatically open the Android autofill settings menu for you. You can navigate to the autofill settings menu manually from Android Settings.</string>
     <string name="custom_field_name">Pangalan ng pasadyang field</string>
     <string name="field_type_boolean">Boolean</string>
     <string name="field_type_hidden">Nakatago</string>
@@ -342,11 +346,16 @@ Awtomatikong itong magsa-scan.</string>
     <string name="type">Uri</string>
     <string name="move_down">Ilipat pababa</string>
     <string name="move_up">Ilipat Pataas</string>
+    <string name="owner">May-ari</string>
+    <string name="no_collections_to_list">Walang maililistang koleksyon.</string>
     <string name="there_are_no_shared_folders_to_list">There are no shared folders to list.</string>
     <string name="moved_item_to_org">Nilipat ang %1$s sa %2$s.</string>
     <string name="select_one_collection">Kailangan mong pumili ng isa man lang na koleksyon.</string>
     <string name="you_must_select_at_least_one_shared_folder">You must select at least one shared folder.</string>
     <string name="share">Ibahagi</string>
+    <string name="move_to_organization">Ilipat sa Organisasyon</string>
+    <string name="no_orgs_to_list">Walang maililistang organisasyon.</string>
+    <string name="move_to_org_desc">Piliin kung saang organisasyon mo ililipat ang item na ito. Magiging pag-aari ng organisasyon ang anumang item na ililipat mo rito. Hindi ka na ang direktang may-ari ng item na ito pagkalipat.</string>
     <string name="no_vaults_to_list">No vaults to list.</string>
     <string name="move_to_vault_desc">Choose a vault that you wish to move this item to. Moving to another vault transfers ownership of the item to that organization. You will no longer be the direct owner of this item once it has been moved.</string>
     <string name="number_of_words">Bilang ng mga salita</string>
@@ -778,6 +787,7 @@ Do you want to switch to this account?</string>
     <string name="you_can_return_to_complete_this_step_anytime_from_account_security_in_settings">Maaari kang bumalik upang kumpletuhin ang hakbang na ito anumang oras mula sa Account Security sa Mga Setting.</string>
     <string name="confirm">Kumpirmahin</string>
     <string name="set_up_biometrics_or_choose_a_pin_code_to_quickly_access_your_vault_and_autofill_your_logins">Mag-set up ng biometrics o pumili ng PIN code upang mabilis na ma-access ang iyong baul at i-Autofill ang iyong mga login.</string>
+    <string name="set_up_biometrics_to_quickly_access_your_vault">Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.</string>
     <string name="never_lose_access_to_your_vault">Huwag mawalan ng access sa iyong baul</string>
     <string name="the_best_way_to_make_sure_you_can_always_access_your_vault">Ang pinakamahusay na paraan upang matiyak na palagi mong maa-access ang iyong baul ay ang mag-set up ng mga pananggalang mula sa simula.</string>
     <string name="one_of_the_best_ways_to_create_a_secure_and_memorable_password">Ang isa sa mga pinakamahusay na paraan upang lumikha ng isang secure at madaling tandaan na password ay ang paggamit ng passphrase. \nNarito kung paano:</string>
@@ -812,11 +822,13 @@ Do you want to switch to this account?</string>
     <string name="there_was_an_issue_validating_the_registration_token">Nagkaroon ng isyu sa pag-validate ng registration token.</string>
     <string name="turn_on_autofill">I-on ang autofill</string>
     <string name="autofill_setup">Pag-set up ng autofill</string>
+    <string name="choose_autofill_using_another_service_in_your_browser">Choose ‘Autofill using another service’ in your browser</string>
+    <string name="choose_autofill_using_another_service_in_your_browsers">Choose ‘Autofill using another service’ in your browsers</string>
     <string name="turn_on_browser_autofill_integration">I-on ang browser autofill integration</string>
     <string name="browser_requires_special_permissions_for_bitwarden_singular">Gumagamit ka ng browser na nangangailangan ng mga espesyal na pahintulot para ma-autofill ng Bitwarden ang iyong mga password.</string>
     <string name="browser_requires_special_permissions_for_bitwarden_plural">Gumagamit ka ng mga browser na nangangailangan ng mga espesyal na pahintulot para ma-autofill ng Bitwarden ang iyong mga password.</string>
     <string name="youre_using_a_browser_that_requires_special_permissions_singular">Gumagamit ka ng browser na nangangailangan ng mga espesyal na pahintulot para ma-autofill ng Bitwarden ang iyong mga password. I-enable ang iyong gustong autofill integration sa ibaba.</string>
-    <string name="youre_using_a_browser_that_requires_special_permissions_plural">Gumagamit ka ng mga browser na nangangailangan ng mga espesyal na pahintulot para ma-autofill ng Bitwarden ang iyong mga password. I-enable ang autofill para sa lahat ng iyong naka-install na browser upang magpatuloy.</string>
+    <string name="youre_using_browsers_that_require_special_permissions_plural">You’re using browsers that require special permissions for Bitwarden to autofill your passwords. Enable your preferred autofill integration below.</string>
     <string name="use_autofill_to_log_into_your_accounts">Gamitin ang autofill upang mag-log in sa iyong mga account sa pamamagitan ng isang tap.</string>
     <string name="turn_on_later">I-on mamaya</string>
     <string name="turn_on_autofill_later">I-on ang autofill mamaya?</string>
@@ -1428,4 +1440,12 @@ Do you want to switch to this account?</string>
     <string name="turn_off">Turn off</string>
     <string name="turn_off_biometric_question">Turn off biometrics?</string>
     <string name="unlocking_will_require_your_master_password">Unlocking will require your master password. You can turn biometrics back on in Settings.</string>
+    <string name="set_up_autofill">I-set up ang autofill</string>
+    <string name="bitwarden_can_suggest_your_passwords_and_other_credentials">Maaaring magmungkahi ang Bitwarden ng iyong mga password at iba pang kredensyal kapag nag-sign in ka sa mga app at website.</string>
+    <string name="dont_remind_me_again">Don’t remind me again</string>
+    <string name="turn_on_autofill_in_x">Turn on autofill in %1$s</string>
+    <string name="x_needs_one_more_setting_before_bitwarden_can_fill_your_passwords">%1$s needs one more setting before Bitwarden can fill your passwords.</string>
+    <string name="turn_on_in_x">Turn on in %1$s</string>
+    <string name="having_trouble_get_help">Having trouble? Get help</string>
+    <string name="text_to_share_required">Text to share (required)</string>
 </resources>

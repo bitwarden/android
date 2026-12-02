@@ -24,6 +24,7 @@
     <string name="folder_deleted">Папка удалена.</string>
     <string name="folder_none">Без папки</string>
     <string name="folder_updated">Папка сохранена</string>
+    <string name="folders">Папки</string>
     <string name="hide">Скрыть</string>
     <string name="internet_connection_required_message">Подключитесь к интернету чтобы продолжить.</string>
     <string name="internet_connection_required_title">Требуется подключение к интернету</string>
@@ -47,6 +48,7 @@
     <string name="my_vault">Хранилище</string>
     <string name="name">Название</string>
     <string name="item_name_required">Название элемента (обязательно)</string>
+    <string name="send_name">Название Send</string>
     <string name="send_name_required">Название Send (требуется)</string>
     <string name="no">Нет</string>
     <string name="notes">Заметки</string>
@@ -290,13 +292,15 @@
     <string name="icons_url">URL сервера значков</string>
     <string name="vault_is_locked">Хранилище заблокировано</string>
     <string name="go_to_my_vault">Перейти в мое хранилище</string>
+    <string name="collections">Коллекции</string>
     <string name="shared_folders">Общие папки</string>
+    <string name="no_items_collection">В этой коллекции нет элементов.</string>
     <string name="there_are_no_items_in_this_shared_folder">В этой общей папке нет элементов.</string>
     <string name="no_items_folder">В этой папке нет элементов.</string>
     <string name="no_items_trash">В корзине нет элементов.</string>
     <string name="autofill_accessibility_summary">Помощь в заполнении имени пользователя и пароля в других приложениях и в интернете.</string>
     <string name="autofill_service_description">Служба автозаполнения Bitwarden использует фреймворк автозаполнения Android для заполнения логинов, номеров карт и личной информации в других приложениях на устройстве.</string>
-    <string name="bitwarden_autofill_go_to_settings">Не удалось автоматически открыть меню настроек автозаполнения Android. Вы можете перейти в меню настроек автозаполнения вручную из настроек Android &gt; Система &gt; Языки и ввод &gt; Дополнительно &gt; Служба автозаполнения.</string>
+    <string name="we_were_unable_to_automatically_open_the_autofill_settings">Не удалось автоматически открыть меню настроек автозаполнения Android. Вы можете перейти в меню настроек автозаполнения вручную из настроек Android.</string>
     <string name="custom_field_name">Название пользовательского поля</string>
     <string name="field_type_boolean">Логическое</string>
     <string name="field_type_hidden">Скрытое</string>
@@ -346,11 +350,16 @@
     <string name="type">Тип</string>
     <string name="move_down">Переместить ниже</string>
     <string name="move_up">Переместить выше</string>
+    <string name="owner">Владелец</string>
+    <string name="no_collections_to_list">Нет коллекций для отображения.</string>
     <string name="there_are_no_shared_folders_to_list">Нет общих папок для отображения.</string>
     <string name="moved_item_to_org">%1$s перемещено в %2$s.</string>
     <string name="select_one_collection">Необходимо выбрать хотя бы одну коллекцию.</string>
     <string name="you_must_select_at_least_one_shared_folder">Необходимо выбрать хотя бы одну общую папку.</string>
     <string name="share">Поделиться</string>
+    <string name="move_to_organization">Переместить в организацию</string>
+    <string name="no_orgs_to_list">Нет организаций для отображения.</string>
+    <string name="move_to_org_desc">Выберите организацию, в которую вы хотите переместить этот элемент. При перемещении в организацию право собственности на элемент переходит к этой организации. Вы больше не будете прямым владельцем этого элемента после его перемещения.</string>
     <string name="no_vaults_to_list">Нет хранилища для отображения.</string>
     <string name="move_to_vault_desc">Выберите хранилище, в которое вы хотите переместить этот элемент. Перемещение в хранилище передает права на элемент этой организации. Вы больше не будете непосредственным владельцем этого элемента после его перемещения.</string>
     <string name="number_of_words">Количество слов</string>
@@ -741,7 +750,7 @@
     <string name="launch_duo">Запустить Duo</string>
     <string name="your_passkey_will_be_saved_to_your_bitwarden_vault_for_x">Ваш passkey будет сохранен в вашем хранилище Bitwarden для %1$s</string>
     <string name="your_password_will_be_saved_to_your_bitwarden_vault_for_x">Ваш пароль будет сохранен в вашем хранилище Bitwarden для %1$s</string>
-    <string name="passkeys_not_supported_for_this_app">Ключи доступа не поддерживаются для этого приложения</string>
+    <string name="passkeys_not_supported_for_this_app">Passkey не поддерживается для этого приложения</string>
     <string name="passkey_operation_failed_because_browser_is_not_privileged">Операция с Passkey не удалась, поскольку браузер не имеет привилегий</string>
     <string name="passkey_operation_failed_because_browser_signature_does_not_match">Операция с Passkey не удалась, поскольку подпись браузера не совпадает</string>
     <string name="passkey_operation_failed_because_of_missing_asset_links">Операция с Passkey не удалась из-за отсутствия ссылок на ресурсы</string>
@@ -786,6 +795,7 @@
     <string name="you_can_return_to_complete_this_step_anytime_from_account_security_in_settings">Вы можете вернуться к выполнению этого шага в любое время из раздела Безопасность аккаунта в Настройках.</string>
     <string name="confirm">Подтвердить</string>
     <string name="set_up_biometrics_or_choose_a_pin_code_to_quickly_access_your_vault_and_autofill_your_logins">Настройте биометрию или задайте PIN-код для быстрого доступа к хранилищу и автозаполнения логинов.</string>
+    <string name="set_up_biometrics_to_quickly_access_your_vault">Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.</string>
     <string name="never_lose_access_to_your_vault">Никогда не теряйте доступ к своему хранилищу</string>
     <string name="the_best_way_to_make_sure_you_can_always_access_your_vault">Лучший способ убедиться, что вы всегда сможете получить доступ к своему хранилищу, — это настроить меры безопасности с самого начала.</string>
     <string name="one_of_the_best_ways_to_create_a_secure_and_memorable_password">Один из лучших способов создать надежный и запоминающийся пароль - использовать ключевую фразу. \nВот как:</string>
@@ -822,11 +832,13 @@
     <string name="there_was_an_issue_validating_the_registration_token">Возникла проблема при проверке токена регистрации.</string>
     <string name="turn_on_autofill">Включить автозаполнение</string>
     <string name="autofill_setup">Настройка автозаполнения</string>
+    <string name="choose_autofill_using_another_service_in_your_browser">Выберите в браузере \'Автозаполнение с помощью другого сервиса\'</string>
+    <string name="choose_autofill_using_another_service_in_your_browsers">Выберите в браузерах \'Автозаполнение с помощью другого сервиса\'</string>
     <string name="turn_on_browser_autofill_integration">Включить интеграцию с автозаполнением браузера</string>
     <string name="browser_requires_special_permissions_for_bitwarden_singular">Вы используете браузер, который требует специальных разрешений для Bitwarden для автоматического заполнения ваших паролей.</string>
     <string name="browser_requires_special_permissions_for_bitwarden_plural">Вы используете браузеры, которые требуют специальных разрешений для Bitwarden для автоматического заполнения ваших паролей.</string>
     <string name="youre_using_a_browser_that_requires_special_permissions_singular">Для автоматического заполнения паролей вы используете браузер, для которого Bitwarden необходимы специальные разрешения. Включите интеграцию с автозаполнением ниже.</string>
-    <string name="youre_using_a_browser_that_requires_special_permissions_plural">Для автоматического заполнения паролей вы используете браузер, для которого Bitwarden необходимы специальные разделения. Для продолжения работы включите автозаполнение для всех установленных вами браузеров.</string>
+    <string name="youre_using_browsers_that_require_special_permissions_plural">Для автоматического заполнения паролей вы используете браузеры, для которых Bitwarden необходимы специальные разрешения. Включите интеграцию с автозаполнением ниже.</string>
     <string name="use_autofill_to_log_into_your_accounts">Используйте автозаполнение для авторизации в ваших аккаунтах одним нажатием.</string>
     <string name="turn_on_later">Включить позже</string>
     <string name="turn_on_autofill_later">Включить автозаполнение позже?</string>
@@ -1448,4 +1460,12 @@
     <string name="turn_off">Отключить</string>
     <string name="turn_off_biometric_question">Отключить биометрию?</string>
     <string name="unlocking_will_require_your_master_password">Для разблокировки потребуется ваш мастер-пароль. Вы можете снова включить биометрию в настройках.</string>
+    <string name="set_up_autofill">Настроить автозаполнение</string>
+    <string name="bitwarden_can_suggest_your_passwords_and_other_credentials">Bitwarden может предлагать ваши пароли и другие учетные данные при авторизации в приложениях и на сайтах.</string>
+    <string name="dont_remind_me_again">Don’t remind me again</string>
+    <string name="turn_on_autofill_in_x">Turn on autofill in %1$s</string>
+    <string name="x_needs_one_more_setting_before_bitwarden_can_fill_your_passwords">%1$s needs one more setting before Bitwarden can fill your passwords.</string>
+    <string name="turn_on_in_x">Turn on in %1$s</string>
+    <string name="having_trouble_get_help">Having trouble? Get help</string>
+    <string name="text_to_share_required">Текст для обмена (обязательно)</string>
 </resources>

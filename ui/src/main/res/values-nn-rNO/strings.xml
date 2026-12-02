@@ -24,6 +24,7 @@
     <string name="folder_deleted">Mappa vart fjerna.</string>
     <string name="folder_none">Inga mappe</string>
     <string name="folder_updated">Retta mappa.</string>
+    <string name="folders">Mapper</string>
     <string name="hide">Gøym</string>
     <string name="internet_connection_required_message">Ver venleg og kopla til nettet før du held fram.</string>
     <string name="internet_connection_required_title">Ei nettilkopling er påkravd</string>
@@ -47,6 +48,7 @@
     <string name="my_vault">Kvelvet mitt</string>
     <string name="name">Namn</string>
     <string name="item_name_required">Namn (obligatorisk)</string>
+    <string name="send_name">Send name</string>
     <string name="send_name_required">Send-namn (påkravd)</string>
     <string name="no">Nei</string>
     <string name="notes">Notat</string>
@@ -288,13 +290,15 @@ Skanning skjer automatisk.</string>
     <string name="icons_url">Ikon-tenar-URL</string>
     <string name="vault_is_locked">Kvelvet er låst</string>
     <string name="go_to_my_vault">Gå til kvelvet mitt</string>
+    <string name="collections">Samlingar</string>
     <string name="shared_folders">Delte mapper</string>
+    <string name="no_items_collection">Det finst ingen element i denne samlinga.</string>
     <string name="there_are_no_items_in_this_shared_folder">Det finst ingen element i denne delte mappa.</string>
     <string name="no_items_folder">Det er ingen oppføringar i denne mappa.</string>
     <string name="no_items_trash">Det er ingen oppføringar i papirkorga.</string>
     <string name="autofill_accessibility_summary">Hjelp med å fylle ut brukarnamn og passordfelt i andre appar og på nettet.</string>
     <string name="autofill_service_description">Bitwarden autoutfyll-tenesta bruker Android Autofill Framework for å hjelpe med å fylle inn påloggingsinformasjon i andre appar på eininga di.</string>
-    <string name="bitwarden_autofill_go_to_settings">Vi klarte ikkje å opne Android-autoutfyll-innstillingane automatisk for deg. Du kan navigere manuelt til autoutfyll-innstillingane via Android-innstillingar &gt; System &gt; Språk og inndata &gt; Avansert &gt; Autoutfyll-teneste.</string>
+    <string name="we_were_unable_to_automatically_open_the_autofill_settings">We were unable to automatically open the Android autofill settings menu for you. You can navigate to the autofill settings menu manually from Android Settings.</string>
     <string name="custom_field_name">Eigenfeldnamn</string>
     <string name="field_type_boolean">Boolsk</string>
     <string name="field_type_hidden">Gøymt</string>
@@ -342,11 +346,16 @@ Skanning skjer automatisk.</string>
     <string name="type">Slag</string>
     <string name="move_down">Flytta ned</string>
     <string name="move_up">Flytta opp</string>
+    <string name="owner">Eigar</string>
+    <string name="no_collections_to_list">Det finst ingen samlingar å liste.</string>
     <string name="there_are_no_shared_folders_to_list">Det finst ingen delte mapper å liste.</string>
     <string name="moved_item_to_org">%1$s er flytta til %2$s.</string>
     <string name="select_one_collection">Du må velje minst éi samling.</string>
     <string name="you_must_select_at_least_one_shared_folder">Du må velje minst éi delt mappe.</string>
     <string name="share">Del</string>
+    <string name="move_to_organization">Flytta til samskipnad</string>
+    <string name="no_orgs_to_list">Det er ingen samskipnader å syna.</string>
+    <string name="move_to_org_desc">Vel ei samskipnad du ynskjer å flytta denne oppføringa til. Ved å flytta ei oppføring til ei samskipnad fører ein eigarskapen til oppføringa til den samskipnaden. Du vil ikkje lenger ha bein eigarskap til denne oppføringa etter ho er flytta.</string>
     <string name="no_vaults_to_list">Ingen kvelv å liste.</string>
     <string name="move_to_vault_desc">Vel eit kvelv du ønskjer å flytte dette elementet til. Å flytte til eit anna kvelv overfører eigarskap av elementet til den organisasjonen. Du vil ikkje lenger vere direkte eigar av dette elementet når det er flytta.</string>
     <string name="number_of_words">Antal ord</string>
@@ -778,6 +787,7 @@ Do you want to switch to this account?</string>
     <string name="you_can_return_to_complete_this_step_anytime_from_account_security_in_settings">Du kan kome tilbake for å fullføre dette steget når som helst frå Kontovern under Innstillingar.</string>
     <string name="confirm">Stadfesta</string>
     <string name="set_up_biometrics_or_choose_a_pin_code_to_quickly_access_your_vault_and_autofill_your_logins">Set opp biometri eller vel ein PIN-kode for raskt å få tilgang til kvelvet og autoutfylle påloggingane dine.</string>
+    <string name="set_up_biometrics_to_quickly_access_your_vault">Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.</string>
     <string name="never_lose_access_to_your_vault">Mist aldri tilgang til kvelvet</string>
     <string name="the_best_way_to_make_sure_you_can_always_access_your_vault">Den beste måten å sørgje for at du alltid kan få tilgang til kvelvet, er å setje opp tryggingsmekanismar frå starten.</string>
     <string name="one_of_the_best_ways_to_create_a_secure_and_memorable_password">Ein av dei beste måtane å lage eit sikkert og minneverdig passord er å bruke ei passordfrase. \nSlik kan det gjerast:</string>
@@ -812,11 +822,13 @@ Do you want to switch to this account?</string>
     <string name="there_was_an_issue_validating_the_registration_token">Det oppstod eit problem under validering av registreringsnøkkelen.</string>
     <string name="turn_on_autofill">Slå på autoutfyll</string>
     <string name="autofill_setup">Oppsett av autoutfyll</string>
+    <string name="choose_autofill_using_another_service_in_your_browser">Choose ‘Autofill using another service’ in your browser</string>
+    <string name="choose_autofill_using_another_service_in_your_browsers">Choose ‘Autofill using another service’ in your browsers</string>
     <string name="turn_on_browser_autofill_integration">Slå på integrasjon med nettlesarautoutfyll</string>
     <string name="browser_requires_special_permissions_for_bitwarden_singular">Du brukar ein nettlesar som krev spesielle tillatingar for at Bitwarden skal kunne autoutfylle passorda dine.</string>
     <string name="browser_requires_special_permissions_for_bitwarden_plural">Du brukar nettlesarar som krev spesielle tillatingar for at Bitwarden skal kunne autoutfylle passorda dine.</string>
     <string name="youre_using_a_browser_that_requires_special_permissions_singular">Du brukar ein nettlesar som krev spesielle tillatingar for at Bitwarden skal kunne autoutfylle passorda dine. Aktiver ønska autoutfyll-integrasjon nedanfor.</string>
-    <string name="youre_using_a_browser_that_requires_special_permissions_plural">Du brukar nettlesarar som krev spesielle tillatingar for at Bitwarden skal kunne autoutfylle passorda dine. Aktiver autoutfyll for alle installerte nettlesarar for å halde fram.</string>
+    <string name="youre_using_browsers_that_require_special_permissions_plural">You’re using browsers that require special permissions for Bitwarden to autofill your passwords. Enable your preferred autofill integration below.</string>
     <string name="use_autofill_to_log_into_your_accounts">Bruk autoutfyll for å logge inn på kontoane dine med eit enkelt trykk.</string>
     <string name="turn_on_later">Slå på seinare</string>
     <string name="turn_on_autofill_later">Slå på autoutfyll seinare?</string>
@@ -1428,4 +1440,12 @@ Do you want to switch to this account?</string>
     <string name="turn_off">Turn off</string>
     <string name="turn_off_biometric_question">Turn off biometrics?</string>
     <string name="unlocking_will_require_your_master_password">Unlocking will require your master password. You can turn biometrics back on in Settings.</string>
+    <string name="set_up_autofill">Set opp autoutfyll</string>
+    <string name="bitwarden_can_suggest_your_passwords_and_other_credentials">Bitwarden kan foreslå passorda dine og andre legitimasjonsdetaljar når du loggar inn i appar og på nettstader.</string>
+    <string name="dont_remind_me_again">Don’t remind me again</string>
+    <string name="turn_on_autofill_in_x">Turn on autofill in %1$s</string>
+    <string name="x_needs_one_more_setting_before_bitwarden_can_fill_your_passwords">%1$s needs one more setting before Bitwarden can fill your passwords.</string>
+    <string name="turn_on_in_x">Turn on in %1$s</string>
+    <string name="having_trouble_get_help">Having trouble? Get help</string>
+    <string name="text_to_share_required">Text to share (required)</string>
 </resources>

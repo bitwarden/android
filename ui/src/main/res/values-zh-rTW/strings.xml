@@ -24,6 +24,7 @@
     <string name="folder_deleted">已刪除資料夾。</string>
     <string name="folder_none">（未分類）</string>
     <string name="folder_updated">已更新資料夾。</string>
+    <string name="folders">資料夾</string>
     <string name="hide">隱藏</string>
     <string name="internet_connection_required_message">請先連線至網際網路再繼續。</string>
     <string name="internet_connection_required_title">需要網際網路連線</string>
@@ -47,6 +48,7 @@
     <string name="my_vault">我的密碼庫</string>
     <string name="name">名稱</string>
     <string name="item_name_required">項目名稱（必填）</string>
+    <string name="send_name">Send name</string>
     <string name="send_name_required">Send 名稱（必填）</string>
     <string name="no">否</string>
     <string name="notes">備註</string>
@@ -287,13 +289,15 @@
     <string name="icons_url">圖示伺服器 URL</string>
     <string name="vault_is_locked">密碼庫已鎖定</string>
     <string name="go_to_my_vault">前往我的密碼庫</string>
+    <string name="collections">集合</string>
     <string name="shared_folders">共享資料夾</string>
+    <string name="no_items_collection">此集合中沒有項目。</string>
     <string name="there_are_no_items_in_this_shared_folder">此共享資料夾中沒有項目。</string>
     <string name="no_items_folder">此資料夾中沒有項目。</string>
     <string name="no_items_trash">垃圾桶中沒有項目。</string>
     <string name="autofill_accessibility_summary">在其它應用程式及網頁上協助自動填寫使用者名稱和密碼。</string>
     <string name="autofill_service_description">Bitwarden 自動填入服務使用 Android 自動填入框架來協助您將登入資訊填入至您裝置上的其他應用程式中。</string>
-    <string name="bitwarden_autofill_go_to_settings">我們無法為您自動開啟 Android 自動填入設定選單。您可以從 Android 設定 &gt; 系統 &gt; 語言與輸入設定 &gt; 進階 &gt; 自動填入服務，手動到達自動填入設定選單。</string>
+    <string name="we_were_unable_to_automatically_open_the_autofill_settings">We were unable to automatically open the Android autofill settings menu for you. You can navigate to the autofill settings menu manually from Android Settings.</string>
     <string name="custom_field_name">自訂欄位名稱</string>
     <string name="field_type_boolean">布林值</string>
     <string name="field_type_hidden">隱藏型</string>
@@ -340,11 +344,16 @@
     <string name="type">類型</string>
     <string name="move_down">下移</string>
     <string name="move_up">上移</string>
+    <string name="owner">擁有者</string>
+    <string name="no_collections_to_list">沒有可顯示的集合。</string>
     <string name="there_are_no_shared_folders_to_list">沒有可列出的共享資料夾。</string>
     <string name="moved_item_to_org">%1$s 已移動至 %2$s。</string>
     <string name="select_one_collection">您必須至少選擇一個集合。</string>
     <string name="you_must_select_at_least_one_shared_folder">您必須至少選擇一個共享資料夾。</string>
     <string name="share">共用</string>
+    <string name="move_to_organization">移動至組織</string>
+    <string name="no_orgs_to_list">沒有可列出的組織。</string>
+    <string name="move_to_org_desc">選擇您希望將這個項目移動至哪個組織。項目的擁有權將會轉移至該組織。轉移之後，您將不再是此項目的直接擁有者。</string>
     <string name="no_vaults_to_list">沒有可列出的保管庫。</string>
     <string name="move_to_vault_desc">選擇您要將此項目移至的保管庫。移至另一個保管庫後，此項目的擁有權將移轉給該組織。項目移動後，您將不再是此項目的直接擁有者。</string>
     <string name="number_of_words">單字數量</string>
@@ -775,6 +784,7 @@ Do you want to switch to this account?</string>
     <string name="you_can_return_to_complete_this_step_anytime_from_account_security_in_settings">您可以在設定中的帳號安全來隨時回到此步驟。</string>
     <string name="confirm">確認</string>
     <string name="set_up_biometrics_or_choose_a_pin_code_to_quickly_access_your_vault_and_autofill_your_logins">設定生物辨識解鎖或選擇一組 PIN 碼來快速存取您的密碼庫和自動填入您的登入資訊。</string>
+    <string name="set_up_biometrics_to_quickly_access_your_vault">Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.</string>
     <string name="never_lose_access_to_your_vault">永遠不要遺失對密碼庫的存取</string>
     <string name="the_best_way_to_make_sure_you_can_always_access_your_vault">確保您永遠可以存取您的密碼庫的最佳方式就是一開始設定好保護措施。</string>
     <string name="one_of_the_best_ways_to_create_a_secure_and_memorable_password">建立安全且好記密碼的最好方式之一是使用密碼短語。\n方法如下：</string>
@@ -808,11 +818,13 @@ Do you want to switch to this account?</string>
     <string name="there_was_an_issue_validating_the_registration_token">在驗證您的註冊權杖時遇到了問題。</string>
     <string name="turn_on_autofill">啟用自動填入</string>
     <string name="autofill_setup">自動填入設定</string>
+    <string name="choose_autofill_using_another_service_in_your_browser">Choose ‘Autofill using another service’ in your browser</string>
+    <string name="choose_autofill_using_another_service_in_your_browsers">Choose ‘Autofill using another service’ in your browsers</string>
     <string name="turn_on_browser_autofill_integration">開啟瀏覽器自動填入整合功能</string>
     <string name="browser_requires_special_permissions_for_bitwarden_singular">開啟瀏覽器自動填入整合功能</string>
     <string name="browser_requires_special_permissions_for_bitwarden_plural">您正在使用的瀏覽器需要授予 Bitwarden 特殊權限，才能自動填入您的密碼。</string>
     <string name="youre_using_a_browser_that_requires_special_permissions_singular">您正在使用的瀏覽器需要授予 Bitwarden 特殊權限，才能自動填入您的密碼。請在下方啟用您偏好的自動填入整合功能。</string>
-    <string name="youre_using_a_browser_that_requires_special_permissions_plural">您正在使用的瀏覽器需要授予 Bitwarden 特殊權限，才能自動填入您的密碼。請啟用所有已安裝瀏覽器的自動填入功能以繼續。</string>
+    <string name="youre_using_browsers_that_require_special_permissions_plural">You’re using browsers that require special permissions for Bitwarden to autofill your passwords. Enable your preferred autofill integration below.</string>
     <string name="use_autofill_to_log_into_your_accounts">使用自動填入來一鍵登入您的帳號。</string>
     <string name="turn_on_later">稍後再啟動</string>
     <string name="turn_on_autofill_later">稍後再啟動自動填入？</string>
@@ -1420,4 +1432,12 @@ Do you want to switch to this account?</string>
     <string name="turn_off">關閉</string>
     <string name="turn_off_biometric_question">關閉生物辨識？</string>
     <string name="unlocking_will_require_your_master_password">解鎖時將需要您的主密碼。您可以在「設定」中重新開啟生物辨識。</string>
+    <string name="set_up_autofill">設定自動填入</string>
+    <string name="bitwarden_can_suggest_your_passwords_and_other_credentials">當您登入應用程式與網站時，Bitwarden 可以建議您的密碼與其他憑證。</string>
+    <string name="dont_remind_me_again">Don’t remind me again</string>
+    <string name="turn_on_autofill_in_x">Turn on autofill in %1$s</string>
+    <string name="x_needs_one_more_setting_before_bitwarden_can_fill_your_passwords">%1$s needs one more setting before Bitwarden can fill your passwords.</string>
+    <string name="turn_on_in_x">Turn on in %1$s</string>
+    <string name="having_trouble_get_help">Having trouble? Get help</string>
+    <string name="text_to_share_required">要分享的文字（必填）</string>
 </resources>

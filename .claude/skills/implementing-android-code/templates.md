@@ -295,7 +295,6 @@ fun EntryProviderScope<ExampleGraph>.exampleDestination(
 package com.x8bit.bitwarden.ui.feature.example
 
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
@@ -315,7 +314,6 @@ import com.bitwarden.ui.platform.resource.BitwardenString
 /**
  * The Example screen.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ExampleScreen(
     onNavigateBack: () -> Unit,

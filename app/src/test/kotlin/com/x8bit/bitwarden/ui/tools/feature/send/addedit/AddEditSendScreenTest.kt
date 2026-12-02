@@ -751,7 +751,7 @@ class AddEditSendScreenTest : BitwardenComposeTest() {
     @Test
     fun `text input change should send TextChange`() {
         composeTestRule
-            .onAllNodesWithText("Text to share")
+            .onAllNodesWithText(TEXT_TO_SHARE_LABEL)
             .filterToOne(isEditableText)
             .performScrollTo()
             .performTextInput("input")
@@ -763,9 +763,9 @@ class AddEditSendScreenTest : BitwardenComposeTest() {
     @Test
     fun `text input should change according to the state`() {
         composeTestRule
-            .onAllNodesWithText("Text to share")
+            .onAllNodesWithText(TEXT_TO_SHARE_LABEL)
             .filterToOne(hasSetTextAction())
-            .assertTextEquals("Text to share", "")
+            .assertTextEquals(TEXT_TO_SHARE_LABEL, "")
 
         mutableStateFlow.update {
             it.copy(
@@ -778,9 +778,9 @@ class AddEditSendScreenTest : BitwardenComposeTest() {
             )
         }
         composeTestRule
-            .onAllNodesWithText("Text to share")
+            .onAllNodesWithText(TEXT_TO_SHARE_LABEL)
             .filterToOne(hasSetTextAction())
-            .assertTextEquals("Text to share", "input")
+            .assertTextEquals(TEXT_TO_SHARE_LABEL, "input")
     }
 
     @Test
@@ -1978,3 +1978,5 @@ private val DEFAULT_STATE = AddEditSendState(
     sendType = SendItemType.TEXT,
     isPremium = true,
 )
+
+private const val TEXT_TO_SHARE_LABEL = "Text to share (required)"
