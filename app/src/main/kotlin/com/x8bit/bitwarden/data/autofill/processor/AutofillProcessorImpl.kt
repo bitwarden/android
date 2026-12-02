@@ -2,6 +2,7 @@ package com.x8bit.bitwarden.data.autofill.processor
 
 import android.os.CancellationSignal
 import android.service.autofill.FillCallback
+import android.service.autofill.FillContext
 import android.service.autofill.FillRequest
 import android.service.autofill.SaveCallback
 import android.service.autofill.SaveRequest
@@ -179,26 +180,7 @@ class AutofillProcessorImpl(
         val saveItems = request
             .fillContexts
             .map { fillContext ->
-                fillContext.structure?.let { assistStructure ->
-                    val autofillRequest = parser.parse(
-                        assistStructure = assistStructure,
-                        autofillAppInfo = autofillAppInfo,
-                    )
-                    when (autofillRequest) {
-                        is AutofillRequest.Fillable -> {
-                            autofillRequest.toAutofillSaveItem().also { saveItem ->
-                                if (saveItem == null) {
-                                    Timber.d(
-                                        "Autofill save skipped: NO_SAVE_ITEM " +
-                                            "partition=${autofillRequest.partition.logName}",
-                                    )
-                                }
-                            }
-                        }
-
-                        AutofillRequest.Unfillable -> null
-                    }
-                }
+                fillContext.toSaveItemOrNull(autofillAppInfo = autofillAppInfo)
             }
 
         Timber.d(
@@ -236,6 +218,31 @@ class AutofillProcessorImpl(
             }
             ?.let { saveCallback.onSuccess(it) }
             ?: saveCallback.onSuccess()
+    }
+
+    /**
+     * Parse this [FillContext] into the [AutofillSaveItem] to save, or null if the context has no
+     * structure or nothing to save.
+     */
+    private fun FillContext.toSaveItemOrNull(autofillAppInfo: AutofillAppInfo): AutofillSaveItem? {
+        val assistStructure = structure ?: return null
+        val autofillRequest = parser.parse(
+            assistStructure = assistStructure,
+            autofillAppInfo = autofillAppInfo,
+        )
+        return when (autofillRequest) {
+            is AutofillRequest.Fillable -> {
+                autofillRequest.toAutofillSaveItem() ?: run {
+                    Timber.d(
+                        "Autofill save skipped: NO_SAVE_ITEM " +
+                            "partition=${autofillRequest.partition.logName}",
+                    )
+                    null
+                }
+            }
+
+            AutofillRequest.Unfillable -> null
+        }
     }
 
     /**

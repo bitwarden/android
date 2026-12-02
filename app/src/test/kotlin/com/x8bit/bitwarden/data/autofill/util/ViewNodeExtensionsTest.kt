@@ -611,6 +611,79 @@ class ViewNodeExtensionsTest {
 
     @Suppress("MaxLineLength")
     @Test
+    fun `toAutofillView should return AutofillView Login Username when the improvements are enabled and the content description is a username term`() {
+        // Setup
+        val expected = AutofillView.Login.Username(
+            data = autofillViewData,
+        )
+        setupUnsupportedInputFieldViewNode()
+        every { viewNode.className } returns "android.widget.EditText"
+        every { any<Int>().isPasswordInputType } returns false
+        every { any<Int>().isTextClassPasswordInputType } returns false
+        every { any<Int>().isUsernameInputType } returns false
+        every { viewNode.contentDescription } returns "Username"
+
+        // Test
+        val actual = viewNode.toAutofillView(
+            parentWebsite = null,
+            isIdentityAutofillEnabled = false,
+            isAutofillImprovementsEnabled = true,
+        )
+
+        // Verify
+        assertEquals(expected, actual)
+    }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `toAutofillView should return AutofillView Login Password when the improvements are enabled and isTextClassPasswordInputType`() {
+        // Setup
+        val expected = AutofillView.Login.Password(
+            data = autofillViewData,
+        )
+        setupUnsupportedInputFieldViewNode()
+        every { viewNode.className } returns "android.widget.EditText"
+        every { any<Int>().isPasswordInputType } returns true
+        every { any<Int>().isTextClassPasswordInputType } returns true
+        every { any<Int>().isUsernameInputType } returns false
+
+        // Test
+        val actual = viewNode.toAutofillView(
+            parentWebsite = null,
+            isIdentityAutofillEnabled = false,
+            isAutofillImprovementsEnabled = true,
+        )
+
+        // Verify
+        assertEquals(expected, actual)
+    }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `toAutofillView should return Unused for a password input type with no text class when improved`() {
+        // Setup: the original check treats this as a password, the improvements do not
+        val expected = AutofillView.Unused(
+            data = autofillViewData,
+        )
+        setupUnsupportedInputFieldViewNode()
+        every { viewNode.className } returns "android.widget.EditText"
+        every { any<Int>().isPasswordInputType } returns true
+        every { any<Int>().isTextClassPasswordInputType } returns false
+        every { any<Int>().isUsernameInputType } returns false
+
+        // Test
+        val actual = viewNode.toAutofillView(
+            parentWebsite = null,
+            isIdentityAutofillEnabled = false,
+            isAutofillImprovementsEnabled = true,
+        )
+
+        // Verify
+        assertEquals(expected, actual)
+    }
+
+    @Suppress("MaxLineLength")
+    @Test
     fun `toAutofillView should return AutofillView Login Username when is EditText subclass and isUsernameField`() {
         // Setup
         val expected = AutofillView.Login.Username(
@@ -1477,6 +1550,47 @@ class ViewNodeExtensionsTest {
             parentWebsite = null,
             isIdentityAutofillEnabled = true,
             isAutofillImprovementsEnabled = false,
+        )
+
+        // Verify
+        assertEquals(expected, actual)
+    }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `toAutofillView should redirect autofillId and autofillType to first autofillable child when container has AUTOFILL_TYPE_NONE, a supported hint, and the improvements are enabled`() {
+        // Setup
+        val childAutofillId: AutofillId = mockk()
+        val childAutofillType = View.AUTOFILL_TYPE_TEXT
+        val childNode: AssistStructure.ViewNode = mockk {
+            every { autofillId } returns childAutofillId
+            every { autofillType } returns childAutofillType
+            every { childCount } returns 0
+            every { className } returns null
+            every { htmlInfo } returns mockHtmlInfo
+            // A redirect now checks whether the child classifies itself, which reads these
+            every { autofillHints } returns null
+            every { idEntry } returns null
+            every { hint } returns null
+            every { inputType } returns 1
+            every { contentDescription } returns null
+        }
+        every { viewNode.autofillHints } returns arrayOf(View.AUTOFILL_HINT_PASSWORD)
+        every { viewNode.autofillType } returns View.AUTOFILL_TYPE_NONE
+        every { viewNode.childCount } returns 1
+        every { viewNode.getChildAt(0) } returns childNode
+        val expected = AutofillView.Login.Password(
+            data = autofillViewData.copy(
+                autofillId = childAutofillId,
+                autofillType = childAutofillType,
+            ),
+        )
+
+        // Test
+        val actual = viewNode.toAutofillView(
+            parentWebsite = null,
+            isIdentityAutofillEnabled = true,
+            isAutofillImprovementsEnabled = true,
         )
 
         // Verify

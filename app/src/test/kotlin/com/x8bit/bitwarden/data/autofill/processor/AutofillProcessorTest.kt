@@ -940,6 +940,185 @@ class AutofillProcessorTest {
             filledDataBuilder.build(autofillRequest = autofillRequest)
         }
     }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `processSaveRequest should invoke intentSender callback with the last fill context when the improvements are disabled`() {
+        // Setup
+        every { featureFlagManager.getFeatureFlag(FlagKey.AutofillImprovements) } returns false
+        val intentSender: IntentSender = mockk()
+        val saveCallback: SaveCallback = mockk {
+            every { onSuccess(intentSender) } just runs
+        }
+        val assistStructure: AssistStructure = mockk()
+        val fillContext: FillContext = mockk {
+            every { structure } returns assistStructure
+        }
+        val saveRequest: SaveRequest = mockk {
+            every { fillContexts } returns listOf(fillContext)
+        }
+        val autofillPartition: AutofillPartition = mockk()
+        val autofillSaveItem: AutofillSaveItem = mockk()
+        val autofillRequest: AutofillRequest.Fillable = mockk {
+            every { packageName } returns PACKAGE_NAME
+            every { partition } returns autofillPartition
+            every { toAutofillSaveItem() } returns autofillSaveItem
+        }
+        every { settingsRepository.isAutofillSavePromptDisabled } returns false
+        every {
+            policyManager.getActivePolicies(PolicyType.ORGANIZATION_DATA_OWNERSHIP)
+        } returns emptyList()
+        every {
+            parser.parse(
+                autofillAppInfo = appInfo,
+                assistStructure = assistStructure,
+            )
+        } returns autofillRequest
+        every {
+            createAutofillSavedItemIntentSender(
+                autofillAppInfo = appInfo,
+                autofillSaveItem = autofillSaveItem,
+            )
+        } returns intentSender
+
+        // Test
+        autofillProcessor.processSaveRequest(
+            autofillAppInfo = appInfo,
+            request = saveRequest,
+            saveCallback = saveCallback,
+        )
+
+        // Verify
+        verify(exactly = 1) {
+            settingsRepository.isAutofillSavePromptDisabled
+            policyManager.getActivePolicies(PolicyType.ORGANIZATION_DATA_OWNERSHIP)
+            parser.parse(
+                autofillAppInfo = appInfo,
+                assistStructure = assistStructure,
+            )
+            createAutofillSavedItemIntentSender(
+                autofillAppInfo = appInfo,
+                autofillSaveItem = autofillSaveItem,
+            )
+            saveCallback.onSuccess(intentSender)
+        }
+    }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `processSaveRequest should invoke empty callback for an Unfillable last fill context when the improvements are disabled`() {
+        // Setup
+        every { featureFlagManager.getFeatureFlag(FlagKey.AutofillImprovements) } returns false
+        val saveCallback: SaveCallback = mockk {
+            every { onSuccess() } just runs
+        }
+        val assistStructure: AssistStructure = mockk()
+        val fillContext: FillContext = mockk {
+            every { structure } returns assistStructure
+        }
+        val saveRequest: SaveRequest = mockk {
+            every { fillContexts } returns listOf(fillContext)
+        }
+        val autofillRequest = AutofillRequest.Unfillable
+        every { settingsRepository.isAutofillSavePromptDisabled } returns false
+        every {
+            policyManager.getActivePolicies(PolicyType.ORGANIZATION_DATA_OWNERSHIP)
+        } returns emptyList()
+        every {
+            parser.parse(
+                autofillAppInfo = appInfo,
+                assistStructure = assistStructure,
+            )
+        } returns autofillRequest
+
+        // Test
+        autofillProcessor.processSaveRequest(
+            autofillAppInfo = appInfo,
+            request = saveRequest,
+            saveCallback = saveCallback,
+        )
+
+        // Verify
+        verify(exactly = 1) {
+            settingsRepository.isAutofillSavePromptDisabled
+            policyManager.getActivePolicies(PolicyType.ORGANIZATION_DATA_OWNERSHIP)
+            parser.parse(
+                autofillAppInfo = appInfo,
+                assistStructure = assistStructure,
+            )
+            saveCallback.onSuccess()
+        }
+    }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `processSaveRequest should log SAVE_NO_FILL_CONTEXT when no fill contexts and the improvements are disabled`() {
+        // Setup
+        every { featureFlagManager.getFeatureFlag(FlagKey.AutofillImprovements) } returns false
+        val saveCallback: SaveCallback = mockk {
+            every { onSuccess() } just runs
+        }
+        val saveRequest: SaveRequest = mockk {
+            every { fillContexts } returns emptyList()
+        }
+        every { settingsRepository.isAutofillSavePromptDisabled } returns false
+        every {
+            policyManager.getActivePolicies(PolicyType.ORGANIZATION_DATA_OWNERSHIP)
+        } returns emptyList()
+
+        // Test
+        autofillProcessor.processSaveRequest(
+            autofillAppInfo = appInfo,
+            request = saveRequest,
+            saveCallback = saveCallback,
+        )
+
+        // Verify
+        verifyLogged("SAVE_NO_FILL_CONTEXT")
+    }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `processSaveRequest should log NO_SAVE_ITEM when no save item and the improvements are disabled`() {
+        // Setup
+        every { featureFlagManager.getFeatureFlag(FlagKey.AutofillImprovements) } returns false
+        val saveCallback: SaveCallback = mockk {
+            every { onSuccess() } just runs
+        }
+        val assistStructure: AssistStructure = mockk()
+        val fillContext: FillContext = mockk {
+            every { structure } returns assistStructure
+        }
+        val saveRequest: SaveRequest = mockk {
+            every { fillContexts } returns listOf(fillContext)
+        }
+        val autofillPartition: AutofillPartition = AutofillPartition.Login(views = emptyList())
+        val autofillRequest: AutofillRequest.Fillable = mockk {
+            every { packageName } returns PACKAGE_NAME
+            every { partition } returns autofillPartition
+            every { toAutofillSaveItem() } returns null
+        }
+        every { settingsRepository.isAutofillSavePromptDisabled } returns false
+        every {
+            policyManager.getActivePolicies(PolicyType.ORGANIZATION_DATA_OWNERSHIP)
+        } returns emptyList()
+        every {
+            parser.parse(
+                autofillAppInfo = appInfo,
+                assistStructure = assistStructure,
+            )
+        } returns autofillRequest
+
+        // Test
+        autofillProcessor.processSaveRequest(
+            autofillAppInfo = appInfo,
+            request = saveRequest,
+            saveCallback = saveCallback,
+        )
+
+        // Verify
+        verifyLogged("NO_SAVE_ITEM")
+    }
 }
 
 private const val PACKAGE_NAME: String = "com.google"
