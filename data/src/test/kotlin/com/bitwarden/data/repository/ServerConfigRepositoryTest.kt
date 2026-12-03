@@ -10,6 +10,7 @@ import com.bitwarden.network.model.ConfigResponseJson.EnvironmentJson
 import com.bitwarden.network.model.ConfigResponseJson.ServerJson
 import com.bitwarden.network.service.ConfigService
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonPrimitive
@@ -28,7 +29,10 @@ class ServerConfigRepositoryTest {
     private val fakeConfigDiskSource = FakeConfigDiskSource()
     private val configService: ConfigService = mockk {
         coEvery {
-            getConfig()
+            getUnauthenticatedConfig()
+        } returns CONFIG_RESPONSE_JSON.asSuccess()
+        coEvery {
+            getAuthenticatedConfig()
         } returns CONFIG_RESPONSE_JSON.asSuccess()
     }
 
@@ -53,7 +57,7 @@ class ServerConfigRepositoryTest {
     fun `getServerConfig should fetch a new server configuration with force refresh as true`() =
         runTest {
             coEvery {
-                configService.getConfig()
+                configService.getUnauthenticatedConfig()
             } returns CONFIG_RESPONSE_JSON.copy(version = "NEW VERSION").asSuccess()
 
             fakeConfigDiskSource.serverConfig = SERVER_CONFIG.copy(
@@ -71,6 +75,23 @@ class ServerConfigRepositoryTest {
                 fakeConfigDiskSource.serverConfig,
                 SERVER_CONFIG,
             )
+        }
+
+    @Test
+    fun `getServerConfig should fetch the config without credentials by default`() = runTest {
+        repository.getServerConfig(forceRefresh = true)
+
+        coVerify(exactly = 1) { configService.getUnauthenticatedConfig() }
+        coVerify(exactly = 0) { configService.getAuthenticatedConfig() }
+    }
+
+    @Test
+    fun `getServerConfig should fetch the config as the user when isAuthenticated is true`() =
+        runTest {
+            repository.getServerConfig(forceRefresh = true, isAuthenticated = true)
+
+            coVerify(exactly = 1) { configService.getAuthenticatedConfig() }
+            coVerify(exactly = 0) { configService.getUnauthenticatedConfig() }
         }
 
     @Test
@@ -100,7 +121,7 @@ class ServerConfigRepositoryTest {
             fakeConfigDiskSource.serverConfig = testConfig
 
             coEvery {
-                configService.getConfig()
+                configService.getUnauthenticatedConfig()
             } returns CONFIG_RESPONSE_JSON.asSuccess()
 
             repository.getServerConfig(forceRefresh = false)
@@ -210,7 +231,7 @@ class ServerConfigRepositoryTest {
             fakeConfigDiskSource.serverConfig = testConfig
 
             coEvery {
-                configService.getConfig()
+                configService.getUnauthenticatedConfig()
             } returns CONFIG_RESPONSE_JSON.asSuccess()
 
             repository.getServerConfig(forceRefresh = false)

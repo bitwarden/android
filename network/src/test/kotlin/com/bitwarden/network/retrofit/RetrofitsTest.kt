@@ -2,7 +2,6 @@ package com.bitwarden.network.retrofit
 
 import com.bitwarden.network.interceptor.AuthTokenManager
 import com.bitwarden.network.interceptor.BaseUrlInterceptors
-import com.bitwarden.network.interceptor.ConditionalAuthTokenInterceptor
 import com.bitwarden.network.interceptor.CookieInterceptor
 import com.bitwarden.network.interceptor.DeviceIdentifierInterceptor
 import com.bitwarden.network.interceptor.HeadersInterceptor
@@ -60,9 +59,6 @@ class RetrofitsTest {
             mockIntercept { isUserEnvironmentInterceptorCalled = true }
         }
     }
-    private val conditionalAuthTokenInterceptor = mockk<ConditionalAuthTokenInterceptor> {
-        mockIntercept { isAuthInterceptorCalled = true }
-    }
     private val cookieInterceptor = mockk<CookieInterceptor> {
         mockIntercept { isCookieInterceptorCalled = true }
     }
@@ -85,7 +81,6 @@ class RetrofitsTest {
 
     private val retrofits = RetrofitsImpl(
         authTokenManager = authTokenManager,
-        conditionalAuthTokenInterceptor = conditionalAuthTokenInterceptor,
         baseUrlInterceptors = baseUrlInterceptors,
         cookieInterceptor = cookieInterceptor,
         deviceIdentifierInterceptor = deviceIdentifierInterceptor,
@@ -355,7 +350,6 @@ class RetrofitsTest {
             } returns mockk(relaxed = true)
             val retrofits = RetrofitsImpl(
                 authTokenManager = authTokenManager,
-                conditionalAuthTokenInterceptor = conditionalAuthTokenInterceptor,
                 baseUrlInterceptors = baseUrlInterceptors,
                 cookieInterceptor = cookieInterceptor,
                 deviceIdentifierInterceptor = deviceIdentifierInterceptor,

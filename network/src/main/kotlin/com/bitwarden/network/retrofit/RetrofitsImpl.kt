@@ -4,7 +4,6 @@ import com.bitwarden.network.core.NetworkResultCallAdapterFactory
 import com.bitwarden.network.interceptor.AuthTokenManager
 import com.bitwarden.network.interceptor.BaseUrlInterceptor
 import com.bitwarden.network.interceptor.BaseUrlInterceptors
-import com.bitwarden.network.interceptor.ConditionalAuthTokenInterceptor
 import com.bitwarden.network.interceptor.CookieInterceptor
 import com.bitwarden.network.interceptor.DeviceIdentifierInterceptor
 import com.bitwarden.network.interceptor.HeadersInterceptor
@@ -26,8 +25,7 @@ import timber.log.Timber
  */
 @Suppress("LongParameterList")
 internal class RetrofitsImpl(
-    private val authTokenManager: AuthTokenManager,
-    conditionalAuthTokenInterceptor: ConditionalAuthTokenInterceptor,
+    authTokenManager: AuthTokenManager,
     baseUrlInterceptors: BaseUrlInterceptors,
     cookieInterceptor: CookieInterceptor,
     private val deviceIdentifierInterceptor: DeviceIdentifierInterceptor,
@@ -54,18 +52,6 @@ internal class RetrofitsImpl(
     }
 
     //endregion Authenticated Retrofits
-
-    //region Optionally Authenticated Retrofits
-
-    override val optionallyAuthenticatedApiRetrofit: Retrofit by lazy {
-        createAuthenticatedRetrofit(
-            baseUrlInterceptor = baseUrlInterceptors.apiInterceptor,
-            userEnvironmentInterceptor = baseUrlInterceptors.apiUserEnvironmentInterceptor,
-            okHttpClient = optionallyAuthenticatedOkHttpClient,
-        )
-    }
-
-    //endregion Optionally Authenticated Retrofits
 
     //region Unauthenticated Retrofits
 
@@ -146,14 +132,6 @@ internal class RetrofitsImpl(
             .build()
     }
 
-    private val optionallyAuthenticatedOkHttpClient: OkHttpClient by lazy {
-        baseOkHttpClient
-            .newBuilder()
-            .addInterceptor(conditionalAuthTokenInterceptor)
-            .authenticator(authTokenManager)
-            .build()
-    }
-
     private val baseRetrofit: Retrofit by lazy {
         baseRetrofitBuilder
             .baseUrl("https://api.bitwarden.com")
@@ -170,12 +148,11 @@ internal class RetrofitsImpl(
     private fun createAuthenticatedRetrofit(
         baseUrlInterceptor: BaseUrlInterceptor,
         userEnvironmentInterceptor: UserEnvironmentInterceptor,
-        okHttpClient: OkHttpClient = authenticatedOkHttpClient,
     ): Retrofit =
         baseRetrofit
             .newBuilder()
             .client(
-                okHttpClient
+                authenticatedOkHttpClient
                     .newBuilder()
                     .addInterceptor(deviceIdentifierInterceptor)
                     .addInterceptor(baseUrlInterceptor)

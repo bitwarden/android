@@ -23,15 +23,6 @@ internal interface Retrofits {
     val authenticatedEventsRetrofit: Retrofit
 
     /**
-     * Allows access to "/api" calls that are useful both before and after signing in.
-     *
-     * The active user's token is only sent when the selected environment belongs to that user,
-     * otherwise the call is made anonymously. The base URL can be dynamically determined via the
-     * [BaseUrlInterceptors].
-     */
-    val optionallyAuthenticatedApiRetrofit: Retrofit
-
-    /**
      * Allows access to "/api" calls that do not require authentication.
      *
      * The base URL can be dynamically determined via the [BaseUrlInterceptors].

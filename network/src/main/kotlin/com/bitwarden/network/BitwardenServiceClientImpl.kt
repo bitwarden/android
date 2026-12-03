@@ -3,7 +3,6 @@ package com.bitwarden.network
 import com.bitwarden.annotation.OmitFromCoverage
 import com.bitwarden.network.interceptor.AuthTokenManager
 import com.bitwarden.network.interceptor.BaseUrlInterceptors
-import com.bitwarden.network.interceptor.ConditionalAuthTokenInterceptor
 import com.bitwarden.network.interceptor.CookieInterceptor
 import com.bitwarden.network.interceptor.DeviceIdentifierInterceptor
 import com.bitwarden.network.interceptor.HeadersInterceptor
@@ -71,16 +70,6 @@ internal class BitwardenServiceClientImpl(
     private val retrofits: Retrofits by lazy {
         RetrofitsImpl(
             authTokenManager = authTokenManager,
-            conditionalAuthTokenInterceptor = ConditionalAuthTokenInterceptor(
-                authTokenManager = authTokenManager,
-                authTokenProvider = bitwardenServiceClientConfig.authTokenProvider,
-                currentBaseUrlProvider = {
-                    bitwardenServiceClientConfig.baseUrlsProvider.getBaseApiUrl()
-                },
-                ownerBaseUrlProvider = { userId ->
-                    bitwardenServiceClientConfig.baseUrlsProvider.getBaseApiUrl(userId = userId)
-                },
-            ),
             baseUrlInterceptors = BaseUrlInterceptors(
                 baseUrlsProvider = bitwardenServiceClientConfig.baseUrlsProvider,
             ),
@@ -139,7 +128,8 @@ internal class BitwardenServiceClientImpl(
 
     override val configService: ConfigService by lazy {
         ConfigServiceImpl(
-            configApi = retrofits.optionallyAuthenticatedApiRetrofit.create(),
+            unauthenticatedConfigApi = retrofits.unauthenticatedApiRetrofit.create(),
+            authenticatedConfigApi = retrofits.authenticatedApiRetrofit.create(),
         )
     }
 
