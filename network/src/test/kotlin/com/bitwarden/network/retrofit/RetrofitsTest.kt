@@ -5,6 +5,7 @@ import com.bitwarden.network.interceptor.BaseUrlInterceptors
 import com.bitwarden.network.interceptor.CookieInterceptor
 import com.bitwarden.network.interceptor.DeviceIdentifierInterceptor
 import com.bitwarden.network.interceptor.HeadersInterceptor
+import com.bitwarden.network.interceptor.OwnerBaseUrlInterceptor
 import com.bitwarden.network.interceptor.PermissionInterceptor
 import com.bitwarden.network.model.NetworkResult
 import com.bitwarden.network.ssl.CertificateProvider
@@ -50,6 +51,12 @@ class RetrofitsTest {
         }
         every { fillAssistInterceptor } returns mockk {
             mockIntercept { isFillAssistInterceptorCalled = true }
+        }
+        every { authenticatedApiInterceptor } returns mockk<OwnerBaseUrlInterceptor> {
+            mockIntercept { isApiInterceptorCalled = true }
+        }
+        every { authenticatedEventsInterceptor } returns mockk<OwnerBaseUrlInterceptor> {
+            mockIntercept { isEventsInterceptorCalled = true }
         }
     }
     private val cookieInterceptor = mockk<CookieInterceptor> {
@@ -260,6 +267,28 @@ class RetrofitsTest {
         assertTrue(isHeadersInterceptorCalled)
         assertTrue(isIdentityInterceptorCalled)
         assertFalse(isEventsInterceptorCalled)
+    }
+
+    @Test
+    fun `unauthenticatedFullUrlRetrofit should invoke the correct interceptors`() = runBlocking {
+        val testApi = retrofits
+            .unauthenticatedFullUrlRetrofit
+            .createMockRetrofit()
+            .create<TestApi>()
+
+        server.enqueue(MockResponse().setBody("""{}"""))
+
+        testApi.test()
+
+        assertFalse(isAuthInterceptorCalled)
+        assertFalse(isApiInterceptorCalled)
+        assertTrue(isCookieInterceptorCalled)
+        assertTrue(isDeviceIdentifierInterceptorCalled)
+        assertTrue(isPermissionInterceptorCalled)
+        assertTrue(isHeadersInterceptorCalled)
+        assertFalse(isIdentityInterceptorCalled)
+        assertFalse(isEventsInterceptorCalled)
+        assertFalse(isFillAssistInterceptorCalled)
     }
 
     @Test

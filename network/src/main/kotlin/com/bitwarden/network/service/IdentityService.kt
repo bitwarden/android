@@ -53,11 +53,17 @@ interface IdentityService {
     ): Result<PrevalidateSsoResponseJson>
 
     /**
-     * Synchronously makes a request to get refresh the access token.
+     * Synchronously makes a request to refresh the access token. The request is always sent to the
+     * identity server of the user with the given [userId], not the currently selected one, and
+     * fails if that server is unknown.
      *
+     * @param userId The ID of the user who owns the [refreshToken].
      * @param refreshToken The refresh token needed to obtain a new token.
      */
-    fun refreshTokenSynchronously(refreshToken: String): Result<RefreshTokenResponseJson>
+    fun refreshTokenSynchronously(
+        userId: String,
+        refreshToken: String,
+    ): Result<RefreshTokenResponseJson>
 
     /**
      * Send a verification email.

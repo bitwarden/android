@@ -37,6 +37,12 @@ internal interface Retrofits {
     val unauthenticatedIdentityRetrofit: Retrofit
 
     /**
+     * Allows access to Bitwarden calls that do not require authentication and are given their full
+     * URL with the [Url] annotation, so each call chooses the environment it is sent to.
+     */
+    val unauthenticatedFullUrlRetrofit: Retrofit
+
+    /**
      * Allows access to fill-assist calls. The base URL is determined dynamically via the
      * [BaseUrlInterceptors.fillAssistInterceptor].
      */

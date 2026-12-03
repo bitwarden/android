@@ -1,6 +1,9 @@
 package com.bitwarden.network.service
 
+import com.bitwarden.core.data.util.asFailure
 import com.bitwarden.network.api.UnauthenticatedIdentityApi
+import com.bitwarden.network.api.UnauthenticatedRefreshTokenApi
+import com.bitwarden.network.interceptor.BaseUrlsProvider
 import com.bitwarden.network.model.GetTokenResponseJson
 import com.bitwarden.network.model.IdentityTokenAuthModel
 import com.bitwarden.network.model.PreLoginRequestJson
@@ -22,9 +25,16 @@ import com.bitwarden.network.util.getNetworkErrorCodeOrNull
 import com.bitwarden.network.util.parseErrorBodyOrNull
 import com.bitwarden.network.util.toResult
 import kotlinx.serialization.json.Json
+import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+
+private const val UNKNOWN_IDENTITY_SERVER_MESSAGE: String =
+    "Unable to refresh the token: the user's identity server is unknown!"
 
 internal class IdentityServiceImpl(
     private val unauthenticatedIdentityApi: UnauthenticatedIdentityApi,
+    private val unauthenticatedRefreshTokenApi: UnauthenticatedRefreshTokenApi,
+    private val baseUrlsProvider: BaseUrlsProvider,
     private val json: Json,
     private val deviceModelProvider: DeviceModelProvider = DeviceModelProvider(),
 ) : IdentityService {
@@ -94,9 +104,27 @@ internal class IdentityServiceImpl(
         }
 
     override fun refreshTokenSynchronously(
+        userId: String,
         refreshToken: String,
-    ): Result<RefreshTokenResponseJson> = unauthenticatedIdentityApi
+    ): Result<RefreshTokenResponseJson> {
+        // The refresh token is only ever sent to the identity server of the user who owns it, never
+        // to the selected server (which may be another account's while one is being added).
+        val refreshUrl = baseUrlsProvider
+            .getBaseIdentityUrl(userId = userId)
+            ?.toHttpUrlOrNull()
+            ?.newBuilder()
+            ?.addPathSegments("connect/token")
+            ?.build()
+            ?: return IllegalStateException(UNKNOWN_IDENTITY_SERVER_MESSAGE).asFailure()
+        return refreshTokenSynchronously(refreshUrl = refreshUrl, refreshToken = refreshToken)
+    }
+
+    private fun refreshTokenSynchronously(
+        refreshUrl: HttpUrl,
+        refreshToken: String,
+    ): Result<RefreshTokenResponseJson> = unauthenticatedRefreshTokenApi
         .refreshTokenCall(
+            url = refreshUrl,
             clientId = "mobile",
             grantType = "refresh_token",
             refreshToken = refreshToken,

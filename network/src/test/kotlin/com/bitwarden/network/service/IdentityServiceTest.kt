@@ -2,7 +2,9 @@ package com.bitwarden.network.service
 
 import com.bitwarden.core.data.util.asSuccess
 import com.bitwarden.network.api.UnauthenticatedIdentityApi
+import com.bitwarden.network.api.UnauthenticatedRefreshTokenApi
 import com.bitwarden.network.base.BaseServiceTest
+import com.bitwarden.network.interceptor.BaseUrlsProvider
 import com.bitwarden.network.model.GetTokenResponseJson
 import com.bitwarden.network.model.IdentityTokenAuthModel
 import com.bitwarden.network.model.KdfJson
@@ -39,12 +41,18 @@ import retrofit2.create
 class IdentityServiceTest : BaseServiceTest() {
 
     private val unauthenticatedIdentityApi: UnauthenticatedIdentityApi = retrofit.create()
+    private val unauthenticatedRefreshTokenApi: UnauthenticatedRefreshTokenApi = retrofit.create()
+    private val baseUrlsProvider = mockk<BaseUrlsProvider> {
+        every { getBaseIdentityUrl(userId = USER_ID) } returns url.toString()
+    }
     private val deviceModelProvider = mockk<DeviceModelProvider> {
         every { deviceModel } returns "Test Device"
     }
 
     private val identityService = IdentityServiceImpl(
         unauthenticatedIdentityApi = unauthenticatedIdentityApi,
+        unauthenticatedRefreshTokenApi = unauthenticatedRefreshTokenApi,
+        baseUrlsProvider = baseUrlsProvider,
         json = json,
         deviceModelProvider = deviceModelProvider,
     )
@@ -235,36 +243,80 @@ class IdentityServiceTest : BaseServiceTest() {
     @Test
     fun `refreshTokenSynchronously when response is success should return Success`() {
         server.enqueue(MockResponse().setResponseCode(200).setBody(REFRESH_TOKEN_SUCCESS_JSON))
-        val result = identityService.refreshTokenSynchronously(refreshToken = REFRESH_TOKEN)
+        val result = identityService.refreshTokenSynchronously(
+            userId = USER_ID,
+            refreshToken = REFRESH_TOKEN,
+        )
         assertEquals(REFRESH_TOKEN_SUCCESS_BODY.asSuccess(), result)
     }
 
     @Test
     fun `refreshTokenSynchronously when response is error should return Error`() {
         server.enqueue(MockResponse().setResponseCode(400).setBody(REFRESH_TOKEN_ERROR_JSON))
-        val result = identityService.refreshTokenSynchronously(refreshToken = REFRESH_TOKEN)
+        val result = identityService.refreshTokenSynchronously(
+            userId = USER_ID,
+            refreshToken = REFRESH_TOKEN,
+        )
         assertEquals(REFRESH_TOKEN_ERROR_BODY.asSuccess(), result)
     }
 
     @Test
     fun `refreshTokenSynchronously when response is an error should return an error`() {
         server.enqueue(MockResponse().setResponseCode(400))
-        val result = identityService.refreshTokenSynchronously(refreshToken = REFRESH_TOKEN)
+        val result = identityService.refreshTokenSynchronously(
+            userId = USER_ID,
+            refreshToken = REFRESH_TOKEN,
+        )
         assertTrue(result.isFailure)
     }
 
     @Test
     fun `refreshTokenSynchronously when response is a 403 error should return an Forbidden`() {
         server.enqueue(MockResponse().setResponseCode(403))
-        val result = identityService.refreshTokenSynchronously(refreshToken = REFRESH_TOKEN)
+        val result = identityService.refreshTokenSynchronously(
+            userId = USER_ID,
+            refreshToken = REFRESH_TOKEN,
+        )
         assertTrue(result.getOrThrow() is RefreshTokenResponseJson.Forbidden)
     }
 
     @Test
     fun `refreshTokenSynchronously when response is a 401 error should return an Unauthorized`() {
         server.enqueue(MockResponse().setResponseCode(401))
-        val result = identityService.refreshTokenSynchronously(refreshToken = REFRESH_TOKEN)
+        val result = identityService.refreshTokenSynchronously(
+            userId = USER_ID,
+            refreshToken = REFRESH_TOKEN,
+        )
         assertTrue(result.getOrThrow() is RefreshTokenResponseJson.Unauthorized)
+    }
+
+    @Test
+    fun `refreshTokenSynchronously should be sent to the user's own identity server`() {
+        every {
+            baseUrlsProvider.getBaseIdentityUrl(userId = USER_ID)
+        } returns "$urlPrefix/identity"
+        server.enqueue(MockResponse().setResponseCode(200).setBody(REFRESH_TOKEN_SUCCESS_JSON))
+
+        val result = identityService.refreshTokenSynchronously(
+            userId = USER_ID,
+            refreshToken = REFRESH_TOKEN,
+        )
+
+        assertEquals(REFRESH_TOKEN_SUCCESS_BODY.asSuccess(), result)
+        assertEquals("/identity/connect/token", server.takeRequest().path)
+    }
+
+    @Test
+    fun `refreshTokenSynchronously should fail without a request if the server is unknown`() {
+        every { baseUrlsProvider.getBaseIdentityUrl(userId = USER_ID) } returns null
+
+        val result = identityService.refreshTokenSynchronously(
+            userId = USER_ID,
+            refreshToken = REFRESH_TOKEN,
+        )
+
+        assertTrue(result.isFailure)
+        assertEquals(0, server.requestCount)
     }
 
     @Test
@@ -406,6 +458,7 @@ class IdentityServiceTest : BaseServiceTest() {
         private const val DEEPLINK_SCHEME = "deeplinkScheme"
         private const val UNIQUE_APP_ID = "testUniqueAppId"
         private const val REFRESH_TOKEN = "refreshToken"
+        private const val USER_ID = "userId"
         private const val EMAIL_TOKEN = "emailToken"
         private const val EMAIL = "email"
         private const val PASSWORD_HASH = "passwordHash"
