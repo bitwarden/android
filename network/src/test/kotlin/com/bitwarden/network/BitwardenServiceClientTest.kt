@@ -35,9 +35,12 @@ import java.util.concurrent.TimeUnit
  */
 class BitwardenServiceClientTest {
 
+    // The environment currently selected (ex: on the login screen).
     private val server = MockWebServer()
 
-    // The environment currently selected (ex: on the login screen). Requests are sent here.
+    // Another environment, such as the one that belongs to the signed-in user.
+    private val otherServer = MockWebServer()
+
     private val selectedBaseUrl: String get() = server.url("/").toString()
 
     // The environment saved for the token owner, which is not changed by selecting a server.
@@ -96,6 +99,7 @@ class BitwardenServiceClientTest {
     @BeforeEach
     fun setUp() {
         server.start()
+        otherServer.start()
         mockkStatic(::parseJwtTokenDataOrNull)
         every { parseJwtTokenDataOrNull(ACCESS_TOKEN) } returns JWT_TOKEN_DATA
         every { parseJwtTokenDataOrNull(REFRESHED_ACCESS_TOKEN) } returns JWT_TOKEN_DATA
@@ -106,6 +110,7 @@ class BitwardenServiceClientTest {
     fun tearDown() {
         unmockkStatic(::parseJwtTokenDataOrNull)
         server.shutdown()
+        otherServer.shutdown()
     }
 
     //region Unauthenticated config
@@ -124,13 +129,13 @@ class BitwardenServiceClientTest {
     fun `getUnauthenticatedConfig should still be sent to the selected environment`() = runTest {
         // The user who is signed in belongs to a different environment than the selected one,
         // which is the case while choosing a server for another account.
-        ownerApiBaseUrl = { OTHER_BASE_URL }
+        ownerApiBaseUrl = { otherServer.url("/").toString() }
         server.enqueue(MockResponse().setBody(CONFIG_RESPONSE_JSON))
 
         val result = bitwardenServiceClient.configService.getUnauthenticatedConfig()
 
         assertTrue(result.isSuccess)
-        assertEquals(1, server.requestCount)
+        assertEquals(0, otherServer.requestCount)
         assertNull(server.nextRequest().getHeader("Authorization"))
     }
 
@@ -161,15 +166,19 @@ class BitwardenServiceClientTest {
     }
 
     @Test
-    fun `getAuthenticatedConfig should not be sent to an environment that is not the user's`() =
+    fun `getAuthenticatedConfig should be sent to the user's environment, not the selected`() =
         runTest {
-            ownerApiBaseUrl = { OTHER_BASE_URL }
-            server.enqueue(MockResponse().setBody(CONFIG_RESPONSE_JSON))
+            ownerApiBaseUrl = { otherServer.url("/").toString() }
+            otherServer.enqueue(MockResponse().setBody(CONFIG_RESPONSE_JSON))
 
             val result = bitwardenServiceClient.configService.getAuthenticatedConfig()
 
-            assertTrue(result.isFailure)
+            assertTrue(result.isSuccess)
             assertEquals(0, server.requestCount)
+            assertEquals(
+                "Bearer $ACCESS_TOKEN",
+                otherServer.nextRequest().getHeader("Authorization"),
+            )
         }
 
     //endregion Authenticated config
@@ -187,15 +196,32 @@ class BitwardenServiceClientTest {
     }
 
     @Test
-    fun `authenticated calls should not be sent to an environment that is not the user's`() =
+    fun `authenticated calls should be sent to the user's environment, not the selected`() =
         runTest {
-            ownerApiBaseUrl = { OTHER_BASE_URL }
+            ownerApiBaseUrl = { otherServer.url("/").toString() }
+            otherServer.enqueue(MockResponse().setBody("1234"))
+
+            val result = bitwardenServiceClient.syncService.getAccountRevisionDateMillis()
+
+            assertEquals(1234L, result.getOrNull())
+            assertEquals(0, server.requestCount)
+            assertEquals(
+                "Bearer $ACCESS_TOKEN",
+                otherServer.nextRequest().getHeader("Authorization"),
+            )
+        }
+
+    @Test
+    fun `authenticated calls should not be sent anywhere when the user's environment is unknown`() =
+        runTest {
+            ownerApiBaseUrl = { null }
             server.enqueue(MockResponse().setBody("1234"))
 
             val result = bitwardenServiceClient.syncService.getAccountRevisionDateMillis()
 
             assertTrue(result.isFailure)
             assertEquals(0, server.requestCount)
+            assertEquals(0, otherServer.requestCount)
         }
 
     @Test
@@ -214,7 +240,7 @@ class BitwardenServiceClientTest {
     @Test
     fun `authenticated calls should not refresh the token for a foreign identity server`() =
         runTest {
-            ownerIdentityBaseUrl = { OTHER_BASE_URL }
+            ownerIdentityBaseUrl = { otherServer.url("/").toString() }
             server.enqueue(MockResponse().setResponseCode(401))
             server.enqueue(MockResponse().setBody("1234"))
 
@@ -237,7 +263,6 @@ class BitwardenServiceClientTest {
 private const val USER_ID: String = "user_id"
 private const val ACCESS_TOKEN: String = "access_token"
 private const val REFRESHED_ACCESS_TOKEN: String = "refreshed_access_token"
-private const val OTHER_BASE_URL: String = "https://self-hosted.example.com/"
 
 private val FIXED_CLOCK: Clock = Clock.fixed(
     Instant.parse("2023-10-27T12:00:00Z"),

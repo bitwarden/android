@@ -7,8 +7,8 @@ import com.bitwarden.network.interceptor.BaseUrlInterceptors
 import com.bitwarden.network.interceptor.CookieInterceptor
 import com.bitwarden.network.interceptor.DeviceIdentifierInterceptor
 import com.bitwarden.network.interceptor.HeadersInterceptor
+import com.bitwarden.network.interceptor.OwnerBaseUrlInterceptor
 import com.bitwarden.network.interceptor.PermissionInterceptor
-import com.bitwarden.network.interceptor.UserEnvironmentInterceptor
 import com.bitwarden.network.ssl.CertificateProvider
 import com.bitwarden.network.ssl.configureSsl
 import com.bitwarden.network.util.HEADER_KEY_AUTHORIZATION
@@ -39,15 +39,13 @@ internal class RetrofitsImpl(
 
     override val authenticatedApiRetrofit: Retrofit by lazy {
         createAuthenticatedRetrofit(
-            baseUrlInterceptor = baseUrlInterceptors.apiInterceptor,
-            userEnvironmentInterceptor = baseUrlInterceptors.apiUserEnvironmentInterceptor,
+            baseUrlInterceptor = baseUrlInterceptors.authenticatedApiInterceptor,
         )
     }
 
     override val authenticatedEventsRetrofit: Retrofit by lazy {
         createAuthenticatedRetrofit(
-            baseUrlInterceptor = baseUrlInterceptors.eventsInterceptor,
-            userEnvironmentInterceptor = baseUrlInterceptors.eventsUserEnvironmentInterceptor,
+            baseUrlInterceptor = baseUrlInterceptors.authenticatedEventsInterceptor,
         )
     }
 
@@ -146,8 +144,7 @@ internal class RetrofitsImpl(
     }
 
     private fun createAuthenticatedRetrofit(
-        baseUrlInterceptor: BaseUrlInterceptor,
-        userEnvironmentInterceptor: UserEnvironmentInterceptor,
+        baseUrlInterceptor: OwnerBaseUrlInterceptor,
     ): Retrofit =
         baseRetrofit
             .newBuilder()
@@ -155,9 +152,8 @@ internal class RetrofitsImpl(
                 authenticatedOkHttpClient
                     .newBuilder()
                     .addInterceptor(deviceIdentifierInterceptor)
+                    // Must come after the auth token is added so it can be routed by its owner.
                     .addInterceptor(baseUrlInterceptor)
-                    // Must come after the base URL is applied so the final destination is checked.
-                    .addInterceptor(userEnvironmentInterceptor)
                     .addInterceptor(loggingInterceptor)
                     .addInterceptor(permissionInterceptor)
                     .build(),
