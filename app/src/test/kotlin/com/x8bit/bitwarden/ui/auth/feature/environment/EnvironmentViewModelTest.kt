@@ -3,6 +3,7 @@ package com.x8bit.bitwarden.ui.auth.feature.environment
 import android.net.Uri
 import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
+import com.bitwarden.core.ValidateClientSettingsException
 import com.bitwarden.core.data.manager.BuildInfoManager
 import com.bitwarden.core.data.util.asSuccess
 import com.bitwarden.data.datasource.disk.model.EnvironmentUrlDataJson
@@ -13,10 +14,12 @@ import com.bitwarden.ui.platform.components.snackbar.model.BitwardenSnackbarData
 import com.bitwarden.ui.platform.manager.snackbar.SnackbarRelayManager
 import com.bitwarden.ui.platform.model.FileData
 import com.bitwarden.ui.platform.resource.BitwardenString
+import com.bitwarden.ui.util.Text
 import com.bitwarden.ui.util.asText
 import com.x8bit.bitwarden.data.platform.datasource.disk.model.MutualTlsKeyHost
 import com.x8bit.bitwarden.data.platform.manager.CertificateManager
 import com.x8bit.bitwarden.data.platform.manager.model.ImportPrivateKeyResult
+import com.x8bit.bitwarden.data.platform.manager.model.ValidateClientSettingsResult
 import com.x8bit.bitwarden.data.platform.repository.util.FakeEnvironmentRepository
 import com.x8bit.bitwarden.ui.platform.manager.keychain.model.PrivateKeyAliasSelectionResult
 import com.x8bit.bitwarden.ui.platform.model.SnackbarRelay
@@ -161,7 +164,48 @@ class EnvironmentViewModelTest : BaseViewModelTest() {
             Environment.Prod.Us,
             fakeEnvironmentRepository.environment,
         )
+        assertEquals(
+            emptyList<EnvironmentUrlDataJson>(),
+            fakeEnvironmentRepository.validateClientSettingsCalls,
+        )
     }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `SaveClick should show the URLs error dialog and not save when the SDK rejects the identity URL`() =
+        assertSaveClickShowsValidationError(
+            error = ValidateClientSettingsResult.Error.InvalidUrls(
+                throwable = ValidateClientSettingsException.IdentityUrl("invalid identity URL"),
+            ),
+            expectedMessage = BitwardenString.environment_page_urls_error.asText(),
+        )
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `SaveClick should show the unsupported certificate dialog and not save when the SDK rejects the client certificate`() =
+        assertSaveClickShowsValidationError(
+            error = ValidateClientSettingsResult.Error.UnsupportedCertificate(
+                throwable = ValidateClientSettingsException.ClientCertificate("unsupported key"),
+            ),
+            expectedMessage = BitwardenString.unsupported_certificate_type.asText(),
+        )
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `SaveClick should show the error loading certificate dialog and not save when the certificate cannot be loaded`() =
+        assertSaveClickShowsValidationError(
+            error = ValidateClientSettingsResult.Error.CertificateUnavailable,
+            expectedMessage = BitwardenString.error_loading_certificate.asText(),
+        )
+
+    @Test
+    fun `SaveClick should show the generic error dialog and not save for other SDK errors`() =
+        assertSaveClickShowsValidationError(
+            error = ValidateClientSettingsResult.Error.Other(
+                throwable = ValidateClientSettingsException.ProxyUrl("invalid proxy URL"),
+            ),
+            expectedMessage = BitwardenString.generic_error_message.asText(),
+        )
 
     @Suppress("MaxLineLength")
     @Test
@@ -221,6 +265,19 @@ class EnvironmentViewModelTest : BaseViewModelTest() {
                     fakeEnvironmentRepository.environment,
                 )
             }
+            assertEquals(
+                listOf(
+                    EnvironmentUrlDataJson(
+                        base = "https://server-url",
+                        api = "https://api-url",
+                        identity = "https://identity-url",
+                        icon = "https://icons-url",
+                        webVault = "http://web-vault-url",
+                        keyUri = "cert://KEY_CHAIN/mockAlias",
+                    ),
+                ),
+                fakeEnvironmentRepository.validateClientSettingsCalls,
+            )
             verify(exactly = 1) {
                 snackbarRelayManager.sendSnackbarData(
                     data = BitwardenSnackbarData(message = BitwardenString.environment_saved.asText()),
@@ -653,7 +710,8 @@ class EnvironmentViewModelTest : BaseViewModelTest() {
                 DEFAULT_STATE.copy(
                     dialog = EnvironmentState.DialogState.ConfirmOverwriteAlias(
                         title = BitwardenString.replace_existing_certificate.asText(),
-                        message = BitwardenString.a_certificate_with_the_alias_x_already_exists_do_you_want_to_replace_it
+                        message = BitwardenString
+                            .a_certificate_with_the_alias_x_already_exists_do_you_want_to_replace_it
                             .asText("mockAlias"),
                         triggeringAction = action,
                     ),
@@ -661,8 +719,12 @@ class EnvironmentViewModelTest : BaseViewModelTest() {
                 viewModel.stateFlow.value,
             )
 
-            verify(exactly = 0) {
-                mockCertificateManager.importMutualTlsCertificate(any(), any(), any())
+            coVerify(exactly = 0) {
+                mockCertificateManager.importMutualTlsCertificate(
+                    key = any(),
+                    alias = any(),
+                    password = any(),
+                )
             }
         }
 
@@ -812,6 +874,33 @@ class EnvironmentViewModelTest : BaseViewModelTest() {
     }
 
     //region Helper methods
+
+    private fun assertSaveClickShowsValidationError(
+        error: ValidateClientSettingsResult.Error,
+        expectedMessage: Text,
+    ) = runTest {
+        fakeEnvironmentRepository.validateClientSettingsResult = error
+        val viewModel = createViewModel()
+        viewModel.trySendAction(EnvironmentAction.ServerUrlChange(serverUrl = "server-url"))
+
+        viewModel.eventFlow.test {
+            viewModel.trySendAction(EnvironmentAction.SaveClick)
+            expectNoEvents()
+        }
+
+        assertEquals(
+            DEFAULT_STATE.copy(
+                serverUrl = "server-url",
+                dialog = EnvironmentState.DialogState.Error(
+                    message = expectedMessage,
+                    throwable = error.throwable,
+                ),
+            ),
+            viewModel.stateFlow.value,
+        )
+        assertEquals(Environment.Prod.Us, fakeEnvironmentRepository.environment)
+        verify(exactly = 0) { snackbarRelayManager.sendSnackbarData(data = any(), relay = any()) }
+    }
 
     private fun createViewModel(
         savedStateHandle: SavedStateHandle = SavedStateHandle(),
