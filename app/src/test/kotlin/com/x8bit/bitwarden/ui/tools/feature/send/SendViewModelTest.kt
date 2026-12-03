@@ -794,9 +794,8 @@ class SendViewModelTest : BaseViewModelTest() {
             )
         }
 
-    @Suppress("MaxLineLength")
     @Test
-    fun `EffectiveSendPolicy update should update policyDisablesRemovePassword and rebuild the view state`() {
+    fun `send policy update should rebuild the view state`() {
         val viewState = mockk<SendState.ViewState.Content>()
         val restrictedViewState = mockk<SendState.ViewState.Content>()
         val sendData = mockk<SendData> {
@@ -994,8 +993,8 @@ private val DEFAULT_STATE: SendState = SendState(
     viewState = SendState.ViewState.Loading,
     dialogState = null,
     isPullToRefreshSettingEnabled = false,
-    policyDisablesSend = false,
     policyDisablesRemovePassword = false,
+    policyDisablesSend = false,
     singleAllowedSendType = null,
     isRefreshing = false,
     isPremiumUser = false,

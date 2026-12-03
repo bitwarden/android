@@ -74,8 +74,8 @@ class SendViewModel @Inject constructor(
                 viewState = SendState.ViewState.Loading,
                 dialogState = null,
                 isPullToRefreshSettingEnabled = settingsRepo.getPullToRefreshEnabledFlow().value,
-                policyDisablesSend = effectiveSendPolicy.disableSend,
                 policyDisablesRemovePassword = effectiveSendPolicy.disablesRemovePassword,
+                policyDisablesSend = effectiveSendPolicy.disableSend,
                 singleAllowedSendType = effectiveSendPolicy.singleAllowedSendType,
                 isRefreshing = false,
                 isPremiumUser = authRepo.userStateFlow.value?.activeAccount?.isPremium == true,
@@ -327,8 +327,8 @@ class SendViewModel @Inject constructor(
         val policyDisablesRemovePassword = action.effectiveSendPolicy.disablesRemovePassword
         mutableStateFlow.update {
             it.copy(
-                policyDisablesSend = action.effectiveSendPolicy.disableSend,
                 policyDisablesRemovePassword = policyDisablesRemovePassword,
+                policyDisablesSend = action.effectiveSendPolicy.disableSend,
                 singleAllowedSendType = action.effectiveSendPolicy.singleAllowedSendType,
             )
         }
@@ -536,8 +536,8 @@ data class SendState(
     val viewState: ViewState,
     val dialogState: DialogState?,
     private val isPullToRefreshSettingEnabled: Boolean,
-    val policyDisablesSend: Boolean,
     val policyDisablesRemovePassword: Boolean,
+    val policyDisablesSend: Boolean,
     val singleAllowedSendType: SendItemType?,
     val isRefreshing: Boolean,
     val isPremiumUser: Boolean,

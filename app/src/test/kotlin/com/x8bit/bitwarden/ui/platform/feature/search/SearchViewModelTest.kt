@@ -1866,8 +1866,7 @@ class SearchViewModelTest : BaseViewModelTest() {
         }
 
     @Test
-    @Suppress("MaxLineLength")
-    fun `SendPolicyUpdateReceive should update policyDisablesRemovePassword and re-derive the view state using the latest vault data`() =
+    fun `SendPolicyUpdateReceive should update state and re-derive the view state`() =
         runTest {
             val sends = listOf(createMockSendView(number = 1))
             val expectedViewState = mockk<SearchState.ViewState.Content>()

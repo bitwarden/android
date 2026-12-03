@@ -118,6 +118,7 @@ import com.x8bit.bitwarden.ui.vault.components.model.CreateVaultItemType
 import com.x8bit.bitwarden.ui.vault.feature.addedit.util.createMockPasskeyAttestationOptions
 import com.x8bit.bitwarden.ui.vault.feature.itemlisting.model.ListingItemOverflowAction
 import com.x8bit.bitwarden.ui.vault.feature.itemlisting.util.createMockDisplayItemForCipher
+import com.x8bit.bitwarden.ui.vault.feature.itemlisting.util.createMockDisplayItemForSend
 import com.x8bit.bitwarden.ui.vault.feature.vault.model.VaultFilterType
 import com.x8bit.bitwarden.ui.vault.feature.vault.util.toAccountSummaries
 import com.x8bit.bitwarden.ui.vault.feature.vault.util.toAccountSummary
@@ -3366,9 +3367,8 @@ class VaultItemListingViewModelTest : BaseViewModelTest() {
             )
         }
 
-    @Suppress("MaxLineLength")
     @Test
-    fun `EffectiveSendPolicy update should update policyDisablesRemovePassword and hide the remove password overflow action`() =
+    fun `send policy update should hide the remove password action`() =
         runTest {
             val dataState = DataState.Loaded(
                 data = VaultData(
@@ -3384,15 +3384,40 @@ class VaultItemListingViewModelTest : BaseViewModelTest() {
             val viewModel = createVaultItemListingViewModel(
                 vaultItemListingType = VaultItemListingType.SendFile,
             )
+            val displayItem = createMockDisplayItemForSend(number = 1)
+                .copy(subtitle = "Oct 27, 2023, 12:00\u202FPM")
+            val expectedState = createVaultItemListingState(
+                itemListingType = VaultItemListingState.ItemListingType.Send.SendFile,
+                viewState = VaultItemListingState.ViewState.Content(
+                    displayItemList = listOf(displayItem),
+                    displayFolderList = emptyList(),
+                    displayCollectionList = emptyList(),
+                ),
+            )
             mutableVaultDataStateFlow.tryEmit(value = dataState)
-            assertTrue(viewModel.hasRemovePasswordOverflowAction())
+            assertEquals(expectedState, viewModel.stateFlow.value)
 
             mutableEffectiveSendPolicyFlow.value = DEFAULT_EFFECTIVE_SEND_POLICY.copy(
                 whoCanAccess = SendAccessTypeJson.PASSWORD_PROTECTED,
             )
 
-            assertTrue(viewModel.stateFlow.value.policyDisablesRemovePassword)
-            assertFalse(viewModel.hasRemovePasswordOverflowAction())
+            assertEquals(
+                expectedState.copy(
+                    policyDisablesRemovePassword = true,
+                    viewState = VaultItemListingState.ViewState.Content(
+                        displayItemList = listOf(
+                            displayItem.copy(
+                                overflowOptions = displayItem.overflowOptions.filterNot {
+                                    it is ListingItemOverflowAction.SendAction.RemovePasswordClick
+                                },
+                            ),
+                        ),
+                        displayFolderList = emptyList(),
+                        displayCollectionList = emptyList(),
+                    ),
+                ),
+                viewModel.stateFlow.value,
+            )
         }
 
     @Suppress("MaxLineLength")
@@ -6835,12 +6860,6 @@ class VaultItemListingViewModelTest : BaseViewModelTest() {
             featureFlagManager = featureFlagManager,
         )
 
-    private fun VaultItemListingViewModel.hasRemovePasswordOverflowAction(): Boolean =
-        (stateFlow.value.viewState as VaultItemListingState.ViewState.Content)
-            .displayItemList
-            .flatMap { it.overflowOptions }
-            .any { it is ListingItemOverflowAction.SendAction.RemovePasswordClick }
-
     @Suppress("MaxLineLength")
     private fun createVaultItemListingState(
         itemListingType: VaultItemListingState.ItemListingType = VaultItemListingState.ItemListingType.Vault.Login,
@@ -6862,8 +6881,8 @@ class VaultItemListingViewModelTest : BaseViewModelTest() {
             dialogState = dialogState,
             totpData = null,
             autofillSelectionData = null,
-            policyDisablesSend = false,
             policyDisablesRemovePassword = false,
+            policyDisablesSend = false,
             hasMasterPassword = true,
             createCredentialRequest = null,
             isPremium = isPremium,

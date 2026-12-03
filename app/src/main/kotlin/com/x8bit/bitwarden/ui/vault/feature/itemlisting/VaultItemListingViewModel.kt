@@ -193,8 +193,8 @@ class VaultItemListingViewModel @AssistedInject constructor(
                 ?.let {
                     VaultItemListingState.DialogState.Loading(BitwardenString.loading.asText())
                 },
-            policyDisablesSend = effectiveSendPolicy.disableSend,
             policyDisablesRemovePassword = effectiveSendPolicy.disablesRemovePassword,
+            policyDisablesSend = effectiveSendPolicy.disableSend,
             restrictItemTypesPolicyOrgIds = persistentListOf(),
             autofillSelectionData = specialCircumstance?.toAutofillSelectionDataOrNull(),
             hasMasterPassword = activeAccount.hasMasterPassword,
@@ -235,8 +235,8 @@ class VaultItemListingViewModel @AssistedInject constructor(
             .getEffectiveSendPolicyFlow()
             .map {
                 VaultItemListingsAction.Internal.PolicyUpdateReceive(
-                    policyDisablesSend = it.disableSend,
                     policyDisablesRemovePassword = it.disablesRemovePassword,
+                    policyDisablesSend = it.disableSend,
                 )
             }
             .onEach(::sendAction)
@@ -2321,8 +2321,8 @@ class VaultItemListingViewModel @AssistedInject constructor(
     ) {
         mutableStateFlow.update {
             it.copy(
-                policyDisablesSend = action.policyDisablesSend,
                 policyDisablesRemovePassword = action.policyDisablesRemovePassword,
+                policyDisablesSend = action.policyDisablesSend,
             )
         }
         vaultRepository.vaultDataStateFlow.value.data?.let { vaultData ->
@@ -3006,8 +3006,8 @@ data class VaultItemListingState(
     val baseIconUrl: String,
     val isIconLoadingDisabled: Boolean,
     val dialogState: DialogState?,
-    val policyDisablesSend: Boolean,
     val policyDisablesRemovePassword: Boolean,
+    val policyDisablesSend: Boolean,
     val restrictItemTypesPolicyOrgIds: ImmutableList<String>,
     // Internal
     private val isPullToRefreshSettingEnabled: Boolean,
@@ -4094,8 +4094,8 @@ sealed class VaultItemListingsAction {
          * Indicates that a policy update has been received.
          */
         data class PolicyUpdateReceive(
-            val policyDisablesSend: Boolean,
             val policyDisablesRemovePassword: Boolean,
+            val policyDisablesSend: Boolean,
         ) : Internal()
 
         /**

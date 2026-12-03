@@ -107,9 +107,8 @@ class SendViewExtensionsTest {
         )
     }
 
-    @Suppress("MaxLineLength")
     @Test
-    fun `toOverflowActions should return overflow options without Remove Password when the policy disables removing the password`() {
+    fun `toOverflowActions should omit Remove Password when policy disables it`() {
         val baseWebSendUrl = "www.test.com"
         val sendView = createMockSendView(
             number = 1,
