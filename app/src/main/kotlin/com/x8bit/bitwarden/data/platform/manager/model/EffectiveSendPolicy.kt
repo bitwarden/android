@@ -32,4 +32,12 @@ data class EffectiveSendPolicy(
     val disableHideEmail: Boolean,
     val disableSend: Boolean,
     val whoCanAccess: SendAccessTypeJson?,
-)
+) {
+    /**
+     * Whether the policy prevents removing the password from an existing Send. Removing a password
+     * makes a Send accessible to anyone with the link, which is not allowed when [whoCanAccess]
+     * restricts access to anything other than [SendAccessTypeJson.ANY].
+     */
+    val disablesRemovePassword: Boolean
+        get() = whoCanAccess != null && whoCanAccess != SendAccessTypeJson.ANY
+}

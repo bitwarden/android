@@ -1217,6 +1217,7 @@ private val DEFAULT_STATE: SendState = SendState(
     viewState = SendState.ViewState.Loading,
     dialogState = null,
     isPullToRefreshSettingEnabled = false,
+    policyDisablesRemovePassword = false,
     policyDisablesSend = false,
     singleAllowedSendType = null,
     isRefreshing = false,
