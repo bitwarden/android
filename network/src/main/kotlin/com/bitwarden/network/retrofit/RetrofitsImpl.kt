@@ -65,6 +65,10 @@ internal class RetrofitsImpl(
         )
     }
 
+    override val unauthenticatedFullUrlRetrofit: Retrofit by lazy {
+        createUnauthenticatedRetrofit(baseUrlInterceptor = null)
+    }
+
     //endregion Unauthenticated Retrofits
 
     //region Fill-Assist Retrofit
@@ -161,7 +165,7 @@ internal class RetrofitsImpl(
             .build()
 
     private fun createUnauthenticatedRetrofit(
-        baseUrlInterceptor: BaseUrlInterceptor,
+        baseUrlInterceptor: BaseUrlInterceptor?,
     ): Retrofit =
         baseRetrofit
             .newBuilder()
@@ -169,7 +173,7 @@ internal class RetrofitsImpl(
                 baseOkHttpClient
                     .newBuilder()
                     .addInterceptor(deviceIdentifierInterceptor)
-                    .addInterceptor(baseUrlInterceptor)
+                    .apply { baseUrlInterceptor?.let { addInterceptor(it) } }
                     .addInterceptor(loggingInterceptor)
                     .addInterceptor(permissionInterceptor)
                     .build(),

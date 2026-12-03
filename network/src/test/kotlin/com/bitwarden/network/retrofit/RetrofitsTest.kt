@@ -270,6 +270,28 @@ class RetrofitsTest {
     }
 
     @Test
+    fun `unauthenticatedFullUrlRetrofit should invoke the correct interceptors`() = runBlocking {
+        val testApi = retrofits
+            .unauthenticatedFullUrlRetrofit
+            .createMockRetrofit()
+            .create<TestApi>()
+
+        server.enqueue(MockResponse().setBody("""{}"""))
+
+        testApi.test()
+
+        assertFalse(isAuthInterceptorCalled)
+        assertFalse(isApiInterceptorCalled)
+        assertTrue(isCookieInterceptorCalled)
+        assertTrue(isDeviceIdentifierInterceptorCalled)
+        assertTrue(isPermissionInterceptorCalled)
+        assertTrue(isHeadersInterceptorCalled)
+        assertFalse(isIdentityInterceptorCalled)
+        assertFalse(isEventsInterceptorCalled)
+        assertFalse(isFillAssistInterceptorCalled)
+    }
+
+    @Test
     fun `fillAssistRetrofit should invoke the correct interceptors`() = runBlocking {
         val testApi = retrofits
             .fillAssistRetrofit

@@ -31,7 +31,8 @@ import java.util.concurrent.TimeUnit
 
 /**
  * End-to-end tests of the [BitwardenServiceClient] wiring: which requests carry the active user's
- * token, and that a user's token is never sent to an environment that is not their own.
+ * token, and that a user's access or refresh token is never sent to an environment that is not
+ * their own.
  */
 class BitwardenServiceClientTest {
 
@@ -238,20 +239,56 @@ class BitwardenServiceClientTest {
         }
 
     @Test
-    fun `authenticated calls should not refresh the token for a foreign identity server`() =
+    fun `authenticated calls should refresh the token while another environment is selected`() =
         runTest {
-            ownerIdentityBaseUrl = { otherServer.url("/").toString() }
-            server.enqueue(MockResponse().setResponseCode(401))
-            server.enqueue(MockResponse().setBody("1234"))
+            ownerApiBaseUrl = { otherServer.url("/").toString() }
+            otherServer.enqueue(MockResponse().setResponseCode(401))
+            otherServer.enqueue(MockResponse().setBody("1234"))
 
             val result = bitwardenServiceClient.syncService.getAccountRevisionDateMillis()
 
-            assertTrue(result.isFailure)
-            assertEquals(1, server.requestCount)
-            verify(exactly = 0) { refreshTokenProvider.refreshAccessTokenSynchronously(any()) }
+            assertEquals(1234L, result.getOrNull())
+            assertEquals(0, server.requestCount)
+            assertEquals(2, otherServer.requestCount)
+            verify(exactly = 1) { refreshTokenProvider.refreshAccessTokenSynchronously(USER_ID) }
         }
 
     //endregion Other authenticated calls
+
+    //region Token refresh
+
+    @Test
+    fun `refreshTokenSynchronously should send the refresh token to the user's own environment`() {
+        ownerIdentityBaseUrl = { otherServer.url("/identity").toString() }
+        otherServer.enqueue(MockResponse().setBody(REFRESH_TOKEN_RESPONSE_JSON))
+
+        val result = bitwardenServiceClient.identityService.refreshTokenSynchronously(
+            userId = USER_ID,
+            refreshToken = REFRESH_TOKEN,
+        )
+
+        assertTrue(result.isSuccess)
+        assertEquals(0, server.requestCount)
+        val request = otherServer.nextRequest()
+        assertEquals("/identity/connect/token", request.path)
+        assertTrue(request.body.readUtf8().contains("refresh_token=$REFRESH_TOKEN"))
+    }
+
+    @Test
+    fun `refreshTokenSynchronously should not be sent anywhere when the environment is unknown`() {
+        ownerIdentityBaseUrl = { null }
+
+        val result = bitwardenServiceClient.identityService.refreshTokenSynchronously(
+            userId = USER_ID,
+            refreshToken = REFRESH_TOKEN,
+        )
+
+        assertTrue(result.isFailure)
+        assertEquals(0, server.requestCount)
+        assertEquals(0, otherServer.requestCount)
+    }
+
+    //endregion Token refresh
 
     private fun MockWebServer.nextRequest(): RecordedRequest {
         return requireNotNull(takeRequest(5, TimeUnit.SECONDS)) {
@@ -263,6 +300,7 @@ class BitwardenServiceClientTest {
 private const val USER_ID: String = "user_id"
 private const val ACCESS_TOKEN: String = "access_token"
 private const val REFRESHED_ACCESS_TOKEN: String = "refreshed_access_token"
+private const val REFRESH_TOKEN: String = "refresh_token"
 
 private val FIXED_CLOCK: Clock = Clock.fixed(
     Instant.parse("2023-10-27T12:00:00Z"),
@@ -295,5 +333,14 @@ private const val CONFIG_RESPONSE_JSON: String = """
   "featureStates": null,
   "communication": null,
   "settings": null
+}
+"""
+
+private const val REFRESH_TOKEN_RESPONSE_JSON: String = """
+{
+  "access_token": "$REFRESHED_ACCESS_TOKEN",
+  "expires_in": 3600,
+  "refresh_token": "$REFRESH_TOKEN",
+  "token_type": "Bearer"
 }
 """
