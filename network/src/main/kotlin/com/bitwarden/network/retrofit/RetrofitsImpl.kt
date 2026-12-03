@@ -1,6 +1,7 @@
 package com.bitwarden.network.retrofit
 
 import com.bitwarden.network.core.NetworkResultCallAdapterFactory
+import com.bitwarden.network.interceptor.AssetLinkStatementsInterceptor
 import com.bitwarden.network.interceptor.AuthTokenManager
 import com.bitwarden.network.interceptor.BaseUrlInterceptor
 import com.bitwarden.network.interceptor.BaseUrlInterceptors
@@ -18,6 +19,9 @@ import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import timber.log.Timber
+import java.util.concurrent.TimeUnit
+
+private const val ASSET_LINK_STATEMENTS_TIMEOUT_SECONDS = 10L
 
 /**
  * Primary implementation of [Retrofits].
@@ -75,6 +79,20 @@ internal class RetrofitsImpl(
     }
 
     //endregion Fill-Assist Retrofit
+
+    override val digitalAssetLinkStatementsRetrofit: Retrofit by lazy {
+        baseRetrofit
+            .newBuilder()
+            .client(
+                OkHttpClient.Builder()
+                    .callTimeout(ASSET_LINK_STATEMENTS_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+                    .followRedirects(false)
+                    .addInterceptor(permissionInterceptor)
+                    .addInterceptor(AssetLinkStatementsInterceptor)
+                    .build(),
+            )
+            .build()
+    }
 
     //region Static Retrofit
 
