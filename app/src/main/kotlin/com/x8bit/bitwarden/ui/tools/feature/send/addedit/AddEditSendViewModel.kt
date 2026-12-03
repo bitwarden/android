@@ -531,7 +531,8 @@ class AddEditSendViewModel @AssistedInject constructor(
 
     /**
      * Returns the error to show when a required field is missing, or `null` when every required
-     * field is filled in.
+     * field is filled in. A password is required for password protected Sends unless an existing
+     * one is being kept.
      */
     private fun AddEditSendState.ViewState.Content.requiredFieldErrorOrNull():
         AddEditSendState.DialogState.Error? {
@@ -539,9 +540,13 @@ class AddEditSendViewModel @AssistedInject constructor(
         val isTextMissing = (selectedType as? AddEditSendState.ViewState.Content.SendType.Text)
             ?.input
             ?.isEmpty() == true
+        val isPasswordMissing = common.sendAuth is SendAuth.Password &&
+            common.passwordInput.isBlank() &&
+            !common.hasPassword
         val missingField = when {
             common.name.isBlank() -> BitwardenString.send_name
             isTextMissing -> BitwardenString.text_to_share
+            isPasswordMissing -> BitwardenString.password
             else -> return null
         }
         return AddEditSendState.DialogState.Error(
