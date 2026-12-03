@@ -139,7 +139,9 @@ class PolicyManagerImpl(
      * relevant type. When [isSendControlsEnabled] is `false`, this is equivalent to the legacy
      * DisableSend/SendOptions logic. When `true`, an organization's active SendControls policy
      * (if any) takes precedence over that same organization's legacy DisableSend/SendOptions
-     * policies, while other organizations' legacy policies remain in effect.
+     * policies, while other organizations' legacy policies remain in effect. Allowed domains are
+     * combined across every organization's SendControls policy, so a recipient domain allowed by
+     * any one of the user's organizations is accepted.
      */
     private fun resolveEffectiveSendPolicy(
         disableSendPolicies: List<Policy>,
@@ -179,7 +181,7 @@ class PolicyManagerImpl(
         val firstSendControls = decodedSendControls.firstOrNull()?.second
 
         return EffectiveSendPolicy(
-            allowedDomains = firstSendControls?.allowedDomains,
+            allowedDomains = decodedSendControls.mergeAllowedDomains(),
             allowedSendTypes = firstSendControls?.allowedSendTypes,
             deletionHours = firstSendControls?.deletionHours,
             disableHideEmail = decodedSendControls.any { it.second.disableHideEmail == true } ||
@@ -190,3 +192,17 @@ class PolicyManagerImpl(
         )
     }
 }
+
+/**
+ * Combines the comma-separated allowed domains from each organization's SendControls policy into
+ * a single comma-separated list, dropping blanks and case-insensitive duplicates. Returns `null`
+ * when no organization restricts recipient domains.
+ */
+private fun List<Pair<String, PolicyInformation.SendControls>>.mergeAllowedDomains(): String? =
+    this
+        .flatMap { (_, sendControls) -> sendControls.allowedDomains.orEmpty().split(",") }
+        .map { it.trim() }
+        .filter { it.isNotBlank() }
+        .distinctBy { it.lowercase() }
+        .takeIf { it.isNotEmpty() }
+        ?.joinToString(separator = ",")
