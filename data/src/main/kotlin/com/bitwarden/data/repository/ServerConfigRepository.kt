@@ -21,5 +21,8 @@ interface ServerConfigRepository {
      * can tailor the config to them. This must only be used when the selected environment is
      * known to belong to the active user. Otherwise (the default) no user's credentials are sent.
      */
-    suspend fun getServerConfig(forceRefresh: Boolean, isAuthenticated: Boolean = false): ServerConfig?
+    suspend fun getServerConfig(
+        forceRefresh: Boolean,
+        isAuthenticated: Boolean = false,
+    ): ServerConfig?
 }
