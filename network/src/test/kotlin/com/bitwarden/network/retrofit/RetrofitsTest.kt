@@ -2,10 +2,12 @@ package com.bitwarden.network.retrofit
 
 import com.bitwarden.network.interceptor.AuthTokenManager
 import com.bitwarden.network.interceptor.BaseUrlInterceptors
+import com.bitwarden.network.interceptor.ConditionalAuthTokenInterceptor
 import com.bitwarden.network.interceptor.CookieInterceptor
 import com.bitwarden.network.interceptor.DeviceIdentifierInterceptor
 import com.bitwarden.network.interceptor.HeadersInterceptor
 import com.bitwarden.network.interceptor.PermissionInterceptor
+import com.bitwarden.network.interceptor.UserEnvironmentInterceptor
 import com.bitwarden.network.model.NetworkResult
 import com.bitwarden.network.ssl.CertificateProvider
 import io.mockk.MockKMatcherScope
@@ -51,6 +53,15 @@ class RetrofitsTest {
         every { fillAssistInterceptor } returns mockk {
             mockIntercept { isFillAssistInterceptorCalled = true }
         }
+        every { apiUserEnvironmentInterceptor } returns mockk<UserEnvironmentInterceptor> {
+            mockIntercept { isUserEnvironmentInterceptorCalled = true }
+        }
+        every { eventsUserEnvironmentInterceptor } returns mockk<UserEnvironmentInterceptor> {
+            mockIntercept { isUserEnvironmentInterceptorCalled = true }
+        }
+    }
+    private val conditionalAuthTokenInterceptor = mockk<ConditionalAuthTokenInterceptor> {
+        mockIntercept { isAuthInterceptorCalled = true }
     }
     private val cookieInterceptor = mockk<CookieInterceptor> {
         mockIntercept { isCookieInterceptorCalled = true }
@@ -74,6 +85,7 @@ class RetrofitsTest {
 
     private val retrofits = RetrofitsImpl(
         authTokenManager = authTokenManager,
+        conditionalAuthTokenInterceptor = conditionalAuthTokenInterceptor,
         baseUrlInterceptors = baseUrlInterceptors,
         cookieInterceptor = cookieInterceptor,
         deviceIdentifierInterceptor = deviceIdentifierInterceptor,
@@ -92,6 +104,7 @@ class RetrofitsTest {
     private var isIdentityInterceptorCalled = false
     private var isEventsInterceptorCalled = false
     private var isFillAssistInterceptorCalled = false
+    private var isUserEnvironmentInterceptorCalled = false
     private var isRefreshAuthenticatorCalled = false
 
     @Before
@@ -190,6 +203,7 @@ class RetrofitsTest {
         testApi.test()
 
         assertTrue(isAuthInterceptorCalled)
+        assertTrue(isUserEnvironmentInterceptorCalled)
         assertTrue(isApiInterceptorCalled)
         assertTrue(isCookieInterceptorCalled)
         assertTrue(isDeviceIdentifierInterceptorCalled)
@@ -211,6 +225,7 @@ class RetrofitsTest {
         testApi.test()
 
         assertTrue(isAuthInterceptorCalled)
+        assertTrue(isUserEnvironmentInterceptorCalled)
         assertFalse(isApiInterceptorCalled)
         assertTrue(isCookieInterceptorCalled)
         assertTrue(isDeviceIdentifierInterceptorCalled)
@@ -340,6 +355,7 @@ class RetrofitsTest {
             } returns mockk(relaxed = true)
             val retrofits = RetrofitsImpl(
                 authTokenManager = authTokenManager,
+                conditionalAuthTokenInterceptor = conditionalAuthTokenInterceptor,
                 baseUrlInterceptors = baseUrlInterceptors,
                 cookieInterceptor = cookieInterceptor,
                 deviceIdentifierInterceptor = deviceIdentifierInterceptor,

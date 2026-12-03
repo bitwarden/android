@@ -31,6 +31,22 @@ internal class BaseUrlInterceptors(
     }
 
     /**
+     * An interceptor that ensures authenticated "/api" calls only go to the user's own
+     * environment.
+     */
+    val apiUserEnvironmentInterceptor: UserEnvironmentInterceptor = UserEnvironmentInterceptor {
+        baseUrlsProvider.getBaseApiUrl(userId = it)
+    }
+
+    /**
+     * An interceptor that ensures authenticated "/events" calls only go to the user's own
+     * environment.
+     */
+    val eventsUserEnvironmentInterceptor: UserEnvironmentInterceptor = UserEnvironmentInterceptor {
+        baseUrlsProvider.getBaseEventsUrl(userId = it)
+    }
+
+    /**
      * An interceptor for fill-assist calls.
      */
     val fillAssistInterceptor: BaseUrlInterceptor = BaseUrlInterceptor {

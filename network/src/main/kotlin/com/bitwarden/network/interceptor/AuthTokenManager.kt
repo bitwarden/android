@@ -7,8 +7,10 @@ import com.bitwarden.network.provider.RefreshTokenProvider
 import com.bitwarden.network.provider.TokenProvider
 import com.bitwarden.network.util.HEADER_KEY_AUTHORIZATION
 import com.bitwarden.network.util.HEADER_VALUE_BEARER_PREFIX
+import com.bitwarden.network.util.hasSameOriginAs
 import com.bitwarden.network.util.parseJwtTokenDataOrNull
 import okhttp3.Authenticator
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.Interceptor
 import okhttp3.Request
 import okhttp3.Response
@@ -20,14 +22,20 @@ import java.time.Instant
 import java.time.temporal.ChronoUnit
 
 private const val MISSING_PROVIDER_MESSAGE: String = "Refresh token provider is missing!"
+private const val WRONG_ENVIRONMENT_MESSAGE: String =
+    "Refusing to refresh the token: the current environment does not belong to the user!"
 private const val EXPIRATION_OFFSET_MINUTES: Long = 5L
 
 /**
  * Interceptor responsible for adding the auth token(Bearer) to API requests.
+ *
+ * Refreshing a token sends the user's refresh token to the currently selected identity server, so
+ * a refresh is only attempted when that server is the one that belongs to the user.
  */
 internal class AuthTokenManager(
     private val clock: Clock,
     private val authTokenProvider: AuthTokenProvider,
+    private val baseUrlsProvider: BaseUrlsProvider,
 ) : TokenProvider, Authenticator, Interceptor {
     var refreshTokenProvider: RefreshTokenProvider? = null
 
@@ -58,7 +66,11 @@ internal class AuthTokenManager(
                 null
             }
 
-            else -> {
+            else -> if (!isCurrentIdentityEnvironmentOwnedBy(userId = userId)) {
+                // The refresh token must never be sent to a server that is not the user's own.
+                Timber.w(WRONG_ENVIRONMENT_MESSAGE)
+                null
+            } else {
                 Timber.d("Attempting to refresh token due to unauthorized")
                 refreshTokenProvider
                     ?.refreshAccessTokenSynchronously(userId = userId)
@@ -110,6 +122,11 @@ internal class AuthTokenManager(
             .ofEpochSecond(authTokenData.expiresAtSec)
             .minus(EXPIRATION_OFFSET_MINUTES, ChronoUnit.MINUTES)
         return if (clock.instant().isAfter(expirationTime)) {
+            if (!isCurrentIdentityEnvironmentOwnedBy(userId = authTokenData.userId)) {
+                // The refresh token must never be sent to a server that is not the user's own.
+                Timber.w(WRONG_ENVIRONMENT_MESSAGE)
+                return IOException(IllegalStateException(WRONG_ENVIRONMENT_MESSAGE)).asFailure()
+            }
             Timber.d("Attempting to refresh token due to expiration")
             refreshTokenProvider
                 ?.refreshAccessTokenSynchronously(userId = authTokenData.userId)
@@ -117,6 +134,22 @@ internal class AuthTokenManager(
         } else {
             authTokenData.accessToken.asSuccess()
         }
+    }
+
+    /**
+     * Returns `true` only if the currently selected identity server is the one that belongs to
+     * the user with the given [userId]. Fails closed if either can't be determined.
+     */
+    private fun isCurrentIdentityEnvironmentOwnedBy(userId: String): Boolean {
+        val currentUrl = baseUrlsProvider
+            .getBaseIdentityUrl()
+            .toHttpUrlOrNull()
+            ?: return false
+        val ownerUrl = baseUrlsProvider
+            .getBaseIdentityUrl(userId = userId)
+            ?.toHttpUrlOrNull()
+            ?: return false
+        return currentUrl.hasSameOriginAs(other = ownerUrl)
     }
 
     private fun Response.shouldSkipAuthentication(): Boolean = this.priorResponse != null

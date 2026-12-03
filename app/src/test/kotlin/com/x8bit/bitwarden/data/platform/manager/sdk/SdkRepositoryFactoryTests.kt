@@ -36,6 +36,9 @@ class SdkRepositoryFactoryTests {
             override fun getBaseApiUrl(): String = BASE_API_URL
             override fun getBaseIdentityUrl(): String = BASE_IDENTITY_URL
             override fun getBaseEventsUrl(): String = BASE_EVENTS_URL
+            override fun getBaseApiUrl(userId: String): String? = null
+            override fun getBaseIdentityUrl(userId: String): String? = null
+            override fun getBaseEventsUrl(userId: String): String? = null
             override fun getBaseFillAssistUrl(): String? = null
         },
         authTokenProvider = mockk(),

@@ -4,10 +4,12 @@ import com.bitwarden.network.core.NetworkResultCallAdapterFactory
 import com.bitwarden.network.interceptor.AuthTokenManager
 import com.bitwarden.network.interceptor.BaseUrlInterceptor
 import com.bitwarden.network.interceptor.BaseUrlInterceptors
+import com.bitwarden.network.interceptor.ConditionalAuthTokenInterceptor
 import com.bitwarden.network.interceptor.CookieInterceptor
 import com.bitwarden.network.interceptor.DeviceIdentifierInterceptor
 import com.bitwarden.network.interceptor.HeadersInterceptor
 import com.bitwarden.network.interceptor.PermissionInterceptor
+import com.bitwarden.network.interceptor.UserEnvironmentInterceptor
 import com.bitwarden.network.ssl.CertificateProvider
 import com.bitwarden.network.ssl.configureSsl
 import com.bitwarden.network.util.HEADER_KEY_AUTHORIZATION
@@ -24,7 +26,8 @@ import timber.log.Timber
  */
 @Suppress("LongParameterList")
 internal class RetrofitsImpl(
-    authTokenManager: AuthTokenManager,
+    private val authTokenManager: AuthTokenManager,
+    conditionalAuthTokenInterceptor: ConditionalAuthTokenInterceptor,
     baseUrlInterceptors: BaseUrlInterceptors,
     cookieInterceptor: CookieInterceptor,
     private val deviceIdentifierInterceptor: DeviceIdentifierInterceptor,
@@ -39,16 +42,30 @@ internal class RetrofitsImpl(
     override val authenticatedApiRetrofit: Retrofit by lazy {
         createAuthenticatedRetrofit(
             baseUrlInterceptor = baseUrlInterceptors.apiInterceptor,
+            userEnvironmentInterceptor = baseUrlInterceptors.apiUserEnvironmentInterceptor,
         )
     }
 
     override val authenticatedEventsRetrofit: Retrofit by lazy {
         createAuthenticatedRetrofit(
             baseUrlInterceptor = baseUrlInterceptors.eventsInterceptor,
+            userEnvironmentInterceptor = baseUrlInterceptors.eventsUserEnvironmentInterceptor,
         )
     }
 
     //endregion Authenticated Retrofits
+
+    //region Optionally Authenticated Retrofits
+
+    override val optionallyAuthenticatedApiRetrofit: Retrofit by lazy {
+        createAuthenticatedRetrofit(
+            baseUrlInterceptor = baseUrlInterceptors.apiInterceptor,
+            userEnvironmentInterceptor = baseUrlInterceptors.apiUserEnvironmentInterceptor,
+            okHttpClient = optionallyAuthenticatedOkHttpClient,
+        )
+    }
+
+    //endregion Optionally Authenticated Retrofits
 
     //region Unauthenticated Retrofits
 
@@ -129,6 +146,14 @@ internal class RetrofitsImpl(
             .build()
     }
 
+    private val optionallyAuthenticatedOkHttpClient: OkHttpClient by lazy {
+        baseOkHttpClient
+            .newBuilder()
+            .addInterceptor(conditionalAuthTokenInterceptor)
+            .authenticator(authTokenManager)
+            .build()
+    }
+
     private val baseRetrofit: Retrofit by lazy {
         baseRetrofitBuilder
             .baseUrl("https://api.bitwarden.com")
@@ -144,14 +169,18 @@ internal class RetrofitsImpl(
 
     private fun createAuthenticatedRetrofit(
         baseUrlInterceptor: BaseUrlInterceptor,
+        userEnvironmentInterceptor: UserEnvironmentInterceptor,
+        okHttpClient: OkHttpClient = authenticatedOkHttpClient,
     ): Retrofit =
         baseRetrofit
             .newBuilder()
             .client(
-                authenticatedOkHttpClient
+                okHttpClient
                     .newBuilder()
                     .addInterceptor(deviceIdentifierInterceptor)
                     .addInterceptor(baseUrlInterceptor)
+                    // Must come after the base URL is applied so the final destination is checked.
+                    .addInterceptor(userEnvironmentInterceptor)
                     .addInterceptor(loggingInterceptor)
                     .addInterceptor(permissionInterceptor)
                     .build(),

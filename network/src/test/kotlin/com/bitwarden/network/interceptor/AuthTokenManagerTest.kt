@@ -32,9 +32,14 @@ class AuthTokenManagerTest {
         every { getAuthTokenDataOrNull() } returns null
     }
     private val refreshTokenProvider: RefreshTokenProvider = mockk()
+    private val mockBaseUrlsProvider = mockk<BaseUrlsProvider> {
+        every { getBaseIdentityUrl() } returns IDENTITY_URL
+        every { getBaseIdentityUrl(userId = any()) } returns IDENTITY_URL
+    }
     private val authTokenManager: AuthTokenManager = AuthTokenManager(
         clock = FIXED_CLOCK,
         authTokenProvider = mockAuthTokenProvider,
+        baseUrlsProvider = mockBaseUrlsProvider,
     )
     private val request: Request = Request
         .Builder()
@@ -76,6 +81,25 @@ class AuthTokenManagerTest {
             } returns Throwable("Fail!").asFailure()
             val result = authTokenManager.getAccessToken(userId = userId)
             assertNull(result)
+        }
+
+        @Test
+        fun `returns null without refreshing if the current environment is not the user's`() {
+            val userId = "userId"
+            val authData = AuthTokenData(
+                userId = userId,
+                accessToken = ACCESS_TOKEN,
+                expiresAtSec = FIXED_CLOCK.instant().epochSecond,
+            )
+            every { mockAuthTokenProvider.getAuthTokenDataOrNull(userId = userId) } returns authData
+            every { mockBaseUrlsProvider.getBaseIdentityUrl() } returns OTHER_IDENTITY_URL
+
+            val result = authTokenManager.getAccessToken(userId = userId)
+
+            assertNull(result)
+            verify(exactly = 0) {
+                refreshTokenProvider.refreshAccessTokenSynchronously(any())
+            }
         }
 
         @Test
@@ -129,6 +153,30 @@ class AuthTokenManagerTest {
 
             verify(exactly = 1) {
                 refreshTokenProvider.refreshAccessTokenSynchronously(USER_ID)
+            }
+        }
+
+        @Test
+        fun `returns null without refreshing when the current environment is not the user's`() {
+            every { parseJwtTokenDataOrNull(JWT_ACCESS_TOKEN) } returns JTW_TOKEN
+            every { mockBaseUrlsProvider.getBaseIdentityUrl() } returns OTHER_IDENTITY_URL
+
+            assertNull(authTokenManager.authenticate(null, RESPONSE_401))
+
+            verify(exactly = 0) {
+                refreshTokenProvider.refreshAccessTokenSynchronously(any())
+            }
+        }
+
+        @Test
+        fun `returns null without refreshing when the user's environment is unknown`() {
+            every { parseJwtTokenDataOrNull(JWT_ACCESS_TOKEN) } returns JTW_TOKEN
+            every { mockBaseUrlsProvider.getBaseIdentityUrl(userId = USER_ID) } returns null
+
+            assertNull(authTokenManager.authenticate(null, RESPONSE_401))
+
+            verify(exactly = 0) {
+                refreshTokenProvider.refreshAccessTokenSynchronously(any())
             }
         }
 
@@ -278,6 +326,45 @@ class AuthTokenManagerTest {
             )
         }
 
+        @Suppress("MaxLineLength")
+        @Test
+        fun `intercept should throw and not refresh when auth token is expired and the current environment is not the user's`() {
+            val authTokenData = AuthTokenData(
+                userId = USER_ID,
+                accessToken = ACCESS_TOKEN,
+                expiresAtSec = FIXED_CLOCK.instant().epochSecond - 3600L,
+            )
+            every { mockAuthTokenProvider.getAuthTokenDataOrNull() } returns authTokenData
+            every { mockBaseUrlsProvider.getBaseIdentityUrl() } returns OTHER_IDENTITY_URL
+
+            assertThrows(IOException::class.java) {
+                authTokenManager.intercept(chain = FakeInterceptorChain(request = request))
+            }
+
+            verify(exactly = 0) {
+                refreshTokenProvider.refreshAccessTokenSynchronously(any())
+            }
+        }
+
+        @Suppress("MaxLineLength")
+        @Test
+        fun `intercept should add the auth token when it is not expired even if the current environment is not the user's`() {
+            val authTokenData = AuthTokenData(
+                userId = USER_ID,
+                accessToken = ACCESS_TOKEN,
+                expiresAtSec = FIXED_CLOCK.instant().epochSecond + 3600L,
+            )
+            every { mockAuthTokenProvider.getAuthTokenDataOrNull() } returns authTokenData
+            every { mockBaseUrlsProvider.getBaseIdentityUrl() } returns OTHER_IDENTITY_URL
+
+            val response = authTokenManager.intercept(
+                chain = FakeInterceptorChain(request = request),
+            )
+
+            // Sending the token is guarded separately by the UserEnvironmentInterceptor.
+            assertEquals("Bearer $ACCESS_TOKEN", response.request.header("Authorization"))
+        }
+
         @Test
         fun `intercept should proceed without token when an auth token data is missing`() {
             val token = "token"
@@ -302,6 +389,8 @@ private val FIXED_CLOCK: Clock = Clock.fixed(
 )
 
 private const val USER_ID: String = "user_id"
+private const val IDENTITY_URL: String = "https://identity.bitwarden.com"
+private const val OTHER_IDENTITY_URL: String = "https://self-hosted.example.com/identity"
 private const val ACCESS_TOKEN: String = "access_token"
 
 private val JTW_TOKEN = JwtTokenDataJson(
