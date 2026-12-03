@@ -31,6 +31,7 @@ import com.x8bit.bitwarden.data.platform.manager.PushManager
 import com.x8bit.bitwarden.data.platform.manager.ReviewPromptManager
 import com.x8bit.bitwarden.data.platform.manager.model.SyncCipherDeleteData
 import com.x8bit.bitwarden.data.platform.manager.model.SyncCipherUpsertData
+import com.x8bit.bitwarden.data.platform.util.parseSdkErrorBodyOrNull
 import com.x8bit.bitwarden.data.vault.datasource.disk.VaultDiskSource
 import com.x8bit.bitwarden.data.vault.datasource.sdk.VaultSdkSource
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.SdkApiResult
@@ -904,11 +905,22 @@ class CipherManagerImpl(
                     // the context matches what was saved.
                     return@flatMap toCipherEditRequest(cipherId = cipherId)
                         ?.let { request -> vaultSdkSource.editCipher(userId, request) }
-                        ?.flatMap { migratedCipherView ->
-                            vaultSdkSource.encryptCipher(
-                                userId = userId,
-                                cipherView = migratedCipherView,
-                            )
+                        ?.flatMap { editResult ->
+                            when (editResult) {
+                                is SdkApiResult.Error -> {
+                                    IllegalStateException(
+                                        editResult.errorResponse.firstValidationErrorMessage,
+                                    )
+                                        .asFailure()
+                                }
+
+                                is SdkApiResult.Success -> {
+                                    vaultSdkSource.encryptCipher(
+                                        userId = userId,
+                                        cipherView = editResult.data,
+                                    )
+                                }
+                            }
                         }
                         ?: IllegalStateException("Cipher is missing its type data.").asFailure()
                 }

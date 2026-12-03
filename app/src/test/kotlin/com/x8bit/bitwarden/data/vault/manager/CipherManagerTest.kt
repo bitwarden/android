@@ -2594,7 +2594,7 @@ class CipherManagerTest {
             } returns createMockEncryptionContext(number = 1, cipher = mockCipher).asSuccess()
             coEvery {
                 vaultSdkSource.editCipher(userId = userId, request = any())
-            } returns migratedCipherView.asSuccess()
+            } returns SdkApiResult.Success(data = migratedCipherView).asSuccess()
             coEvery {
                 vaultSdkSource.encryptCipher(userId = userId, cipherView = migratedCipherView)
             } returns createMockEncryptionContext(number = 1, cipher = mockCipher).asSuccess()
