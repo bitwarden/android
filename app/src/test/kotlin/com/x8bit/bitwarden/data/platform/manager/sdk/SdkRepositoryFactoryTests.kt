@@ -36,9 +36,14 @@ class SdkRepositoryFactoryTests {
             override fun getBaseApiUrl(): String = BASE_API_URL
             override fun getBaseIdentityUrl(): String = BASE_IDENTITY_URL
             override fun getBaseEventsUrl(): String = BASE_EVENTS_URL
-            override fun getBaseApiUrl(userId: String): String? = null
-            override fun getBaseIdentityUrl(userId: String): String? = null
-            override fun getBaseEventsUrl(userId: String): String? = null
+            override fun getBaseApiUrl(userId: String): String? =
+                OWNER_API_URL.takeIf { userId == KNOWN_USER_ID }
+
+            override fun getBaseIdentityUrl(userId: String): String? =
+                OWNER_IDENTITY_URL.takeIf { userId == KNOWN_USER_ID }
+
+            override fun getBaseEventsUrl(userId: String): String? =
+                OWNER_EVENTS_URL.takeIf { userId == KNOWN_USER_ID }
             override fun getBaseFillAssistUrl(): String? = null
         },
         authTokenProvider = mockk(),
@@ -116,7 +121,7 @@ class SdkRepositoryFactoryTests {
     }
 
     @Test
-    fun `getClientSettings should create correct getClientSettings`() {
+    fun `getClientSettings should use the selected environment when there is no user`() {
         assertEquals(
             ClientSettings(
                 identityUrl = BASE_IDENTITY_URL,
@@ -127,7 +132,39 @@ class SdkRepositoryFactoryTests {
                 bitwardenClientVersion = CLIENT_VERSION,
                 bitwardenPackageType = null,
             ),
-            sdkRepoFactory.getClientSettings(),
+            sdkRepoFactory.getClientSettings(userId = null),
+        )
+    }
+
+    @Test
+    fun `getClientSettings should use the user's own environment for a known user`() {
+        assertEquals(
+            ClientSettings(
+                identityUrl = OWNER_IDENTITY_URL,
+                apiUrl = OWNER_API_URL,
+                userAgent = USER_AGENT,
+                deviceType = DeviceType.ANDROID,
+                deviceIdentifier = UNIQUE_APP_ID,
+                bitwardenClientVersion = CLIENT_VERSION,
+                bitwardenPackageType = null,
+            ),
+            sdkRepoFactory.getClientSettings(userId = KNOWN_USER_ID),
+        )
+    }
+
+    @Test
+    fun `getClientSettings should use the selected environment for an unknown user`() {
+        assertEquals(
+            ClientSettings(
+                identityUrl = BASE_IDENTITY_URL,
+                apiUrl = BASE_API_URL,
+                userAgent = USER_AGENT,
+                deviceType = DeviceType.ANDROID,
+                deviceIdentifier = UNIQUE_APP_ID,
+                bitwardenClientVersion = CLIENT_VERSION,
+                bitwardenPackageType = null,
+            ),
+            sdkRepoFactory.getClientSettings(userId = "unknownUserId"),
         )
     }
 
@@ -147,6 +184,10 @@ private val FIXED_CLOCK: Clock = Clock.fixed(
 private const val BASE_API_URL: String = "https://api.bitwarden.com"
 private const val BASE_EVENTS_URL: String = "https://events.bitwarden.com"
 private const val BASE_IDENTITY_URL: String = "https://identity.bitwarden.com"
+private const val KNOWN_USER_ID: String = "knownUserId"
+private const val OWNER_API_URL: String = "https://self-hosted.example.com/api"
+private const val OWNER_EVENTS_URL: String = "https://self-hosted.example.com/events"
+private const val OWNER_IDENTITY_URL: String = "https://self-hosted.example.com/identity"
 private const val CLIENT_NAME: String = "mobile"
 private const val CLIENT_VERSION: String = "2026.4.1"
 private const val UNIQUE_APP_ID: String = "app_id_12345"

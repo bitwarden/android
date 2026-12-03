@@ -36,7 +36,7 @@ internal class SdkClientManagerImpl(
                 userId = userId,
                 accessToken = accessToken,
             ),
-            settings = sdkRepoFactory.getClientSettings(),
+            settings = sdkRepoFactory.getClientSettings(userId = userId),
             // There is no unified endpoint management source on Android, so a fresh handle is
             // passed here and no setting reads as administrator-forced.
             managedSettings = ManagedSettingsBindingClient(),
