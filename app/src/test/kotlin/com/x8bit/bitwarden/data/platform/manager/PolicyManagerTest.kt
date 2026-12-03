@@ -818,9 +818,8 @@ class PolicyManagerTest {
         )
     }
 
-    @Suppress("MaxLineLength")
     @Test
-    fun `getEffectiveSendPolicy should source passthrough fields by revision date rather than list order`() {
+    fun `getEffectiveSendPolicy should source passthrough fields by revision date`() {
         mutableSendControlsFlagFlow.value = true
         setUpSendPolicies(
             sendControlsPolicies = listOf(
@@ -850,9 +849,8 @@ class PolicyManagerTest {
         )
     }
 
-    @Suppress("MaxLineLength")
     @Test
-    fun `getEffectiveSendPolicy should combine allowedDomains across all active SendControls policies`() {
+    fun `getEffectiveSendPolicy should merge allowedDomains across SendControls policies`() {
         mutableSendControlsFlagFlow.value = true
         setUpSendPolicies(
             sendControlsPolicies = listOf(
@@ -889,9 +887,8 @@ class PolicyManagerTest {
         )
     }
 
-    @Suppress("MaxLineLength")
     @Test
-    fun `getEffectiveSendPolicy should return null allowedDomains when no SendControls policy restricts domains`() {
+    fun `getEffectiveSendPolicy should return null allowedDomains when all entries are blank`() {
         mutableSendControlsFlagFlow.value = true
         setUpSendPolicies(
             sendControlsPolicies = listOf(
