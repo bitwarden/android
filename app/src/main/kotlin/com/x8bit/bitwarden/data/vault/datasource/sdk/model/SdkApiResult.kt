@@ -15,9 +15,9 @@ sealed class SdkApiResult<out T> {
     ) : SdkApiResult<T>()
 
     /**
-     * The server refused the request and sent back an [errorResponse] with a message.
+     * The server responded with an error. The [errorResponse] holds the message it sent back.
      */
-    data class Rejected(
+    data class Error(
         val errorResponse: SdkInvalidJsonResponse,
     ) : SdkApiResult<Nothing>()
 }

@@ -212,7 +212,7 @@ interface VaultSdkSource {
 
     /**
      * Creates the cipher described by [request] for the user with the given [userId], returning
-     * the created [CipherView], or the server's rejection, wrapped in a [Result].
+     * the created [CipherView], or the server's error, wrapped in a [Result].
      */
     suspend fun createCipher(
         userId: String,
@@ -221,7 +221,7 @@ interface VaultSdkSource {
 
     /**
      * Edits the cipher described by [request] for the user with the given [userId], returning
-     * the updated [CipherView], or the server's rejection, wrapped in a [Result].
+     * the updated [CipherView], or the server's error, wrapped in a [Result].
      */
     suspend fun editCipher(
         userId: String,

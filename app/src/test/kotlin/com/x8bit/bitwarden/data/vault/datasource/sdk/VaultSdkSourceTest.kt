@@ -799,7 +799,7 @@ class VaultSdkSourceTest {
     }
 
     @Test
-    fun `createCipher should return Rejected when the server rejects the request`() =
+    fun `createCipher should return Error when the server responds with an error`() =
         runBlocking {
             val request = mockk<CipherCreateRequest>()
             coEvery {
@@ -815,7 +815,7 @@ class VaultSdkSourceTest {
 
             assertEquals(
                 SdkApiResult
-                    .Rejected(errorResponse = SdkInvalidJsonResponse(message = "Name is invalid."))
+                    .Error(errorResponse = SdkInvalidJsonResponse(message = "Name is invalid."))
                     .asSuccess(),
                 result,
             )
@@ -852,7 +852,7 @@ class VaultSdkSourceTest {
     }
 
     @Test
-    fun `editCipher should return Rejected when the server rejects the request`() =
+    fun `editCipher should return Error when the server responds with an error`() =
         runBlocking {
             val request = mockk<CipherEditRequest>()
             coEvery {
@@ -868,7 +868,7 @@ class VaultSdkSourceTest {
 
             assertEquals(
                 SdkApiResult
-                    .Rejected(
+                    .Error(
                         errorResponse = SdkInvalidJsonResponse(
                             message = "The cipher is out of date.",
                         ),

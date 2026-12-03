@@ -43,7 +43,7 @@ import com.bitwarden.vault.TotpException
 import com.bitwarden.vault.TotpResponse
 import com.x8bit.bitwarden.data.platform.datasource.sdk.BaseSdkSource
 import com.x8bit.bitwarden.data.platform.manager.SdkClientManager
-import com.x8bit.bitwarden.data.platform.util.parseSdkErrorBodyOrNull
+import com.x8bit.bitwarden.data.platform.util.toErrorOrThrow
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.AuthenticateFido2CredentialRequest
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.DeriveKeyConnectorResult
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.Fido2CredentialAuthenticationUserInterfaceImpl
@@ -345,7 +345,7 @@ class VaultSdkSourceImpl(
                             .create(request = request),
                     )
                 } catch (exception: BitwardenException.CreateCipher) {
-                    exception.toRejectedOrThrow()
+                    exception.toErrorOrThrow()
                 }
             }
         }
@@ -364,7 +364,7 @@ class VaultSdkSourceImpl(
                             .edit(request = request),
                     )
                 } catch (exception: BitwardenException.EditCipher) {
-                    exception.toRejectedOrThrow()
+                    exception.toErrorOrThrow()
                 }
             }
         }
@@ -729,12 +729,3 @@ class VaultSdkSourceImpl(
             .makeUpdateKdf(password = password, kdf = kdf)
     }
 }
-
-/**
- * Returns the [SdkApiResult.Rejected] for the server error body at the end of this exception's
- * message, or throws this exception when there is no readable body.
- */
-private fun BitwardenException.toRejectedOrThrow(): SdkApiResult.Rejected =
-    parseSdkErrorBodyOrNull()
-        ?.let { SdkApiResult.Rejected(errorResponse = it) }
-        ?: throw this

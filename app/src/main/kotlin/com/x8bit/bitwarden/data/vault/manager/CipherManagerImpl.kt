@@ -690,7 +690,7 @@ class CipherManagerImpl(
                 onFailure = { CreateCipherResult.Error(error = it) },
                 onSuccess = { result ->
                     when (result) {
-                        is SdkApiResult.Rejected -> {
+                        is SdkApiResult.Error -> {
                             CreateCipherResult.Error(
                                 errorMessage = result.errorResponse.firstValidationErrorMessage,
                                 error = null,
@@ -698,14 +698,13 @@ class CipherManagerImpl(
                         }
 
                         is SdkApiResult.Success -> {
-                            val cipherId = result.data.id
-                                ?: return IllegalStateException(
+                            val cipherId = result.data.id ?: run {
+                                val exception = IllegalStateException(
                                     "Created cipher is missing its ID.",
                                 )
-                                    .let {
-                                        Timber.w(it)
-                                        CreateCipherResult.Error(error = it)
-                                    }
+                                Timber.w(exception)
+                                return CreateCipherResult.Error(error = exception)
+                            }
                             reviewPromptManager.registerAddCipherAction()
                             CreateCipherResult.Success(cipherId = cipherId)
                         }
@@ -732,7 +731,7 @@ class CipherManagerImpl(
                 onFailure = { UpdateCipherResult.Error(error = it) },
                 onSuccess = { result ->
                     when (result) {
-                        is SdkApiResult.Rejected -> {
+                        is SdkApiResult.Error -> {
                             UpdateCipherResult.Error(
                                 errorMessage = result.errorResponse.firstValidationErrorMessage,
                                 error = null,

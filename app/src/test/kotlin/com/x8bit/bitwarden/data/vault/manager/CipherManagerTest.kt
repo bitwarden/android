@@ -359,14 +359,14 @@ class CipherManagerTest {
 
     @Test
     @Suppress("MaxLineLength")
-    fun `updateCipher with SdkCipherOperations enabled and a rejected request should return the server message`() =
+    fun `updateCipher with SdkCipherOperations enabled and a server error should return the server message`() =
         runTest {
             every { featureFlagManager.getFeatureFlag(FlagKey.SdkCipherOperations) } returns true
             fakeAuthDiskSource.userState = MOCK_USER_STATE
             coEvery {
                 vaultSdkSource.editCipher(userId = "mockId-1", request = any())
             } returns SdkApiResult
-                .Rejected(
+                .Error(
                     errorResponse = SdkInvalidJsonResponse(message = "The cipher is out of date."),
                 )
                 .asSuccess()
@@ -387,14 +387,14 @@ class CipherManagerTest {
 
     @Test
     @Suppress("MaxLineLength")
-    fun `createCipher with SdkCipherOperations enabled and a rejected request should return the server message`() =
+    fun `createCipher with SdkCipherOperations enabled and a server error should return the server message`() =
         runTest {
             every { featureFlagManager.getFeatureFlag(FlagKey.SdkCipherOperations) } returns true
             fakeAuthDiskSource.userState = MOCK_USER_STATE
             coEvery {
                 vaultSdkSource.createCipher(userId = "mockId-1", request = any())
             } returns SdkApiResult
-                .Rejected(errorResponse = SdkInvalidJsonResponse(message = "Name is invalid."))
+                .Error(errorResponse = SdkInvalidJsonResponse(message = "Name is invalid."))
                 .asSuccess()
 
             val result = cipherManager.createCipher(cipherView = createMockCipherView(number = 1))
