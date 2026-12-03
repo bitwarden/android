@@ -61,6 +61,7 @@ internal class BitwardenServiceClientImpl(
     private val authTokenManager: AuthTokenManager = AuthTokenManager(
         clock = bitwardenServiceClientConfig.clock,
         authTokenProvider = bitwardenServiceClientConfig.authTokenProvider,
+        baseUrlsProvider = bitwardenServiceClientConfig.baseUrlsProvider,
     )
     override val tokenProvider: TokenProvider = authTokenManager
 
@@ -127,7 +128,8 @@ internal class BitwardenServiceClientImpl(
 
     override val configService: ConfigService by lazy {
         ConfigServiceImpl(
-            configApi = retrofits.authenticatedApiRetrofit.create(),
+            unauthenticatedConfigApi = retrofits.unauthenticatedApiRetrofit.create(),
+            authenticatedConfigApi = retrofits.authenticatedApiRetrofit.create(),
         )
     }
 

@@ -1,6 +1,7 @@
 package com.x8bit.bitwarden.data.platform.provider.di
 
 import com.bitwarden.network.interceptor.BaseUrlsProvider
+import com.x8bit.bitwarden.data.auth.datasource.disk.AuthDiskSource
 import com.x8bit.bitwarden.data.platform.datasource.disk.EnvironmentDiskSource
 import com.x8bit.bitwarden.data.platform.provider.BaseUrlsProviderImpl
 import dagger.Module
@@ -20,6 +21,10 @@ object PlatformProvidersModule {
     @Singleton
     fun provideBaseUrlsProvider(
         environmentDiskSource: EnvironmentDiskSource,
+        authDiskSource: AuthDiskSource,
     ): BaseUrlsProvider =
-        BaseUrlsProviderImpl(environmentDiskSource = environmentDiskSource)
+        BaseUrlsProviderImpl(
+            environmentDiskSource = environmentDiskSource,
+            authDiskSource = authDiskSource,
+        )
 }
