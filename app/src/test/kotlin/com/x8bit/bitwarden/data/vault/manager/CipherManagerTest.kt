@@ -14,6 +14,7 @@ import com.bitwarden.network.model.AttachmentJsonRequest
 import com.bitwarden.network.model.CreateCipherInOrganizationJsonRequest
 import com.bitwarden.network.model.CreateCipherResponseJson
 import com.bitwarden.network.model.GetCipherResponse
+import com.bitwarden.network.model.SdkInvalidJsonResponse
 import com.bitwarden.network.model.ShareCipherJsonRequest
 import com.bitwarden.network.model.SyncResponseJson
 import com.bitwarden.network.model.UnarchiveCipherResponseJson
@@ -28,7 +29,6 @@ import com.bitwarden.network.model.createMockCollection
 import com.bitwarden.network.model.createMockLogin
 import com.bitwarden.network.service.CiphersService
 import com.bitwarden.network.service.DownloadService
-import com.bitwarden.sdk.BitwardenException
 import com.bitwarden.vault.Attachment
 import com.bitwarden.vault.AttachmentFileUploadType
 import com.bitwarden.vault.AttachmentView
@@ -51,6 +51,8 @@ import com.x8bit.bitwarden.data.platform.manager.model.SyncCipherDeleteData
 import com.x8bit.bitwarden.data.platform.manager.model.SyncCipherUpsertData
 import com.x8bit.bitwarden.data.vault.datasource.disk.VaultDiskSource
 import com.x8bit.bitwarden.data.vault.datasource.sdk.VaultSdkSource
+import com.x8bit.bitwarden.data.vault.datasource.sdk.model.SdkApiResult
+import com.x8bit.bitwarden.data.vault.datasource.sdk.model.UpdateCipherCollectionsResult
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.createMockAttachmentView
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.createMockCipherView
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.createMockEncryptionContext
@@ -324,7 +326,7 @@ class CipherManagerTest {
             )
             coEvery {
                 vaultSdkSource.createCipher(userId = userId, request = request)
-            } returns mockCipherView.asSuccess()
+            } returns SdkApiResult.Success(data = mockCipherView).asSuccess()
 
             val result = cipherManager.createCipher(cipherView = mockCipherView)
 
@@ -362,16 +364,17 @@ class CipherManagerTest {
 
     @Test
     @Suppress("MaxLineLength")
-    fun `updateCipher with SdkCipherOperations enabled and a server error body should return the server message`() =
+    fun `updateCipher with SdkCipherOperations enabled and a server error should return the server message`() =
         runTest {
             every { featureFlagManager.getFeatureFlag(FlagKey.SdkCipherOperations) } returns true
             fakeAuthDiskSource.userState = MOCK_USER_STATE
-            val error = EditCipherException.Api(
-                message = """[400 Bad Request] {"message":"The cipher is out of date."}""",
-            )
             coEvery {
                 vaultSdkSource.editCipher(userId = "mockId-1", request = any())
-            } returns error.asFailure()
+            } returns SdkApiResult
+                .Error(
+                    errorResponse = SdkInvalidJsonResponse(message = "The cipher is out of date."),
+                )
+                .asSuccess()
 
             val result = cipherManager.updateCipher(
                 cipherId = "mockId-1",
@@ -380,8 +383,8 @@ class CipherManagerTest {
 
             assertEquals(
                 UpdateCipherResult.Error(
-                    error = error,
                     errorMessage = "The cipher is out of date.",
+                    error = null,
                 ),
                 result,
             )
@@ -509,7 +512,9 @@ class CipherManagerTest {
                     cipherId = "mockId-1",
                     collectionIds = collectionIds,
                 )
-            } returns createMockCipherView(number = 1).asSuccess()
+            } returns UpdateCipherCollectionsResult
+                .Updated(cipherView = createMockCipherView(number = 1))
+                .asSuccess()
 
             val result = cipherManager.updateCipherCollections(
                 cipherId = "mockId-1",
@@ -525,18 +530,13 @@ class CipherManagerTest {
 
     @Test
     @Suppress("MaxLineLength")
-    fun `updateCipherCollections with SdkCipherOperations enabled and no cipher in the response should delete it from disk`() =
+    fun `updateCipherCollections with SdkCipherOperations enabled and no longer accessible should delete it from disk`() =
         runTest {
             every { featureFlagManager.getFeatureFlag(FlagKey.SdkCipherOperations) } returns true
             fakeAuthDiskSource.userState = MOCK_USER_STATE
-            val error = BitwardenException.EditCipher(
-                v1 = EditCipherException.MissingField(
-                    message = "The response received was missing a required field: cipher",
-                ),
-            )
             coEvery {
                 vaultSdkSource.updateCipherCollections(any(), any(), any())
-            } returns error.asFailure()
+            } returns UpdateCipherCollectionsResult.NoLongerAccessible.asSuccess()
             coEvery { vaultDiskSource.deleteCipher("mockId-1", "mockId-1") } just runs
 
             val result = cipherManager.updateCipherCollections(
@@ -570,6 +570,27 @@ class CipherManagerTest {
 
     @Test
     @Suppress("MaxLineLength")
+    fun `createCipher with SdkCipherOperations enabled and a server error should return the server message`() =
+        runTest {
+            every { featureFlagManager.getFeatureFlag(FlagKey.SdkCipherOperations) } returns true
+            fakeAuthDiskSource.userState = MOCK_USER_STATE
+            coEvery {
+                vaultSdkSource.createCipher(userId = "mockId-1", request = any())
+            } returns SdkApiResult
+                .Error(errorResponse = SdkInvalidJsonResponse(message = "Name is invalid."))
+                .asSuccess()
+
+            val result = cipherManager.createCipher(cipherView = createMockCipherView(number = 1))
+
+            assertEquals(
+                CreateCipherResult.Error(errorMessage = "Name is invalid.", error = null),
+                result,
+            )
+            coVerify(exactly = 0) { reviewPromptManager.registerAddCipherAction() }
+        }
+
+    @Test
+    @Suppress("MaxLineLength")
     fun `createCipherInOrganization with SdkCipherOperations enabled should create through the SDK with the collections`() =
         runTest {
             every { featureFlagManager.getFeatureFlag(FlagKey.SdkCipherOperations) } returns true
@@ -582,7 +603,7 @@ class CipherManagerTest {
             )
             coEvery {
                 vaultSdkSource.createCipher(userId = userId, request = request)
-            } returns mockCipherView.asSuccess()
+            } returns SdkApiResult.Success(data = mockCipherView).asSuccess()
 
             val result = cipherManager.createCipherInOrganization(
                 cipherView = mockCipherView,
@@ -612,7 +633,7 @@ class CipherManagerTest {
             val request = requireNotNull(mockCipherView.toCipherEditRequest(cipherId = cipherId))
             coEvery {
                 vaultSdkSource.editCipher(userId = userId, request = request)
-            } returns mockCipherView.asSuccess()
+            } returns SdkApiResult.Success(data = mockCipherView).asSuccess()
 
             val result = cipherManager.updateCipher(
                 cipherId = cipherId,

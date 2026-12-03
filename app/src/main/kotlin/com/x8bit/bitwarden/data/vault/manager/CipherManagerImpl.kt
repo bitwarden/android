@@ -31,11 +31,10 @@ import com.x8bit.bitwarden.data.platform.manager.PushManager
 import com.x8bit.bitwarden.data.platform.manager.ReviewPromptManager
 import com.x8bit.bitwarden.data.platform.manager.model.SyncCipherDeleteData
 import com.x8bit.bitwarden.data.platform.manager.model.SyncCipherUpsertData
-import com.x8bit.bitwarden.data.platform.util.isCipherMissingFromResponse
-import com.x8bit.bitwarden.data.platform.util.parseSdkErrorBodyOrNull
-import com.x8bit.bitwarden.data.platform.util.userFriendlyMessage
 import com.x8bit.bitwarden.data.vault.datasource.disk.VaultDiskSource
 import com.x8bit.bitwarden.data.vault.datasource.sdk.VaultSdkSource
+import com.x8bit.bitwarden.data.vault.datasource.sdk.model.SdkApiResult
+import com.x8bit.bitwarden.data.vault.datasource.sdk.model.UpdateCipherCollectionsResult
 import com.x8bit.bitwarden.data.vault.manager.model.GetCipherResult
 import com.x8bit.bitwarden.data.vault.repository.model.ArchiveCipherResult
 import com.x8bit.bitwarden.data.vault.repository.model.CreateAttachmentResult
@@ -547,17 +546,19 @@ class CipherManagerImpl(
                     collectionIds = collectionIds,
                 )
                 .fold(
-                    onSuccess = { ShareCipherResult.Success },
-                    onFailure = {
-                        if (it.isCipherMissingFromResponse) {
-                            // The user no longer has any collection access to the cipher, so the
-                            // SDK has no cipher to store. Remove it from disk.
-                            vaultDiskSource.deleteCipher(userId = userId, cipherId = cipherId)
-                            ShareCipherResult.Success
-                        } else {
-                            ShareCipherResult.Error(error = it)
+                    onSuccess = { result ->
+                        when (result) {
+                            is UpdateCipherCollectionsResult.Updated -> Unit
+
+                            UpdateCipherCollectionsResult.NoLongerAccessible -> {
+                                // The user no longer has any collection access to the cipher, so
+                                // the SDK has no cipher to store. Remove it from disk.
+                                vaultDiskSource.deleteCipher(userId = userId, cipherId = cipherId)
+                            }
                         }
+                        ShareCipherResult.Success
                     },
+                    onFailure = { ShareCipherResult.Error(error = it) },
                 )
         }
         return ciphersService
@@ -790,22 +791,28 @@ class CipherManagerImpl(
         return vaultSdkSource
             .createCipher(userId = userId, request = request)
             .fold(
-                onFailure = {
-                    CreateCipherResult.Error(
-                        error = it,
-                        errorMessage = it.parseSdkErrorBodyOrNull()?.firstValidationErrorMessage
-                            ?: it.userFriendlyMessage,
-                    )
-                },
-                onSuccess = { createdCipher ->
-                    val cipherId = createdCipher.id
-                        ?: return IllegalStateException("Created cipher is missing its ID.")
-                            .let {
-                                Timber.w(it)
-                                CreateCipherResult.Error(error = it)
+                onFailure = { CreateCipherResult.Error(error = it) },
+                onSuccess = { result ->
+                    when (result) {
+                        is SdkApiResult.Error -> {
+                            CreateCipherResult.Error(
+                                errorMessage = result.errorResponse.firstValidationErrorMessage,
+                                error = null,
+                            )
+                        }
+
+                        is SdkApiResult.Success -> {
+                            val cipherId = result.data.id ?: run {
+                                val exception = IllegalStateException(
+                                    "Created cipher is missing its ID.",
+                                )
+                                Timber.w(exception)
+                                return CreateCipherResult.Error(error = exception)
                             }
-                    reviewPromptManager.registerAddCipherAction()
-                    CreateCipherResult.Success(cipherId = cipherId)
+                            reviewPromptManager.registerAddCipherAction()
+                            CreateCipherResult.Success(cipherId = cipherId)
+                        }
+                    }
                 },
             )
     }
@@ -825,14 +832,19 @@ class CipherManagerImpl(
         return vaultSdkSource
             .editCipher(userId = userId, request = request)
             .fold(
-                onFailure = {
-                    UpdateCipherResult.Error(
-                        error = it,
-                        errorMessage = it.parseSdkErrorBodyOrNull()?.firstValidationErrorMessage
-                            ?: it.userFriendlyMessage,
-                    )
+                onFailure = { UpdateCipherResult.Error(error = it) },
+                onSuccess = { result ->
+                    when (result) {
+                        is SdkApiResult.Error -> {
+                            UpdateCipherResult.Error(
+                                errorMessage = result.errorResponse.firstValidationErrorMessage,
+                                error = null,
+                            )
+                        }
+
+                        is SdkApiResult.Success -> UpdateCipherResult.Success
+                    }
                 },
-                onSuccess = { UpdateCipherResult.Success },
             )
     }
 

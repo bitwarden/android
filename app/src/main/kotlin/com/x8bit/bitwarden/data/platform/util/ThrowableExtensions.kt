@@ -4,18 +4,17 @@ import android.os.Build
 import android.security.KeyStoreException
 import androidx.annotation.RequiresApi
 import com.bitwarden.core.data.util.decodeFromStringOrNull
+import com.bitwarden.core.di.CoreModule
 import com.bitwarden.core.util.isBuildVersionAtLeast
 import com.bitwarden.network.exception.CookieRedirectException
 import com.bitwarden.network.exception.LocalNetworkAccessException
 import com.bitwarden.network.model.SdkInvalidJsonResponse
-import com.bitwarden.sdk.BitwardenException
-import com.bitwarden.vault.EditCipherException
-import kotlinx.serialization.json.Json
+import com.x8bit.bitwarden.data.vault.datasource.sdk.model.SdkApiResult
 
 /**
  * Reads SDK error bodies, which have fields that [SdkInvalidJsonResponse] does not model.
  */
-private val sdkErrorBodyJson = Json { ignoreUnknownKeys = true }
+private val sdkErrorBodyJson = CoreModule.createJson()
 
 /**
  * Returns a user-friendly error message if this [Throwable] is an allow-listed
@@ -44,6 +43,17 @@ fun Throwable.parseSdkErrorBodyOrNull(): SdkInvalidJsonResponse? {
 }
 
 /**
+ * Returns the [SdkApiResult.Error] for the server error body at the end of this SDK
+ * [Throwable]'s message, or throws this [Throwable] when there is no readable body.
+ *
+ * This is only meant for [Throwable]s thrown by the SDK.
+ */
+fun Throwable.toErrorOrThrow(): SdkApiResult.Error =
+    parseSdkErrorBodyOrNull()
+        ?.let { SdkApiResult.Error(errorResponse = it) }
+        ?: throw this
+
+/**
  * Returns true when this [Throwable] or one of its causes is an Android Keystore exception that
  * reports [KeyStoreException.ERROR_USER_AUTHENTICATION_REQUIRED].
  *
@@ -55,13 +65,6 @@ fun Throwable.isKeystoreUserAuthenticationRequired(): Boolean {
     }
     return hasUserAuthenticationRequiredKeystoreCause()
 }
-
-/**
- * Returns true when the SDK failed because the server's response had no cipher, which is
- * what an update of the collections returns when the user no longer has access to it.
- */
-val Throwable.isCipherMissingFromResponse: Boolean
-    get() = (this as? BitwardenException.EditCipher)?.v1 is EditCipherException.MissingField
 
 /**
  * Returns true when this [Throwable] or one of its causes is a [KeyStoreException] reporting

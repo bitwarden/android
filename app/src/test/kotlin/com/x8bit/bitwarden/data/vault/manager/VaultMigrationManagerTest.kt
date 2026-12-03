@@ -2,9 +2,10 @@ package com.x8bit.bitwarden.data.vault.manager
 
 import app.cash.turbine.test
 import com.bitwarden.collections.CollectionView
-import com.bitwarden.core.data.manager.model.FlagKey
 import com.bitwarden.core.data.manager.dispatcher.FakeDispatcherManager
+import com.bitwarden.core.data.manager.model.FlagKey
 import com.bitwarden.core.data.repository.model.DataState
+import com.bitwarden.core.data.util.asSuccess
 import com.bitwarden.network.model.createMockCipher
 import com.bitwarden.network.model.createMockCipherMiniResponseJson
 import com.bitwarden.network.model.createMockSyncResponse
@@ -714,7 +715,7 @@ class VaultMigrationManagerTest {
             } returns listOf(createMockCipher(number = 1, organizationId = null))
             coEvery {
                 vaultRepository.migrateAttachments(any(), any())
-            } returns Result.success(cipherView)
+            } returns cipherView.asSuccess()
             coEvery {
                 vaultSdkSource.shareCiphers(
                     userId = userId,
@@ -722,7 +723,7 @@ class VaultMigrationManagerTest {
                     organizationId = organizationId,
                     collectionIds = any(),
                 )
-            } returns Result.success(listOf(cipherView))
+            } returns listOf(cipherView).asSuccess()
 
             val result = createVaultMigrationManager()
                 .migratePersonalVault(userId, organizationId)
