@@ -208,8 +208,7 @@ class SearchViewModelTest : BaseViewModelTest() {
     fun `initial state should be correct for Sends when UserState is not present`() {
         mutableUserStateFlow.value = null
         val viewModel = createViewModel(
-            initialState = DEFAULT_STATE.copy(searchType = SearchTypeData.Sends.All),
-            useInitialState = false,
+            searchType = SearchType.Sends.All,
         )
         assertEquals(
             DEFAULT_STATE.copy(
@@ -2283,10 +2282,10 @@ class SearchViewModelTest : BaseViewModelTest() {
     @Suppress("CyclomaticComplexMethod")
     private fun createViewModel(
         initialState: SearchState? = null,
-        useInitialState: Boolean = true,
+        searchType: SearchType? = null,
     ): SearchViewModel = SearchViewModel(
         route = VaultUnlockedGraph.SearchRoute(
-            searchType = when (val searchType = initialState?.searchType) {
+            searchType = searchType ?: when (val stateSearchType = initialState?.searchType) {
                 SearchTypeData.Sends.All -> SearchType.Sends.All
                 SearchTypeData.Sends.Files -> SearchType.Sends.Files
                 SearchTypeData.Sends.Texts -> SearchType.Sends.Texts
@@ -2294,11 +2293,11 @@ class SearchViewModelTest : BaseViewModelTest() {
                 SearchTypeData.Vault.Archive -> SearchType.Vault.Archive
                 SearchTypeData.Vault.Cards -> SearchType.Vault.Cards
                 is SearchTypeData.Vault.Collection -> SearchType.Vault.Collection(
-                    collectionId = searchType.collectionId,
+                    collectionId = stateSearchType.collectionId,
                 )
 
                 is SearchTypeData.Vault.Folder -> SearchType.Vault.Folder(
-                    folderId = searchType.folderId,
+                    folderId = stateSearchType.folderId,
                 )
 
                 SearchTypeData.Vault.Identities -> SearchType.Vault.Identities
@@ -2315,7 +2314,7 @@ class SearchViewModelTest : BaseViewModelTest() {
             },
         ),
         savedStateHandle = SavedStateHandle().apply {
-            set("state", initialState.takeIf { useInitialState })
+            set("state", initialState)
         },
         clock = clock,
         vaultRepo = vaultRepository,
