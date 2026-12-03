@@ -69,7 +69,7 @@ class ServerConfigRepositoryTest {
                 SERVER_CONFIG,
             )
 
-            repository.getServerConfig(forceRefresh = true)
+            repository.getServerConfig(forceRefresh = true, isAuthenticated = false)
 
             assertNotEquals(
                 fakeConfigDiskSource.serverConfig,
@@ -79,7 +79,7 @@ class ServerConfigRepositoryTest {
 
     @Test
     fun `getServerConfig should fetch the config without credentials by default`() = runTest {
-        repository.getServerConfig(forceRefresh = true)
+        repository.getServerConfig(forceRefresh = true, isAuthenticated = false)
 
         coVerify(exactly = 1) { configService.getUnauthenticatedConfig() }
         coVerify(exactly = 0) { configService.getAuthenticatedConfig() }
@@ -101,7 +101,7 @@ class ServerConfigRepositoryTest {
                 fakeConfigDiskSource.serverConfig,
             )
 
-            repository.getServerConfig(forceRefresh = false)
+            repository.getServerConfig(forceRefresh = false, isAuthenticated = false)
 
             assertEquals(
                 fakeConfigDiskSource.serverConfig,
@@ -124,7 +124,7 @@ class ServerConfigRepositoryTest {
                 configService.getUnauthenticatedConfig()
             } returns CONFIG_RESPONSE_JSON.asSuccess()
 
-            repository.getServerConfig(forceRefresh = false)
+            repository.getServerConfig(forceRefresh = false, isAuthenticated = false)
 
             assertEquals(
                 fakeConfigDiskSource.serverConfig,
@@ -134,7 +134,7 @@ class ServerConfigRepositoryTest {
 
     @Test
     fun `serverConfigStateFlow should react to new server configurations`() = runTest {
-        repository.getServerConfig(forceRefresh = true)
+        repository.getServerConfig(forceRefresh = true, isAuthenticated = false)
 
         repository.serverConfigStateFlow.test {
             assertEquals(fakeConfigDiskSource.serverConfig, awaitItem())
@@ -212,7 +212,7 @@ class ServerConfigRepositoryTest {
         val stateFlow = repository.serverConfigStateFlow
         assertNull(stateFlow.value)
 
-        repository.getServerConfig(forceRefresh = true)
+        repository.getServerConfig(forceRefresh = true, isAuthenticated = false)
 
         assertEquals(SERVER_CONFIG, stateFlow.value)
     }
@@ -234,7 +234,7 @@ class ServerConfigRepositoryTest {
                 configService.getUnauthenticatedConfig()
             } returns CONFIG_RESPONSE_JSON.asSuccess()
 
-            repository.getServerConfig(forceRefresh = false)
+            repository.getServerConfig(forceRefresh = false, isAuthenticated = false)
 
             repository.serverConfigStateFlow.test {
                 assertNotEquals(testConfig, awaitItem())

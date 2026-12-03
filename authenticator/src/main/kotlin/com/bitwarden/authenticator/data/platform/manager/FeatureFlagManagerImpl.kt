@@ -25,7 +25,7 @@ class FeatureFlagManagerImpl(
         forceRefresh: Boolean,
     ): T =
         serverConfigRepository
-            .getServerConfig(forceRefresh = forceRefresh)
+            .getServerConfig(forceRefresh = forceRefresh, isAuthenticated = false)
             .getFlagValueOrDefault(key = key)
 
     override fun <T : Any> getFeatureFlag(key: FlagKey<T>): T =

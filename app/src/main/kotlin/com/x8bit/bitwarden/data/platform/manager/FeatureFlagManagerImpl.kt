@@ -34,7 +34,10 @@ class FeatureFlagManagerImpl(
         forceRefresh: Boolean,
     ): T =
         serverConfigRepository
-            .getServerConfig(forceRefresh = forceRefresh)
+            // This path does not know if the selected environment is the active user's, so any
+            // refresh is unauthenticated and can replace a config that was fetched as the user.
+            // See `ServerConfigRepository.getServerConfig` before using it to refresh.
+            .getServerConfig(forceRefresh = forceRefresh, isAuthenticated = false)
             .getFlagValueOrDefault(key = key)
 
     override fun <T : Any> getFeatureFlag(key: FlagKey<T>): T =
