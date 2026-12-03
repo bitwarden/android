@@ -44,6 +44,7 @@ import com.bitwarden.vault.TotpException
 import com.bitwarden.vault.TotpResponse
 import com.x8bit.bitwarden.data.platform.datasource.sdk.BaseSdkSource
 import com.x8bit.bitwarden.data.platform.manager.SdkClientManager
+import com.x8bit.bitwarden.data.platform.util.toErrorOrThrow
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.AuthenticateFido2CredentialRequest
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.DeriveKeyConnectorResult
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.Fido2CredentialAuthenticationUserInterfaceImpl
@@ -51,6 +52,7 @@ import com.x8bit.bitwarden.data.vault.datasource.sdk.model.Fido2CredentialRegist
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.Fido2CredentialSearchUserInterfaceImpl
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.InitializeCryptoResult
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.RegisterFido2CredentialRequest
+import com.x8bit.bitwarden.data.vault.datasource.sdk.model.SdkApiResult
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.UpdateCipherCollectionsResult
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -334,26 +336,38 @@ class VaultSdkSourceImpl(
     override suspend fun createCipher(
         userId: String,
         request: CipherCreateRequest,
-    ): Result<CipherView> =
-        withContext(context = dispatcherManager.io) {
-            runCatchingWithLogs {
-                getClient(userId = userId)
-                    .vault()
-                    .ciphers()
-                    .create(request = request)
+    ): Result<SdkApiResult<CipherView>> =
+        runCatchingWithLogs {
+            withContext(context = dispatcherManager.io) {
+                try {
+                    SdkApiResult.Success(
+                        data = getClient(userId = userId)
+                            .vault()
+                            .ciphers()
+                            .create(request = request),
+                    )
+                } catch (exception: BitwardenException.CreateCipher) {
+                    exception.toErrorOrThrow()
+                }
             }
         }
 
     override suspend fun editCipher(
         userId: String,
         request: CipherEditRequest,
-    ): Result<CipherView> =
-        withContext(context = dispatcherManager.io) {
-            runCatchingWithLogs {
-                getClient(userId = userId)
-                    .vault()
-                    .ciphers()
-                    .edit(request = request)
+    ): Result<SdkApiResult<CipherView>> =
+        runCatchingWithLogs {
+            withContext(context = dispatcherManager.io) {
+                try {
+                    SdkApiResult.Success(
+                        data = getClient(userId = userId)
+                            .vault()
+                            .ciphers()
+                            .edit(request = request),
+                    )
+                } catch (exception: BitwardenException.EditCipher) {
+                    exception.toErrorOrThrow()
+                }
             }
         }
 
