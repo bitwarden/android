@@ -676,19 +676,12 @@ class CipherManagerImpl(
                                             }
                                             .onFailure {
                                                 fileManager.delete(cacheFile, encryptedFile)
-                                                if (featureFlagManager.getFeatureFlag(
-                                                        FlagKey.SdkCipherOperations,
-                                                    )
-                                                ) {
-                                                    // The SDK registered the attachment, so remove
-                                                    // it to not leave the cipher with an empty one.
-                                                    vaultSdkSource.deleteAttachment(
-                                                        userId = userId,
-                                                        cipherId = cipherId,
-                                                        attachmentId =
-                                                            attachmentResponse.attachmentId,
-                                                    )
-                                                }
+                                                removeRegisteredAttachment(
+                                                    userId = userId,
+                                                    cipherId = cipherId,
+                                                    attachmentId =
+                                                        attachmentResponse.attachmentId,
+                                                )
                                             }
                                     }
                                 }
@@ -849,6 +842,24 @@ class CipherManagerImpl(
     }
 
     /**
+     * Removes the attachment registered through the SDK when its file upload failed, so the cipher
+     * is not left with an empty attachment locally. Does nothing when the SDK flag is off, since
+     * the legacy path only saves the cipher to disk after the upload succeeds.
+     */
+    private suspend fun removeRegisteredAttachment(
+        userId: String,
+        cipherId: String,
+        attachmentId: String,
+    ) {
+        if (!featureFlagManager.getFeatureFlag(FlagKey.SdkCipherOperations)) return
+        vaultSdkSource.deleteAttachment(
+            userId = userId,
+            cipherId = cipherId,
+            attachmentId = attachmentId,
+        )
+    }
+
+    /**
      * Registers the [attachment] with the server for the cipher with the given [cipherId], and
      * returns where to upload the file. With the SDK flag on, the SDK registers it and updates
      * local storage.
@@ -877,11 +888,13 @@ class CipherManagerImpl(
             ?.map { it.toAttachmentJsonResponse(userId = userId) }
             ?.recoverCatching { throwable ->
                 // Show the server's message when it rejects the request, like the legacy path.
-                throw throwable
+                val validationMessage = throwable
                     .parseSdkErrorBodyOrNull()
                     ?.firstValidationErrorMessage
+                val error = validationMessage
                     ?.let { message -> IllegalStateException(message) }
                     ?: throwable
+                throw error
             }
             ?: IllegalStateException("Attachment is missing its encrypted data.").asFailure()
     }
