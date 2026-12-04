@@ -546,19 +546,18 @@ class CipherManagerImpl(
                     cipherId = cipherId,
                     collectionIds = collectionIds,
                 )
-                .fold(
-                    onSuccess = { result ->
-                        when (result) {
-                            is UpdateCipherCollectionsResult.Updated -> Unit
-
-                            UpdateCipherCollectionsResult.NoLongerAccessible -> {
-                                // The user no longer has any collection access to the cipher, so
-                                // the SDK has no cipher to store. Remove it from disk.
-                                vaultDiskSource.deleteCipher(userId = userId, cipherId = cipherId)
-                            }
+                .onSuccess { result ->
+                    when (result) {
+                        is UpdateCipherCollectionsResult.Updated -> Unit
+                        UpdateCipherCollectionsResult.NoLongerAccessible -> {
+                            // The user no longer has any collection access to the cipher, so
+                            // the SDK has no cipher to store. Remove it from disk.
+                            vaultDiskSource.deleteCipher(userId = userId, cipherId = cipherId)
                         }
-                        ShareCipherResult.Success
-                    },
+                    }
+                }
+                .fold(
+                    onSuccess = { ShareCipherResult.Success },
                     onFailure = { ShareCipherResult.Error(error = it) },
                 )
         }
