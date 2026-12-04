@@ -87,17 +87,17 @@ class SaveInfoBuilderImpl(
                         .FLAG_SAVE_ON_ALL_VIEWS_INVISIBLE
                         .takeIf { isInCompatMode }
                         ?: 0
-                    // This is the first screen of a login that is split over more than one
-                    // screen. Ask Android to delay the save so that it waits for the password
-                    // screen and the username is included in the save request, instead of asking
-                    // to save as soon as the username screen is left.
                     val delaySave = SaveInfo
                         .FLAG_DELAY_SAVE
-                        .takeIf { isDelayedSave }
+                        .takeIf {
+                            // This is the first screen of a login that is split over more than
+                            // one screen. Ask Android to delay the save so that it waits for the
+                            // password screen and the username is included in the save request,
+                            // instead of asking to save as soon as the username screen is left.
+                            isDelayedSave
+                        }
                         ?: 0
-                    (saveOnAllViewsInvisible or delaySave)
-                        .takeUnless { it == 0 }
-                        ?.let { setFlags(it) }
+                    setFlags(saveOnAllViewsInvisible or delaySave)
                 }
                 .build()
         }
