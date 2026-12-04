@@ -34,6 +34,7 @@ import com.bitwarden.vault.CipherEditRequest
 import com.bitwarden.vault.CipherListView
 import com.bitwarden.vault.CipherView
 import com.bitwarden.vault.DecryptCipherListResult
+import com.bitwarden.vault.EditCipherException
 import com.bitwarden.vault.EncryptionContext
 import com.bitwarden.vault.Folder
 import com.bitwarden.vault.FolderView
@@ -52,6 +53,7 @@ import com.x8bit.bitwarden.data.vault.datasource.sdk.model.Fido2CredentialSearch
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.InitializeCryptoResult
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.RegisterFido2CredentialRequest
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.SdkApiResult
+import com.x8bit.bitwarden.data.vault.datasource.sdk.model.UpdateCipherCollectionsResult
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.channels.awaitClose
@@ -365,6 +367,120 @@ class VaultSdkSourceImpl(
                     )
                 } catch (exception: BitwardenException.EditCipher) {
                     exception.toErrorOrThrow()
+                }
+            }
+        }
+
+    override suspend fun deleteCipher(
+        userId: String,
+        cipherId: String,
+    ): Result<Unit> =
+        runCatchingWithLogs {
+            withContext(context = dispatcherManager.io) {
+                getClient(userId = userId)
+                    .vault()
+                    .ciphers()
+                    .delete(cipherId = cipherId)
+            }
+        }
+
+    override suspend fun softDeleteCipher(
+        userId: String,
+        cipherId: String,
+    ): Result<Unit> =
+        runCatchingWithLogs {
+            withContext(context = dispatcherManager.io) {
+                getClient(userId = userId)
+                    .vault()
+                    .ciphers()
+                    .softDelete(cipherId = cipherId)
+            }
+        }
+
+    override suspend fun restoreCipher(
+        userId: String,
+        cipherId: String,
+    ): Result<CipherView> =
+        runCatchingWithLogs {
+            withContext(context = dispatcherManager.io) {
+                getClient(userId = userId)
+                    .vault()
+                    .ciphers()
+                    .restore(cipherId = cipherId)
+            }
+        }
+
+    override suspend fun shareCipher(
+        userId: String,
+        cipherView: CipherView,
+        organizationId: String,
+        collectionIds: List<String>,
+    ): Result<CipherView> =
+        runCatchingWithLogs {
+            withContext(context = dispatcherManager.io) {
+                getClient(userId = userId)
+                    .vault()
+                    .ciphers()
+                    .shareCipher(
+                        cipherView = cipherView,
+                        organizationId = organizationId,
+                        collectionIds = collectionIds,
+                        originalCipherView = cipherView,
+                    )
+            }
+        }
+
+    override suspend fun shareCiphers(
+        userId: String,
+        cipherViews: List<CipherView>,
+        organizationId: String,
+        collectionIds: List<String>,
+    ): Result<List<CipherView>> =
+        runCatchingWithLogs {
+            withContext(context = dispatcherManager.io) {
+                getClient(userId = userId)
+                    .vault()
+                    .ciphers()
+                    .shareCiphersBulk(
+                        cipherViews = cipherViews,
+                        organizationId = organizationId,
+                        collectionIds = collectionIds,
+                    )
+            }
+        }
+
+    override suspend fun updateCipherCollections(
+        userId: String,
+        cipherId: String,
+        collectionIds: List<String>,
+    ): Result<UpdateCipherCollectionsResult> =
+        runCatchingWithLogs {
+            withContext(context = dispatcherManager.io) {
+                try {
+                    UpdateCipherCollectionsResult.Updated(
+                        cipherView = getClient(userId = userId)
+                            .vault()
+                            .ciphers()
+                            .updateCollection(cipherId = cipherId, collectionIds = collectionIds),
+                    )
+                } catch (exception: BitwardenException.EditCipher) {
+                    // The server returns no cipher when the user no longer has access to it.
+                    when (exception.v1) {
+                        is EditCipherException.MissingField ->
+                            UpdateCipherCollectionsResult.NoLongerAccessible
+
+                        is EditCipherException.Api,
+                        is EditCipherException.Crypto,
+                        is EditCipherException.GatedCipher,
+                        is EditCipherException.ItemNotFound,
+                        is EditCipherException.NotAuthenticated,
+                        is EditCipherException.PartialOriginal,
+                        is EditCipherException.Repository,
+                        is EditCipherException.Uuid,
+                        is EditCipherException.VaultParse,
+                            ->
+                            throw exception
+                    }
                 }
             }
         }
