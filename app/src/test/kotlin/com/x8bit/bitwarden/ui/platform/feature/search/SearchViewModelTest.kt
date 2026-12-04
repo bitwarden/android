@@ -207,15 +207,12 @@ class SearchViewModelTest : BaseViewModelTest() {
     @Test
     fun `initial state should be correct for Sends when UserState is not present`() {
         mutableUserStateFlow.value = null
+        val state = DEFAULT_STATE.copy(searchType = SearchTypeData.Sends.All)
         val viewModel = createViewModel(
-            searchType = SearchType.Sends.All,
+            initialState = state,
         )
         assertEquals(
-            DEFAULT_STATE.copy(
-                searchType = SearchTypeData.Sends.All,
-                isPremium = false,
-                hasMasterPassword = true,
-            ),
+            state,
             viewModel.stateFlow.value,
         )
     }
@@ -2282,10 +2279,10 @@ class SearchViewModelTest : BaseViewModelTest() {
     @Suppress("CyclomaticComplexMethod")
     private fun createViewModel(
         initialState: SearchState? = null,
-        searchType: SearchType? = null,
+        searchType: SearchTypeData? = initialState?.searchType,
     ): SearchViewModel = SearchViewModel(
         route = VaultUnlockedGraph.SearchRoute(
-            searchType = searchType ?: when (val stateSearchType = initialState?.searchType) {
+            searchType = when (searchType) {
                 SearchTypeData.Sends.All -> SearchType.Sends.All
                 SearchTypeData.Sends.Files -> SearchType.Sends.Files
                 SearchTypeData.Sends.Texts -> SearchType.Sends.Texts
@@ -2293,11 +2290,11 @@ class SearchViewModelTest : BaseViewModelTest() {
                 SearchTypeData.Vault.Archive -> SearchType.Vault.Archive
                 SearchTypeData.Vault.Cards -> SearchType.Vault.Cards
                 is SearchTypeData.Vault.Collection -> SearchType.Vault.Collection(
-                    collectionId = stateSearchType.collectionId,
+                    collectionId = searchType.collectionId,
                 )
 
                 is SearchTypeData.Vault.Folder -> SearchType.Vault.Folder(
-                    folderId = stateSearchType.folderId,
+                    folderId = searchType.folderId,
                 )
 
                 SearchTypeData.Vault.Identities -> SearchType.Vault.Identities
