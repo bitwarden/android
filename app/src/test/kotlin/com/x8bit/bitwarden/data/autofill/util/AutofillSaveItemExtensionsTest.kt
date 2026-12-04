@@ -80,6 +80,24 @@ class AutofillSaveItemExtensionsTest {
         assertEquals(card, listOf(card).toSaveItemWithEarlierUsername())
     }
 
+    @Test
+    fun `logName should return a constant name for each save item type`() {
+        assertEquals("Login", login(username = null, password = null).logName)
+        assertEquals(
+            "Card",
+            AutofillSaveItem
+                .Card(
+                    cardholderName = null,
+                    number = null,
+                    expirationMonth = null,
+                    expirationYear = null,
+                    securityCode = null,
+                    brand = null,
+                )
+                .logName,
+        )
+    }
+
     private fun login(
         username: String?,
         password: String?,

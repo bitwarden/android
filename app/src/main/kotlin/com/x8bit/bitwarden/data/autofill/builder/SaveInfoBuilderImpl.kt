@@ -83,16 +83,21 @@ class SaveInfoBuilderImpl(
                     // apply are combined and set once. The compat mode and delayed save flags
                     // can't both apply today, because a login in compat mode is skipped above and
                     // a username only screen is always a login.
-                    var flags = 0
-                    if (isInCompatMode) flags = flags or SaveInfo.FLAG_SAVE_ON_ALL_VIEWS_INVISIBLE
-                    if (isDelayedSave) {
-                        // This is the first screen of a login that is split over more than one
-                        // screen. Ask Android to delay the save so that it waits for the password
-                        // screen and the username is included in the save request, instead of
-                        // asking to save as soon as the username screen is left.
-                        flags = flags or SaveInfo.FLAG_DELAY_SAVE
-                    }
-                    if (flags != 0) setFlags(flags)
+                    val saveOnAllViewsInvisible = SaveInfo
+                        .FLAG_SAVE_ON_ALL_VIEWS_INVISIBLE
+                        .takeIf { isInCompatMode }
+                        ?: 0
+                    // This is the first screen of a login that is split over more than one
+                    // screen. Ask Android to delay the save so that it waits for the password
+                    // screen and the username is included in the save request, instead of asking
+                    // to save as soon as the username screen is left.
+                    val delaySave = SaveInfo
+                        .FLAG_DELAY_SAVE
+                        .takeIf { isDelayedSave }
+                        ?: 0
+                    (saveOnAllViewsInvisible or delaySave)
+                        .takeUnless { it == 0 }
+                        ?.let { setFlags(it) }
                 }
                 .build()
         }

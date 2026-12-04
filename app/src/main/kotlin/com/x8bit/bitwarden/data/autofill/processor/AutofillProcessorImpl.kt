@@ -202,7 +202,7 @@ class AutofillProcessorImpl(
                 // Presence only, never the values.
                 val login = saveItem as? AutofillSaveItem.Login
                 Timber.d(
-                    "Autofill save request item=${saveItem::class.simpleName} " +
+                    "Autofill save request item=${saveItem.logName} " +
                         "hasUsername=${!login?.username.isNullOrBlank()} " +
                         "hasPassword=${!login?.password.isNullOrBlank()}",
                 )

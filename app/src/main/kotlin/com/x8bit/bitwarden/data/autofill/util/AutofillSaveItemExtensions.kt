@@ -24,3 +24,13 @@ fun List<AutofillSaveItem>.toSaveItemWithEarlierUsername(): AutofillSaveItem? {
         ?.username
     return earlierUsername?.let { last.copy(username = it) } ?: last
 }
+
+/**
+ * A constant, log-safe name for the type of this [AutofillSaveItem]. Avoids reflection, which
+ * would also log obfuscated class names in builds that minify the app.
+ */
+val AutofillSaveItem.logName: String
+    get() = when (this) {
+        is AutofillSaveItem.Card -> "Card"
+        is AutofillSaveItem.Login -> "Login"
+    }
