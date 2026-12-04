@@ -271,6 +271,62 @@ class SaveInfoBuilderTest {
 
     @Suppress("MaxLineLength")
     @Test
+    fun `build should set the save on all views invisible flag outside of compat mode when the improvements are enabled`() {
+        // Setup
+        every { settingsRepository.isAutofillSavePromptDisabled } returns false
+        every { fillRequest.flags } returns 0
+        mockBuilder<SaveInfo.Builder> {
+            it.setOptionalIds(arrayOf(autofillIdOptional))
+        }
+        mockBuilder<SaveInfo.Builder> {
+            it.setFlags(SaveInfo.FLAG_SAVE_ON_ALL_VIEWS_INVISIBLE)
+        }
+
+        // Test
+        val actual = saveInfoBuilder.build(
+            autofillPartition = autofillPartitionCard,
+            fillRequest = fillRequest,
+            packageName = PACKAGE_NAME,
+        )
+
+        // Verify
+        assertEquals(saveInfo, actual)
+        verify(exactly = 1) {
+            anyConstructed<SaveInfo.Builder>().setFlags(SaveInfo.FLAG_SAVE_ON_ALL_VIEWS_INVISIBLE)
+        }
+    }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `build should not set the save on all views invisible flag outside of compat mode when the improvements are disabled`() {
+        // Setup
+        mutableAutofillImprovementsFlag.value = false
+        saveInfoBuilder = SaveInfoBuilderImpl(
+            featureFlagManager = featureFlagManager,
+            settingsRepository = settingsRepository,
+        )
+        every { settingsRepository.isAutofillSavePromptDisabled } returns false
+        every { fillRequest.flags } returns 0
+        mockBuilder<SaveInfo.Builder> {
+            it.setOptionalIds(arrayOf(autofillIdOptional))
+        }
+
+        // Test
+        val actual = saveInfoBuilder.build(
+            autofillPartition = autofillPartitionCard,
+            fillRequest = fillRequest,
+            packageName = PACKAGE_NAME,
+        )
+
+        // Verify
+        assertEquals(saveInfo, actual)
+        verify(exactly = 0) {
+            anyConstructed<SaveInfo.Builder>().setFlags(SaveInfo.FLAG_SAVE_ON_ALL_VIEWS_INVISIBLE)
+        }
+    }
+
+    @Suppress("MaxLineLength")
+    @Test
     fun `build should return SaveInfo with the delay save flag for a username only login when the improvements are enabled`() {
         // Setup: the first screen of a login split over two screens. The save is delayed so it
         // waits for the password screen instead of asking as soon as the username screen is left.
@@ -281,7 +337,7 @@ class SaveInfoBuilderTest {
         every { settingsRepository.isAutofillSavePromptDisabled } returns false
         every { fillRequest.flags } returns 0
         mockBuilder<SaveInfo.Builder> {
-            it.setFlags(SaveInfo.FLAG_DELAY_SAVE)
+            it.setFlags(DELAY_AND_SAVE_ON_ALL_VIEWS_INVISIBLE)
         }
 
         // Test
@@ -294,10 +350,7 @@ class SaveInfoBuilderTest {
         // Verify
         assertEquals(saveInfo, actual)
         verify(exactly = 1) {
-            anyConstructed<SaveInfo.Builder>().setFlags(SaveInfo.FLAG_DELAY_SAVE)
-        }
-        verify(exactly = 0) {
-            anyConstructed<SaveInfo.Builder>().setFlags(SaveInfo.FLAG_SAVE_ON_ALL_VIEWS_INVISIBLE)
+            anyConstructed<SaveInfo.Builder>().setFlags(DELAY_AND_SAVE_ON_ALL_VIEWS_INVISIBLE)
         }
     }
 
@@ -313,7 +366,7 @@ class SaveInfoBuilderTest {
         every { settingsRepository.isAutofillSavePromptDisabled } returns false
         every { fillRequest.flags } returns 0
         mockBuilder<SaveInfo.Builder> {
-            it.setFlags(SaveInfo.FLAG_DELAY_SAVE)
+            it.setFlags(DELAY_AND_SAVE_ON_ALL_VIEWS_INVISIBLE)
         }
 
         // Test
@@ -326,10 +379,7 @@ class SaveInfoBuilderTest {
         // Verify
         assertEquals(saveInfo, actual)
         verify(exactly = 1) {
-            anyConstructed<SaveInfo.Builder>().setFlags(SaveInfo.FLAG_DELAY_SAVE)
-        }
-        verify(exactly = 0) {
-            anyConstructed<SaveInfo.Builder>().setFlags(SaveInfo.FLAG_SAVE_ON_ALL_VIEWS_INVISIBLE)
+            anyConstructed<SaveInfo.Builder>().setFlags(DELAY_AND_SAVE_ON_ALL_VIEWS_INVISIBLE)
         }
     }
 
@@ -358,6 +408,8 @@ class SaveInfoBuilderTest {
 }
 
 private const val PACKAGE_NAME: String = "com.google"
+private const val DELAY_AND_SAVE_ON_ALL_VIEWS_INVISIBLE: Int =
+    SaveInfo.FLAG_DELAY_SAVE or SaveInfo.FLAG_SAVE_ON_ALL_VIEWS_INVISIBLE
 private val AUTOFILL_PARTITION_LOGIN_EMPTY: AutofillPartition.Login = AutofillPartition.Login(
     views = listOf(),
 )

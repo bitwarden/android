@@ -18,6 +18,7 @@ class SaveInfoBuilderImpl(
     val settingsRepository: SettingsRepository,
 ) : SaveInfoBuilder {
 
+    @Suppress("LongMethod")
     override fun build(
         autofillPartition: AutofillPartition,
         fillRequest: FillRequest,
@@ -44,10 +45,11 @@ class SaveInfoBuilderImpl(
         // improvements are enabled and the save can be delayed until the password screen.
         // Without that Android would ask to save as soon as the username screen is left, with no
         // password to save, so there is no save info for it (as before).
+        val isAutofillImprovementsEnabled = featureFlagManager
+            .getFeatureFlag(FlagKey.AutofillImprovements)
         val isUsernameOnlyLogin =
             autofillPartition is AutofillPartition.Login && autofillPartition.isUsernameOnly
-        val isDelayedSave = isUsernameOnlyLogin &&
-            featureFlagManager.getFeatureFlag(FlagKey.AutofillImprovements)
+        val isDelayedSave = isUsernameOnlyLogin && isAutofillImprovementsEnabled
         if (isUsernameOnlyLogin && !isDelayedSave) {
             Timber.d(
                 "Autofill save skipped: SAVE_INFO_NO_PASSWORD_FIELD " +
@@ -80,12 +82,14 @@ class SaveInfoBuilderImpl(
                         .takeUnless { it.isEmpty() }
                         ?.let { setOptionalIds(it.toTypedArray()) }
                     // setFlags replaces the flags rather than adding to them, so the flags that
-                    // apply are combined and set once. The compat mode and delayed save flags
-                    // can't both apply today, because a login in compat mode is skipped above and
-                    // a username only screen is always a login.
+                    // apply are combined and set once. With the autofill improvements on, the
+                    // save on all views invisible flag is set for every app, so an app that never
+                    // signals that the login finished still gets a save prompt. Without them it
+                    // is only set in compat mode, as before. A username only screen outside of
+                    // compat mode can get both flags.
                     val saveOnAllViewsInvisible = SaveInfo
                         .FLAG_SAVE_ON_ALL_VIEWS_INVISIBLE
-                        .takeIf { isInCompatMode }
+                        .takeIf { isInCompatMode || isAutofillImprovementsEnabled }
                         ?: 0
                     val delaySave = SaveInfo
                         .FLAG_DELAY_SAVE
