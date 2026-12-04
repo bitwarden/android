@@ -18,7 +18,6 @@ class SaveInfoBuilderImpl(
     val settingsRepository: SettingsRepository,
 ) : SaveInfoBuilder {
 
-    @Suppress("LongMethod")
     override fun build(
         autofillPartition: AutofillPartition,
         fillRequest: FillRequest,
@@ -70,40 +69,69 @@ class SaveInfoBuilderImpl(
             Timber.d("Autofill save skipped: SAVE_INFO_COMPAT_LOGIN -- ${fillRequest.id}")
             null
         } else {
-            SaveInfo
-                .Builder(
-                    autofillPartition.saveType,
-                    autofillPartition.requiredSaveIds.toTypedArray(),
-                )
-                .apply {
-                    // setOptionalIds will throw an IllegalArgumentException if the array is empty
-                    autofillPartition
-                        .optionalSaveIds
-                        .takeUnless { it.isEmpty() }
-                        ?.let { setOptionalIds(it.toTypedArray()) }
-                    // setFlags replaces the flags rather than adding to them, so the flags that
-                    // apply are combined and set once. With the autofill improvements on, the
-                    // save on all views invisible flag is set for every app, so an app that never
-                    // signals that the login finished still gets a save prompt. Without them it
-                    // is only set in compat mode, as before. A username only screen outside of
-                    // compat mode can get both flags.
-                    val saveOnAllViewsInvisible = SaveInfo
-                        .FLAG_SAVE_ON_ALL_VIEWS_INVISIBLE
-                        .takeIf { isInCompatMode || isAutofillImprovementsEnabled }
-                        ?: 0
-                    val delaySave = SaveInfo
-                        .FLAG_DELAY_SAVE
-                        .takeIf {
-                            // This is the first screen of a login that is split over more than
-                            // one screen. Ask Android to delay the save so that it waits for the
-                            // password screen and the username is included in the save request,
-                            // instead of asking to save as soon as the username screen is left.
-                            isDelayedSave
-                        }
-                        ?: 0
-                    setFlags(saveOnAllViewsInvisible or delaySave)
-                }
-                .build()
+            buildSaveInfo(
+                autofillPartition = autofillPartition,
+                flags = saveInfoFlags(
+                    isInCompatMode = isInCompatMode,
+                    isAutofillImprovementsEnabled = isAutofillImprovementsEnabled,
+                    isDelayedSave = isDelayedSave,
+                ),
+            )
         }
+    }
+
+    /**
+     * Builds the [SaveInfo] for the [autofillPartition] and sets the [flags] on it, if there are
+     * any.
+     */
+    private fun buildSaveInfo(
+        autofillPartition: AutofillPartition,
+        flags: Int,
+    ): SaveInfo =
+        SaveInfo
+            .Builder(
+                autofillPartition.saveType,
+                autofillPartition.requiredSaveIds.toTypedArray(),
+            )
+            .apply {
+                // setOptionalIds will throw an IllegalArgumentException if the array is empty
+                autofillPartition
+                    .optionalSaveIds
+                    .takeUnless { it.isEmpty() }
+                    ?.let { setOptionalIds(it.toTypedArray()) }
+
+                if (flags != 0) setFlags(flags)
+            }
+            .build()
+
+    /**
+     * The [SaveInfo] flags to set, combined into one value.
+     */
+    private fun saveInfoFlags(
+        isInCompatMode: Boolean,
+        isAutofillImprovementsEnabled: Boolean,
+        isDelayedSave: Boolean,
+    ): Int {
+        // setFlags replaces the flags rather than adding to them, so the flags that
+        // apply are combined and set once. With the autofill improvements on, the
+        // save on all views invisible flag is set for every app, so an app that never
+        // signals that the login finished still gets a save prompt. Without them it
+        // is only set in compat mode, as before. A username only screen outside of
+        // compat mode can get both flags.
+        val saveOnAllViewsInvisible = SaveInfo
+            .FLAG_SAVE_ON_ALL_VIEWS_INVISIBLE
+            .takeIf { isInCompatMode || isAutofillImprovementsEnabled }
+            ?: 0
+        val delaySave = SaveInfo
+            .FLAG_DELAY_SAVE
+            .takeIf {
+                // This is the first screen of a login that is split over more than
+                // one screen. Ask Android to delay the save so that it waits for the
+                // password screen and the username is included in the save request,
+                // instead of asking to save as soon as the username screen is left.
+                isDelayedSave
+            }
+            ?: 0
+        return saveOnAllViewsInvisible or delaySave
     }
 }
