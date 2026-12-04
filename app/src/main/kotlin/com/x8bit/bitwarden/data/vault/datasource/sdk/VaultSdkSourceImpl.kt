@@ -33,6 +33,8 @@ import com.bitwarden.vault.CipherCreateRequest
 import com.bitwarden.vault.CipherEditRequest
 import com.bitwarden.vault.CipherListView
 import com.bitwarden.vault.CipherView
+import com.bitwarden.vault.CreateAttachmentRequest
+import com.bitwarden.vault.CreatedAttachment
 import com.bitwarden.vault.DecryptCipherListResult
 import com.bitwarden.vault.EditCipherException
 import com.bitwarden.vault.EncryptionContext
@@ -482,6 +484,34 @@ class VaultSdkSourceImpl(
                             throw exception
                     }
                 }
+            }
+        }
+
+    override suspend fun createAttachment(
+        userId: String,
+        cipherId: String,
+        request: CreateAttachmentRequest,
+    ): Result<CreatedAttachment> =
+        withContext(context = dispatcherManager.io) {
+            runCatchingWithLogs {
+                getClient(userId = userId)
+                    .vault()
+                    .attachments()
+                    .createAttachment(cipherId = cipherId, request = request)
+            }
+        }
+
+    override suspend fun deleteAttachment(
+        userId: String,
+        cipherId: String,
+        attachmentId: String,
+    ): Result<Cipher> =
+        withContext(context = dispatcherManager.io) {
+            runCatchingWithLogs {
+                getClient(userId = userId)
+                    .vault()
+                    .attachments()
+                    .deleteAttachment(cipherId = cipherId, attachmentId = attachmentId)
             }
         }
 

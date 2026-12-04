@@ -16,7 +16,6 @@ import com.bitwarden.core.UpdatePasswordResponse
 import com.bitwarden.core.data.manager.dispatcher.FakeDispatcherManager
 import com.bitwarden.core.data.util.asFailure
 import com.bitwarden.core.data.util.asSuccess
-import com.bitwarden.network.model.SdkInvalidJsonResponse
 import com.bitwarden.crypto.CryptoException
 import com.bitwarden.crypto.Kdf
 import com.bitwarden.crypto.TrustDeviceResponse
@@ -30,6 +29,7 @@ import com.bitwarden.fido.PublicKeyCredentialAuthenticatorAssertionResponse
 import com.bitwarden.fido.PublicKeyCredentialAuthenticatorAttestationResponse
 import com.bitwarden.fido.SilentlyDiscoverCredentialsException
 import com.bitwarden.fido.UnverifiedAssetLink
+import com.bitwarden.network.model.SdkInvalidJsonResponse
 import com.bitwarden.sdk.AuthClient
 import com.bitwarden.sdk.BitwardenException
 import com.bitwarden.sdk.CiphersClient
@@ -52,7 +52,9 @@ import com.bitwarden.vault.Cipher
 import com.bitwarden.vault.CipherCreateRequest
 import com.bitwarden.vault.CipherEditRequest
 import com.bitwarden.vault.CipherView
+import com.bitwarden.vault.CreateAttachmentRequest
 import com.bitwarden.vault.CreateCipherException
+import com.bitwarden.vault.CreatedAttachment
 import com.bitwarden.vault.DecryptCipherListResult
 import com.bitwarden.vault.DecryptException
 import com.bitwarden.vault.EditCipherException
@@ -1146,6 +1148,44 @@ class VaultSdkSourceTest {
                 sdkClientManager.getOrCreateClient(userId = userId)
                 client.sends()
             }
+        }
+
+    @Test
+    fun `createAttachment should call SDK and return a Result with correct data`() =
+        runBlocking {
+            val request = mockk<CreateAttachmentRequest>()
+            val expectedResult = mockk<CreatedAttachment>()
+            coEvery {
+                clientVault.attachments().createAttachment(cipherId = "cipherId", request = request)
+            } returns expectedResult
+
+            val result = vaultSdkSource.createAttachment(
+                userId = "userId",
+                cipherId = "cipherId",
+                request = request,
+            )
+
+            assertEquals(expectedResult.asSuccess(), result)
+        }
+
+    @Test
+    fun `deleteAttachment should call SDK and return a Result with correct data`() =
+        runBlocking {
+            val expectedResult = mockk<Cipher>()
+            coEvery {
+                clientVault.attachments().deleteAttachment(
+                    cipherId = "cipherId",
+                    attachmentId = "attachmentId",
+                )
+            } returns expectedResult
+
+            val result = vaultSdkSource.deleteAttachment(
+                userId = "userId",
+                cipherId = "cipherId",
+                attachmentId = "attachmentId",
+            )
+
+            assertEquals(expectedResult.asSuccess(), result)
         }
 
     @Test
