@@ -1,9 +1,11 @@
 package com.x8bit.bitwarden.data.platform.manager.ciphermatching
 
+import com.bitwarden.core.data.manager.model.FlagKey
 import com.bitwarden.vault.CipherListView
 import com.bitwarden.vault.LoginUriView
 import com.bitwarden.vault.UriMatchType
 import com.x8bit.bitwarden.data.autofill.util.login
+import com.x8bit.bitwarden.data.platform.manager.FeatureFlagManager
 import com.x8bit.bitwarden.data.platform.manager.ResourceCacheManager
 import com.x8bit.bitwarden.data.platform.repository.SettingsRepository
 import com.x8bit.bitwarden.data.platform.util.firstWithTimeoutOrNull
@@ -13,6 +15,7 @@ import com.x8bit.bitwarden.data.platform.util.getHostWithPortOrNull
 import com.x8bit.bitwarden.data.platform.util.getWebHostFromAndroidUriOrNull
 import com.x8bit.bitwarden.data.platform.util.hasPort
 import com.x8bit.bitwarden.data.platform.util.isAndroidApp
+import com.x8bit.bitwarden.data.platform.util.isDesktopAppUri
 import com.x8bit.bitwarden.data.platform.util.regexOrNull
 import com.x8bit.bitwarden.data.vault.repository.VaultRepository
 import com.x8bit.bitwarden.data.vault.repository.model.DomainsData
@@ -28,10 +31,11 @@ private const val GET_DOMAINS_TIMEOUT_MS: Long = 1_000L
  * The default [CipherMatchingManager] implementation. This class is responsible for matching
  * ciphers based on special criteria.
  */
-class CipherMatchingManagerImpl(
+internal class CipherMatchingManagerImpl(
     private val resourceCacheManager: ResourceCacheManager,
     private val settingsRepository: SettingsRepository,
     private val vaultRepository: VaultRepository,
+    private val featureFlagManager: FeatureFlagManager,
 ) : CipherMatchingManager {
     override suspend fun filterCiphersForMatches(
         cipherListViews: List<CipherListView>,
@@ -62,6 +66,9 @@ class CipherMatchingManagerImpl(
         val exactMatchingCiphers = mutableListOf<CipherListView>()
         val fuzzyMatchingCiphers = mutableListOf<CipherListView>()
 
+        val isDesktopAutoTypeEnabled = featureFlagManager.getFeatureFlag(
+            key = FlagKey.DesktopAutoType,
+        )
         cipherListViews
             .forEach { cipherListView ->
                 val matchResult = checkForCipherMatch(
@@ -71,6 +78,7 @@ class CipherMatchingManagerImpl(
                     isAndroidApp = isAndroidApp,
                     matchUri = matchUri,
                     matchingDomains = matchingDomains,
+                    isDesktopAutoTypeEnabled = isDesktopAutoTypeEnabled,
                 )
 
                 when (matchResult) {
@@ -145,6 +153,7 @@ private fun getMatchingDomains(
  * @param isAndroidApp Whether the [matchUri] belongs to an Android app.
  * @param matchingDomains The set of domains that match the domain of [matchUri].
  * @param matchUri The uri that this cipher is being matched to.
+ * @param isDesktopAutoTypeEnabled Indicates that Desktop AutoType is enabled.
  */
 @Suppress("LongParameterList")
 private fun checkForCipherMatch(
@@ -154,6 +163,7 @@ private fun checkForCipherMatch(
     isAndroidApp: Boolean,
     matchingDomains: MatchingDomains,
     matchUri: String,
+    isDesktopAutoTypeEnabled: Boolean,
 ): MatchResult {
     val matchResults = cipherListView
         .login
@@ -165,6 +175,7 @@ private fun checkForCipherMatch(
                 isAndroidApp = isAndroidApp,
                 matchingDomains = matchingDomains,
                 matchUri = matchUri,
+                isDesktopAutoTypeEnabled = isDesktopAutoTypeEnabled,
             )
         }
 
@@ -183,19 +194,25 @@ private fun checkForCipherMatch(
  * @param isAndroidApp Whether the [matchUri] belongs to an Android app.
  * @param matchingDomains The set of domains that match the domain of [matchUri].
  * @param matchUri The uri that this [LoginUriView] is being matched to.
+ * @param isDesktopAutoTypeEnabled Indicates that Desktop AutoType is enabled.
  */
-@Suppress("CyclomaticComplexMethod")
+@Suppress("CyclomaticComplexMethod", "LongParameterList")
 private fun LoginUriView.checkForMatch(
     resourceCacheManager: ResourceCacheManager,
     defaultUriMatchType: UriMatchType,
     isAndroidApp: Boolean,
     matchingDomains: MatchingDomains,
     matchUri: String,
+    isDesktopAutoTypeEnabled: Boolean,
 ): MatchResult {
     val matchType = this.match ?: defaultUriMatchType
     val loginViewUri = this.uri
 
-    return if (!loginViewUri.isNullOrBlank()) {
+    // Desktop app URIs (such as Autotype pairings) are only used by the desktop app and must
+    // never be used for matching.
+    return if (!loginViewUri.isNullOrBlank() &&
+        (!loginViewUri.isDesktopAppUri() || !isDesktopAutoTypeEnabled)
+    ) {
         when (matchType) {
             UriMatchType.DOMAIN -> {
                 checkUriForDomainMatch(
