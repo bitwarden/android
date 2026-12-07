@@ -6,6 +6,7 @@ import com.bitwarden.core.data.util.asSuccess
 import com.bitwarden.network.model.OrganizationType
 import com.bitwarden.network.model.PolicyTypeJson
 import com.bitwarden.network.model.SendAccessTypeJson
+import com.bitwarden.network.model.SendTypeJson
 import com.bitwarden.network.model.SyncResponseJson
 import com.bitwarden.network.model.createMockOrganizationNetwork
 import com.bitwarden.network.model.createMockPolicy
@@ -852,6 +853,121 @@ class PolicyManagerTest {
 
     @Suppress("MaxLineLength")
     @Test
+    fun `getEffectiveSendPolicy should use a single org's allowedSendTypes when only one org restricts them`() {
+        mutableSendControlsFlagFlow.value = true
+        setUpSendPolicies(
+            sendControlsPolicies = listOf(
+                // Revised later than the unrestricted policy below, so it must not lose to it.
+                createSendControlsPolicy(
+                    number = 1,
+                    data = """{"allowedSendTypes":[1]}""",
+                    revisionDate = Instant.parse("2026-06-01T00:00:00Z"),
+                ),
+                createSendControlsPolicy(
+                    number = 2,
+                    data = """{"disableHideEmail":false}""",
+                    revisionDate = Instant.parse("2026-01-01T00:00:00Z"),
+                ),
+            ),
+        )
+
+        assertEquals(
+            EffectiveSendPolicy(
+                allowedDomains = null,
+                allowedSendTypes = listOf(SendTypeJson.FILE),
+                deletionHours = null,
+                disableHideEmail = false,
+                disableSend = false,
+                whoCanAccess = null,
+            ),
+            policyManager.getEffectiveSendPolicy(),
+        )
+    }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `getEffectiveSendPolicy should intersect allowedSendTypes across orgs regardless of revision date`() {
+        mutableSendControlsFlagFlow.value = true
+        setUpSendPolicies(
+            sendControlsPolicies = listOf(
+                // Earliest revision allows both types, which must not win over the later policy.
+                createSendControlsPolicy(
+                    number = 1,
+                    data = """{"allowedSendTypes":[0,1]}""",
+                    revisionDate = Instant.parse("2026-01-01T00:00:00Z"),
+                ),
+                createSendControlsPolicy(
+                    number = 2,
+                    data = """{"allowedSendTypes":[0]}""",
+                    revisionDate = Instant.parse("2026-06-01T00:00:00Z"),
+                ),
+            ),
+        )
+
+        assertEquals(
+            EffectiveSendPolicy(
+                allowedDomains = null,
+                allowedSendTypes = listOf(SendTypeJson.TEXT),
+                deletionHours = null,
+                disableHideEmail = false,
+                disableSend = false,
+                whoCanAccess = null,
+            ),
+            policyManager.getEffectiveSendPolicy(),
+        )
+    }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `getEffectiveSendPolicy should disable Send when orgs' allowedSendTypes do not overlap`() {
+        mutableSendControlsFlagFlow.value = true
+        setUpSendPolicies(
+            sendControlsPolicies = listOf(
+                createSendControlsPolicy(number = 1, data = """{"allowedSendTypes":[0]}"""),
+                createSendControlsPolicy(number = 2, data = """{"allowedSendTypes":[1]}"""),
+            ),
+        )
+
+        assertEquals(
+            EffectiveSendPolicy(
+                allowedDomains = null,
+                allowedSendTypes = emptyList(),
+                deletionHours = null,
+                disableHideEmail = false,
+                disableSend = true,
+                whoCanAccess = null,
+            ),
+            policyManager.getEffectiveSendPolicy(),
+        )
+    }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `getEffectiveSendPolicy should disable Send when an org only allows Send types unknown to this client`() {
+        mutableSendControlsFlagFlow.value = true
+        setUpSendPolicies(
+            sendControlsPolicies = listOf(
+                // Type 2 is unknown to this client, so it decodes to an empty list.
+                createSendControlsPolicy(number = 1, data = """{"allowedSendTypes":[2]}"""),
+                createSendControlsPolicy(number = 2, data = """{"allowedSendTypes":[0,1]}"""),
+            ),
+        )
+
+        assertEquals(
+            EffectiveSendPolicy(
+                allowedDomains = null,
+                allowedSendTypes = emptyList(),
+                deletionHours = null,
+                disableHideEmail = false,
+                disableSend = true,
+                whoCanAccess = null,
+            ),
+            policyManager.getEffectiveSendPolicy(),
+        )
+    }
+
+    @Suppress("MaxLineLength")
+    @Test
     fun `getEffectiveSendPolicy should return safe defaults when no org has any Send-related policy`() {
         mutableSendControlsFlagFlow.value = true
         setUpSendPolicies()
@@ -1009,6 +1125,22 @@ class PolicyManagerTest {
                     assertEquals(expectedPolicy.copy(disableSend = false), awaitItem())
                 }
         }
+
+    /**
+     * Creates an enabled SendControls [Policy] for the organization `mockId-<number>`.
+     */
+    private fun createSendControlsPolicy(
+        number: Int,
+        data: String,
+        revisionDate: Instant = Instant.parse("2026-01-01T00:00:00Z"),
+    ): Policy = createMockSdkPolicy(
+        number = number,
+        organizationId = "mockId-$number",
+        enabled = true,
+        type = PolicyType.SEND_CONTROLS,
+        data = data,
+        revisionDate = revisionDate,
+    )
 
     /**
      * Sets up the mocks required for [PolicyManagerImpl.getEffectiveSendPolicy] /
