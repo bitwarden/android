@@ -1442,10 +1442,10 @@ Wil je naar dit account wisselen?</string>
     <string name="unlocking_will_require_your_master_password">Ontgrendelen vereist je hoofdwachtwoord. Je kunt biometrie weer inschakelen in Instellingen.</string>
     <string name="set_up_autofill">Automatisch invullen instellen</string>
     <string name="bitwarden_can_suggest_your_passwords_and_other_credentials">Bitwarden kan je wachtwoorden en andere inloggegevens suggereren wanneer je inlogt bij apps en websites.</string>
-    <string name="dont_remind_me_again">Don’t remind me again</string>
-    <string name="turn_on_autofill_in_x">Turn on autofill in %1$s</string>
-    <string name="x_needs_one_more_setting_before_bitwarden_can_fill_your_passwords">%1$s needs one more setting before Bitwarden can fill your passwords.</string>
-    <string name="turn_on_in_x">Turn on in %1$s</string>
-    <string name="having_trouble_get_help">Having trouble? Get help</string>
+    <string name="dont_remind_me_again">Herinner me niet opnieuw</string>
+    <string name="turn_on_autofill_in_x">Automatisch invullen van %1$s inschakelen</string>
+    <string name="x_needs_one_more_setting_before_bitwarden_can_fill_your_passwords">%1$s heeft nog één instelling nodig voordat Bitwarden je wachtwoorden kan invullen.</string>
+    <string name="turn_on_in_x">Inschakelen in %1$s</string>
+    <string name="having_trouble_get_help">Heb je problemen? Krijg hulp</string>
     <string name="text_to_share_required">Tekst om te delen (verplicht)</string>
 </resources>
