@@ -11,6 +11,7 @@ import io.mockk.mockkObject
 import io.mockk.mockkStatic
 import io.mockk.unmockkObject
 import io.mockk.unmockkStatic
+import kotlinx.collections.immutable.persistentListOf
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.BeforeEach
@@ -47,10 +48,11 @@ class CreateCredentialRequestExtensionsTest {
                 isIndividualVaultDisabled = false,
                 type = VaultAddEditState.ViewState.Content.ItemType.Login(
                     username = "mockPublicKeyCredentialUserEntityName-1",
-                    uriList = listOf(
+                    uriList = persistentListOf(
                         UriItem(
                             id = "uuid",
                             uri = "androidapp://mockPackageName-1",
+                            desktopAppDisplay = null,
                             match = null,
                             checksum = null,
                         ),
@@ -85,10 +87,11 @@ class CreateCredentialRequestExtensionsTest {
                 isIndividualVaultDisabled = false,
                 type = VaultAddEditState.ViewState.Content.ItemType.Login(
                     username = "mockPublicKeyCredentialUserEntityName-1",
-                    uriList = listOf(
+                    uriList = persistentListOf(
                         UriItem(
                             id = "uuid",
                             uri = "www.test.com",
+                            desktopAppDisplay = null,
                             match = null,
                             checksum = null,
                         ),

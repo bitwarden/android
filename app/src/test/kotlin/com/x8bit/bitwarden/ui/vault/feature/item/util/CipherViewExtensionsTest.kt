@@ -3,7 +3,12 @@ package com.x8bit.bitwarden.ui.vault.feature.item.util
 import android.net.Uri
 import com.bitwarden.ui.platform.components.icon.model.IconData
 import com.bitwarden.ui.platform.resource.BitwardenDrawable
+import com.bitwarden.ui.platform.resource.BitwardenString
+import com.bitwarden.ui.util.asText
 import com.bitwarden.vault.CipherType
+import com.bitwarden.vault.LoginUriView
+import com.bitwarden.vault.UriMatchType
+import com.x8bit.bitwarden.data.platform.util.getDesktopAutotypePairingAppNameOrNull
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.createMockCardView
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.createMockDriversLicenseView
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.createMockPassportView
@@ -34,11 +39,13 @@ class CipherViewExtensionsTest {
     @BeforeEach
     fun setUp() {
         setupMockUri()
+        mockkStatic(String::getDesktopAutotypePairingAppNameOrNull)
     }
 
     @AfterEach
     fun tearDown() {
         unmockkStatic(Uri::class)
+        unmockkStatic(String::getDesktopAutotypePairingAppNameOrNull)
     }
 
     @Test
@@ -62,6 +69,7 @@ class CipherViewExtensionsTest {
             relatedLocations = persistentListOf(),
             hasOrganizations = true,
             isInAppUpgradeAvailable = false,
+            isDeskTopAutoTypeEnabled = false,
         )
 
         assertEquals(
@@ -97,6 +105,7 @@ class CipherViewExtensionsTest {
             relatedLocations = persistentListOf(),
             hasOrganizations = true,
             isInAppUpgradeAvailable = false,
+            isDeskTopAutoTypeEnabled = false,
         )
 
         assertEquals(
@@ -138,6 +147,7 @@ class CipherViewExtensionsTest {
             relatedLocations = persistentListOf(),
             hasOrganizations = true,
             isInAppUpgradeAvailable = false,
+            isDeskTopAutoTypeEnabled = false,
         )
 
         assertEquals(
@@ -170,6 +180,7 @@ class CipherViewExtensionsTest {
             relatedLocations = persistentListOf(),
             hasOrganizations = true,
             isInAppUpgradeAvailable = false,
+            isDeskTopAutoTypeEnabled = false,
         )
 
         assertEquals(
@@ -178,6 +189,142 @@ class CipherViewExtensionsTest {
                     currentCipher = cipherView,
                 ),
                 type = createLoginContent(isEmpty = true),
+            ),
+            viewState,
+        )
+    }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `toViewState should transform desktop app URIs into DesktopApp UriData when DesktopAutoType is enabled`() {
+        val baseCipherView = createCipherView(type = CipherType.LOGIN, isEmpty = false)
+        val validDesktopAppName = "Notepad"
+        every {
+            VALID_DESKTOP_APP_PAIRING_URI.getDesktopAutotypePairingAppNameOrNull()
+        } returns validDesktopAppName
+        val invalidDesktopAppUri = "desktopapp://invalid"
+        every { invalidDesktopAppUri.getDesktopAutotypePairingAppNameOrNull() } returns null
+        val cipherView = baseCipherView.copy(
+            login = baseCipherView.login?.copy(
+                uris = listOf(
+                    LoginUriView(uri = "www.example.com", match = null, uriChecksum = null),
+                    LoginUriView(
+                        uri = VALID_DESKTOP_APP_PAIRING_URI,
+                        match = UriMatchType.NEVER,
+                        uriChecksum = null,
+                    ),
+                    LoginUriView(uri = invalidDesktopAppUri, match = null, uriChecksum = null),
+                ),
+            ),
+        )
+        val viewState = cipherView.toViewState(
+            previousState = null,
+            isPremiumUser = true,
+            totpCodeItemData = TotpCodeItemData(
+                periodSeconds = 30,
+                timeLeftSeconds = 15,
+                verificationCode = "123456",
+            ),
+            clock = fixedClock,
+            canDelete = true,
+            canRestore = true,
+            canAssignToCollections = true,
+            canEdit = true,
+            baseIconUrl = "https://example.com/",
+            isIconLoadingDisabled = true,
+            relatedLocations = persistentListOf(),
+            hasOrganizations = true,
+            isInAppUpgradeAvailable = false,
+            isDeskTopAutoTypeEnabled = true,
+        )
+
+        assertEquals(
+            VaultItemState.ViewState.Content(
+                common = createCommonContent(isEmpty = false, isPremiumUser = true)
+                    .copy(currentCipher = cipherView),
+                type = createLoginContent(isEmpty = false).copy(
+                    uris = persistentListOf(
+                        VaultItemState.ViewState.Content.ItemType.Login.UriData.Website(
+                            uri = "www.example.com",
+                            isCopyable = true,
+                            isLaunchable = true,
+                        ),
+                        VaultItemState.ViewState.Content.ItemType.Login.UriData.DesktopApp(
+                            appName = validDesktopAppName.asText(),
+                            isValid = true,
+                        ),
+                        VaultItemState.ViewState.Content.ItemType.Login.UriData.DesktopApp(
+                            appName = BitwardenString.invalid_app_pairing.asText(),
+                            isValid = false,
+                        ),
+                    ),
+                ),
+            ),
+            viewState,
+        )
+    }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `toViewState should transform desktop app URIs into Website UriData when DesktopAutoType is disabled`() {
+        val baseCipherView = createCipherView(type = CipherType.LOGIN, isEmpty = false)
+        val cipherView = baseCipherView.copy(
+            login = baseCipherView.login?.copy(
+                uris = listOf(
+                    LoginUriView(uri = "www.example.com", match = null, uriChecksum = null),
+                    LoginUriView(
+                        uri = VALID_DESKTOP_APP_PAIRING_URI,
+                        match = UriMatchType.NEVER,
+                        uriChecksum = null,
+                    ),
+                    LoginUriView(uri = "desktopapp://invalid", match = null, uriChecksum = null),
+                ),
+            ),
+        )
+        val viewState = cipherView.toViewState(
+            previousState = null,
+            isPremiumUser = true,
+            totpCodeItemData = TotpCodeItemData(
+                periodSeconds = 30,
+                timeLeftSeconds = 15,
+                verificationCode = "123456",
+            ),
+            clock = fixedClock,
+            canDelete = true,
+            canRestore = true,
+            canAssignToCollections = true,
+            canEdit = true,
+            baseIconUrl = "https://example.com/",
+            isIconLoadingDisabled = true,
+            relatedLocations = persistentListOf(),
+            hasOrganizations = true,
+            isInAppUpgradeAvailable = false,
+            isDeskTopAutoTypeEnabled = false,
+        )
+
+        assertEquals(
+            VaultItemState.ViewState.Content(
+                common = createCommonContent(isEmpty = false, isPremiumUser = true)
+                    .copy(currentCipher = cipherView),
+                type = createLoginContent(isEmpty = false).copy(
+                    uris = persistentListOf(
+                        VaultItemState.ViewState.Content.ItemType.Login.UriData.Website(
+                            uri = "www.example.com",
+                            isCopyable = true,
+                            isLaunchable = true,
+                        ),
+                        VaultItemState.ViewState.Content.ItemType.Login.UriData.Website(
+                            uri = VALID_DESKTOP_APP_PAIRING_URI,
+                            isCopyable = true,
+                            isLaunchable = true,
+                        ),
+                        VaultItemState.ViewState.Content.ItemType.Login.UriData.Website(
+                            uri = "desktopapp://invalid",
+                            isCopyable = true,
+                            isLaunchable = true,
+                        ),
+                    ),
+                ),
             ),
             viewState,
         )
@@ -200,6 +347,7 @@ class CipherViewExtensionsTest {
             relatedLocations = persistentListOf(),
             hasOrganizations = true,
             isInAppUpgradeAvailable = false,
+            isDeskTopAutoTypeEnabled = false,
         )
 
         assertEquals(
@@ -233,6 +381,7 @@ class CipherViewExtensionsTest {
             relatedLocations = persistentListOf(),
             hasOrganizations = true,
             isInAppUpgradeAvailable = false,
+            isDeskTopAutoTypeEnabled = false,
         )
 
         assertEquals(
@@ -276,6 +425,7 @@ class CipherViewExtensionsTest {
             relatedLocations = persistentListOf(),
             hasOrganizations = true,
             isInAppUpgradeAvailable = false,
+            isDeskTopAutoTypeEnabled = false,
         )
 
         assertEquals(
@@ -324,6 +474,7 @@ class CipherViewExtensionsTest {
             relatedLocations = persistentListOf(),
             hasOrganizations = true,
             isInAppUpgradeAvailable = false,
+            isDeskTopAutoTypeEnabled = false,
         )
 
         assertEquals(
@@ -374,6 +525,7 @@ class CipherViewExtensionsTest {
             relatedLocations = persistentListOf(),
             hasOrganizations = true,
             isInAppUpgradeAvailable = false,
+            isDeskTopAutoTypeEnabled = false,
         )
 
         assertEquals(
@@ -408,6 +560,7 @@ class CipherViewExtensionsTest {
             relatedLocations = persistentListOf(),
             hasOrganizations = true,
             isInAppUpgradeAvailable = false,
+            isDeskTopAutoTypeEnabled = false,
         )
 
         val expectedState = VaultItemState.ViewState.Content(
@@ -440,6 +593,7 @@ class CipherViewExtensionsTest {
             relatedLocations = persistentListOf(),
             hasOrganizations = true,
             isInAppUpgradeAvailable = false,
+            isDeskTopAutoTypeEnabled = false,
         )
         assertEquals(
             VaultItemState.ViewState.Content(
@@ -481,6 +635,7 @@ class CipherViewExtensionsTest {
             relatedLocations = persistentListOf(),
             hasOrganizations = true,
             isInAppUpgradeAvailable = false,
+            isDeskTopAutoTypeEnabled = false,
         )
 
         assertEquals(
@@ -526,6 +681,7 @@ class CipherViewExtensionsTest {
             relatedLocations = persistentListOf(),
             hasOrganizations = true,
             isInAppUpgradeAvailable = false,
+            isDeskTopAutoTypeEnabled = false,
         )
 
         assertEquals(
@@ -572,6 +728,7 @@ class CipherViewExtensionsTest {
             relatedLocations = persistentListOf(),
             hasOrganizations = true,
             isInAppUpgradeAvailable = false,
+            isDeskTopAutoTypeEnabled = false,
         )
 
         assertEquals(
@@ -619,6 +776,7 @@ class CipherViewExtensionsTest {
             relatedLocations = persistentListOf(),
             hasOrganizations = true,
             isInAppUpgradeAvailable = false,
+            isDeskTopAutoTypeEnabled = false,
         )
 
         assertEquals(
@@ -676,6 +834,7 @@ class CipherViewExtensionsTest {
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
                     isInAppUpgradeAvailable = false,
+                    isDeskTopAutoTypeEnabled = false,
                 )
                 assertEquals(
                     it.value,
@@ -705,6 +864,7 @@ class CipherViewExtensionsTest {
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
                     isInAppUpgradeAvailable = false,
+                    isDeskTopAutoTypeEnabled = false,
                 )
                 assertEquals(
                     IconData.Local(it.value),
@@ -740,6 +900,7 @@ class CipherViewExtensionsTest {
             relatedLocations = persistentListOf(),
             hasOrganizations = true,
             isInAppUpgradeAvailable = false,
+            isDeskTopAutoTypeEnabled = false,
         )
 
         assertEquals(
@@ -757,3 +918,10 @@ class CipherViewExtensionsTest {
         every { uriMock.host } returns "www.mockuri.com"
     }
 }
+
+private const val VALID_DESKTOP_APP_PAIRING_URI: String =
+    "desktopapp://autotype?version=1.0.0&data=" +
+        "eyJtZXRhZGF0YSI6eyJzY2hlbWFWZXJzaW9uIjp7Im1ham9yIjoxLCJtaW5vciI6MCwicGF0Y2giOjB9LCJwYWly" +
+        "aW5nVGltZXN0YW1wIjoxNzAwMDAwMDAwfSwiYXBwRGF0YSI6eyJuYW1lIjoiTm90ZXBhZCIsIm5vcm1hbGl6ZWRQ" +
+        "YXRoIjoiQzpcXFdpbmRvd3NcXG5vdGVwYWQuZXhlIn0sImNsaWVudERhdGEiOnsicGFja2FnaW5nVHlwZSI6Indp" +
+        "bmRvd3MtbXNpeCJ9fQ"

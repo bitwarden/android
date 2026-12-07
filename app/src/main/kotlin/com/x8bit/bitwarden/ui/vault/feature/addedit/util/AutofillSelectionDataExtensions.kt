@@ -4,6 +4,7 @@ import com.bitwarden.ui.platform.base.util.toHostOrPathOrNull
 import com.x8bit.bitwarden.data.autofill.model.AutofillSelectionData
 import com.x8bit.bitwarden.ui.vault.feature.addedit.VaultAddEditState
 import com.x8bit.bitwarden.ui.vault.feature.addedit.model.UriItem
+import kotlinx.collections.immutable.persistentListOf
 import java.util.UUID
 
 /**
@@ -22,10 +23,11 @@ fun AutofillSelectionData.toDefaultAddTypeContent(
 
         AutofillSelectionData.Type.LOGIN -> {
             VaultAddEditState.ViewState.Content.ItemType.Login(
-                uriList = listOf(
+                uriList = persistentListOf(
                     UriItem(
                         id = UUID.randomUUID().toString(),
                         uri = uri,
+                        desktopAppDisplay = null,
                         match = null,
                         checksum = null,
                     ),

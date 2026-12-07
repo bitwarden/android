@@ -22,8 +22,10 @@ import com.bitwarden.vault.LoginUriView
 import com.x8bit.bitwarden.data.vault.repository.model.VaultData
 import com.x8bit.bitwarden.ui.vault.feature.attachments.util.isLargeFile
 import com.x8bit.bitwarden.ui.vault.feature.item.VaultItemState
+import com.x8bit.bitwarden.ui.vault.feature.item.VaultItemState.ViewState.Content.ItemType.Login.UriData
 import com.x8bit.bitwarden.ui.vault.feature.item.model.TotpCodeItemData
 import com.x8bit.bitwarden.ui.vault.feature.item.model.VaultItemLocation
+import com.x8bit.bitwarden.ui.vault.feature.util.toDesktopAppDisplayOrNull
 import com.x8bit.bitwarden.ui.vault.feature.vault.util.toLoginIconData
 import com.x8bit.bitwarden.ui.vault.model.VaultBankAccountType
 import com.x8bit.bitwarden.ui.vault.model.VaultCardBrand
@@ -55,6 +57,7 @@ fun CipherView.toViewState(
     relatedLocations: ImmutableList<VaultItemLocation>,
     hasOrganizations: Boolean,
     isInAppUpgradeAvailable: Boolean,
+    isDeskTopAutoTypeEnabled: Boolean,
 ): VaultItemState.ViewState =
     VaultItemState.ViewState.Content(
         common = VaultItemState.ViewState.Content.Common(
@@ -140,7 +143,11 @@ fun CipherView.toViewState(
                             canViewPassword = viewPassword,
                         )
                     },
-                    uris = loginValues.uris.orEmpty().map { it.toUriData() },
+                    uris = loginValues
+                        .uris
+                        .orEmpty()
+                        .map { it.toUriData(isDeskTopAutoTypeEnabled = isDeskTopAutoTypeEnabled) }
+                        .toImmutableList(),
                     passwordRevisionDate = loginValues
                         .passwordRevisionDate
                         ?.toFormattedDateTimeStyle(
@@ -313,12 +320,23 @@ private fun LocalDate.toFormattedDate(
     clock: Clock,
 ): String = this.toFormattedDateStyle(dateStyle = FormatStyle.LONG, clock = clock)
 
-private fun LoginUriView.toUriData() =
-    VaultItemState.ViewState.Content.ItemType.Login.UriData(
-        uri = uri.orZeroWidthSpace(),
-        isCopyable = !uri.isNullOrBlank(),
-        isLaunchable = !uri.isNullOrBlank(),
-    )
+private fun LoginUriView.toUriData(isDeskTopAutoTypeEnabled: Boolean): UriData =
+    if (isDeskTopAutoTypeEnabled) {
+        uri
+            .toDesktopAppDisplayOrNull()
+            ?.let { UriData.DesktopApp(appName = it.name, isValid = it.isValid) }
+            ?: UriData.Website(
+                uri = uri.orZeroWidthSpace(),
+                isCopyable = !uri.isNullOrBlank(),
+                isLaunchable = !uri.isNullOrBlank(),
+            )
+    } else {
+        UriData.Website(
+            uri = uri.orZeroWidthSpace(),
+            isCopyable = !uri.isNullOrBlank(),
+            isLaunchable = !uri.isNullOrBlank(),
+        )
+    }
 
 private fun Fido2CredentialView.getCreationDateText(clock: Clock): Text =
     BitwardenString.created_x.asText(

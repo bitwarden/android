@@ -8,6 +8,7 @@ import com.x8bit.bitwarden.ui.vault.model.VaultCardBrand
 import com.x8bit.bitwarden.ui.vault.model.VaultCardExpirationMonth
 import com.x8bit.bitwarden.ui.vault.model.VaultItemCipherType
 import com.x8bit.bitwarden.ui.vault.model.findVaultCardBrandWithNameOrNull
+import kotlinx.collections.immutable.persistentListOf
 import java.util.UUID
 
 /**
@@ -49,10 +50,11 @@ fun AutofillSaveItem.toDefaultAddTypeContent(
                 type = VaultAddEditState.ViewState.Content.ItemType.Login(
                     username = this.username.orEmpty(),
                     password = this.password.orEmpty(),
-                    uriList = listOf(
+                    uriList = persistentListOf(
                         UriItem(
                             id = UUID.randomUUID().toString(),
                             uri = uri,
+                            desktopAppDisplay = null,
                             match = null,
                             checksum = null,
                         ),

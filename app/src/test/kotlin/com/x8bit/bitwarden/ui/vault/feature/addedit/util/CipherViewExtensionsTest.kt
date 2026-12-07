@@ -84,6 +84,7 @@ class CipherViewExtensionsTest {
             clock = FIXED_CLOCK,
             canDelete = true,
             canAssignToCollections = true,
+            isDeskTopAutoTypeEnabled = false,
         )
 
         assertEquals(
@@ -133,6 +134,7 @@ class CipherViewExtensionsTest {
             clock = FIXED_CLOCK,
             canDelete = true,
             canAssignToCollections = true,
+            isDeskTopAutoTypeEnabled = false,
         )
 
         assertEquals(
@@ -189,6 +191,7 @@ class CipherViewExtensionsTest {
             clock = FIXED_CLOCK,
             canDelete = true,
             canAssignToCollections = true,
+            isDeskTopAutoTypeEnabled = false,
         )
 
         assertEquals(
@@ -245,6 +248,7 @@ class CipherViewExtensionsTest {
             clock = FIXED_CLOCK,
             canDelete = true,
             canAssignToCollections = true,
+            isDeskTopAutoTypeEnabled = false,
         )
 
         assertEquals(
@@ -272,10 +276,11 @@ class CipherViewExtensionsTest {
                 type = VaultAddEditState.ViewState.Content.ItemType.Login(
                     username = "username",
                     password = "password",
-                    uriList = listOf(
+                    uriList = persistentListOf(
                         UriItem(
                             id = TEST_ID,
                             uri = "www.example.com",
+                            desktopAppDisplay = null,
                             match = null,
                             checksum = null,
                         ),
@@ -307,6 +312,7 @@ class CipherViewExtensionsTest {
             clock = FIXED_CLOCK,
             canDelete = true,
             canAssignToCollections = true,
+            isDeskTopAutoTypeEnabled = false,
         )
 
         assertEquals(
@@ -334,10 +340,11 @@ class CipherViewExtensionsTest {
                 type = VaultAddEditState.ViewState.Content.ItemType.Login(
                     username = "username",
                     password = "password",
-                    uriList = listOf(
+                    uriList = persistentListOf(
                         UriItem(
                             id = TEST_ID,
                             uri = "www.example.com",
+                            desktopAppDisplay = null,
                             match = null,
                             checksum = null,
                         ),
@@ -366,6 +373,7 @@ class CipherViewExtensionsTest {
             clock = FIXED_CLOCK,
             canDelete = true,
             canAssignToCollections = true,
+            isDeskTopAutoTypeEnabled = false,
         )
 
         assertEquals(
@@ -404,6 +412,7 @@ class CipherViewExtensionsTest {
             clock = FIXED_CLOCK,
             canDelete = true,
             canAssignToCollections = true,
+            isDeskTopAutoTypeEnabled = false,
         )
 
         assertEquals(
@@ -451,6 +460,7 @@ class CipherViewExtensionsTest {
             clock = FIXED_CLOCK,
             canDelete = true,
             canAssignToCollections = true,
+            isDeskTopAutoTypeEnabled = false,
         )
 
         assertEquals(
@@ -503,6 +513,7 @@ class CipherViewExtensionsTest {
             clock = FIXED_CLOCK,
             canDelete = true,
             canAssignToCollections = true,
+            isDeskTopAutoTypeEnabled = false,
         )
 
         assertEquals(
@@ -541,6 +552,7 @@ class CipherViewExtensionsTest {
             clock = FIXED_CLOCK,
             canDelete = true,
             canAssignToCollections = true,
+            isDeskTopAutoTypeEnabled = false,
         )
 
         assertEquals(
@@ -583,6 +595,7 @@ class CipherViewExtensionsTest {
             clock = FIXED_CLOCK,
             canDelete = true,
             canAssignToCollections = true,
+            isDeskTopAutoTypeEnabled = false,
         )
 
         assertEquals(

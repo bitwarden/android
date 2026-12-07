@@ -6,6 +6,7 @@ import com.x8bit.bitwarden.ui.vault.feature.addedit.model.UriItem
 import io.mockk.every
 import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
+import kotlinx.collections.immutable.persistentListOf
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -66,10 +67,11 @@ class AutofillSelectionDataExtensionsTest {
                 ),
                 isIndividualVaultDisabled = true,
                 type = VaultAddEditState.ViewState.Content.ItemType.Login(
-                    uriList = listOf(
+                    uriList = persistentListOf(
                         UriItem(
                             id = "uuid",
                             uri = "https://www.test.com",
+                            desktopAppDisplay = null,
                             match = null,
                             checksum = null,
                         ),

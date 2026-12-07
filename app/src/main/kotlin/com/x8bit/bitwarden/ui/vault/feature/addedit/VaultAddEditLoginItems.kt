@@ -18,6 +18,7 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.bitwarden.ui.platform.base.util.cardStyle
 import com.bitwarden.ui.platform.base.util.standardHorizontalMargin
@@ -33,6 +34,7 @@ import com.bitwarden.ui.platform.components.field.BitwardenTextField
 import com.bitwarden.ui.platform.components.header.BitwardenListHeaderText
 import com.bitwarden.ui.platform.components.model.CardStyle
 import com.bitwarden.ui.platform.components.text.BitwardenClickableText
+import com.bitwarden.ui.platform.components.text.BitwardenHyperTextLink
 import com.bitwarden.ui.platform.resource.BitwardenDrawable
 import com.bitwarden.ui.platform.resource.BitwardenString
 import com.bitwarden.ui.platform.theme.BitwardenTheme
@@ -197,9 +199,31 @@ fun LazyListScope.vaultAddEditLoginItems(
             onLearnMoreClick = loginItemTypeHandlers.onLearnMoreClick,
             cardStyle = cardStyle,
             defaultUriMatchType = defaultUriMatchType,
-            modifier = Modifier
-                .fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth(),
         )
+    }
+
+    if (loginState.uriList.any { it.desktopAppDisplay != null }) {
+        item(key = "desktop_app_footer") {
+            Spacer(modifier = Modifier.height(height = 12.dp))
+            BitwardenHyperTextLink(
+                annotatedResId = BitwardenString
+                    .desktop_app_autofill_can_only_be_used_on_the_bitwarden_desktop_app_learn_more,
+                annotationKey = "learnMore",
+                accessibilityString = stringResource(id = BitwardenString.learn_more),
+                onClick = loginItemTypeHandlers.onDesktopAppLearnMoreClick,
+                style = BitwardenTheme.typography.bodySmall,
+                color = BitwardenTheme.colorScheme.text.secondary,
+                textAlign = TextAlign.Start,
+                isExternalLink = true,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .standardHorizontalMargin()
+                    .padding(horizontal = 12.dp)
+                    .animateItem()
+                    .testTag(tag = "DeskTopAppFooter"),
+            )
+        }
     }
 }
 
