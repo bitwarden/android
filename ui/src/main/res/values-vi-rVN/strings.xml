@@ -24,6 +24,7 @@
     <string name="folder_deleted">Đã xóa thư mục.</string>
     <string name="folder_none">Chưa phân loại</string>
     <string name="folder_updated">Đã lưu thư mục</string>
+    <string name="folders">Thư mục</string>
     <string name="hide">Ẩn</string>
     <string name="internet_connection_required_message">Hãy kết nối mạng trước khi tiếp tục.</string>
     <string name="internet_connection_required_title">Cần có kết nối mạng</string>
@@ -47,6 +48,7 @@
     <string name="my_vault">Kho lưu trữ</string>
     <string name="name">Tên</string>
     <string name="item_name_required">Tên mục (bắt buộc)</string>
+    <string name="send_name">Send name</string>
     <string name="send_name_required">Tên Send (bắt buộc)</string>
     <string name="no">Không</string>
     <string name="notes">Ghi chú</string>
@@ -288,13 +290,15 @@ Quá trình quét sẽ diễn ra tự động.</string>
     <string name="icons_url">URL máy chủ biểu tượng</string>
     <string name="vault_is_locked">Kho đã khóa</string>
     <string name="go_to_my_vault">Đến kho của tôi</string>
+    <string name="collections">Các bộ sưu tập</string>
     <string name="shared_folders">Thư mục chia sẻ</string>
+    <string name="no_items_collection">Không có mục nào trong bộ sưu tập này.</string>
     <string name="there_are_no_items_in_this_shared_folder">Không có mục nào trong thư mục chia sẻ này.</string>
     <string name="no_items_folder">Không có mục nào trong thư mục này.</string>
     <string name="no_items_trash">Không có gì trong thùng rác.</string>
     <string name="autofill_accessibility_summary">Hỗ trợ điền tên đăng nhập và mật khẩu vào các trường tương ứng trong các ứng dụng khác và trên trang web.</string>
     <string name="autofill_service_description">Dịch vụ tự động điền của Bitwarden sử dụng Khung Tự động điền của Android để hỗ trợ điền thông tin đăng nhập, thẻ tín dụng và thông tin danh tính vào các ứng dụng khác trên thiết bị của bạn.</string>
-    <string name="bitwarden_autofill_go_to_settings">Chúng tôi không thể mở cài đặt tự động điền cho bạn. Bạn có thể đi đến cài đặt tự động điền theo cách thủ công bằng cách vào Cài đặt &gt; Hệ thống &gt; Ngôn ngữ và nhập liệu &gt; Nâng cao &gt; Dịch vụ tự động điền.</string>
+    <string name="we_were_unable_to_automatically_open_the_autofill_settings">We were unable to automatically open the Android autofill settings menu for you. You can navigate to the autofill settings menu manually from Android Settings.</string>
     <string name="custom_field_name">Tên trường tùy chỉnh</string>
     <string name="field_type_boolean">Đúng/Sai</string>
     <string name="field_type_hidden">Bí ẩn</string>
@@ -341,11 +345,16 @@ Quá trình quét sẽ diễn ra tự động.</string>
     <string name="type">Loại</string>
     <string name="move_down">Chuyển xuống</string>
     <string name="move_up">Chuyển lên</string>
+    <string name="owner">Chủ sở hữu</string>
+    <string name="no_collections_to_list">Không có bộ sưu tập nào.</string>
     <string name="there_are_no_shared_folders_to_list">Không có thư mục chia sẻ nào để hiển thị.</string>
     <string name="moved_item_to_org">%1$s đã di chuyển tới %2$s.</string>
     <string name="select_one_collection">Bạn phải chọn ít nhất một bộ sưu tập.</string>
     <string name="you_must_select_at_least_one_shared_folder">Bạn phải chọn ít nhất một thư mục chia sẻ.</string>
     <string name="share">Chia sẻ</string>
+    <string name="move_to_organization">Chuyển tới Tổ chức</string>
+    <string name="no_orgs_to_list">Không có tổ chức.</string>
+    <string name="move_to_org_desc">Chọn một tổ chức mà bạn muốn chuyển mục này tới. Việc di chuyển đến một tổ chức sẽ chuyển quyền sở hữu của mục sang tổ chức mà bạn chọn. Bạn sẽ không còn là chủ sở hữu trực tiếp của mục này một khi nó đã được chuyển.</string>
     <string name="no_vaults_to_list">Không có kho lưu trữ nào để liệt kê.</string>
     <string name="move_to_vault_desc">Chọn một kho lưu trữ mà bạn muốn chuyển mục này đến. Việc chuyển sang kho lưu trữ khác sẽ chuyển quyền sở hữu mục này cho tổ chức đó. Bạn sẽ không còn là chủ sở hữu trực tiếp của mục này sau khi nó được di chuyển.</string>
     <string name="number_of_words">Số lượng từ</string>
@@ -775,6 +784,7 @@ Do you want to switch to this account?</string>
     <string name="you_can_return_to_complete_this_step_anytime_from_account_security_in_settings">Bạn có thể hoàn tất bước này sau trong mục Bảo mật tài khoản của phần Cài đặt.</string>
     <string name="confirm">Xác nhận</string>
     <string name="set_up_biometrics_or_choose_a_pin_code_to_quickly_access_your_vault_and_autofill_your_logins">Thiết lập sinh trắc học hoặc mã PIN để mở kho nhanh chóng và Tự động điền thông tin đăng nhập của bạn.</string>
+    <string name="set_up_biometrics_to_quickly_access_your_vault">Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.</string>
     <string name="never_lose_access_to_your_vault">Không lo mất quyền truy cập kho</string>
     <string name="the_best_way_to_make_sure_you_can_always_access_your_vault">Cách tốt nhất để đảm bảo bạn luôn có thể truy cập vào kho lưu trữ của mình là thiết lập biện pháp bảo vệ ngay từ đầu.</string>
     <string name="one_of_the_best_ways_to_create_a_secure_and_memorable_password">Một trong những cách tốt nhất để tạo mật khẩu an toàn và dễ nhớ là sử dụng cụm mật khẩu. \nĐây là cách:</string>
@@ -808,11 +818,13 @@ Do you want to switch to this account?</string>
     <string name="there_was_an_issue_validating_the_registration_token">Có vấn đề trong quá trình xác thực token đăng ký.</string>
     <string name="turn_on_autofill">Bật tự động điền</string>
     <string name="autofill_setup">Thiết lập Tự động điền</string>
+    <string name="choose_autofill_using_another_service_in_your_browser">Choose ‘Autofill using another service’ in your browser</string>
+    <string name="choose_autofill_using_another_service_in_your_browsers">Choose ‘Autofill using another service’ in your browsers</string>
     <string name="turn_on_browser_autofill_integration">Bật tích hợp tự động điền trình duyệt</string>
     <string name="browser_requires_special_permissions_for_bitwarden_singular">Bạn đang sử dụng trình duyệt yêu cầu quyền đặc biệt để Bitwarden có thể tự động điền mật khẩu của bạn.</string>
     <string name="browser_requires_special_permissions_for_bitwarden_plural">Bạn đang sử dụng các trình duyệt yêu cầu quyền đặc biệt để Bitwarden tự động điền mật khẩu của bạn.</string>
     <string name="youre_using_a_browser_that_requires_special_permissions_singular">Bạn đang sử dụng trình duyệt yêu cầu quyền đặc biệt để Bitwarden có thể tự động điền mật khẩu của bạn. Hãy bật phương thức tự động điền bạn muốn sử dụng bên dưới.</string>
-    <string name="youre_using_a_browser_that_requires_special_permissions_plural">Bạn đang sử dụng các trình duyệt yêu cầu quyền đặc biệt để Bitwarden tự động điền mật khẩu của bạn. Bật tự động điền cho tất cả trình duyệt đã cài đặt của bạn để tiếp tục.</string>
+    <string name="youre_using_browsers_that_require_special_permissions_plural">You’re using browsers that require special permissions for Bitwarden to autofill your passwords. Enable your preferred autofill integration below.</string>
     <string name="use_autofill_to_log_into_your_accounts">Dùng tính năng tự động điền để đăng nhập vào tài khoản của bạn chỉ bằng một lần chạm.</string>
     <string name="turn_on_later">Bật sau</string>
     <string name="turn_on_autofill_later">Bật tự động điền sau?</string>
@@ -1423,4 +1435,12 @@ các vấn đề.</string>
     <string name="turn_off">Turn off</string>
     <string name="turn_off_biometric_question">Turn off biometrics?</string>
     <string name="unlocking_will_require_your_master_password">Unlocking will require your master password. You can turn biometrics back on in Settings.</string>
+    <string name="set_up_autofill">Thiết lập tự động điền</string>
+    <string name="bitwarden_can_suggest_your_passwords_and_other_credentials">Bitwarden có thể gợi ý mật khẩu và thông tin đăng nhập khác của bạn khi bạn đăng nhập vào các ứng dụng và trang web.</string>
+    <string name="dont_remind_me_again">Don’t remind me again</string>
+    <string name="turn_on_autofill_in_x">Turn on autofill in %1$s</string>
+    <string name="x_needs_one_more_setting_before_bitwarden_can_fill_your_passwords">%1$s needs one more setting before Bitwarden can fill your passwords.</string>
+    <string name="turn_on_in_x">Turn on in %1$s</string>
+    <string name="having_trouble_get_help">Having trouble? Get help</string>
+    <string name="text_to_share_required">Text to share (required)</string>
 </resources>

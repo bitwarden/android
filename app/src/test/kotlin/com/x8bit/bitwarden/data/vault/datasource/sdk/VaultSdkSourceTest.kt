@@ -16,7 +16,6 @@ import com.bitwarden.core.UpdatePasswordResponse
 import com.bitwarden.core.data.manager.dispatcher.FakeDispatcherManager
 import com.bitwarden.core.data.util.asFailure
 import com.bitwarden.core.data.util.asSuccess
-import com.bitwarden.network.model.SdkInvalidJsonResponse
 import com.bitwarden.crypto.CryptoException
 import com.bitwarden.crypto.Kdf
 import com.bitwarden.crypto.TrustDeviceResponse
@@ -30,6 +29,7 @@ import com.bitwarden.fido.PublicKeyCredentialAuthenticatorAssertionResponse
 import com.bitwarden.fido.PublicKeyCredentialAuthenticatorAttestationResponse
 import com.bitwarden.fido.SilentlyDiscoverCredentialsException
 import com.bitwarden.fido.UnverifiedAssetLink
+import com.bitwarden.network.model.SdkInvalidJsonResponse
 import com.bitwarden.sdk.AuthClient
 import com.bitwarden.sdk.BitwardenException
 import com.bitwarden.sdk.CiphersClient

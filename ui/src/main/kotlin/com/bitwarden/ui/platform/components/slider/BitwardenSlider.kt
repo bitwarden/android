@@ -8,9 +8,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
@@ -62,7 +62,6 @@ import com.bitwarden.ui.platform.theme.BitwardenTheme
  * @param sliderTag The option test tag for the slider component.
  * @param valueTag The option test tag for the value field component.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Suppress("LongMethod")
 @Composable
 fun BitwardenSlider(
@@ -91,11 +90,7 @@ fun BitwardenSlider(
     ) {
         val layoutDirection = LocalLayoutDirection.current
         val sliderDelta = remember(layoutDirection) {
-            if (layoutDirection == LayoutDirection.Ltr) {
-                1
-            } else {
-                -1
-            }
+            if (layoutDirection == LayoutDirection.Ltr) 1 else -1
         }
 
         TextField(
@@ -139,13 +134,20 @@ fun BitwardenSlider(
                 // We want the width to be no wider than the label + 16dp on either side
                 .width(width = 16.dp + labelTextWidth + 16.dp),
         )
-
+        val sliderState by remember(key1 = range) {
+            mutableStateOf(
+                value = SliderState(
+                    value = sliderValue.toFloat(),
+                    steps = range.endInclusive - 1,
+                    trackRange = range.start.toFloat()..range.endInclusive.toFloat(),
+                ),
+            )
+        }
+        sliderState.value = sliderValue.toFloat()
         Slider(
-            value = sliderValue.toFloat(),
+            state = sliderState,
             onValueChange = { newValue -> onValueChange(newValue.toInt(), true) },
             onValueChangeFinished = { onValueChange(sliderValue, false) },
-            valueRange = range.start.toFloat()..range.endInclusive.toFloat(),
-            steps = range.endInclusive - 1,
             colors = bitwardenSliderColors(),
             thumb = {
                 SliderDefaults.Thumb(
