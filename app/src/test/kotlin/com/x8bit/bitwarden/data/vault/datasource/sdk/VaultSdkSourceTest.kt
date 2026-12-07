@@ -892,7 +892,7 @@ class VaultSdkSourceTest {
                 cipherView = cipherView,
                 organizationId = "organizationId",
                 collectionIds = listOf("collectionId"),
-                originalCipherView = cipherView,
+                originalCipherView = null,
             )
         } returns expectedResult
 
