@@ -39,6 +39,7 @@ import com.bitwarden.ui.platform.theme.BitwardenTheme
 import com.bitwarden.ui.util.Text
 import com.bitwarden.ui.util.asText
 import com.x8bit.bitwarden.data.platform.repository.model.UriMatchType
+import com.x8bit.bitwarden.ui.platform.components.footer.DesktopAppsFooter
 import com.x8bit.bitwarden.ui.vault.feature.addedit.handlers.VaultAddEditLoginTypeHandlers
 
 /**
@@ -197,9 +198,23 @@ fun LazyListScope.vaultAddEditLoginItems(
             onLearnMoreClick = loginItemTypeHandlers.onLearnMoreClick,
             cardStyle = cardStyle,
             defaultUriMatchType = defaultUriMatchType,
-            modifier = Modifier
-                .fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth(),
         )
+    }
+
+    if (loginState.uriList.any { it.desktopAppDisplay != null }) {
+        item(key = "desktop_apps_footer") {
+            Spacer(modifier = Modifier.height(height = 12.dp))
+            DesktopAppsFooter(
+                onLearnMoreClick = loginItemTypeHandlers.onDesktopAppLearnMoreClick,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .standardHorizontalMargin()
+                    .padding(horizontal = 12.dp)
+                    .animateItem()
+                    .testTag(tag = "DesktopAppsFooter"),
+            )
+        }
     }
 }
 
