@@ -24,6 +24,7 @@
     <string name="folder_deleted">Klasör silindi.</string>
     <string name="folder_none">Klasör yok</string>
     <string name="folder_updated">Klasör kaydedildi</string>
+    <string name="folders">Klasörler</string>
     <string name="hide">Gizle</string>
     <string name="internet_connection_required_message">Devam etmeden önce lütfen internete bağlanın.</string>
     <string name="internet_connection_required_title">İnternet bağlantısı gerekli</string>
@@ -47,6 +48,7 @@
     <string name="my_vault">Kasam</string>
     <string name="name">Ad</string>
     <string name="item_name_required">Hesap adı (gerekli)</string>
+    <string name="send_name">Send name</string>
     <string name="send_name_required">Send adı (gerekli)</string>
     <string name="no">Hayır</string>
     <string name="notes">Notlar</string>
@@ -288,13 +290,15 @@ Kod otomatik olarak taranacaktır.</string>
     <string name="icons_url">Simge sunucusu URL\'si</string>
     <string name="vault_is_locked">Kasa kilitli</string>
     <string name="go_to_my_vault">Kasama git</string>
+    <string name="collections">Koleksiyonlar</string>
     <string name="shared_folders">Paylaşılan klasörler</string>
+    <string name="no_items_collection">Bu koleksiyonda hiç kayıt yok.</string>
     <string name="there_are_no_items_in_this_shared_folder">Bu paylaşılan klasörde hiç kayıt yok.</string>
     <string name="no_items_folder">Bu klasörde hiç kayıt yok.</string>
     <string name="no_items_trash">Çöp kutusunda hiç kayıt yok.</string>
     <string name="autofill_accessibility_summary">Diğer uygulamalarda ve web\'de kullanıcı adlarını ve parolaları doldurmaya yardımcı ol.</string>
     <string name="autofill_service_description">Bitwarden otomatik doldurma hizmeti, cihazınızdaki diğer uygulamalarda hesap bilgilerini doldurmak için Android Otomatik Doldurma Sistemi\'ni kullanır.</string>
-    <string name="bitwarden_autofill_go_to_settings">Android otomatik doldurma ayarları menüsünü otomatik olarak açamadık. Lütfen şu yolu izleyerek otomatik doldurma ayarları menüsüne gidin: Android ayarları &gt; Sistem&gt; Dil ve giriş &gt; Gelişmiş &gt; Otomatik doldurma hizmeti.</string>
+    <string name="we_were_unable_to_automatically_open_the_autofill_settings">We were unable to automatically open the Android autofill settings menu for you. You can navigate to the autofill settings menu manually from Android Settings.</string>
     <string name="custom_field_name">Özel alan adı</string>
     <string name="field_type_boolean">Boole</string>
     <string name="field_type_hidden">Gizli</string>
@@ -342,11 +346,16 @@ Kod otomatik olarak taranacaktır.</string>
     <string name="type">Tür</string>
     <string name="move_down">Aşağı taşı</string>
     <string name="move_up">Yukarı taşı</string>
+    <string name="owner">Sahibi</string>
+    <string name="no_collections_to_list">Listelenecek koleksiyon yok.</string>
     <string name="there_are_no_shared_folders_to_list">Listelenecek paylaşılan klasör yok.</string>
     <string name="moved_item_to_org">%1$s, %2$s kuruluşuna taşındı.</string>
     <string name="select_one_collection">En az bir koleksiyon seçmelisiniz.</string>
     <string name="you_must_select_at_least_one_shared_folder">En az bir paylaşılan klasör seçmelisiniz.</string>
     <string name="share">Paylaş</string>
+    <string name="move_to_organization">Kuruluşa taşı</string>
+    <string name="no_orgs_to_list">Listelenecek kuruluş yok.</string>
+    <string name="move_to_org_desc">Bu kaydı taşımak istediğiniz kuruluşu seçin. Taşıdığınız kaydın sahipliği seçtiğiniz kuruluşa aktarılacak. Artık bu kaydın doğrudan sahibi olmayacaksınız.</string>
     <string name="no_vaults_to_list">Listelenecek kasa yok.</string>
     <string name="move_to_vault_desc">Bu kaydı taşımak istediğiniz kasayı seçin. Başka bir kasaya taşımak, kaydın sahipliğini o kuruluşa devreder. Taşındıktan sonra bu kaydın doğrudan sahibi artık siz olmayacaksınız.</string>
     <string name="number_of_words">Kelime sayısı</string>
@@ -777,6 +786,7 @@ Bu hesaba geçmek ister misiniz?</string>
     <string name="you_can_return_to_complete_this_step_anytime_from_account_security_in_settings">İstediğiniz zaman Ayarlar\'daki \"Hesap güvenliği\" kısmından bu adımı tamamlayabilirsiniz.</string>
     <string name="confirm">Onayla</string>
     <string name="set_up_biometrics_or_choose_a_pin_code_to_quickly_access_your_vault_and_autofill_your_logins">Kasanıza hızlıca erişmek ve hesaplarınızı otomatik doldurmak için biyometrik girişi ayarlayın ve PIN kodu belirleyin.</string>
+    <string name="set_up_biometrics_to_quickly_access_your_vault">Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.</string>
     <string name="never_lose_access_to_your_vault">Kasanıza erişiminizi kaybetmeyin</string>
     <string name="the_best_way_to_make_sure_you_can_always_access_your_vault">Kasanıza her an erişebilmenizin en iyi yolu, önleminizi en baştan almaktır.</string>
     <string name="one_of_the_best_ways_to_create_a_secure_and_memorable_password">Güvenli ve akılda kalıcı bir parola oluşturmanın en iyi yollarından biri bir parola cümlesi kullanmaktır. \nİşte nasıl yapılacağı:</string>
@@ -811,11 +821,13 @@ Bu hesaba geçmek ister misiniz?</string>
     <string name="there_was_an_issue_validating_the_registration_token">Kayıt erişim anahtarını doğrulamada bir sorun oluştu.</string>
     <string name="turn_on_autofill">Otomatik doldurmayı etkinleştir</string>
     <string name="autofill_setup">Otomatik doldurma kurulumu</string>
+    <string name="choose_autofill_using_another_service_in_your_browser">Choose ‘Autofill using another service’ in your browser</string>
+    <string name="choose_autofill_using_another_service_in_your_browsers">Choose ‘Autofill using another service’ in your browsers</string>
     <string name="turn_on_browser_autofill_integration">Tarayıcıda otomatik doldurma entegrasyonunu etkinleştirin</string>
     <string name="browser_requires_special_permissions_for_bitwarden_singular">Bitwarden\'ın parolalarınızı otomatik olarak doldurması için özel izinler gerektiren tarayıcılar kullanıyorsunuz.</string>
     <string name="browser_requires_special_permissions_for_bitwarden_plural">Bitwarden\'ın parolalarınızı otomatik olarak doldurması için özel izinler gerektiren tarayıcılar kullanıyorsunuz.</string>
     <string name="youre_using_a_browser_that_requires_special_permissions_singular">Bitwarden\'ın parolalarınızı otomatik olarak doldurması için özel izin gerektiren bir tarayıcı kullanıyorsunuz. Tercih ettiğiniz otomatik doldurma entegrasyonunu aşağıdan etkinleştirin.</string>
-    <string name="youre_using_a_browser_that_requires_special_permissions_plural">Bitwarden\'ın parolalarınızı otomatik olarak doldurması için özel izin gerektiren tarayıcılar kullanıyorsunuz. Devam etmek için yüklü tarayıcılarınızda otomatik doldurma entegrasyonunu etkinleştirin.</string>
+    <string name="youre_using_browsers_that_require_special_permissions_plural">You’re using browsers that require special permissions for Bitwarden to autofill your passwords. Enable your preferred autofill integration below.</string>
     <string name="use_autofill_to_log_into_your_accounts">Hesaplarınıza tek dokunuşla giriş yapmak için otomatik doldurmayı kullanabilirsiniz.</string>
     <string name="turn_on_later">Daha sonra etkinleştir</string>
     <string name="turn_on_autofill_later">Otomatik doldurma daha sonra mı etkinleştirilsin?</string>
@@ -1427,4 +1439,12 @@ Bu hesaba geçmek ister misiniz?</string>
     <string name="turn_off">Devre dışı bırak</string>
     <string name="turn_off_biometric_question">Biyometri devre dışı bırakılsın mı?</string>
     <string name="unlocking_will_require_your_master_password">Kilidi açmak için ana parolanızı kullanmanız gerekecek. İstediğiniz zaman Ayarlar menüsünden biyometriyi yeniden etkinleştirebilirsiniz.</string>
+    <string name="set_up_autofill">Otomatik doldurmayı ayarla</string>
+    <string name="bitwarden_can_suggest_your_passwords_and_other_credentials">Bitwarden, uygulamalarda ve web sitelerinde oturum açarken parolalarını ve diğer kimlik bilgilerini önerebilir.</string>
+    <string name="dont_remind_me_again">Don’t remind me again</string>
+    <string name="turn_on_autofill_in_x">Turn on autofill in %1$s</string>
+    <string name="x_needs_one_more_setting_before_bitwarden_can_fill_your_passwords">%1$s needs one more setting before Bitwarden can fill your passwords.</string>
+    <string name="turn_on_in_x">Turn on in %1$s</string>
+    <string name="having_trouble_get_help">Having trouble? Get help</string>
+    <string name="text_to_share_required">Paylaşılacak metin (gerekli)</string>
 </resources>

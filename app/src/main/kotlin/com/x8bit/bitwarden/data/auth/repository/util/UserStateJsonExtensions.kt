@@ -102,7 +102,7 @@ private fun SyncResponseJson.Profile.getForcePasswordResetReason(
         .TDE_USER_WITHOUT_PASSWORD_HAS_PASSWORD_RESET_PERMISSION
         .takeIf {
             isTdeUser &&
-                userDecryptionOptions?.hasMasterPassword == false &&
+                !userDecryptionOptions.hasMasterPassword &&
                 hasManageResetPasswordPermission
         }
         ?: previousForcePasswordResetReason

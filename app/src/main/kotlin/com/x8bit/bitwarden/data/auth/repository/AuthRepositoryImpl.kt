@@ -1931,15 +1931,9 @@ internal class AuthRepositoryImpl(
                     accountProfile = profile,
                     initUserCryptoMethod = InitUserCryptoMethod.AuthRequest(
                         requestPrivateKey = model.privateKey,
-                        method = model
-                            .masterPasswordHash
-                            ?.let {
-                                AuthRequestMethod.MasterKey(
-                                    protectedMasterKey = model.asymmetricalKey,
-                                    authRequestKey = key,
-                                )
-                            }
-                            ?: AuthRequestMethod.UserKey(protectedUserKey = model.asymmetricalKey),
+                        method = AuthRequestMethod.UserKey(
+                            protectedUserKey = model.asymmetricalKey,
+                        ),
                     ),
                 )
                 // We are purposely not storing the master password hash here since it is not

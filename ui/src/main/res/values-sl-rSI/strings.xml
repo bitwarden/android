@@ -24,6 +24,7 @@
     <string name="folder_deleted">Mapa odstranjena.</string>
     <string name="folder_none">Brez mape</string>
     <string name="folder_updated">Mapa posodobljena.</string>
+    <string name="folders">Mape</string>
     <string name="hide">Skrij</string>
     <string name="internet_connection_required_message">Pred nadaljevanjem prosimo, da se povežete z internetom.</string>
     <string name="internet_connection_required_title">Potrebna je povezava z internetom</string>
@@ -47,6 +48,7 @@
     <string name="my_vault">Moj trezor</string>
     <string name="name">Naziv</string>
     <string name="item_name_required">Ime predmeta (obvezno)</string>
+    <string name="send_name">Send name</string>
     <string name="send_name_required">Ime Senda (obvezno)</string>
     <string name="no">Ne</string>
     <string name="notes">Zapiski</string>
@@ -290,13 +292,15 @@ Skeniranje bo potekalo samodejno.</string>
     <string name="icons_url">Ikone URL strežnikov</string>
     <string name="vault_is_locked">Trezor je zaklenjen.</string>
     <string name="go_to_my_vault">Pojdi v moj trezor.</string>
+    <string name="collections">Zbirke</string>
     <string name="shared_folders">Deljene mape</string>
+    <string name="no_items_collection">V tej zbirki ni predmetov.</string>
     <string name="there_are_no_items_in_this_shared_folder">V tej deljeni mapi ni predmetov.</string>
     <string name="no_items_folder">V tej mapi ni predmetov.</string>
     <string name="no_items_trash">Koš je prazen.</string>
     <string name="autofill_accessibility_summary">Pomaga pri izpolnjevanju polj z uporabniškim imenom in geslom v drugih aplikacijah in na spletu.</string>
     <string name="autofill_service_description">Storitev Bitwarden za samodejno izpolnjevanje uporablja Android Autofill Framework za pomoč pri izpolnjevanju prijavnih podatkov v drugih aplikacijah v vaši napravi.</string>
-    <string name="bitwarden_autofill_go_to_settings">Meni z nastavitvami za samodejno izpolnjevanje v Androidu vam ni bilo mogoče samodejno odpreti. Do menija z nastavitvami za samodejno izpolnjevanje lahko ročno dostopate prek: Nastavitve Androida &gt; Sistem &gt; Jeziki in vnos &gt; Napredno &gt; Storitev samodejnega izpolnjevanja.</string>
+    <string name="we_were_unable_to_automatically_open_the_autofill_settings">We were unable to automatically open the Android autofill settings menu for you. You can navigate to the autofill settings menu manually from Android Settings.</string>
     <string name="custom_field_name">Ime polja po meri</string>
     <string name="field_type_boolean">Logična vrednost</string>
     <string name="field_type_hidden">Skrito</string>
@@ -346,11 +350,16 @@ Skeniranje bo potekalo samodejno.</string>
     <string name="type">Vrsta</string>
     <string name="move_down">Premakni navzdol</string>
     <string name="move_up">Premakni navzgor</string>
+    <string name="owner">Lastnik</string>
+    <string name="no_collections_to_list">Ni zbirk za prikazat.</string>
     <string name="there_are_no_shared_folders_to_list">Ni deljenih map za prikaz.</string>
     <string name="moved_item_to_org">%1$s premaknjeno v %2$s.</string>
     <string name="select_one_collection">Izbrati moraš vsaj eno zbirko.</string>
     <string name="you_must_select_at_least_one_shared_folder">Izbrati moraš vsaj eno deljeno mapo.</string>
     <string name="share">Deli</string>
+    <string name="move_to_organization">Premakni v organizacijo</string>
+    <string name="no_orgs_to_list">Ni organizacij za prikazat.</string>
+    <string name="move_to_org_desc">Izberite organizacijo, v katero želite premakniti ta predmet. S premikom v organizacijo se lastništvo predmeta prenese na to organizacijo. Ko bo predmet premaknjen, ne boste več neposredni lastnik tega predmeta.</string>
     <string name="no_vaults_to_list">Ni trezorjev za prikaz.</string>
     <string name="move_to_vault_desc">Izberi trezor, v katerega želiš premakniti ta element. Premik v trezor prenese lastništvo elementa na to organizacijo. Ko je element premaknjen, ne boš več njegov neposredni lastnik.</string>
     <string name="number_of_words">Število besed</string>
@@ -786,6 +795,7 @@ Do you want to switch to this account?</string>
     <string name="you_can_return_to_complete_this_step_anytime_from_account_security_in_settings">Ta korak lahko kadar koli dokončate iz razdelka Varnost računa v nastavitvah.</string>
     <string name="confirm">Potrdi</string>
     <string name="set_up_biometrics_or_choose_a_pin_code_to_quickly_access_your_vault_and_autofill_your_logins">Nastavite biometrijo ali izberite PIN kodo za hiter dostop do trezorja in samodejno izpolnjevanje prijav.</string>
+    <string name="set_up_biometrics_to_quickly_access_your_vault">Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.</string>
     <string name="never_lose_access_to_your_vault">Nikoli ne izgubite dostopa do trezorja</string>
     <string name="the_best_way_to_make_sure_you_can_always_access_your_vault">Najboljši način, da zagotovite veden dostop do svojega trezorja, je, da že na začetku vzpostavite zaščitne ukrepe.</string>
     <string name="one_of_the_best_ways_to_create_a_secure_and_memorable_password">Eden najboljših načinov za ustvarjanje varnega in si zapomniti vrednega gesla je uporaba geselske fraze. \nTukaj je opisano, kako:</string>
@@ -822,11 +832,13 @@ Do you want to switch to this account?</string>
     <string name="there_was_an_issue_validating_the_registration_token">Pri preverjanju registracijskega žetona je prišlo do težave.</string>
     <string name="turn_on_autofill">Vklopi samodejno izpolnjevanje</string>
     <string name="autofill_setup">Nastavitev samodejnega izpolnjevanja</string>
+    <string name="choose_autofill_using_another_service_in_your_browser">Choose ‘Autofill using another service’ in your browser</string>
+    <string name="choose_autofill_using_another_service_in_your_browsers">Choose ‘Autofill using another service’ in your browsers</string>
     <string name="turn_on_browser_autofill_integration">Vklopi integracijo samodejnega izpolnjevanja v brskalniku</string>
     <string name="browser_requires_special_permissions_for_bitwarden_singular">Uporabljate brskalnik, ki zahteva posebna dovoljenja, da Bitwarden samodejno izpolni vaša gesla.</string>
     <string name="browser_requires_special_permissions_for_bitwarden_plural">Uporabljate brskalnike, ki zahtevajo posebna dovoljenja, da Bitwarden samodejno izpolni vaša gesla.</string>
     <string name="youre_using_a_browser_that_requires_special_permissions_singular">Uporabljate brskalnik, ki zahteva posebna dovoljenja, da Bitwarden samodejno izpolni vaša gesla. Spodaj omogočite želeno integracijo samodejnega izpolnjevanja.</string>
-    <string name="youre_using_a_browser_that_requires_special_permissions_plural">Uporabljate brskalnike, ki zahtevajo posebna dovoljenja, da Bitwarden samodejno izpolni vaša gesla. Za nadaljevanje omogočite samodejno izpolnjevanje za vse nameščene brskalnike.</string>
+    <string name="youre_using_browsers_that_require_special_permissions_plural">You’re using browsers that require special permissions for Bitwarden to autofill your passwords. Enable your preferred autofill integration below.</string>
     <string name="use_autofill_to_log_into_your_accounts">Uporabite samodejno izpolnjevanje za prijavo v račune z enim dotikom.</string>
     <string name="turn_on_later">Vklopi kasneje</string>
     <string name="turn_on_autofill_later">Vklopite samodejno izpolnjevanje kasneje?</string>
@@ -1448,4 +1460,12 @@ Do you want to switch to this account?</string>
     <string name="turn_off">Izklopi</string>
     <string name="turn_off_biometric_question">Izklopiti biometrične podatke?</string>
     <string name="unlocking_will_require_your_master_password">Za odklepanje boš potreboval/a glavno geslo. Biometrične podatke lahko ponovno vklopiš v nastavitvah.</string>
+    <string name="set_up_autofill">Nastavi samodejno izpolnjevanje</string>
+    <string name="bitwarden_can_suggest_your_passwords_and_other_credentials">Bitwarden vam lahko predlaga gesla in druge poverilnice, ko se prijavljate v aplikacije in spletne strani.</string>
+    <string name="dont_remind_me_again">Don’t remind me again</string>
+    <string name="turn_on_autofill_in_x">Turn on autofill in %1$s</string>
+    <string name="x_needs_one_more_setting_before_bitwarden_can_fill_your_passwords">%1$s needs one more setting before Bitwarden can fill your passwords.</string>
+    <string name="turn_on_in_x">Turn on in %1$s</string>
+    <string name="having_trouble_get_help">Having trouble? Get help</string>
+    <string name="text_to_share_required">Besedilo za deljenje (obvezno)</string>
 </resources>

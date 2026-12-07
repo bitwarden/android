@@ -24,6 +24,7 @@
     <string name="folder_deleted">Папка выдалена.</string>
     <string name="folder_none">Без папкі</string>
     <string name="folder_updated">Папка абноўлена.</string>
+    <string name="folders">Папкі</string>
     <string name="hide">Схаваць</string>
     <string name="internet_connection_required_message">Калі ласка, спачатку падлучыце інтэрнэт.</string>
     <string name="internet_connection_required_title">Патрабуецца доступ да інтэрнэту</string>
@@ -47,6 +48,7 @@
     <string name="my_vault">Маё сховішча</string>
     <string name="name">Назва</string>
     <string name="item_name_required">Назва элемента (абавязкова)</string>
+    <string name="send_name">Send name</string>
     <string name="send_name_required">Назва адпраўкі (абавязкова)</string>
     <string name="no">Не</string>
     <string name="notes">Нататкі</string>
@@ -289,13 +291,15 @@
     <string name="icons_url">URL-адрас сервера значкоў</string>
     <string name="vault_is_locked">Сховішча заблакіравана</string>
     <string name="go_to_my_vault">Перайсці ў сховішча</string>
+    <string name="collections">Калекцыі</string>
     <string name="shared_folders">Shared folders</string>
+    <string name="no_items_collection">У гэтай калекцыі няма элементаў.</string>
     <string name="there_are_no_items_in_this_shared_folder">There are no items in this shared folder.</string>
     <string name="no_items_folder">У гэтай папцы адсутнічаюць элементы.</string>
     <string name="no_items_trash">У сметніцы адсутнічаюць элементы.</string>
     <string name="autofill_accessibility_summary">Дапамагае запаўняць палі імя карыстальніка і пароля ў іншых праграмах і ў інтэрнэце.</string>
     <string name="autofill_service_description">Служба аўтазапаўнення Bitwarden выкарыстоўвае Android Autofill Framework для запаўнення ўліковых даных у іншых праграмах на вашай прыладзе.</string>
-    <string name="bitwarden_autofill_go_to_settings">Немагчыма аўтаматычна адкрыць меню наладаў аўтазапаўнення Android. Вы можаце перайсці ў меню наладаў аўтазапаўнення ўручную з Налады Android &gt; Сістэма &gt; Мова і ўвод &gt; Дадаткова &gt; Служба аўтазапаўнення.</string>
+    <string name="we_were_unable_to_automatically_open_the_autofill_settings">We were unable to automatically open the Android autofill settings menu for you. You can navigate to the autofill settings menu manually from Android Settings.</string>
     <string name="custom_field_name">Карыстальніцкая назва поля</string>
     <string name="field_type_boolean">Булева</string>
     <string name="field_type_hidden">Схавана</string>
@@ -345,11 +349,16 @@
     <string name="type">Тып</string>
     <string name="move_down">Перамясціць уніз</string>
     <string name="move_up">Перамясціць уверх</string>
+    <string name="owner">Уладальнік</string>
+    <string name="no_collections_to_list">У спісе адсутнічаюць калекцыі.</string>
     <string name="there_are_no_shared_folders_to_list">There are no shared folders to list.</string>
     <string name="moved_item_to_org">%1$s перамешчана ў %2$s.</string>
     <string name="select_one_collection">Вы павінны выбраць прынамсі адну калекцыю.</string>
     <string name="you_must_select_at_least_one_shared_folder">You must select at least one shared folder.</string>
     <string name="share">Абагуліць</string>
+    <string name="move_to_organization">Перамясціць у арганізацыю</string>
+    <string name="no_orgs_to_list">Няма арганізацый для паказу.</string>
+    <string name="move_to_org_desc">Выберыце арганізацыю, у якую вы хочаце перамясціць гэты элемент. Пры перамяшчэнні ў арганізацыю ўсе правы ўласнасці на дадзены элемент пяройдуць да гэтай арганізацыі. Вы больш не будзеце адзіным уласнікам гэтага элемента пасля яго перамяшчэння.</string>
     <string name="no_vaults_to_list">No vaults to list.</string>
     <string name="move_to_vault_desc">Choose a vault that you wish to move this item to. Moving to another vault transfers ownership of the item to that organization. You will no longer be the direct owner of this item once it has been moved.</string>
     <string name="number_of_words">Колькасць слоў</string>
@@ -784,6 +793,7 @@ Do you want to switch to this account?</string>
     <string name="you_can_return_to_complete_this_step_anytime_from_account_security_in_settings">Вы можаце вярнуцца і выканаць гэты крок у любы час у раздзеле «Бяспека ўліковага запісу» ў наладах.</string>
     <string name="confirm">Пацвердзіць</string>
     <string name="set_up_biometrics_or_choose_a_pin_code_to_quickly_access_your_vault_and_autofill_your_logins">Наладзьце біяметрыю або выберыце PIN-код, каб хутка атрымліваць доступ да сховішча і аўтазапаўняць лагіны.</string>
+    <string name="set_up_biometrics_to_quickly_access_your_vault">Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.</string>
     <string name="never_lose_access_to_your_vault">Ніколі не страчвайце доступ да сховішча</string>
     <string name="the_best_way_to_make_sure_you_can_always_access_your_vault">Найлепшы спосаб пераканацца, што вы заўсёды маеце доступ да сховішча, — наладзіць сродкі абароны з самага пачатку.</string>
     <string name="one_of_the_best_ways_to_create_a_secure_and_memorable_password">Адзін з найлепшых спосабаў стварыць бяспечны і лёгказапамінальны пароль — выкарыстоўваць парольную фразу. Вось як гэта зрабіць:</string>
@@ -820,11 +830,13 @@ Do you want to switch to this account?</string>
     <string name="there_was_an_issue_validating_the_registration_token">Узнікла праблема з праверкай рэгістрацыйнага токена.</string>
     <string name="turn_on_autofill">Уключыць аўтазапаўненне</string>
     <string name="autofill_setup">Наладка аўтазапаўнення</string>
+    <string name="choose_autofill_using_another_service_in_your_browser">Choose ‘Autofill using another service’ in your browser</string>
+    <string name="choose_autofill_using_another_service_in_your_browsers">Choose ‘Autofill using another service’ in your browsers</string>
     <string name="turn_on_browser_autofill_integration">Уключыць інтэграцыю аўтазапаўнення ў браўзеры</string>
     <string name="browser_requires_special_permissions_for_bitwarden_singular">Вы выкарыстоўваеце браўзер, які патрабуе спецыяльных дазволаў, каб Bitwarden мог аўтазапаўняць вашы паролі.</string>
     <string name="browser_requires_special_permissions_for_bitwarden_plural">Вы выкарыстоўваеце браўзеры, якія патрабуюць спецыяльных дазволаў, каб Bitwarden мог аўтазапаўняць вашы паролі.</string>
     <string name="youre_using_a_browser_that_requires_special_permissions_singular">Вы выкарыстоўваеце браўзер, які патрабуе спецыяльных дазволаў, каб Bitwarden мог аўтазапаўняць вашы паролі. Уключыце ніжэй пераважную інтэграцыю аўтазапаўнення.</string>
-    <string name="youre_using_a_browser_that_requires_special_permissions_plural">Вы выкарыстоўваеце браўзеры, якія патрабуюць спецыяльных дазволаў, каб Bitwarden мог аўтазапаўняць вашы паролі. Каб працягнуць, уключыце аўтазапаўненне для ўсіх усталяваных браўзераў.</string>
+    <string name="youre_using_browsers_that_require_special_permissions_plural">You’re using browsers that require special permissions for Bitwarden to autofill your passwords. Enable your preferred autofill integration below.</string>
     <string name="use_autofill_to_log_into_your_accounts">Выкарыстоўвайце аўтазапаўненне, каб уваходзіць у свае акаўнты адным націскам.</string>
     <string name="turn_on_later">Уключыць пазней</string>
     <string name="turn_on_autofill_later">Уключыць аўтазапаўненне пазней?</string>
@@ -1448,4 +1460,12 @@ Do you want to switch to this account?</string>
     <string name="turn_off">Turn off</string>
     <string name="turn_off_biometric_question">Turn off biometrics?</string>
     <string name="unlocking_will_require_your_master_password">Unlocking will require your master password. You can turn biometrics back on in Settings.</string>
+    <string name="set_up_autofill">Наладзіць аўтазапаўненне</string>
+    <string name="bitwarden_can_suggest_your_passwords_and_other_credentials">Bitwarden можа прапаноўваць вашы паролі і іншыя ўліковыя даныя пры ўваходзе ў праграмы і на вэб-сайты.</string>
+    <string name="dont_remind_me_again">Don’t remind me again</string>
+    <string name="turn_on_autofill_in_x">Turn on autofill in %1$s</string>
+    <string name="x_needs_one_more_setting_before_bitwarden_can_fill_your_passwords">%1$s needs one more setting before Bitwarden can fill your passwords.</string>
+    <string name="turn_on_in_x">Turn on in %1$s</string>
+    <string name="having_trouble_get_help">Having trouble? Get help</string>
+    <string name="text_to_share_required">Text to share (required)</string>
 </resources>

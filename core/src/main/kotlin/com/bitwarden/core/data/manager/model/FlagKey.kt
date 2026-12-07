@@ -42,6 +42,7 @@ sealed class FlagKey<out T : Any> {
                 DebugDisableSelfHostPremiumCheck,
                 FillAssistTargetingRules,
                 FedRamp,
+                Vfo1Foundation,
                 SendControls,
                 SendControlsExistingSends,
                 IdentityAutofill,
@@ -49,6 +50,7 @@ sealed class FlagKey<out T : Any> {
                 SdkPreLogin,
                 SdkCipherOperations,
                 UpdatedOnboardingFlow,
+                AutofillOffBanner,
             )
         }
     }
@@ -151,6 +153,15 @@ sealed class FlagKey<out T : Any> {
     }
 
     /**
+     * Data object holding the feature flag key for gating the VFO-1 naming (terminology rename)
+     * work.
+     */
+    data object Vfo1Foundation : FlagKey<Boolean>() {
+        override val keyName: String = "vfo1-foundation"
+        override val defaultValue: Boolean = false
+    }
+
+    /**
      * Debug-only flag that, when enabled, makes self-hosted environments behave as cloud
      * environments for premium-upgrade gating. Used by QA to test the premium upgrade flow
      * against internal self-hosted environments.
@@ -216,6 +227,16 @@ sealed class FlagKey<out T : Any> {
      */
     data object UpdatedOnboardingFlow : FlagKey<Boolean>() {
         override val keyName: String = "pm-44455-account-setup-onboarding-on-sign-in"
+        override val defaultValue: Boolean = false
+    }
+
+    /**
+     * Data object holding the feature flag key for the autofill off banner, which prompts the
+     * user on the vault and in Settings > Autofill when autofill or browser autofill is off.
+     * When disabled, the previous flag-based autofill prompts and badges are used instead.
+     */
+    data object AutofillOffBanner : FlagKey<Boolean>() {
+        override val keyName: String = "pm-42672-autofill-off-banner"
         override val defaultValue: Boolean = false
     }
 

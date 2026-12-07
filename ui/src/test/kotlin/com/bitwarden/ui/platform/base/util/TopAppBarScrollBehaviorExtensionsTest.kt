@@ -1,6 +1,5 @@
 package com.bitwarden.ui.platform.base.util
 
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.ui.graphics.Color
 import io.mockk.every
@@ -8,7 +7,6 @@ import io.mockk.mockk
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
-@OptIn(ExperimentalMaterial3Api::class)
 class TopAppBarScrollBehaviorExtensionsTest {
     @Suppress("MaxLineLength")
     @Test

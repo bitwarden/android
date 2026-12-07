@@ -24,6 +24,7 @@
     <string name="folder_deleted">Cartafol eliminado.</string>
     <string name="folder_none">Sen cartafoles</string>
     <string name="folder_updated">Cartafol gardado</string>
+    <string name="folders">Cartafoles</string>
     <string name="hide">Agochar</string>
     <string name="internet_connection_required_message">Por favor conéctese a Internet antes de continuar.</string>
     <string name="internet_connection_required_title">Requírese unha conexión a Internet</string>
@@ -47,6 +48,7 @@
     <string name="my_vault">Caixa forte</string>
     <string name="name">Nome</string>
     <string name="item_name_required">Nome do elemento (requirido)</string>
+    <string name="send_name">Send name</string>
     <string name="send_name_required">Nome do Send (requirido)</string>
     <string name="no">Non</string>
     <string name="notes">Notas</string>
@@ -288,13 +290,15 @@ Escanearase automaticamente.</string>
     <string name="icons_url">URL do servidor de iconas</string>
     <string name="vault_is_locked">A caixa forte está pechada</string>
     <string name="go_to_my_vault">Ir á caixa forte</string>
+    <string name="collections">Coleccións</string>
     <string name="shared_folders">Cartafoles compartidos</string>
+    <string name="no_items_collection">Non hai elementos nesta colección.</string>
     <string name="there_are_no_items_in_this_shared_folder">Non hai elementos neste cartafol compartido.</string>
     <string name="no_items_folder">No hai entradas neste cartafol.</string>
     <string name="no_items_trash">No hai entradas no lixo.</string>
     <string name="autofill_accessibility_summary">Asistir co enchido de nome de usuario e contrasinal noutras apps e na web.</string>
     <string name="autofill_service_description">O servizo de autoenchido de Bitwarden emprega o Framework de Autoenchido de Android para facilitar a información necesaria a outras apps.</string>
-    <string name="bitwarden_autofill_go_to_settings">Non puidemos abrir automáticamente os axustes do autoenchido de Android. Podes abrilos manualmente en: Axustes de Android &gt; Sistema &gt; Idioma e entrada &gt; Avanzado &gt; Encher automáticamente.</string>
+    <string name="we_were_unable_to_automatically_open_the_autofill_settings">We were unable to automatically open the Android autofill settings menu for you. You can navigate to the autofill settings menu manually from Android Settings.</string>
     <string name="custom_field_name">Nome de campo personalizado</string>
     <string name="field_type_boolean">Booleano</string>
     <string name="field_type_hidden">Agochado</string>
@@ -342,11 +346,16 @@ Escanearase automaticamente.</string>
     <string name="type">Tipo</string>
     <string name="move_down">Baixar</string>
     <string name="move_up">Subir</string>
+    <string name="owner">Propietario</string>
+    <string name="no_collections_to_list">Non hai coleccións que listar.</string>
     <string name="there_are_no_shared_folders_to_list">Non hai cartafoles compartidos para listar.</string>
     <string name="moved_item_to_org">%1$s movido a %2$s.</string>
     <string name="select_one_collection">Debes seleccionar polo menos unha colección.</string>
     <string name="you_must_select_at_least_one_shared_folder">Debes seleccionar polo menos un cartafol compartido.</string>
     <string name="share">Compartir</string>
+    <string name="move_to_organization">Mover á organización</string>
+    <string name="no_orgs_to_list">Non hai organizacións que listar.</string>
+    <string name="move_to_org_desc">Escolle a organización á que queres transferir esta entrada. Ó transferila, tamén transfires a súa propiedade á organización. Unha vez transferida, xa non serás o propietario directo desde elemento.</string>
     <string name="no_vaults_to_list">Non hai cofres para listar.</string>
     <string name="move_to_vault_desc">Escolle un cofre ao que queiras mover este elemento. Mover a outro cofre transfire a propiedade do elemento a esa organización. Xa non serás o propietario directo deste elemento unha vez movido.</string>
     <string name="number_of_words">Número de palabras</string>
@@ -778,6 +787,7 @@ Do you want to switch to this account?</string>
     <string name="you_can_return_to_complete_this_step_anytime_from_account_security_in_settings">Podes volver a facer este paso en calquera momento dende Axustes > Seguridade da conta.</string>
     <string name="confirm">Confirmar</string>
     <string name="set_up_biometrics_or_choose_a_pin_code_to_quickly_access_your_vault_and_autofill_your_logins">Configura a biometría ou escolle un código PIN para acceder e autoencher rapidamente as túas credenciais.</string>
+    <string name="set_up_biometrics_to_quickly_access_your_vault">Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.</string>
     <string name="never_lose_access_to_your_vault">Nunca perdas o acceso á túa conta</string>
     <string name="the_best_way_to_make_sure_you_can_always_access_your_vault">A mellor forma de asegurarte de que sempre vas poder acceder á túa Caixa forte é configurando salvaguardas dende e comezo.</string>
     <string name="one_of_the_best_ways_to_create_a_secure_and_memorable_password">Un dos mellores xeitos de crear contrasinais seguros e memorizables é entregando unha frase de contrasinal. \nFaino así:</string>
@@ -812,11 +822,13 @@ Do you want to switch to this account?</string>
     <string name="there_was_an_issue_validating_the_registration_token">Houbo un problema ó auténticar o token de rexistro.</string>
     <string name="turn_on_autofill">Activa o autoenchido</string>
     <string name="autofill_setup">Configuración do autocompletado</string>
+    <string name="choose_autofill_using_another_service_in_your_browser">Choose ‘Autofill using another service’ in your browser</string>
+    <string name="choose_autofill_using_another_service_in_your_browsers">Choose ‘Autofill using another service’ in your browsers</string>
     <string name="turn_on_browser_autofill_integration">Activar integración de autocompletado do navegador</string>
     <string name="browser_requires_special_permissions_for_bitwarden_singular">Estás a usar un navegador que require permisos especiais para que Bitwarden autocomplete os teus contrasinais.</string>
     <string name="browser_requires_special_permissions_for_bitwarden_plural">Estás a usar navegadores que requiren permisos especiais para que Bitwarden autocomplete os teus contrasinais.</string>
     <string name="youre_using_a_browser_that_requires_special_permissions_singular">Estás a usar un navegador que require permisos especiais para que Bitwarden autocomplete os teus contrasinais. Activa a integración de autocompletado preferida a continuación.</string>
-    <string name="youre_using_a_browser_that_requires_special_permissions_plural">Estás a usar navegadores que requiren permisos especiais para que Bitwarden autocomplete os teus contrasinais. Activa o autocompletado para todos os navegadores instalados para continuar.</string>
+    <string name="youre_using_browsers_that_require_special_permissions_plural">You’re using browsers that require special permissions for Bitwarden to autofill your passwords. Enable your preferred autofill integration below.</string>
     <string name="use_autofill_to_log_into_your_accounts">Emprega o autoenchido para iniciar sesión nas túas contas con un toque.</string>
     <string name="turn_on_later">Activar máis adiante</string>
     <string name="turn_on_autofill_later">Queres activar o autoenchido máis adiante?</string>
@@ -1428,4 +1440,12 @@ Do you want to switch to this account?</string>
     <string name="turn_off">Turn off</string>
     <string name="turn_off_biometric_question">Turn off biometrics?</string>
     <string name="unlocking_will_require_your_master_password">Unlocking will require your master password. You can turn biometrics back on in Settings.</string>
+    <string name="set_up_autofill">Configurar autoenchido</string>
+    <string name="bitwarden_can_suggest_your_passwords_and_other_credentials">Bitwarden pode suxerir os teus contrasinais e outras credenciais cando inicias sesión en aplicacións e sitios web.</string>
+    <string name="dont_remind_me_again">Don’t remind me again</string>
+    <string name="turn_on_autofill_in_x">Turn on autofill in %1$s</string>
+    <string name="x_needs_one_more_setting_before_bitwarden_can_fill_your_passwords">%1$s needs one more setting before Bitwarden can fill your passwords.</string>
+    <string name="turn_on_in_x">Turn on in %1$s</string>
+    <string name="having_trouble_get_help">Having trouble? Get help</string>
+    <string name="text_to_share_required">Text to share (required)</string>
 </resources>

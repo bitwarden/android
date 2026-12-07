@@ -427,7 +427,7 @@ class VaultSdkSourceImpl(
                         cipherView = cipherView,
                         organizationId = organizationId,
                         collectionIds = collectionIds,
-                        originalCipherView = cipherView,
+                        originalCipherView = null,
                     )
             }
         }
