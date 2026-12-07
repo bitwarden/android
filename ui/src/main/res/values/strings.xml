@@ -1448,4 +1448,5 @@ Do you want to switch to this account?</string>
     <string name="turn_on_in_x">Turn on in %1$s</string>
     <string name="having_trouble_get_help">Having trouble? Get help</string>
     <string name="text_to_share_required">Text to share (required)</string>
+    <string name="invalid_app_pairing">Invalid app pairing</string>
 </resources>
