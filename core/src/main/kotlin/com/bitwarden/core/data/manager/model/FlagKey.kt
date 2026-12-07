@@ -51,6 +51,7 @@ sealed class FlagKey<out T : Any> {
                 SdkCipherOperations,
                 UpdatedOnboardingFlow,
                 AutofillOffBanner,
+                DesktopAutoType,
             )
         }
     }
@@ -237,6 +238,14 @@ sealed class FlagKey<out T : Any> {
      */
     data object AutofillOffBanner : FlagKey<Boolean>() {
         override val keyName: String = "pm-42672-autofill-off-banner"
+        override val defaultValue: Boolean = false
+    }
+
+    /**
+     * Data object holding the feature flag key for the Desktop Auto-Type feature.
+     */
+    data object DesktopAutoType : FlagKey<Boolean>() {
+        override val keyName: String = "windows-desktop-autotype-ga"
         override val defaultValue: Boolean = false
     }
 
