@@ -606,7 +606,10 @@ class CipherManagerImpl(
                     CreateAttachmentResult.Error(
                         error = it,
                         message = when (it) {
-                            is AttachmentValidationException -> it.message
+                            is AttachmentValidationException,
+                            is NoActiveUserException,
+                            -> it.message
+
                             else -> null
                         },
                     )
