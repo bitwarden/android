@@ -491,13 +491,19 @@ class VaultSdkSourceImpl(
         userId: String,
         cipherId: String,
         request: CreateAttachmentRequest,
-    ): Result<CreatedAttachment> =
-        withContext(context = dispatcherManager.io) {
-            runCatchingWithLogs {
-                getClient(userId = userId)
-                    .vault()
-                    .attachments()
-                    .createAttachment(cipherId = cipherId, request = request)
+    ): Result<SdkApiResult<CreatedAttachment>> =
+        runCatchingWithLogs {
+            withContext(context = dispatcherManager.io) {
+                try {
+                    SdkApiResult.Success(
+                        data = getClient(userId = userId)
+                            .vault()
+                            .attachments()
+                            .createAttachment(cipherId = cipherId, request = request),
+                    )
+                } catch (exception: BitwardenException.CreateAttachment) {
+                    exception.toErrorOrThrow()
+                }
             }
         }
 
@@ -506,8 +512,8 @@ class VaultSdkSourceImpl(
         cipherId: String,
         attachmentId: String,
     ): Result<Cipher> =
-        withContext(context = dispatcherManager.io) {
-            runCatchingWithLogs {
+        runCatchingWithLogs {
+            withContext(context = dispatcherManager.io) {
                 getClient(userId = userId)
                     .vault()
                     .attachments()

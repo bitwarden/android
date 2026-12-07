@@ -52,6 +52,7 @@ import com.bitwarden.vault.Cipher
 import com.bitwarden.vault.CipherCreateRequest
 import com.bitwarden.vault.CipherEditRequest
 import com.bitwarden.vault.CipherView
+import com.bitwarden.vault.CipherCreateAttachmentException
 import com.bitwarden.vault.CreateAttachmentRequest
 import com.bitwarden.vault.CreateCipherException
 import com.bitwarden.vault.CreatedAttachment
@@ -1165,7 +1166,38 @@ class VaultSdkSourceTest {
                 request = request,
             )
 
-            assertEquals(expectedResult.asSuccess(), result)
+            assertEquals(SdkApiResult.Success(data = expectedResult).asSuccess(), result)
+        }
+
+    @Test
+    fun `createAttachment should return Error when the server responds with an error`() =
+        runBlocking {
+            val request = mockk<CreateAttachmentRequest>()
+            coEvery {
+                clientVault.attachments().createAttachment(cipherId = "cipherId", request = request)
+            } throws BitwardenException.CreateAttachment(
+                v1 = CipherCreateAttachmentException.Api(
+                    message = """error in response: status code 400 Bad Request: """ +
+                        """{"message":"The cipher is out of date."}""",
+                ),
+            )
+
+            val result = vaultSdkSource.createAttachment(
+                userId = "userId",
+                cipherId = "cipherId",
+                request = request,
+            )
+
+            assertEquals(
+                SdkApiResult
+                    .Error(
+                        errorResponse = SdkInvalidJsonResponse(
+                            message = "The cipher is out of date.",
+                        ),
+                    )
+                    .asSuccess(),
+                result,
+            )
         }
 
     @Test

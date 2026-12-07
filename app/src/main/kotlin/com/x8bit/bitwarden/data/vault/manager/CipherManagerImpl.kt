@@ -31,7 +31,6 @@ import com.x8bit.bitwarden.data.platform.manager.PushManager
 import com.x8bit.bitwarden.data.platform.manager.ReviewPromptManager
 import com.x8bit.bitwarden.data.platform.manager.model.SyncCipherDeleteData
 import com.x8bit.bitwarden.data.platform.manager.model.SyncCipherUpsertData
-import com.x8bit.bitwarden.data.platform.util.parseSdkErrorBodyOrNull
 import com.x8bit.bitwarden.data.vault.datasource.disk.VaultDiskSource
 import com.x8bit.bitwarden.data.vault.datasource.sdk.VaultSdkSource
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.SdkApiResult
@@ -55,10 +54,13 @@ import com.x8bit.bitwarden.data.vault.repository.util.toEncryptedNetworkCipher
 import com.x8bit.bitwarden.data.vault.repository.util.toEncryptedNetworkCipherResponse
 import com.x8bit.bitwarden.data.vault.repository.util.toEncryptedSdkCipher
 import com.x8bit.bitwarden.data.vault.repository.util.toNetworkAttachmentRequest
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.withContext
 import timber.log.Timber
 import java.io.File
 import java.time.Clock
@@ -604,7 +606,7 @@ class CipherManagerImpl(
                     CreateAttachmentResult.Error(
                         error = it,
                         message = when (it) {
-                            is IllegalStateException -> it.message
+                            is AttachmentValidationException -> it.message
                             else -> null
                         },
                     )
@@ -621,6 +623,8 @@ class CipherManagerImpl(
         fileUri: Uri,
     ): Result<CipherView> {
         val userId = activeUserId ?: return NoActiveUserException().asFailure()
+        // Read the flag once so a config refresh during a long upload can't mix both paths.
+        val isSdkEnabled = featureFlagManager.getFeatureFlag(FlagKey.SdkCipherOperations)
         val attachmentView = AttachmentView(
             id = null,
             url = null,
@@ -633,6 +637,7 @@ class CipherManagerImpl(
             .encryptCipherAndCheckForMigration(
                 userId = userId,
                 cipherId = requireNotNull(cipherView.id),
+                isSdkEnabled = isSdkEnabled,
             )
             .flatMap { encryptionContext ->
                 fileManager
@@ -652,13 +657,14 @@ class CipherManagerImpl(
                                     cipherId = cipherId,
                                     attachment = attachment,
                                     lastKnownRevisionDate = encryptionContext.cipher.revisionDate,
+                                    isSdkEnabled = isSdkEnabled,
                                 )
                             }
                             .flatMap { attachmentResponse ->
                                 when (attachmentResponse) {
                                     is AttachmentJsonResponse.Invalid -> {
-                                        return IllegalStateException(
-                                            attachmentResponse.message,
+                                        return AttachmentValidationException(
+                                            message = attachmentResponse.message,
                                         ).asFailure()
                                     }
 
@@ -666,23 +672,37 @@ class CipherManagerImpl(
                                         val encryptedFile = File(
                                             "${cacheFile.absolutePath}.enc",
                                         )
-                                        ciphersService
-                                            .uploadAttachment(
-                                                attachment = attachmentResponse,
-                                                encryptedFile = encryptedFile,
-                                            )
-                                            .onSuccess {
-                                                fileManager.delete(cacheFile, encryptedFile)
-                                            }
-                                            .onFailure {
-                                                fileManager.delete(cacheFile, encryptedFile)
-                                                removeRegisteredAttachment(
-                                                    userId = userId,
-                                                    cipherId = cipherId,
-                                                    attachmentId =
-                                                        attachmentResponse.attachmentId,
+                                        try {
+                                            ciphersService
+                                                .uploadAttachment(
+                                                    attachment = attachmentResponse,
+                                                    encryptedFile = encryptedFile,
                                                 )
-                                            }
+                                                .onSuccess {
+                                                    fileManager.delete(cacheFile, encryptedFile)
+                                                }
+                                                .onFailure {
+                                                    fileManager.delete(cacheFile, encryptedFile)
+                                                    removeRegisteredAttachment(
+                                                        userId = userId,
+                                                        cipherId = cipherId,
+                                                        attachmentId =
+                                                            attachmentResponse.attachmentId,
+                                                        isSdkEnabled = isSdkEnabled,
+                                                    )
+                                                }
+                                        } catch (e: CancellationException) {
+                                            // The upload was cancelled (e.g. the vault locked), so
+                                            // clean up before propagating the cancellation.
+                                            fileManager.delete(cacheFile, encryptedFile)
+                                            removeRegisteredAttachment(
+                                                userId = userId,
+                                                cipherId = cipherId,
+                                                attachmentId = attachmentResponse.attachmentId,
+                                                isSdkEnabled = isSdkEnabled,
+                                            )
+                                            throw e
+                                        }
                                     }
                                 }
                             }
@@ -691,7 +711,7 @@ class CipherManagerImpl(
             .map { it.copy(collectionIds = cipherView.collectionIds) }
             .onSuccess {
                 // The SDK already saved the cipher when it registered the attachment
-                if (!featureFlagManager.getFeatureFlag(FlagKey.SdkCipherOperations)) {
+                if (!isSdkEnabled) {
                     // Save the send immediately, regardless of whether the decrypt succeeds
                     vaultDiskSource.saveCipher(userId = userId, cipher = it)
                 }
@@ -843,20 +863,42 @@ class CipherManagerImpl(
 
     /**
      * Removes the attachment registered through the SDK when its file upload failed, so the cipher
-     * is not left with an empty attachment locally. Does nothing when the SDK flag is off, since
-     * the legacy path only saves the cipher to disk after the upload succeeds.
+     * is not left with an empty attachment locally. Does nothing when the SDK is not enabled,
+     * since the legacy path only saves the cipher to disk after the upload succeeds.
+     *
+     * This runs even when the calling coroutine was cancelled. If the SDK cannot delete the
+     * attachment (for example, the device is offline), the attachment is removed from the locally
+     * stored cipher instead.
      */
     private suspend fun removeRegisteredAttachment(
         userId: String,
         cipherId: String,
         attachmentId: String,
+        isSdkEnabled: Boolean,
     ) {
-        if (!featureFlagManager.getFeatureFlag(FlagKey.SdkCipherOperations)) return
-        vaultSdkSource.deleteAttachment(
-            userId = userId,
-            cipherId = cipherId,
-            attachmentId = attachmentId,
-        )
+        if (!isSdkEnabled) return
+        withContext(NonCancellable) {
+            vaultSdkSource
+                .deleteAttachment(
+                    userId = userId,
+                    cipherId = cipherId,
+                    attachmentId = attachmentId,
+                )
+                .onFailure {
+                    vaultDiskSource
+                        .getCipher(userId = userId, cipherId = cipherId)
+                        ?.let { cipher ->
+                            vaultDiskSource.saveCipher(
+                                userId = userId,
+                                cipher = cipher.copy(
+                                    attachments = cipher
+                                        .attachments
+                                        ?.filterNot { it.id == attachmentId },
+                                ),
+                            )
+                        }
+                }
+        }
     }
 
     /**
@@ -869,8 +911,9 @@ class CipherManagerImpl(
         cipherId: String,
         attachment: Attachment,
         lastKnownRevisionDate: Instant,
+        isSdkEnabled: Boolean,
     ): Result<AttachmentJsonResponse> {
-        if (!featureFlagManager.getFeatureFlag(FlagKey.SdkCipherOperations)) {
+        if (!isSdkEnabled) {
             return ciphersService.createAttachment(
                 cipherId = cipherId,
                 body = attachment.toNetworkAttachmentRequest(),
@@ -885,16 +928,21 @@ class CipherManagerImpl(
                     request = request,
                 )
             }
-            ?.map { it.toAttachmentJsonResponse(userId = userId) }
-            ?.recoverCatching { throwable ->
-                // Show the server's message when it rejects the request, like the legacy path.
-                val validationMessage = throwable
-                    .parseSdkErrorBodyOrNull()
-                    ?.firstValidationErrorMessage
-                val error = validationMessage
-                    ?.let { message -> IllegalStateException(message) }
-                    ?: throwable
-                throw error
+            ?.flatMap { result ->
+                when (result) {
+                    // Show the server's message when it rejects the request, like the legacy
+                    // path.
+                    is SdkApiResult.Error -> {
+                        AttachmentValidationException(
+                            message = result.errorResponse.firstValidationErrorMessage,
+                        )
+                            .asFailure()
+                    }
+
+                    is SdkApiResult.Success -> {
+                        result.data.toAttachmentJsonResponse(userId = userId).asSuccess()
+                    }
+                }
             }
             ?: IllegalStateException("Attachment is missing its encrypted data.").asFailure()
     }
@@ -906,10 +954,25 @@ class CipherManagerImpl(
         userId: String,
         cipherId: String,
     ): Result<EncryptionContext> =
+        encryptCipherAndCheckForMigration(
+            userId = userId,
+            cipherId = cipherId,
+            isSdkEnabled = featureFlagManager.getFeatureFlag(FlagKey.SdkCipherOperations),
+        )
+
+    /**
+     * A helper method to check if the [CipherView] needs to be migrated when you encrypt it, using
+     * the given [isSdkEnabled] instead of reading the feature flag again.
+     */
+    private suspend fun CipherView.encryptCipherAndCheckForMigration(
+        userId: String,
+        cipherId: String,
+        isSdkEnabled: Boolean,
+    ): Result<EncryptionContext> =
         vaultSdkSource
             .encryptCipher(userId = userId, cipherView = this)
             .flatMap { encryptionContext ->
-                if (featureFlagManager.getFeatureFlag(FlagKey.SdkCipherOperations) &&
+                if (isSdkEnabled &&
                     encryptionContext.cipher.key != null &&
                     this.key == null
                 ) {
@@ -1119,3 +1182,8 @@ class CipherManagerImpl(
             )
     }
 }
+
+/**
+ * The server rejected an attachment request. Its [message] is shown to the user.
+ */
+private class AttachmentValidationException(message: String) : IllegalStateException(message)

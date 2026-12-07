@@ -294,13 +294,14 @@ interface VaultSdkSource {
 
     /**
      * Registers an attachment for the cipher with the given [cipherId] for the user with the
-     * given [userId], returning where to upload the encrypted file wrapped in a [Result].
+     * given [userId], returning where to upload the encrypted file wrapped in a [Result]. A
+     * server rejection is returned as an [SdkApiResult.Error].
      */
     suspend fun createAttachment(
         userId: String,
         cipherId: String,
         request: CreateAttachmentRequest,
-    ): Result<CreatedAttachment>
+    ): Result<SdkApiResult<CreatedAttachment>>
 
     /**
      * Deletes the attachment with the given [attachmentId] from the cipher with the given
