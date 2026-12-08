@@ -1448,4 +1448,11 @@ Do you want to switch to this account?</string>
     <string name="turn_on_in_x">Turn on in %1$s</string>
     <string name="having_trouble_get_help">Having trouble? Get help</string>
     <string name="text_to_share_required">Text to share (required)</string>
+    <string name="welcome_to_your_free_bitwarden_vault">Welcome to your free Bitwarden vault</string>
+    <plurals name="weve_unlocked_premium_for_your_first_x_days_no_card_needed">
+        <item quantity="one">We’ve unlocked Premium for your first %1$d day. No card needed. After that, you’ll switch to the Free plan and can upgrade anytime to keep using Premium features.</item>
+        <item quantity="other">We’ve unlocked Premium for your first %1$d days. No card needed. After that, you’ll switch to the Free plan and can upgrade anytime to keep using Premium features.</item>
+    </plurals>
+    <string name="archive_items_you_dont_need_without_deleting_them">Archive items you don’t need without deleting them</string>
+    <string name="add_logins_ids_cards_and_other_items_to_get_started_using_premium">Add logins, IDs, cards, and other items to get started using Premium features.</string>
 </resources>

@@ -35,6 +35,7 @@ import com.x8bit.bitwarden.data.autofill.model.AutofillPromptStatus
 import com.x8bit.bitwarden.data.autofill.model.browser.BrowserPackage
 import com.x8bit.bitwarden.data.billing.manager.PremiumStateManager
 import com.x8bit.bitwarden.data.billing.model.PremiumCard
+import com.x8bit.bitwarden.data.billing.repository.model.PremiumTrialState
 import com.x8bit.bitwarden.data.platform.manager.CredentialExchangeRegistryManager
 import com.x8bit.bitwarden.data.platform.manager.FeatureFlagManager
 import com.x8bit.bitwarden.data.platform.manager.FirstTimeActionManager
@@ -275,6 +276,9 @@ class VaultViewModelTest : BaseViewModelTest() {
     private val mutablePremiumUpgradeBannerEligibleFlow =
         MutableStateFlow(PremiumCard.NONE)
     private val mutableUpgradedToPremiumCardEligibleFlow = MutableStateFlow(false)
+    private val mutablePremiumTrialStateFlow =
+        MutableStateFlow<PremiumTrialState>(PremiumTrialState.None)
+    private val mutableShouldShowPremiumTrialWelcomeFlow = MutableStateFlow(false)
     private val premiumStateManager: PremiumStateManager = mockk {
         every {
             premiumCardStateFlow
@@ -285,6 +289,11 @@ class VaultViewModelTest : BaseViewModelTest() {
         every { isInAppUpgradeAvailable() } returns false
         every { dismissPremiumUpgradeBanner() } just runs
         every { dismissUpgradedToPremiumCard() } just runs
+        every { premiumTrialStateFlow } returns mutablePremiumTrialStateFlow
+        every {
+            shouldShowPremiumTrialWelcomeFlow
+        } returns mutableShouldShowPremiumTrialWelcomeFlow
+        every { markPremiumTrialWelcomeShown() } just runs
     }
 
     @AfterEach
@@ -4434,7 +4443,9 @@ class VaultViewModelTest : BaseViewModelTest() {
     fun `DismissActionCardClick with ImportItems should call storeShowImportLogins false and storeShowImportLoginsSettingsBadge true`() {
         val viewModel = createViewModel()
         viewModel.trySendAction(
-            VaultAction.DismissActionCardClick(VaultState.ActionCardState.ImportItems),
+            VaultAction.DismissActionCardClick(
+                VaultState.ActionCardState.ImportItems(isPremiumTrialActive = false),
+            ),
         )
         verify(exactly = 1) {
             firstTimeActionManager.storeShowImportLogins(false)
@@ -4456,7 +4467,9 @@ class VaultViewModelTest : BaseViewModelTest() {
         )
         val viewModel = createViewModel()
         viewModel.trySendAction(
-            VaultAction.DismissActionCardClick(VaultState.ActionCardState.ImportItems),
+            VaultAction.DismissActionCardClick(
+                VaultState.ActionCardState.ImportItems(isPremiumTrialActive = false),
+            ),
         )
         verify(exactly = 1) {
             firstTimeActionManager.storeShowImportLoginsSettingsBadge(true)
@@ -4472,7 +4485,9 @@ class VaultViewModelTest : BaseViewModelTest() {
             val viewModel = createViewModel()
             viewModel.eventFlow.test {
                 viewModel.trySendAction(
-                    VaultAction.ActionCardClick(VaultState.ActionCardState.ImportItems),
+                    VaultAction.ActionCardClick(
+                        VaultState.ActionCardState.ImportItems(isPremiumTrialActive = false),
+                    ),
                 )
                 assertEquals(VaultEvent.NavigateToImportLogins, awaitItem())
             }
@@ -4524,9 +4539,111 @@ class VaultViewModelTest : BaseViewModelTest() {
         )
 
         assertEquals(
-            VaultState.ActionCardState.ImportItems,
+            VaultState.ActionCardState.ImportItems(isPremiumTrialActive = false),
             state.actionCard,
         )
+    }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `actionCard should return ImportItems with trial copy when NoItems is showing and the trial is active`() {
+        val state = createMockVaultState(viewState = VaultState.ViewState.NoItems).copy(
+            premiumCard = PremiumCard.NONE,
+            showImportActionCard = true,
+            isPremiumTrialActive = true,
+        )
+
+        assertEquals(
+            VaultState.ActionCardState.ImportItems(isPremiumTrialActive = true),
+            state.actionCard,
+        )
+    }
+
+    @Test
+    fun `premiumTrialStateFlow updates should update isPremiumTrialActive`() = runTest {
+        val viewModel = createViewModel()
+
+        viewModel.stateFlow.test {
+            assertEquals(DEFAULT_STATE, awaitItem())
+
+            mutablePremiumTrialStateFlow.value = PremiumTrialState.Active(
+                endDate = Instant.parse("2023-11-26T12:00:00Z"),
+                daysRemaining = 30,
+            )
+            assertEquals(DEFAULT_STATE.copy(isPremiumTrialActive = true), awaitItem())
+
+            mutablePremiumTrialStateFlow.value = PremiumTrialState.Ended(
+                endDate = Instant.parse("2023-11-26T12:00:00Z"),
+            )
+            assertEquals(DEFAULT_STATE, awaitItem())
+        }
+    }
+
+    @Test
+    fun `shouldShowPremiumTrialWelcomeFlow should show the trial welcome after the delay`() =
+        runTest {
+            mutableShouldShowPremiumTrialWelcomeFlow.value = true
+            val viewModel = createViewModel()
+            assertFalse(viewModel.stateFlow.value.isPremiumTrialWelcomeVisible)
+
+            advanceTimeBy(1000.milliseconds)
+
+            assertEquals(
+                DEFAULT_STATE.copy(shouldShowPremiumTrialWelcome = true),
+                viewModel.stateFlow.value,
+            )
+            assertTrue(viewModel.stateFlow.value.isPremiumTrialWelcomeVisible)
+
+            mutableShouldShowPremiumTrialWelcomeFlow.value = false
+            assertEquals(DEFAULT_STATE, viewModel.stateFlow.value)
+        }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `trial welcome should wait for the browser autofill dialog and show once it is dismissed`() =
+        runTest {
+            mutableAutofillOffBannerFlagFlow.value = false
+            every { browserAutofillDialogManager.shouldShowDialog } returns true
+            mutableShouldShowPremiumTrialWelcomeFlow.value = true
+            val viewModel = createViewModel()
+
+            advanceTimeBy(1000.milliseconds)
+
+            assertEquals(
+                VaultState.DialogState.ThirdPartyBrowserAutofill(browserCount = 1),
+                viewModel.stateFlow.value.dialog,
+            )
+            assertTrue(viewModel.stateFlow.value.shouldShowPremiumTrialWelcome)
+            assertFalse(viewModel.stateFlow.value.isPremiumTrialWelcomeVisible)
+
+            viewModel.trySendAction(VaultAction.DismissThirdPartyAutofillDialogClick)
+
+            assertNull(viewModel.stateFlow.value.dialog)
+            assertTrue(viewModel.stateFlow.value.isPremiumTrialWelcomeVisible)
+        }
+
+    @Test
+    fun `trial welcome should not be visible while a dialog is showing`() {
+        val state = DEFAULT_STATE.copy(
+            shouldShowPremiumTrialWelcome = true,
+            dialog = VaultState.DialogState.Syncing,
+        )
+
+        assertFalse(state.isPremiumTrialWelcomeVisible)
+        assertTrue(state.copy(dialog = null).isPremiumTrialWelcomeVisible)
+    }
+
+    @Test
+    fun `PremiumTrialWelcomeDismiss should mark the welcome shown and hide it`() = runTest {
+        mutableShouldShowPremiumTrialWelcomeFlow.value = true
+        val viewModel = createViewModel()
+        advanceTimeBy(1000.milliseconds)
+        assertTrue(viewModel.stateFlow.value.isPremiumTrialWelcomeVisible)
+
+        viewModel.trySendAction(VaultAction.PremiumTrialWelcomeDismiss)
+
+        verify(exactly = 1) { premiumStateManager.markPremiumTrialWelcomeShown() }
+        assertEquals(DEFAULT_STATE, viewModel.stateFlow.value)
     }
 
     @Test
