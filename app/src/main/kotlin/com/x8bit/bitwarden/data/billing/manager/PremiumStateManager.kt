@@ -57,8 +57,8 @@ interface PremiumStateManager {
     val premiumTrialStateFlow: StateFlow<PremiumTrialState>
 
     /**
-     * Emits `true` while the active user is in a reverse Premium trial and has not yet been shown
-     * the trial welcome, and `false` otherwise.
+     * Emits `true` while the active user is in a reverse Premium trial with more than 5 days
+     * remaining and has not yet been shown the trial welcome, and `false` otherwise.
      */
     val shouldShowPremiumTrialWelcomeFlow: StateFlow<Boolean>
 

@@ -126,7 +126,6 @@ fun SearchContent(
                     }
                 },
                 trailingLabelIcons = it.extraIconList,
-                isOptionsLongClickEnabled = it.itemType is SearchState.DisplayItem.ItemType.Vault,
                 selectionDataList = it
                     .overflowOptions
                     .map { option ->

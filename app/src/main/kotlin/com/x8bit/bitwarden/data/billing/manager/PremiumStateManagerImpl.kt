@@ -232,7 +232,9 @@ class PremiumStateManagerImpl(
                     ?: flowOf(true)
             },
         ) { trialState, isWelcomeShown ->
-            trialState is PremiumTrialState.Active && !isWelcomeShown
+            trialState is PremiumTrialState.Active &&
+                trialState.daysRemaining > PREMIUM_TRIAL_WELCOME_MINIMUM_DAYS_REMAINING &&
+                !isWelcomeShown
         }
             .distinctUntilChanged()
             .stateIn(
@@ -784,3 +786,9 @@ private const val PREMIUM_TRIAL_LAST_DAY: Int = 1
 private const val PREMIUM_UPGRADE_MINIMUM_VAULT_ITEMS: Int = 5
 private const val PREMIUM_UPGRADE_MINIMUM_ACCOUNT_AGE_DAYS: Long = 7L
 private const val MILLIS_PER_DAY: Long = 24L * 60L * 60L * 1000L
+
+/**
+ * With this many days remaining or fewer, the trial welcome is skipped: the end-of-trial reminder
+ * covers those users.
+ */
+private const val PREMIUM_TRIAL_WELCOME_MINIMUM_DAYS_REMAINING: Int = 5
