@@ -47,7 +47,7 @@ import java.time.Instant
 /**
  * Default implementation of [PremiumStateManager].
  */
-@Suppress("LongParameterList", "LargeClass")
+@Suppress("LongParameterList", "LargeClass", "TooManyFunctions")
 class PremiumStateManagerImpl(
     private val authDiskSource: AuthDiskSource,
     private val billingRepository: BillingRepository,
