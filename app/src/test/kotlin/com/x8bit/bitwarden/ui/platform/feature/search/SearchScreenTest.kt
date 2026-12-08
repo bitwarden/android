@@ -9,7 +9,6 @@ import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
-import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -17,7 +16,6 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
-import androidx.compose.ui.test.performTouchInput
 import androidx.core.net.toUri
 import com.bitwarden.core.data.repository.util.bufferedMutableSharedFlow
 import com.bitwarden.send.SendType
@@ -1045,44 +1043,6 @@ class SearchScreenTest : BitwardenComposeTest() {
         composeTestRule
             .onAllNodesWithText(text = "Included in your trial")
             .assertCountEquals(0)
-    }
-
-    @Test
-    fun `long clicking a vault item should show its options`() {
-        mutableStateFlow.update {
-            it.copy(
-                viewState = SearchState.ViewState.Content(
-                    displayItems = persistentListOf(createMockDisplayItemForCipher(number = 1)),
-                ),
-            )
-        }
-
-        composeTestRule
-            .onNodeWithText(text = "mockName-1")
-            .performTouchInput { longClick() }
-
-        composeTestRule
-            .onNodeWithText(text = "Archive")
-            .performScrollTo()
-            .assert(hasAnyAncestor(isDialog()))
-            .assertIsDisplayed()
-    }
-
-    @Test
-    fun `long clicking a send item should not show its options`() {
-        mutableStateFlow.update {
-            it.copy(
-                viewState = SearchState.ViewState.Content(
-                    displayItems = persistentListOf(createMockDisplayItemForSend(number = 1)),
-                ),
-            )
-        }
-
-        composeTestRule
-            .onNodeWithText(text = "mockName-1")
-            .performTouchInput { longClick() }
-
-        composeTestRule.assertNoDialogExists()
     }
 
     @Suppress("MaxLineLength")

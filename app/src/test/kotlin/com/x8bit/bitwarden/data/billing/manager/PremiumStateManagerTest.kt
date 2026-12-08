@@ -1619,6 +1619,28 @@ class PremiumStateManagerTest {
             }
         }
 
+    @Suppress("MaxLineLength")
+    @Test
+    fun `shouldShowPremiumTrialWelcomeFlow should emit false with 5 days or fewer remaining`() =
+        runTest {
+            val now = fixedClock.instant()
+            fakeAuthDiskSource.userState = userStateJsonWith(
+                account = createAccountJson(premiumTrialEndDate = now.plus(Duration.ofDays(5))),
+            )
+            val manager = createManager()
+            manager.shouldShowPremiumTrialWelcomeFlow.test {
+                assertFalse(awaitItem())
+
+                // A sixth day has started, so the welcome is still worth showing.
+                fakeAuthDiskSource.userState = userStateJsonWith(
+                    account = createAccountJson(
+                        premiumTrialEndDate = now.plus(Duration.ofDays(5)).plusSeconds(1),
+                    ),
+                )
+                assertTrue(awaitItem())
+            }
+        }
+
     @Test
     fun `shouldShowPremiumTrialWelcomeFlow should emit false once the trial has ended`() =
         runTest {

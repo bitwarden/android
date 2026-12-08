@@ -1,21 +1,16 @@
 package com.x8bit.bitwarden.ui.platform.components.listitem
 
-import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
-import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -29,8 +24,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.bitwarden.ui.platform.base.util.cardBackground
-import com.bitwarden.ui.platform.base.util.cardPadding
 import com.bitwarden.ui.platform.base.util.cardStyle
 import com.bitwarden.ui.platform.base.util.nullableTestTag
 import com.bitwarden.ui.platform.base.util.orNullIfBlank
@@ -67,8 +60,6 @@ import kotlinx.collections.immutable.persistentListOf
  * @param supportingLabelTestTag The optional test tag for the [supportingLabel].
  * @param startIconTestTag The optional test tag for the [startIcon].
  * @param trailingLabelIcons An optional list of small icons to be displayed after the [label].
- * @param isOptionsLongClickEnabled Whether a long click on the item opens the same options dialog
- * as the options button.
  */
 @Suppress("LongMethod")
 @Composable
@@ -87,47 +78,18 @@ fun BitwardenListItem(
     supportingLabelTestTag: String? = null,
     startIconTestTag: String? = null,
     trailingLabelIcons: ImmutableList<IconData> = persistentListOf(),
-    isOptionsLongClickEnabled: Boolean = false,
 ) {
     var shouldShowDialog by rememberSaveable { mutableStateOf(false) }
-    val interactionSource = remember { MutableInteractionSource() }
-    val rowModifier = if (isOptionsLongClickEnabled && selectionDataList.isNotEmpty()) {
-        Modifier
-            .cardBackground(
-                cardStyle = cardStyle,
-                interactionSource = interactionSource,
-            )
-            .combinedClickable(
-                interactionSource = interactionSource,
-                indication = ripple(color = BitwardenTheme.colorScheme.background.pressed),
-                role = Role.Button,
-                onLongClickLabel = stringResource(id = BitwardenString.more_options),
-                onLongClick = { shouldShowDialog = true },
-                onClick = onClick,
-            )
-            .cardPadding(
-                cardStyle = cardStyle,
-                paddingValues = PaddingValues(
-                    start = 16.dp,
-                    top = 12.dp,
-                    end = 4.dp,
-                    bottom = 12.dp,
-                ),
-            )
-    } else {
-        Modifier.cardStyle(
-            cardStyle = cardStyle,
-            onClick = onClick,
-            role = Role.Button,
-            paddingStart = 16.dp,
-            paddingEnd = 4.dp,
-            interactionSource = interactionSource,
-        )
-    }
     Row(
         modifier = modifier
             .defaultMinSize(minHeight = 60.dp)
-            .then(other = rowModifier),
+            .cardStyle(
+                cardStyle = cardStyle,
+                onClick = onClick,
+                role = Role.Button,
+                paddingStart = 16.dp,
+                paddingEnd = 4.dp,
+            ),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
