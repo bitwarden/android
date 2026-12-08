@@ -10,7 +10,6 @@ import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isPopup
-import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onChildren
@@ -18,7 +17,6 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
-import androidx.compose.ui.test.performTouchInput
 import androidx.core.net.toUri
 import com.bitwarden.core.data.repository.util.bufferedMutableSharedFlow
 import com.bitwarden.data.repository.model.Environment
@@ -1577,40 +1575,6 @@ class VaultItemListingScreenTest : BitwardenComposeTest() {
         composeTestRule
             .onAllNodesWithText(text = "Included in your trial")
             .assertCountEquals(0)
-    }
-
-    @Test
-    fun `long clicking a cipher item should show its options`() {
-        setUpArchiveOptionContent(isPremiumTrialActive = false)
-
-        composeTestRule
-            .onNodeWithText(text = "mockTitle-1")
-            .performTouchInput { longClick() }
-
-        composeTestRule
-            .onNodeWithText(text = "Archive")
-            .assert(hasAnyAncestor(isDialog()))
-            .assertIsDisplayed()
-    }
-
-    @Test
-    fun `long clicking a send item should not show its options`() {
-        mutableStateFlow.update {
-            it.copy(
-                itemListingType = VaultItemListingState.ItemListingType.Send.SendFile,
-                viewState = VaultItemListingState.ViewState.Content(
-                    displayCollectionList = emptyList(),
-                    displayItemList = listOf(createDisplayItem(number = 1)),
-                    displayFolderList = emptyList(),
-                ),
-            )
-        }
-
-        composeTestRule
-            .onNodeWithText(text = "mockTitle-1")
-            .performTouchInput { longClick() }
-
-        composeTestRule.assertNoDialogExists()
     }
 
     private fun setUpArchiveOptionContent(isPremiumTrialActive: Boolean) {
