@@ -126,60 +126,7 @@ class PremiumStateManagerImpl(
                 ),
             )
 
-    @OptIn(ExperimentalCoroutinesApi::class)
-    override val premiumCardStateFlow: StateFlow<PremiumCard> =
-        combine(
-            authDiskSource.userStateFlow.map { it?.activeAccount },
-            billingRepository.isInAppBillingSupportedFlow,
-            upgradeLifecycleStateFlow,
-            authDiskSource.activeUserIdChangesFlow.flatMapLatest { userId ->
-                userId
-                    ?.let { id ->
-                        settingsDiskSource
-                            .getPremiumUpgradeBannerDismissedFlow(id)
-                            .map { it ?: false }
-                    }
-                    ?: flowOf(false)
-            },
-            vaultRepository.vaultDataStateFlow,
-        ) {
-                account,
-                isInAppBillingSupported,
-                lifecycle,
-                isUpgradeCardDismissed,
-                vaultDataState,
-            ->
-            val profile = account?.profile ?: return@combine PremiumCard.NONE
-            val initialCard = when (lifecycle) {
-                UpgradeLifecycleState.Free -> PremiumCard.UPGRADE
-                UpgradeLifecycleState.UpgradePending -> PremiumCard.NONE
-                is UpgradeLifecycleState.Premium -> lifecycle.subscriptionStatus.premiumCardState()
-            }
-            when (initialCard) {
-                PremiumCard.UPGRADE -> {
-                    val isAccountOldEnough = profile.creationDate.isOlderThanDays(
-                        days = PREMIUM_UPGRADE_MINIMUM_ACCOUNT_AGE_DAYS,
-                        clock = clock,
-                    )
-                    val itemCount = vaultDataState.activeVaultItemCount()
-                    val showCard = isInAppBillingSupported &&
-                        isAccountOldEnough &&
-                        itemCount >= PREMIUM_UPGRADE_MINIMUM_VAULT_ITEMS &&
-                        !isUpgradeCardDismissed
-                    initialCard.takeIf { showCard } ?: PremiumCard.NONE
-                }
-
-                PremiumCard.NEEDS_ATTENTION,
-                PremiumCard.NONE,
-                    -> initialCard
-            }
-        }
-            .stateIn(
-                scope = unconfinedScope,
-                started = SharingStarted.Eagerly,
-                initialValue = PremiumCard.NONE,
-            )
-
+    // Declared before premiumCardStateFlow, which reads it while being initialized.
     @OptIn(ExperimentalCoroutinesApi::class)
     override val premiumTrialStateFlow: StateFlow<PremiumTrialState> =
         authDiskSource
@@ -200,6 +147,87 @@ class PremiumStateManagerImpl(
                     .activePremiumTrialEndDate()
                     ?.toPremiumTrialState(clock = clock)
                     ?: PremiumTrialState.None,
+            )
+
+    /**
+     * A user in an active reverse Premium trial is offered the trial card instead of the upgrade
+     * card. Unlike the upgrade card, the trial card does not wait for the account to age and is
+     * shown whether or not in-app billing is supported.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    override val premiumCardStateFlow: StateFlow<PremiumCard> =
+        combine(
+            authDiskSource.userStateFlow.map { it?.activeAccount },
+            billingRepository.isInAppBillingSupportedFlow,
+            upgradeLifecycleStateFlow,
+            authDiskSource.activeUserIdChangesFlow.flatMapLatest { userId ->
+                userId
+                    ?.let { id ->
+                        combine(
+                            settingsDiskSource
+                                .getPremiumUpgradeBannerDismissedFlow(id)
+                                .map { it ?: false },
+                            settingsDiskSource
+                                .getPremiumTrialCardDismissedFlow(id)
+                                .map { it ?: false },
+                            ::PremiumCardDismissals,
+                        )
+                    }
+                    ?: flowOf(PremiumCardDismissals())
+            },
+            combine(
+                vaultRepository.vaultDataStateFlow.map { it.activeVaultItemCount() },
+                premiumTrialStateFlow,
+                ::Pair,
+            ),
+        ) {
+                account,
+                isInAppBillingSupported,
+                lifecycle,
+                dismissals,
+                (itemCount, trialState),
+            ->
+            val profile = account?.profile ?: return@combine PremiumCard.NONE
+            val initialCard = when (lifecycle) {
+                UpgradeLifecycleState.Free -> {
+                    if (trialState is PremiumTrialState.Active) {
+                        PremiumCard.PREMIUM_TRIAL
+                    } else {
+                        PremiumCard.UPGRADE
+                    }
+                }
+
+                UpgradeLifecycleState.UpgradePending -> PremiumCard.NONE
+                is UpgradeLifecycleState.Premium -> lifecycle.subscriptionStatus.premiumCardState()
+            }
+            when (initialCard) {
+                PremiumCard.UPGRADE -> {
+                    val isAccountOldEnough = profile.creationDate.isOlderThanDays(
+                        days = PREMIUM_UPGRADE_MINIMUM_ACCOUNT_AGE_DAYS,
+                        clock = clock,
+                    )
+                    val showCard = isInAppBillingSupported &&
+                        isAccountOldEnough &&
+                        itemCount >= PREMIUM_UPGRADE_MINIMUM_VAULT_ITEMS &&
+                        !dismissals.isUpgradeCardDismissed
+                    initialCard.takeIf { showCard } ?: PremiumCard.NONE
+                }
+
+                PremiumCard.PREMIUM_TRIAL -> {
+                    val showCard = itemCount >= PREMIUM_UPGRADE_MINIMUM_VAULT_ITEMS &&
+                        !dismissals.isPremiumTrialCardDismissed
+                    initialCard.takeIf { showCard } ?: PremiumCard.NONE
+                }
+
+                PremiumCard.NEEDS_ATTENTION,
+                PremiumCard.NONE,
+                    -> initialCard
+            }
+        }
+            .stateIn(
+                scope = unconfinedScope,
+                started = SharingStarted.Eagerly,
+                initialValue = PremiumCard.NONE,
             )
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -394,6 +422,9 @@ class PremiumStateManagerImpl(
 
     override val isSelfHosted: Boolean get() = isSelfHostedFlow.value
 
+    override val isInAppUpgradeAvailableFlow: StateFlow<Boolean>
+        get() = billingRepository.isInAppBillingSupportedFlow
+
     override fun isInAppUpgradeAvailable(): Boolean =
         billingRepository.isInAppBillingSupportedFlow.value
 
@@ -422,6 +453,14 @@ class PremiumStateManagerImpl(
         settingsDiskSource.storePremiumTrialWelcomeShown(
             userId = activeUserId,
             isShown = true,
+        )
+    }
+
+    override fun dismissPremiumTrialCard() {
+        val activeUserId = authDiskSource.userState?.activeUserId ?: return
+        settingsDiskSource.storePremiumTrialCardDismissed(
+            userId = activeUserId,
+            isDismissed = true,
         )
     }
 
@@ -616,6 +655,14 @@ private val SubscriptionStatusState.hasSubscription: Boolean
         SubscriptionStatusState.NoSubscription,
             -> false
     }
+
+/**
+ * Which of the Premium action cards the active user has dismissed.
+ */
+private data class PremiumCardDismissals(
+    val isUpgradeCardDismissed: Boolean = false,
+    val isPremiumTrialCardDismissed: Boolean = false,
+)
 
 private const val PREMIUM_UPGRADE_MINIMUM_VAULT_ITEMS: Int = 5
 private const val PREMIUM_UPGRADE_MINIMUM_ACCOUNT_AGE_DAYS: Long = 7L

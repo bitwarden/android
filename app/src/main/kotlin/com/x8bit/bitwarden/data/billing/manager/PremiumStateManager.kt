@@ -75,6 +75,12 @@ interface PremiumStateManager {
     val isSelfHosted: Boolean
 
     /**
+     * Emits whether the in-app upgrade flow is available. Reactive equivalent of
+     * [isInAppUpgradeAvailable].
+     */
+    val isInAppUpgradeAvailableFlow: StateFlow<Boolean>
+
+    /**
      * Returns `true` when the in-app upgrade flow is available, or `false` otherwise.
      */
     fun isInAppUpgradeAvailable(): Boolean
@@ -96,6 +102,12 @@ interface PremiumStateManager {
      * shown again.
      */
     fun markPremiumTrialWelcomeShown()
+
+    /**
+     * Marks the reverse Premium trial action card as dismissed for the current user, so that it
+     * is not shown again.
+     */
+    fun dismissPremiumTrialCard()
 
     /**
      * Marks the plan badge as dismissed for the current user so it is no longer shown.
