@@ -3,9 +3,12 @@ package com.bitwarden.ui.platform.components.appbar.action
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,7 +35,10 @@ import com.bitwarden.ui.platform.base.util.interactiveBorder
 import com.bitwarden.ui.platform.base.util.nullableTestTag
 import com.bitwarden.ui.platform.components.appbar.color.bitwardenMenuItemColors
 import com.bitwarden.ui.platform.components.appbar.model.OverflowMenuItemData
+import com.bitwarden.ui.platform.components.badge.premiumTrialSupportingLabelData
 import com.bitwarden.ui.platform.components.button.BitwardenStandardIconButton
+import com.bitwarden.ui.platform.components.model.SupportingLabelData
+import com.bitwarden.ui.platform.components.util.rememberVectorPainter
 import com.bitwarden.ui.platform.resource.BitwardenDrawable
 import com.bitwarden.ui.platform.resource.BitwardenString
 import com.bitwarden.ui.platform.theme.BitwardenTheme
@@ -107,11 +113,14 @@ private fun BitwardenDropdownMenuItem(
     modifier: Modifier = Modifier,
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
 ) {
-    val contentDescriptionText = if (data.isExternalLink) {
+    val itemContentDescription = if (data.isExternalLink) {
         stringResource(id = BitwardenString.external_link_format, formatArgs = arrayOf(data.text))
     } else {
         data.text
     }
+    // The content description replaces the text for screen readers, so it must include the label.
+    val contentDescriptionText = listOfNotNull(itemContentDescription, data.supportingLabel?.text)
+        .joinToString(separator = ", ")
     DropdownMenuItem(
         modifier = modifier
             .semantics(mergeDescendants = true) {
@@ -136,17 +145,51 @@ private fun BitwardenDropdownMenuItem(
         ),
         enabled = data.isEnabled,
         text = {
-            Text(
+            BitwardenDropdownMenuItemText(
                 text = data.text,
-                style = BitwardenTheme.typography.bodyLarge,
-                modifier = Modifier.semantics { hideFromAccessibility() },
+                supportingLabel = data.supportingLabel,
             )
+        },
+        trailingIcon = data.supportingLabel?.let { supportingLabel ->
+            supportingLabel.iconRes?.let { iconRes ->
+                {
+                    Icon(
+                        painter = rememberVectorPainter(id = iconRes),
+                        contentDescription = null,
+                        tint = supportingLabel.color,
+                        modifier = Modifier.size(size = 16.dp),
+                    )
+                }
+            }
         },
         onClick = {
             onHideOverflowMenu()
             data.onClick()
         },
     )
+}
+
+@Composable
+private fun BitwardenDropdownMenuItemText(
+    text: String,
+    supportingLabel: SupportingLabelData?,
+) {
+    // The item's content description includes both texts, so screen readers skip them here.
+    Column {
+        Text(
+            text = text,
+            style = BitwardenTheme.typography.bodyLarge,
+            modifier = Modifier.semantics { hideFromAccessibility() },
+        )
+        supportingLabel?.let {
+            Text(
+                text = it.text,
+                style = BitwardenTheme.typography.bodyMedium,
+                color = it.color,
+                modifier = Modifier.semantics { hideFromAccessibility() },
+            )
+        }
+    }
 }
 
 @Preview(showBackground = true)
@@ -158,6 +201,11 @@ private fun BitwardenOverflowActionItem_preview() {
                 OverflowMenuItemData(
                     text = "Test",
                     onClick = {},
+                ),
+                OverflowMenuItemData(
+                    text = "Test with label",
+                    onClick = {},
+                    supportingLabel = premiumTrialSupportingLabelData(),
                 ),
             ),
         )
