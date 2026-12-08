@@ -269,6 +269,7 @@ private fun PremiumTrialEndingSoonActionCard(
             actionButton = BitwardenButtonData(
                 label = BitwardenString.keep_premium.asText(),
                 onClick = { vaultHandlers.actionCardClick(actionCardState) },
+                icon = rememberVectorPainter(id = BitwardenDrawable.ic_external_link),
                 isExternalLink = true,
             ),
             onDismissClick = { vaultHandlers.dismissActionCardClick(actionCardState) },
@@ -325,6 +326,8 @@ private fun PremiumTrialEndedActionCard(
                 BitwardenString.got_it.asText()
             },
             onClick = { vaultHandlers.actionCardClick(actionCardState) },
+            icon = rememberVectorPainter(id = BitwardenDrawable.ic_external_link)
+                .takeIf { isInAppUpgradeAvailable },
             isExternalLink = isInAppUpgradeAvailable,
         ),
         onDismissClick = { vaultHandlers.dismissActionCardClick(actionCardState) },
