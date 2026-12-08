@@ -207,12 +207,13 @@ class SearchViewModelTest : BaseViewModelTest() {
     @Test
     fun `initial state should be correct for Sends when UserState is not present`() {
         mutableUserStateFlow.value = null
-        val state = DEFAULT_STATE.copy(searchType = SearchTypeData.Sends.All)
-        val viewModel = createViewModel(
-            initialState = state,
-        )
+        val viewModel = createViewModel(searchType = SearchTypeData.Sends.All)
         assertEquals(
-            state,
+            DEFAULT_STATE.copy(
+                searchType = SearchTypeData.Sends.All,
+                isPremium = false,
+                hasMasterPassword = true,
+            ),
             viewModel.stateFlow.value,
         )
     }
