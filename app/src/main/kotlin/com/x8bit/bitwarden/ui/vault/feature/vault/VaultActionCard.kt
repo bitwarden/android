@@ -209,7 +209,7 @@ private fun PremiumTrialActionCard(
         },
         actionButton = BitwardenButtonData(
             label = if (actionCardState.isInAppUpgradeAvailable) {
-                BitwardenString.go_to_settings.asText()
+                BitwardenString.go_to_settings_capitalized.asText()
             } else {
                 BitwardenString.see_trial_details_in_settings.asText()
             },
