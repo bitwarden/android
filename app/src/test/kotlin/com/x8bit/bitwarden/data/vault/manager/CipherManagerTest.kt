@@ -2545,6 +2545,7 @@ class CipherManagerTest {
                 fileUploadType = AttachmentFileUploadType.DIRECT,
                 cipher = mockCipher,
             )
+            val uploadError = IllegalStateException("offline")
             val keptAttachment = createMockAttachment(number = 2)
             val storedCipher = createMockCipher(
                 number = 1,
@@ -2562,7 +2563,7 @@ class CipherManagerTest {
             } returns SdkApiResult.Success(data = createdAttachment).asSuccess()
             coEvery {
                 ciphersService.uploadAttachment(attachment = any(), encryptedFile = any())
-            } returns IllegalStateException("offline").asFailure()
+            } returns uploadError.asFailure()
             coEvery {
                 vaultSdkSource.deleteAttachment(
                     userId = userId,
@@ -2575,7 +2576,7 @@ class CipherManagerTest {
             } returns storedCipher
             coEvery { vaultDiskSource.saveCipher(any(), any()) } just runs
 
-            cipherManager.createAttachment(
+            val result = cipherManager.createAttachment(
                 cipherId = cipherId,
                 cipherView = mockCipherView,
                 fileSizeBytes = "1",
@@ -2583,6 +2584,7 @@ class CipherManagerTest {
                 fileUri = mockUri,
             )
 
+            assertEquals(CreateAttachmentResult.Error(error = uploadError), result)
             coVerify(exactly = 1) {
                 vaultDiskSource.saveCipher(
                     userId = userId,
@@ -2593,7 +2595,7 @@ class CipherManagerTest {
 
     @Test
     @Suppress("MaxLineLength")
-    fun `createAttachment with SdkCipherOperations enabled and a cancelled upload should delete the registered attachment and rethrow`() =
+    fun `createAttachment with SdkCipherOperations enabled and a cancelled upload should delete the files and the registered attachment and rethrow`() =
         runTest {
             every { featureFlagManager.getFeatureFlag(FlagKey.SdkCipherOperations) } returns true
             fakeAuthDiskSource.userState = MOCK_USER_STATE
@@ -2640,6 +2642,9 @@ class CipherManagerTest {
                 )
             }
 
+            coVerify(exactly = 1) {
+                fileManager.delete(mockFile, File("${mockFile.absolutePath}.enc"))
+            }
             coVerify(exactly = 1) {
                 vaultSdkSource.deleteAttachment(
                     userId = userId,

@@ -14,6 +14,7 @@ import com.bitwarden.network.model.CreateCipherInOrganizationJsonRequest
 import com.bitwarden.network.model.CreateCipherResponseJson
 import com.bitwarden.network.model.GetCipherResponse
 import com.bitwarden.network.model.ShareCipherJsonRequest
+import com.bitwarden.network.model.SyncResponseJson
 import com.bitwarden.network.model.UnarchiveCipherResponseJson
 import com.bitwarden.network.model.UpdateCipherCollectionsJsonRequest
 import com.bitwarden.network.model.UpdateCipherResponseJson
@@ -54,7 +55,6 @@ import com.x8bit.bitwarden.data.vault.repository.util.toEncryptedNetworkCipher
 import com.x8bit.bitwarden.data.vault.repository.util.toEncryptedNetworkCipherResponse
 import com.x8bit.bitwarden.data.vault.repository.util.toEncryptedSdkCipher
 import com.x8bit.bitwarden.data.vault.repository.util.toNetworkAttachmentRequest
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.first
@@ -664,50 +664,13 @@ class CipherManagerImpl(
                                 )
                             }
                             .flatMap { attachmentResponse ->
-                                when (attachmentResponse) {
-                                    is AttachmentJsonResponse.Invalid -> {
-                                        return AttachmentValidationException(
-                                            message = attachmentResponse.message,
-                                        ).asFailure()
-                                    }
-
-                                    is AttachmentJsonResponse.Success -> {
-                                        val encryptedFile = File(
-                                            "${cacheFile.absolutePath}.enc",
-                                        )
-                                        try {
-                                            ciphersService
-                                                .uploadAttachment(
-                                                    attachment = attachmentResponse,
-                                                    encryptedFile = encryptedFile,
-                                                )
-                                                .onSuccess {
-                                                    fileManager.delete(cacheFile, encryptedFile)
-                                                }
-                                                .onFailure {
-                                                    fileManager.delete(cacheFile, encryptedFile)
-                                                    removeRegisteredAttachment(
-                                                        userId = userId,
-                                                        cipherId = cipherId,
-                                                        attachmentId =
-                                                            attachmentResponse.attachmentId,
-                                                        isSdkEnabled = isSdkEnabled,
-                                                    )
-                                                }
-                                        } catch (e: CancellationException) {
-                                            // The upload was cancelled (e.g. the vault locked), so
-                                            // clean up before propagating the cancellation.
-                                            fileManager.delete(cacheFile, encryptedFile)
-                                            removeRegisteredAttachment(
-                                                userId = userId,
-                                                cipherId = cipherId,
-                                                attachmentId = attachmentResponse.attachmentId,
-                                                isSdkEnabled = isSdkEnabled,
-                                            )
-                                            throw e
-                                        }
-                                    }
-                                }
+                                uploadAttachmentAndCleanUp(
+                                    userId = userId,
+                                    cipherId = cipherId,
+                                    attachmentResponse = attachmentResponse,
+                                    cacheFile = cacheFile,
+                                    isSdkEnabled = isSdkEnabled,
+                                )
                             }
                     }
             }
@@ -869,9 +832,8 @@ class CipherManagerImpl(
      * is not left with an empty attachment locally. Does nothing when the SDK is not enabled,
      * since the legacy path only saves the cipher to disk after the upload succeeds.
      *
-     * This runs even when the calling coroutine was cancelled. If the SDK cannot delete the
-     * attachment (for example, the device is offline), the attachment is removed from the locally
-     * stored cipher instead.
+     * If the SDK cannot delete the attachment (for example, the device is offline), the attachment
+     * is removed from the locally stored cipher instead, matching the legacy path.
      */
     private suspend fun removeRegisteredAttachment(
         userId: String,
@@ -880,34 +842,68 @@ class CipherManagerImpl(
         isSdkEnabled: Boolean,
     ) {
         if (!isSdkEnabled) return
-        withContext(NonCancellable) {
-            vaultSdkSource
-                .deleteAttachment(
-                    userId = userId,
-                    cipherId = cipherId,
-                    attachmentId = attachmentId,
-                )
-                .onFailure {
-                    vaultDiskSource
-                        .getCipher(userId = userId, cipherId = cipherId)
-                        ?.let { cipher ->
-                            vaultDiskSource.saveCipher(
-                                userId = userId,
-                                cipher = cipher.copy(
-                                    attachments = cipher
-                                        .attachments
-                                        ?.filterNot { it.id == attachmentId },
-                                ),
-                            )
-                        }
+        vaultSdkSource
+            .deleteAttachment(
+                userId = userId,
+                cipherId = cipherId,
+                attachmentId = attachmentId,
+            )
+            .onFailure {
+                vaultDiskSource
+                    .getCipher(userId = userId, cipherId = cipherId)
+                    ?.let { cipher ->
+                        vaultDiskSource.saveCipher(
+                            userId = userId,
+                            cipher = cipher.copy(
+                                attachments = cipher
+                                    .attachments
+                                    ?.filterNot { it.id == attachmentId },
+                            ),
+                        )
+                    }
+            }
+    }
+
+    /**
+     * Uploads the encrypted copy of [cacheFile] for the registered [attachmentResponse] and deletes
+     * the local files afterwards. If the upload fails or is cancelled (e.g. the vault locked), the
+     * registered attachment is also removed.
+     */
+    private suspend fun uploadAttachmentAndCleanUp(
+        userId: String,
+        cipherId: String,
+        attachmentResponse: AttachmentJsonResponse.Success,
+        cacheFile: File,
+        isSdkEnabled: Boolean,
+    ): Result<SyncResponseJson.Cipher> {
+        val encryptedFile = File("${cacheFile.absolutePath}.enc")
+        var isUploaded = false
+        try {
+            return ciphersService
+                .uploadAttachment(attachment = attachmentResponse, encryptedFile = encryptedFile)
+                .onSuccess { isUploaded = true }
+        } finally {
+            // Runs on success, failure, and cancellation. NonCancellable lets the cleanup suspend
+            // even when the calling coroutine has been cancelled.
+            withContext(NonCancellable) {
+                fileManager.delete(cacheFile, encryptedFile)
+                if (!isUploaded) {
+                    removeRegisteredAttachment(
+                        userId = userId,
+                        cipherId = cipherId,
+                        attachmentId = attachmentResponse.attachmentId,
+                        isSdkEnabled = isSdkEnabled,
+                    )
                 }
+            }
         }
     }
 
     /**
      * Registers the [attachment] with the server for the cipher with the given [cipherId], and
      * returns where to upload the file. With the SDK flag on, the SDK registers it and updates
-     * local storage.
+     * local storage. A request the server rejects is returned as an
+     * [AttachmentValidationException].
      */
     private suspend fun registerAttachment(
         userId: String,
@@ -915,12 +911,22 @@ class CipherManagerImpl(
         attachment: Attachment,
         lastKnownRevisionDate: Instant,
         isSdkEnabled: Boolean,
-    ): Result<AttachmentJsonResponse> {
+    ): Result<AttachmentJsonResponse.Success> {
         if (!isSdkEnabled) {
-            return ciphersService.createAttachment(
-                cipherId = cipherId,
-                body = attachment.toNetworkAttachmentRequest(),
-            )
+            return ciphersService
+                .createAttachment(
+                    cipherId = cipherId,
+                    body = attachment.toNetworkAttachmentRequest(),
+                )
+                .flatMap { response ->
+                    when (response) {
+                        is AttachmentJsonResponse.Invalid -> {
+                            AttachmentValidationException(message = response.message).asFailure()
+                        }
+
+                        is AttachmentJsonResponse.Success -> response.asSuccess()
+                    }
+                }
         }
         return attachment
             .toCreateAttachmentRequest(lastKnownRevisionDate = lastKnownRevisionDate)
