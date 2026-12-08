@@ -1594,6 +1594,43 @@ class PremiumStateManagerTest {
         )
     }
 
+    @Suppress("MaxLineLength")
+    @Test
+    fun `shouldShowPremiumTrialWelcomeFlow should emit true only for an active trial not yet welcomed`() =
+        runTest {
+            val manager = createManager()
+            manager.shouldShowPremiumTrialWelcomeFlow.test {
+                // No trial.
+                assertFalse(awaitItem())
+
+                fakeAuthDiskSource.userState = userStateJsonWith(
+                    account = createAccountJson(
+                        premiumTrialEndDate = fixedClock.instant().plus(Duration.ofDays(10)),
+                    ),
+                )
+                assertTrue(awaitItem())
+
+                manager.markPremiumTrialWelcomeShown()
+                assertFalse(awaitItem())
+                fakeSettingsDiskSource.assertPremiumTrialWelcomeShown(
+                    userId = ACTIVE_USER_ID,
+                    expected = true,
+                )
+            }
+        }
+
+    @Test
+    fun `shouldShowPremiumTrialWelcomeFlow should emit false once the trial has ended`() =
+        runTest {
+            fakeAuthDiskSource.userState = userStateJsonWith(
+                account = createAccountJson(premiumTrialEndDate = fixedClock.instant()),
+            )
+            val manager = createManager()
+            manager.shouldShowPremiumTrialWelcomeFlow.test {
+                assertFalse(awaitItem())
+            }
+        }
+
     @Test
     fun `upgradeLifecycleStateFlow should stay Free for a user in a reverse Premium trial`() =
         runTest {

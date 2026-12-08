@@ -57,6 +57,7 @@ private const val AUTOFILL_BANNER_RESHOW_TIME = "autofillBannerReshowTime"
 private const val INTRODUCING_ARCHIVE_ACTION_CARD_DISMISSED =
     "introducingArchiveActionCardDismissed"
 private const val PREMIUM_UPGRADE_BANNER_DISMISSED = "premiumUpgradeBannerDismissed"
+private const val PREMIUM_TRIAL_WELCOME_SHOWN = "premiumTrialWelcomeShown"
 private const val COLLAPSED_VAULT_SECTIONS = "collapsedVaultSections"
 private const val VAULT_POLICY_BANNER_DISMISSED_DATE = "vaultPolicyBannerDismissedDate"
 private const val UPGRADED_TO_PREMIUM_CARD_CONSUMED = "upgradedToPremiumCardConsumed"
@@ -109,6 +110,9 @@ class SettingsDiskSourceImpl(
         mutableMapOf<String, MutableSharedFlow<Boolean?>>()
 
     private val mutablePremiumUpgradeBannerDismissedFlowMap =
+        mutableMapOf<String, MutableSharedFlow<Boolean?>>()
+
+    private val mutablePremiumTrialWelcomeShownFlowMap =
         mutableMapOf<String, MutableSharedFlow<Boolean?>>()
 
     private val mutableCollapsedVaultSectionsFlowMap =
@@ -329,6 +333,7 @@ class SettingsDiskSourceImpl(
         // - should show generator coach mark
         // - should show introducing archive action card dismissed
         // - Premium upgrade banner dismissed
+        // - Premium trial welcome shown
         // - Upgraded to Premium action card consumed
         // - Upgraded to Premium action card pending
         // - Premium upgrade pending
@@ -402,6 +407,26 @@ class SettingsDiskSourceImpl(
     override fun getPremiumUpgradeBannerDismissedFlow(userId: String): Flow<Boolean?> =
         getMutablePremiumUpgradeBannerDismissedFlow(userId = userId)
             .onSubscription { emit(getPremiumUpgradeBannerDismissed(userId = userId)) }
+
+    override fun getPremiumTrialWelcomeShown(userId: String): Boolean? =
+        getBoolean(
+            key = PREMIUM_TRIAL_WELCOME_SHOWN.appendIdentifier(identifier = userId),
+        )
+
+    override fun storePremiumTrialWelcomeShown(
+        userId: String,
+        isShown: Boolean?,
+    ) {
+        putBoolean(
+            key = PREMIUM_TRIAL_WELCOME_SHOWN.appendIdentifier(identifier = userId),
+            value = isShown,
+        )
+        getMutablePremiumTrialWelcomeShownFlow(userId = userId).tryEmit(isShown)
+    }
+
+    override fun getPremiumTrialWelcomeShownFlow(userId: String): Flow<Boolean?> =
+        getMutablePremiumTrialWelcomeShownFlow(userId = userId)
+            .onSubscription { emit(getPremiumTrialWelcomeShown(userId = userId)) }
 
     override fun getVaultPolicyBannerDismissedDate(
         userId: String,
@@ -892,6 +917,13 @@ class SettingsDiskSourceImpl(
         userId: String,
     ): MutableSharedFlow<Boolean?> =
         mutablePremiumUpgradeBannerDismissedFlowMap.getOrPut(userId) {
+            bufferedMutableSharedFlow(replay = 1)
+        }
+
+    private fun getMutablePremiumTrialWelcomeShownFlow(
+        userId: String,
+    ): MutableSharedFlow<Boolean?> =
+        mutablePremiumTrialWelcomeShownFlowMap.getOrPut(userId) {
             bufferedMutableSharedFlow(replay = 1)
         }
 

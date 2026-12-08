@@ -202,6 +202,29 @@ class PremiumStateManagerImpl(
                     ?: PremiumTrialState.None,
             )
 
+    @OptIn(ExperimentalCoroutinesApi::class)
+    override val shouldShowPremiumTrialWelcomeFlow: StateFlow<Boolean> =
+        combine(
+            premiumTrialStateFlow,
+            authDiskSource.activeUserIdChangesFlow.flatMapLatest { userId ->
+                userId
+                    ?.let { id ->
+                        settingsDiskSource
+                            .getPremiumTrialWelcomeShownFlow(userId = id)
+                            .map { it ?: false }
+                    }
+                    ?: flowOf(true)
+            },
+        ) { trialState, isWelcomeShown ->
+            trialState is PremiumTrialState.Active && !isWelcomeShown
+        }
+            .distinctUntilChanged()
+            .stateIn(
+                scope = unconfinedScope,
+                started = SharingStarted.Eagerly,
+                initialValue = false,
+            )
+
     override val isSelfHostedFlow: StateFlow<Boolean> =
         combine(
             environmentRepository.environmentStateFlow,
@@ -391,6 +414,14 @@ class PremiumStateManagerImpl(
         settingsDiskSource.storeUpgradedToPremiumCardPending(
             userId = activeUserId,
             isPending = false,
+        )
+    }
+
+    override fun markPremiumTrialWelcomeShown() {
+        val activeUserId = authDiskSource.userState?.activeUserId ?: return
+        settingsDiskSource.storePremiumTrialWelcomeShown(
+            userId = activeUserId,
+            isShown = true,
         )
     }
 

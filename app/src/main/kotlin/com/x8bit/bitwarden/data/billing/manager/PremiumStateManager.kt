@@ -57,6 +57,12 @@ interface PremiumStateManager {
     val premiumTrialStateFlow: StateFlow<PremiumTrialState>
 
     /**
+     * Emits `true` while the active user is in a reverse Premium trial and has not yet been shown
+     * the trial welcome, and `false` otherwise.
+     */
+    val shouldShowPremiumTrialWelcomeFlow: StateFlow<Boolean>
+
+    /**
      * Emits whether the current state should be treated as self-hosted for premium upgrade
      * gating. Reactive equivalent of [isSelfHosted].
      */
@@ -84,6 +90,12 @@ interface PremiumStateManager {
      * never re-appears for that user.
      */
     fun dismissUpgradedToPremiumCard()
+
+    /**
+     * Marks the reverse Premium trial welcome as shown for the current user, so that it is not
+     * shown again.
+     */
+    fun markPremiumTrialWelcomeShown()
 
     /**
      * Marks the plan badge as dismissed for the current user so it is no longer shown.
