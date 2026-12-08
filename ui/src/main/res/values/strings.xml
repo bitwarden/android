@@ -1484,4 +1484,24 @@ Do you want to switch to this account?</string>
     <string name="after_the_trial">After the trial</string>
     <string name="free_plan">Free plan</string>
     <string name="see_whats_included">See what’s included</string>
+    <plurals name="premium_trial_colon_x_days_left">
+        <item quantity="one">Premium trial: %1$d day left</item>
+        <item quantity="other">Premium trial: %1$d days left</item>
+    </plurals>
+    <string name="keep_using_archive_verification_codes_and_more_after_your_trial_ends">Keep using archive, verification codes, and more after your trial ends.</string>
+    <string name="x_per_month_cancel_anytime">%1$s / month, cancel anytime.</string>
+    <string name="keep_premium">Keep Premium</string>
+    <plurals name="your_trial_ends_in_x_days_then_youll_switch_to_the_free_plan_you_can_upgrade_now_by_going_to_the_bitwarden_web_app">
+        <item quantity="one">Your trial ends in %1$d day. Then you’ll switch to the Free plan. You can upgrade now by going to the Bitwarden web app.</item>
+        <item quantity="other">Your trial ends in %1$d days. Then you’ll switch to the Free plan. You can upgrade now by going to the Bitwarden web app.</item>
+    </plurals>
+    <plurals name="your_premium_trial_ends_in_x_days">
+        <item quantity="one">Your Premium trial ends in %1$d day</item>
+        <item quantity="other">Your Premium trial ends in %1$d days</item>
+    </plurals>
+    <string name="upgrade_now_to_keep_using_the_premium_features_you_love_if_you_choose_not_to_youll_be_downgraded_to_the_free_plan">Upgrade now to keep using the Premium features you love. If you choose not to, you’ll be downgraded to the Free plan.</string>
+    <string name="when_your_trial_ends_youll_switch_to_the_free_plan_to_keep_premium_upgrade_in_the_bitwarden_web_app">When your trial ends, you’ll switch to the Free plan. To keep Premium, upgrade in the Bitwarden web app.</string>
+    <string name="your_premium_trial_has_ended">Your Premium trial has ended</string>
+    <string name="youre_now_on_the_free_plan_you_can_upgrade_to_keep_using_the_premium_features_you_love">You’re now on the Free plan. You can upgrade to keep using the Premium features you love.</string>
+    <string name="youre_now_on_the_free_plan_you_can_upgrade_in_the_bitwarden_web_app_to_keep_using_the_premium_features_you_love">You’re now on the Free plan. You can upgrade in the Bitwarden web app to keep using the Premium features you love.</string>
 </resources>
