@@ -1475,6 +1475,7 @@ Do you want to switch to this account?</string>
     </plurals>
     <string name="try_premium_features_like_archive_verification_codes_and_more">Try Premium features like archive, verification codes, and more.</string>
     <string name="try_premium_features_like_archive_verification_codes_and_more_upgrade_anytime_in_settings_plan">Try Premium features like archive, verification codes, and more. Upgrade anytime in Settings › Plan.</string>
+    <string name="go_to_settings_capitalized">Go to Settings</string>
     <string name="see_trial_details_in_settings">See trial details in Settings</string>
     <string name="your_free_trial_ends_on_x_then_youll_switch_to_the_free_plan">Your free trial ends on %1$s. Then you’ll switch to the Free plan.</string>
     <string name="your_free_trial_ends_on_x_then_youll_switch_to_the_free_plan_and_your_items_stay_in_your_vault">Your free trial ends on %1$s. Then you’ll switch to the Free plan, and your items stay in your vault.</string>

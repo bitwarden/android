@@ -2026,7 +2026,7 @@ class VaultScreenTest : BitwardenComposeTest() {
             )
             .assertIsDisplayed()
         composeTestRule
-            .onNodeWithText(text = "Go to settings")
+            .onNodeWithText(text = "Go to Settings")
             .assertIsDisplayed()
         composeTestRule
             .onNodeWithText(text = "Unlock advanced security features")
@@ -2098,7 +2098,7 @@ class VaultScreenTest : BitwardenComposeTest() {
         )
 
         composeTestRule
-            .onNodeWithText(text = "Go to settings")
+            .onNodeWithText(text = "Go to Settings")
             .performClick()
 
         verify(exactly = 1) {
