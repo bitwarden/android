@@ -20,6 +20,7 @@ fun <T : Any> FlagKey<T>.ListItemContent(
 ) = when (val flagKey = this) {
     is FlagKey.DummyInt,
     FlagKey.DummyString,
+    FlagKey.P384Passkeys,
         -> Unit
 
     FlagKey.DummyBoolean,
@@ -84,6 +85,7 @@ private fun <T : Any> FlagKey<T>.getDisplayLabel(): String = when (this) {
     FlagKey.DummyBoolean,
     is FlagKey.DummyInt,
     FlagKey.DummyString,
+    FlagKey.P384Passkeys,
         -> this.keyName
 
     FlagKey.NoLogoutOnKdfChange -> stringResource(BitwardenString.avoid_logout_on_kdf_change)

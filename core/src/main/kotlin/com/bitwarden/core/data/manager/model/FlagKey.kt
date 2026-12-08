@@ -240,6 +240,15 @@ sealed class FlagKey<out T : Any> {
         override val defaultValue: Boolean = false
     }
 
+    /**
+     * Data object holding the feature flag key for creating ES384 (P-384) passkeys through the
+     * SDK.
+     */
+    data object P384Passkeys : FlagKey<Boolean>() {
+        override val keyName: String = "p384-passkeys"
+        override val defaultValue: Boolean = false
+    }
+
     //region Dummy keys for testing
     /**
      * Data object holding the key for a [Boolean] flag to be used in tests.
