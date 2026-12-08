@@ -237,6 +237,18 @@ private fun VaultScreenScaffold(
         trialLengthDays = PREMIUM_TRIAL_LENGTH_DAYS,
         onDismiss = vaultHandlers.premiumTrialWelcomeDismiss,
     )
+    state
+        .premiumTrialDaysRemaining
+        ?.takeIf { state.isPremiumTrialLastDayDialogVisible }
+        ?.let { daysRemaining ->
+            VaultPremiumTrialLastDayDialog(
+                daysRemaining = daysRemaining,
+                isInAppUpgradeAvailable = state.isInAppUpgradeAvailable,
+                monthlyPriceText = state.premiumMonthlyPriceText,
+                onKeepPremiumClick = vaultHandlers.premiumTrialLastDayDialogKeepPremiumClick,
+                onDismiss = vaultHandlers.premiumTrialLastDayDialogDismiss,
+            )
+        }
     BitwardenScaffold(
         topBar = {
             BitwardenMediumTopAppBar(

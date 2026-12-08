@@ -81,6 +81,22 @@ fun VaultActionCard(
             )
         }
 
+        is VaultState.ActionCardState.PremiumTrialEndingSoon -> {
+            PremiumTrialEndingSoonActionCard(
+                actionCardState = actionCardState,
+                vaultHandlers = vaultHandlers,
+                modifier = modifier,
+            )
+        }
+
+        is VaultState.ActionCardState.PremiumTrialEnded -> {
+            PremiumTrialEndedActionCard(
+                actionCardState = actionCardState,
+                vaultHandlers = vaultHandlers,
+                modifier = modifier,
+            )
+        }
+
         VaultState.ActionCardState.PremiumNeedsAttention -> {
             BitwardenActionCard(
                 cardTitle = stringResource(id = BitwardenString.your_subscription_needs_attention),
@@ -227,3 +243,106 @@ private fun PremiumTrialActionCard(
         modifier = modifier,
     )
 }
+
+@Suppress("MaxLineLength")
+@Composable
+private fun PremiumTrialEndingSoonActionCard(
+    actionCardState: VaultState.ActionCardState.PremiumTrialEndingSoon,
+    vaultHandlers: VaultHandlers,
+    modifier: Modifier = Modifier,
+) {
+    val daysRemaining = actionCardState.daysRemaining
+    if (actionCardState.isInAppUpgradeAvailable) {
+        BitwardenActionCard(
+            cardTitle = pluralStringResource(
+                id = BitwardenPlurals.premium_trial_colon_x_days_left,
+                count = daysRemaining,
+                daysRemaining,
+            ),
+            cardSubtitle = withMonthlyPrice(
+                text = stringResource(
+                    id = BitwardenString
+                        .keep_using_archive_verification_codes_and_more_after_your_trial_ends,
+                ),
+                monthlyPriceText = actionCardState.monthlyPriceText,
+            ),
+            actionButton = BitwardenButtonData(
+                label = BitwardenString.keep_premium.asText(),
+                onClick = { vaultHandlers.actionCardClick(actionCardState) },
+                isExternalLink = true,
+            ),
+            onDismissClick = { vaultHandlers.dismissActionCardClick(actionCardState) },
+            modifier = modifier,
+        )
+    } else {
+        BitwardenActionCard(
+            cardTitle = pluralStringResource(
+                id = BitwardenPlurals.premium_trial_bullet_x_days_left,
+                count = daysRemaining,
+                daysRemaining,
+            ),
+            cardSubtitle = pluralStringResource(
+                id = BitwardenPlurals
+                    .your_trial_ends_in_x_days_then_youll_switch_to_the_free_plan_you_can_upgrade_now_by_going_to_the_bitwarden_web_app,
+                count = daysRemaining,
+                daysRemaining,
+            ),
+            actionButton = BitwardenButtonData(
+                label = BitwardenString.got_it.asText(),
+                onClick = { vaultHandlers.actionCardClick(actionCardState) },
+            ),
+            onDismissClick = { vaultHandlers.dismissActionCardClick(actionCardState) },
+            modifier = modifier,
+        )
+    }
+}
+
+@Suppress("MaxLineLength")
+@Composable
+private fun PremiumTrialEndedActionCard(
+    actionCardState: VaultState.ActionCardState.PremiumTrialEnded,
+    vaultHandlers: VaultHandlers,
+    modifier: Modifier = Modifier,
+) {
+    val isInAppUpgradeAvailable = actionCardState.isInAppUpgradeAvailable
+    BitwardenActionCard(
+        cardTitle = stringResource(id = BitwardenString.your_premium_trial_has_ended),
+        cardSubtitle = if (isInAppUpgradeAvailable) {
+            stringResource(
+                id = BitwardenString
+                    .youre_now_on_the_free_plan_you_can_upgrade_to_keep_using_the_premium_features_you_love,
+            )
+        } else {
+            stringResource(
+                id = BitwardenString
+                    .youre_now_on_the_free_plan_you_can_upgrade_in_the_bitwarden_web_app_to_keep_using_the_premium_features_you_love,
+            )
+        },
+        actionButton = BitwardenButtonData(
+            label = if (isInAppUpgradeAvailable) {
+                BitwardenString.upgrade_to_premium.asText()
+            } else {
+                BitwardenString.got_it.asText()
+            },
+            onClick = { vaultHandlers.actionCardClick(actionCardState) },
+            isExternalLink = isInAppUpgradeAvailable,
+        ),
+        onDismissClick = { vaultHandlers.dismissActionCardClick(actionCardState) },
+        modifier = modifier,
+    )
+}
+
+/**
+ * Returns the [text] of a reverse Premium trial reminder followed by the monthly price of
+ * Premium, or the [text] alone when the [monthlyPriceText] is not known.
+ */
+@Composable
+internal fun withMonthlyPrice(
+    text: String,
+    monthlyPriceText: String?,
+): String =
+    monthlyPriceText
+        ?.let {
+            "$text ${stringResource(id = BitwardenString.x_per_month_cancel_anytime, it)}"
+        }
+        ?: text
