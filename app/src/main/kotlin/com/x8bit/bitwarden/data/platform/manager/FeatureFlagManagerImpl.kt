@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.map
 
 private const val CIPHER_KEY_ENCRYPTION_KEY = "enableCipherKeyEncryption"
 private const val CIPHER_KEY_ENC_MIN_SERVER_VERSION = "2024.2.0"
+private const val P384_PASSKEYS_KEY = "p384-passkeys"
 
 /**
  * Primary implementation of [FeatureFlagManager].
@@ -20,6 +21,7 @@ class FeatureFlagManagerImpl(
     override val sdkFeatureFlags: Map<String, Boolean>
         get() = mapOf(
             CIPHER_KEY_ENCRYPTION_KEY to serverConfigRepository.isCipherKeyEncryptionEnabled,
+            P384_PASSKEYS_KEY to serverConfigRepository.isP384PasskeysEnabled,
         )
 
     override fun <T : Any> getFeatureFlagFlow(key: FlagKey<T>): Flow<T> =
@@ -49,6 +51,18 @@ class FeatureFlagManagerImpl(
  */
 private val ServerConfigRepository.isCipherKeyEncryptionEnabled: Boolean
     get() = isServerVersionAtLeast(serverConfigStateFlow.value, CIPHER_KEY_ENC_MIN_SERVER_VERSION)
+
+/**
+ * Whether the server enables creating ES384 (P-384) passkeys in the SDK.
+ */
+private val ServerConfigRepository.isP384PasskeysEnabled: Boolean
+    get() = serverConfigStateFlow.value
+        ?.serverData
+        ?.featureStates
+        ?.get(P384_PASSKEYS_KEY)
+        ?.content
+        ?.toBoolean()
+        ?: false
 
 /**
  * Extract the value of a [FlagKey] from the [ServerConfig]. If there is an issue with retrieving
