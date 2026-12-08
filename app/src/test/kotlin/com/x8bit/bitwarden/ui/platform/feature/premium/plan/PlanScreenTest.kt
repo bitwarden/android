@@ -1330,7 +1330,170 @@ class PlanScreenTest : BitwardenComposeTest() {
     }
 
     // endregion LaunchUri event
+
+    @Test
+    fun `US trial details should show the badge, end date, rows and both buttons`() {
+        mutableStateFlow.value = US_TRIAL_STATE
+
+        composeTestRule.onNodeWithText("Plan").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Premium").assertIsDisplayed()
+        composeTestRule.onNodeWithText("30 days").assertIsDisplayed()
+        composeTestRule
+            .onNodeWithText(
+                "Your free trial ends on January 2, 2027. Then you’ll switch to the Free plan.",
+            )
+            .assertIsDisplayed()
+        composeTestRule.onNodeWithText("Trial started").assertIsDisplayed()
+        composeTestRule.onNodeWithText("December 3, 2026").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Premium price").assertIsDisplayed()
+        composeTestRule.onNodeWithText("$19.80 / year").assertIsDisplayed()
+        composeTestRule.onNodeWithText("After the trial").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Free plan").assertIsDisplayed()
+        composeTestRule
+            .onNodeWithTag("PremiumTrialUpgradeButton")
+            .performScrollTo()
+            .assertIsDisplayed()
+        composeTestRule
+            .onNodeWithText("See what’s included")
+            .performScrollTo()
+            .assertIsDisplayed()
+        // The Free upgrade view is not shown.
+        composeTestRule.onNodeWithText("Unlock advanced protection").assertDoesNotExist()
+    }
+
+    @Test
+    fun `trial details should use the singular for one day left`() {
+        mutableStateFlow.value = US_TRIAL_STATE.copy(
+            premiumTrial = US_TRIAL_DETAILS.copy(daysRemaining = 1),
+        )
+
+        composeTestRule.onNodeWithText("1 day").assertIsDisplayed()
+    }
+
+    @Test
+    fun `trial details should hide Trial started when the start date is unknown`() {
+        mutableStateFlow.value = US_TRIAL_STATE.copy(
+            premiumTrial = US_TRIAL_DETAILS.copy(startDateText = null),
+        )
+
+        composeTestRule.onNodeWithText("Trial started").assertDoesNotExist()
+        composeTestRule.onNodeWithText("After the trial").assertIsDisplayed()
+    }
+
+    @Test
+    fun `US trial Upgrade to Premium click should send UpgradeNowClick`() {
+        mutableStateFlow.value = US_TRIAL_STATE
+
+        composeTestRule
+            .onNodeWithTag("PremiumTrialUpgradeButton")
+            .performScrollTo()
+            .performClick()
+
+        verify { viewModel.trySendAction(PlanAction.UpgradeNowClick) }
+    }
+
+    @Test
+    fun `US trial Upgrade to Premium should be hidden while an upgrade is pending`() {
+        mutableStateFlow.value = US_TRIAL_STATE.copy(
+            viewState = US_TRIAL_STATE.viewState.let {
+                (it as PlanState.ViewState.Content.Free.Cloud).copy(isPremiumUpgradePending = true)
+            },
+        )
+
+        composeTestRule.onNodeWithTag("PremiumTrialUpgradeButton").assertDoesNotExist()
+        composeTestRule
+            .onNodeWithText("See what’s included")
+            .performScrollTo()
+            .assertIsDisplayed()
+    }
+
+    @Test
+    fun `See what's included click should send SeeWhatsIncludedClick`() {
+        mutableStateFlow.value = US_TRIAL_STATE
+
+        composeTestRule
+            .onNodeWithText("See what’s included")
+            .performScrollTo()
+            .performClick()
+
+        verify { viewModel.trySendAction(PlanAction.SeeWhatsIncludedClick) }
+    }
+
+    @Test
+    fun `showing the included features should show the existing Premium upgrade content`() {
+        mutableStateFlow.value = US_TRIAL_STATE.copy(isShowingIncludedFeatures = true)
+
+        composeTestRule.onNodeWithText("Premium").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Unlock advanced protection").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Trial started").assertDoesNotExist()
+        composeTestRule
+            .onNodeWithTag("UpgradeNowButton")
+            .performScrollTo()
+            .assertIsDisplayed()
+
+        composeTestRule.onNodeWithContentDescription("Close").performClick()
+        verify { viewModel.trySendAction(PlanAction.BackClick) }
+    }
+
+    @Test
+    fun `Non-US trial details should show the web app copy and no price or buttons`() {
+        mutableStateFlow.value = NON_US_TRIAL_STATE
+
+        composeTestRule.onNodeWithText("Premium trial").assertIsDisplayed()
+        composeTestRule.onNodeWithText("30 days").assertIsDisplayed()
+        composeTestRule
+            .onNodeWithText(
+                "Your free trial ends on January 2, 2027. Then you’ll switch to the Free plan, " +
+                    "and your items stay in your vault.",
+            )
+            .assertIsDisplayed()
+        composeTestRule
+            .onNodeWithText(
+                "To keep Premium after your trial, upgrade in the Bitwarden web app.",
+            )
+            .assertIsDisplayed()
+        composeTestRule.onNodeWithText("Trial started").assertIsDisplayed()
+        composeTestRule.onNodeWithText("After the trial").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Premium price").assertDoesNotExist()
+        composeTestRule.onNodeWithText("Upgrade to Premium").assertDoesNotExist()
+        composeTestRule.onNodeWithText("See what’s included").assertDoesNotExist()
+    }
+
+    @Test
+    fun `Free user without a trial should see the Free upgrade content as today`() {
+        mutableStateFlow.value = DEFAULT_FREE_STATE
+
+        composeTestRule.onNodeWithText("Unlock advanced protection").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Trial started").assertDoesNotExist()
+        composeTestRule.onNodeWithText("See what’s included").assertDoesNotExist()
+    }
 }
+
+private val US_TRIAL_DETAILS = PlanState.PremiumTrialDetails(
+    daysRemaining = 30,
+    endDateText = "January 2, 2027",
+    startDateText = "December 3, 2026",
+    premiumPriceText = "$19.80",
+)
+
+private val US_TRIAL_STATE = PlanState(
+    planMode = PlanMode.Standard,
+    viewState = PlanState.ViewState.Content.Free.Cloud(
+        rate = "$1.65",
+        checkoutUrl = null,
+        isAwaitingPremiumStatus = false,
+        isPremiumUpgradePending = false,
+    ),
+    dialogState = null,
+    showsPremiumView = false,
+    isSelfHosted = false,
+    premiumTrial = US_TRIAL_DETAILS,
+)
+
+private val NON_US_TRIAL_STATE = US_TRIAL_STATE.copy(
+    viewState = PlanState.ViewState.Content.Free.PremiumTrial,
+    premiumTrial = US_TRIAL_DETAILS.copy(premiumPriceText = null),
+)
 
 private val DEFAULT_FREE_STATE = PlanState(
     planMode = PlanMode.Modal,

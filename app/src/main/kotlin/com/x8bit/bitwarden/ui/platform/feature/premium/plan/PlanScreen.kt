@@ -2,6 +2,7 @@
 
 package com.x8bit.bitwarden.ui.platform.feature.premium.plan
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -36,6 +37,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.hideFromAccessibility
@@ -55,6 +57,7 @@ import com.bitwarden.ui.platform.base.util.cardStyle
 import com.bitwarden.ui.platform.base.util.spanStyleOf
 import com.bitwarden.ui.platform.base.util.standardHorizontalMargin
 import com.bitwarden.ui.platform.components.appbar.BitwardenTopAppBar
+import com.bitwarden.ui.platform.components.badge.BitwardenPremiumTrialBadge
 import com.bitwarden.ui.platform.components.badge.BitwardenStatusBadge
 import com.bitwarden.ui.platform.components.button.BitwardenFilledButton
 import com.bitwarden.ui.platform.components.button.BitwardenOutlinedButton
@@ -141,6 +144,9 @@ fun PlanScreen(
         handlers = handlers,
     )
 
+    // Back from the Premium features returns to the trial details rather than leaving the screen.
+    BackHandler(enabled = state.isShowingIncludedFeatures, onBack = handlers.onBackClick)
+
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(rememberTopAppBarState())
     BitwardenScaffold(
         modifier = Modifier
@@ -160,14 +166,24 @@ fun PlanScreen(
     ) {
         when (val viewState = state.viewState) {
             is PlanState.ViewState.Content.Free.Cloud -> {
-                FreeCloudContent(
+                FreeCloudOrPremiumTrialContent(
                     viewState = viewState,
+                    premiumTrial = state.premiumTrial.takeUnless {
+                        state.isShowingIncludedFeatures
+                    },
                     handlers = handlers,
                 )
             }
 
             is PlanState.ViewState.Content.Free.SelfHosted -> {
                 FreeSelfHostedContent()
+            }
+
+            is PlanState.ViewState.Content.Free.PremiumTrial -> {
+                NonUsPremiumTrialContent(
+                    premiumTrial = state.premiumTrial,
+                    handlers = handlers,
+                )
             }
 
             is PlanState.ViewState.Content.Premium -> {
@@ -428,6 +444,219 @@ private fun FreeSelfHostedContent(
         Spacer(modifier = Modifier.height(16.dp))
         Spacer(modifier = Modifier.navigationBarsPadding())
     }
+}
+
+@Composable
+private fun PremiumTrialContent(
+    premiumTrial: PlanState.PremiumTrialDetails,
+    isInAppUpgradeAvailable: Boolean,
+    isPremiumUpgradePending: Boolean,
+    handlers: PlanHandlers,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState()),
+    ) {
+        Spacer(modifier = Modifier.height(height = 12.dp))
+        PremiumTrialCard(
+            premiumTrial = premiumTrial,
+            isInAppUpgradeAvailable = isInAppUpgradeAvailable,
+            modifier = Modifier.standardHorizontalMargin(),
+        )
+
+        // Outside the US the trial can only be upgraded on the web, so the page offers no
+        // actions.
+        if (isInAppUpgradeAvailable) {
+            Spacer(modifier = Modifier.height(height = 24.dp))
+            // Hide the upgrade CTA while a Stripe upgrade is already in flight, as the Free
+            // view does.
+            if (!isPremiumUpgradePending) {
+                BitwardenFilledButton(
+                    label = stringResource(id = BitwardenString.upgrade_to_premium),
+                    onClick = handlers.onUpgradeNowClick,
+                    icon = rememberVectorPainter(id = BitwardenDrawable.ic_external_link),
+                    modifier = Modifier
+                        .standardHorizontalMargin()
+                        .fillMaxWidth()
+                        .testTag(tag = "PremiumTrialUpgradeButton"),
+                )
+                Spacer(modifier = Modifier.height(height = 12.dp))
+            }
+            BitwardenOutlinedButton(
+                label = stringResource(id = BitwardenString.see_whats_included),
+                onClick = handlers.onSeeWhatsIncludedClick,
+                modifier = Modifier
+                    .standardHorizontalMargin()
+                    .fillMaxWidth()
+                    .testTag(tag = "SeeWhatsIncludedButton"),
+            )
+        }
+
+        Spacer(modifier = Modifier.height(height = 16.dp))
+        Spacer(modifier = Modifier.navigationBarsPadding())
+    }
+}
+
+@Composable
+private fun FreeCloudOrPremiumTrialContent(
+    viewState: PlanState.ViewState.Content.Free.Cloud,
+    premiumTrial: PlanState.PremiumTrialDetails?,
+    handlers: PlanHandlers,
+) {
+    if (premiumTrial != null) {
+        PremiumTrialContent(
+            premiumTrial = premiumTrial,
+            isInAppUpgradeAvailable = true,
+            isPremiumUpgradePending = viewState.isPremiumUpgradePending,
+            handlers = handlers,
+        )
+    } else {
+        FreeCloudContent(
+            viewState = viewState,
+            handlers = handlers,
+        )
+    }
+}
+
+@Composable
+private fun NonUsPremiumTrialContent(
+    premiumTrial: PlanState.PremiumTrialDetails?,
+    handlers: PlanHandlers,
+) {
+    premiumTrial ?: return
+    PremiumTrialContent(
+        premiumTrial = premiumTrial,
+        isInAppUpgradeAvailable = false,
+        isPremiumUpgradePending = false,
+        handlers = handlers,
+    )
+}
+
+@Composable
+private fun PremiumTrialCard(
+    premiumTrial: PlanState.PremiumTrialDetails,
+    isInAppUpgradeAvailable: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .cardStyle(
+                cardStyle = CardStyle.Full,
+                // Override bottom padding; the final line item owns its own spacing.
+                paddingBottom = 0.dp,
+            ),
+    ) {
+        PremiumTrialHeader(
+            premiumTrial = premiumTrial,
+            isInAppUpgradeAvailable = isInAppUpgradeAvailable,
+            modifier = Modifier.standardHorizontalMargin(),
+        )
+        Spacer(modifier = Modifier.height(height = 16.dp))
+        PremiumTrialLineItems(
+            premiumTrial = premiumTrial,
+            isInAppUpgradeAvailable = isInAppUpgradeAvailable,
+        )
+    }
+}
+
+@Suppress("MaxLineLength")
+@Composable
+private fun PremiumTrialHeader(
+    premiumTrial: PlanState.PremiumTrialDetails,
+    isInAppUpgradeAvailable: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = stringResource(id = BitwardenString.premium_plan_name),
+                style = BitwardenTheme.typography.titleExtraLarge,
+                color = BitwardenTheme.colorScheme.text.primary,
+            )
+            Spacer(modifier = Modifier.width(width = 8.dp))
+            BitwardenPremiumTrialBadge(
+                label = pluralStringResource(
+                    id = BitwardenPlurals.x_days,
+                    count = premiumTrial.daysRemaining,
+                    premiumTrial.daysRemaining,
+                ),
+            )
+        }
+        Spacer(modifier = Modifier.height(height = 4.dp))
+        Text(
+            text = if (isInAppUpgradeAvailable) {
+                stringResource(
+                    id = BitwardenString.your_free_trial_ends_on_x_then_youll_switch_to_the_free_plan,
+                    premiumTrial.endDateText,
+                )
+            } else {
+                stringResource(
+                    id = BitwardenString
+                        .your_free_trial_ends_on_x_then_youll_switch_to_the_free_plan_and_your_items_stay_in_your_vault,
+                    premiumTrial.endDateText,
+                )
+            },
+            style = BitwardenTheme.typography.labelLargeRegular,
+            color = BitwardenTheme.colorScheme.text.secondary,
+        )
+        if (!isInAppUpgradeAvailable) {
+            Text(
+                text = stringResource(
+                    id = BitwardenString
+                        .to_keep_premium_after_your_trial_upgrade_in_the_bitwarden_web_app,
+                ),
+                style = BitwardenTheme.typography.labelLargeRegular,
+                color = BitwardenTheme.colorScheme.text.secondary,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ColumnScope.PremiumTrialLineItems(
+    premiumTrial: PlanState.PremiumTrialDetails,
+    isInAppUpgradeAvailable: Boolean,
+) {
+    BitwardenHorizontalDivider()
+    premiumTrial.startDateText?.let { startDateText ->
+        SubscriptionLineItem(
+            label = stringResource(id = BitwardenString.trial_started),
+            value = startDateText,
+            testTag = "TrialStartedRow",
+            modifier = Modifier
+                .fillMaxWidth()
+                .standardHorizontalMargin(),
+        )
+        BitwardenHorizontalDivider(modifier = Modifier.padding(start = 16.dp))
+    }
+    premiumTrial.premiumPriceText
+        ?.takeIf { isInAppUpgradeAvailable }
+        ?.let { premiumPriceText ->
+            SubscriptionLineItem(
+                label = stringResource(id = BitwardenString.premium_price),
+                value = stringResource(
+                    id = BitwardenString.billing_rate_per_year,
+                    premiumPriceText,
+                ),
+                testTag = "PremiumPriceRow",
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .standardHorizontalMargin(),
+            )
+            BitwardenHorizontalDivider(modifier = Modifier.padding(start = 16.dp))
+        }
+    SubscriptionLineItem(
+        label = stringResource(id = BitwardenString.after_the_trial),
+        value = stringResource(id = BitwardenString.free_plan),
+        testTag = "AfterTheTrialRow",
+        labelStyle = BitwardenTheme.typography.bodyLargeEmphasis,
+        modifier = Modifier
+            .fillMaxWidth()
+            .standardHorizontalMargin(),
+    )
 }
 
 @Composable
@@ -920,6 +1149,47 @@ private fun PlanScreenFreeCloudAccount_preview() {
                     onDismissPortalError = {},
                     onRetryPortalClick = {},
                     onRetrySubscriptionClick = {},
+                    onSeeWhatsIncludedClick = {},
+                ),
+            )
+        }
+    }
+}
+
+@Preview
+@OmitFromCoverage
+@Composable
+private fun PlanScreenPremiumTrial_preview() {
+    BitwardenTheme {
+        BitwardenScaffold {
+            PremiumTrialContent(
+                premiumTrial = PlanState.PremiumTrialDetails(
+                    daysRemaining = 30,
+                    endDateText = "January 2, 2027",
+                    startDateText = "December 3, 2026",
+                    premiumPriceText = "$19.80",
+                ),
+                isInAppUpgradeAvailable = true,
+                isPremiumUpgradePending = false,
+                handlers = PlanHandlers(
+                    onBackClick = {},
+                    onUpgradeNowClick = {},
+                    onDismissError = {},
+                    onRetryClick = {},
+                    onRetryPricingClick = {},
+                    onClosePricingErrorClick = {},
+                    onCancelWaiting = {},
+                    onGoBackClick = {},
+                    onSyncClick = {},
+                    onContinueClick = {},
+                    onManagePlanClick = {},
+                    onCancelPremiumClick = {},
+                    onConfirmCancelClick = {},
+                    onDismissCancelConfirmation = {},
+                    onDismissPortalError = {},
+                    onRetryPortalClick = {},
+                    onRetrySubscriptionClick = {},
+                    onSeeWhatsIncludedClick = {},
                 ),
             )
         }
@@ -973,6 +1243,7 @@ private fun PlanScreenPremiumAccount_preview() {
                     onDismissPortalError = {},
                     onRetryPortalClick = {},
                     onRetrySubscriptionClick = {},
+                    onSeeWhatsIncludedClick = {},
                 ),
             )
         }
@@ -1015,6 +1286,7 @@ private fun PlanScreenPremiumAccountZeroState_preview() {
                     onDismissPortalError = {},
                     onRetryPortalClick = {},
                     onRetrySubscriptionClick = {},
+                    onSeeWhatsIncludedClick = {},
                 ),
             )
         }
