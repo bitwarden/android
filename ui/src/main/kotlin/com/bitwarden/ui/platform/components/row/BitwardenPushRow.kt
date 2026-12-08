@@ -13,6 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -34,6 +35,7 @@ import com.bitwarden.ui.platform.theme.BitwardenTheme
  * @param cardStyle The [CardStyle] to be applied to this row.
  * @param modifier The modifier for this composable.
  * @param description The optional displayable description text.
+ * @param descriptionColor The color of the [description] text.
  * @param leadingIcon An optional leading icon.
  * @param notificationCount The optional notification count to be displayed.
  */
@@ -44,6 +46,7 @@ fun BitwardenPushRow(
     cardStyle: CardStyle,
     modifier: Modifier = Modifier,
     description: String? = null,
+    descriptionColor: Color = BitwardenTheme.colorScheme.text.secondary,
     leadingIcon: IconData? = null,
     notificationCount: Int = 0,
 ) {
@@ -88,7 +91,7 @@ fun BitwardenPushRow(
                     Text(
                         text = it,
                         style = BitwardenTheme.typography.bodyMedium,
-                        color = BitwardenTheme.colorScheme.text.secondary,
+                        color = descriptionColor,
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }

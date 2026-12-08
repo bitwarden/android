@@ -1456,4 +1456,32 @@ Do you want to switch to this account?</string>
     <string name="archive_items_you_dont_need_without_deleting_them">Archive items you don’t need without deleting them</string>
     <string name="add_logins_ids_cards_and_other_items_to_get_started_using_premium">Add logins, IDs, cards, and other items to get started using Premium features.</string>
     <string name="included_in_your_trial">Included in your trial</string>
+    <string name="premium_trial">Premium trial</string>
+    <plurals name="premium_trial_bullet_x_days_left">
+        <item quantity="one">Premium trial • %1$d day left</item>
+        <item quantity="other">Premium trial • %1$d days left</item>
+    </plurals>
+    <plurals name="premium_trial_dot_x_days_left">
+        <item quantity="one">Premium trial · %1$d day left</item>
+        <item quantity="other">Premium trial · %1$d days left</item>
+    </plurals>
+    <plurals name="x_days_left">
+        <item quantity="one">%1$d day left</item>
+        <item quantity="other">%1$d days left</item>
+    </plurals>
+    <plurals name="x_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <string name="try_premium_features_like_archive_verification_codes_and_more">Try Premium features like archive, verification codes, and more.</string>
+    <string name="try_premium_features_like_archive_verification_codes_and_more_upgrade_anytime_in_settings_plan">Try Premium features like archive, verification codes, and more. Upgrade anytime in Settings › Plan.</string>
+    <string name="see_trial_details_in_settings">See trial details in Settings</string>
+    <string name="your_free_trial_ends_on_x_then_youll_switch_to_the_free_plan">Your free trial ends on %1$s. Then you’ll switch to the Free plan.</string>
+    <string name="your_free_trial_ends_on_x_then_youll_switch_to_the_free_plan_and_your_items_stay_in_your_vault">Your free trial ends on %1$s. Then you’ll switch to the Free plan, and your items stay in your vault.</string>
+    <string name="to_keep_premium_after_your_trial_upgrade_in_the_bitwarden_web_app">To keep Premium after your trial, upgrade in the Bitwarden web app.</string>
+    <string name="trial_started">Trial started</string>
+    <string name="premium_price">Premium price</string>
+    <string name="after_the_trial">After the trial</string>
+    <string name="free_plan">Free plan</string>
+    <string name="see_whats_included">See what’s included</string>
 </resources>
