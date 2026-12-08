@@ -11,6 +11,8 @@ live in `kotlin/com/x8bit/bitwarden/e2e/`:
 - `util/`: Compose test helpers shared by the robots.
 - `SeededE2eTest`: seeds data and deletes it after each test.
 - `BaseE2eTest`: adds the Compose rule that launches the app, for in-app tests.
+- `UiAutomatorE2eTest`: adds a UiAutomator device and restorable device settings, for cross-app
+  tests.
 
 These are a proof of concept (QA-1407). Test method names carry the Testmo case ID.
 
@@ -33,9 +35,10 @@ new screen needs a `ScreenTags` entry and the tag on its root before a robot can
 
 `CredentialManagerTest` drives flows that leave Bitwarden: the `:testharness` app asks for a
 password or passkey, the system picker offers Bitwarden, and the harness shows what it received.
-These tests drive Bitwarden with UiAutomator and don't use `BaseE2eTest`: a Compose test rule in
-Bitwarden's process stops the app's other activities from drawing, so the credential flow never
-renders. They set Bitwarden as the credential provider and restore the device's setting afterwards.
+These tests drive Bitwarden with UiAutomator (`UiAutomatorE2eTest`) rather than `BaseE2eTest`: a
+Compose test rule in Bitwarden's process stops the app's other activities from drawing, so the
+credential flow never renders. They set Bitwarden as the credential provider and restore the
+device's setting afterwards.
 
 ## Requirements
 

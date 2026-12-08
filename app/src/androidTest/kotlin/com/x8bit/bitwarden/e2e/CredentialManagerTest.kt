@@ -2,10 +2,8 @@ package com.x8bit.bitwarden.e2e
 
 import androidx.annotation.StringRes
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
-import androidx.test.uiautomator.UiDevice
 import com.bitwarden.ui.platform.resource.BitwardenString
 import com.x8bit.bitwarden.e2e.flows.logInWithMasterPassword
 import com.x8bit.bitwarden.e2e.seeder.LoginItem
@@ -14,11 +12,9 @@ import com.x8bit.bitwarden.e2e.seeder.addLoginItem
 import com.x8bit.bitwarden.e2e.seeder.createFreeUser
 import com.x8bit.bitwarden.e2e.util.appString
 import com.x8bit.bitwarden.e2e.util.enterText
-import com.x8bit.bitwarden.e2e.util.shell
 import com.x8bit.bitwarden.e2e.util.startActivity
 import com.x8bit.bitwarden.e2e.util.tap
 import com.x8bit.bitwarden.e2e.util.waitFor
-import org.junit.After
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.util.regex.Pattern
@@ -40,21 +36,7 @@ private const val PASSKEY_ORIGIN = "https://$PASSKEY_RP_ID"
  * from drawing.
  */
 @RunWith(AndroidJUnit4::class)
-class CredentialManagerTest : SeededE2eTest() {
-    private val instrumentation = InstrumentationRegistry.getInstrumentation()
-    private val device = UiDevice.getInstance(instrumentation)
-    private val appPackage = instrumentation.targetContext.packageName
-
-    private val originalSettings = mutableMapOf<String, String>()
-
-    /**
-     * Restores the secure settings this test changed.
-     */
-    @After
-    fun restoreSecureSettings() {
-        originalSettings.forEach { (key, value) -> setSecureSetting(key, value) }
-    }
-
+class CredentialManagerTest : UiAutomatorE2eTest() {
     /**
      * The harness gets a saved password from Bitwarden. No Testmo case yet.
      */
@@ -170,23 +152,6 @@ class CredentialManagerTest : SeededE2eTest() {
         PROVIDER_SETTINGS.forEach { changeSecureSetting(it, component) }
         // Bitwarden as autofill service adds a post-login prompt.
         changeSecureSetting(AUTOFILL_SETTING, "")
-    }
-
-    private fun changeSecureSetting(key: String, value: String) {
-        originalSettings.getOrPut(key) {
-            shell("settings get secure $key").trim().takeUnless { it == "null" }.orEmpty()
-        }
-        setSecureSetting(key, value)
-    }
-
-    private fun setSecureSetting(key: String, value: String) {
-        if (value.isEmpty()) {
-            shell("settings delete secure $key")
-        } else {
-            shell("settings put secure $key $value")
-        }
-        val actual = shell("settings get secure $key").trim().takeUnless { it == "null" }.orEmpty()
-        check(actual == value) { "Secure setting $key is '$actual', expected '$value'" }
     }
 }
 
