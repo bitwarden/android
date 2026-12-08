@@ -69,6 +69,7 @@
     <string name="sdk_cipher_operations">SDK Cipher Operations</string>
     <string name="updated_onboarding_flow">Updated Onboarding Flow</string>
     <string name="autofill_off_banner">Autofill Off Banner</string>
+    <string name="desktop_auto_type">Desktop AutoType</string>
 
     <!-- endregion Debug Menu -->
 </resources>

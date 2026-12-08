@@ -51,6 +51,7 @@ sealed class FlagKey<out T : Any> {
                 SdkCipherOperations,
                 UpdatedOnboardingFlow,
                 AutofillOffBanner,
+                DesktopAutoType,
             )
         }
     }
@@ -246,6 +247,14 @@ sealed class FlagKey<out T : Any> {
      */
     data object P384Passkeys : FlagKey<Boolean>() {
         override val keyName: String = "p384-passkeys"
+        override val defaultValue: Boolean = false
+    }
+
+    /**
+     * Data object holding the feature flag key for the Desktop Auto-Type feature.
+     */
+    data object DesktopAutoType : FlagKey<Boolean>() {
+        override val keyName: String = "windows-desktop-autotype-ga"
         override val defaultValue: Boolean = false
     }
 
