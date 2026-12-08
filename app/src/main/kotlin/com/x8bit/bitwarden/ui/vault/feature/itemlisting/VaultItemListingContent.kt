@@ -264,6 +264,8 @@ fun VaultItemListingContent(
                         }
                     },
                     trailingLabelIcons = it.extraIconList,
+                    isOptionsLongClickEnabled = it.itemType is
+                        VaultItemListingState.DisplayItem.ItemType.Vault,
                     selectionDataList = it
                         .overflowOptions
                         .map { option ->

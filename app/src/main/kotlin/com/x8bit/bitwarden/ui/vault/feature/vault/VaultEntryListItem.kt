@@ -68,6 +68,7 @@ fun VaultEntryListItem(
             }
             .toImmutableList(),
         cardStyle = cardStyle,
+        isOptionsLongClickEnabled = true,
     )
 }
 
