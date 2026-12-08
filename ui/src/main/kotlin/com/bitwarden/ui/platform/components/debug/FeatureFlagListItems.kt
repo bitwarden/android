@@ -20,7 +20,6 @@ fun <T : Any> FlagKey<T>.ListItemContent(
 ) = when (val flagKey = this) {
     is FlagKey.DummyInt,
     FlagKey.DummyString,
-    FlagKey.P384Passkeys,
         -> Unit
 
     FlagKey.DummyBoolean,
@@ -47,6 +46,7 @@ fun <T : Any> FlagKey<T>.ListItemContent(
     FlagKey.UpdatedOnboardingFlow,
     FlagKey.AutofillOffBanner,
     FlagKey.DesktopAutoType,
+    FlagKey.P384Passkeys,
         -> {
         @Suppress("UNCHECKED_CAST")
         BooleanFlagItem(
@@ -86,7 +86,6 @@ private fun <T : Any> FlagKey<T>.getDisplayLabel(): String = when (this) {
     FlagKey.DummyBoolean,
     is FlagKey.DummyInt,
     FlagKey.DummyString,
-    FlagKey.P384Passkeys,
         -> this.keyName
 
     FlagKey.NoLogoutOnKdfChange -> stringResource(BitwardenString.avoid_logout_on_kdf_change)
@@ -121,4 +120,5 @@ private fun <T : Any> FlagKey<T>.getDisplayLabel(): String = when (this) {
     FlagKey.UpdatedOnboardingFlow -> stringResource(BitwardenString.updated_onboarding_flow)
     FlagKey.AutofillOffBanner -> stringResource(BitwardenString.autofill_off_banner)
     FlagKey.DesktopAutoType -> stringResource(BitwardenString.desktop_auto_type)
+    FlagKey.P384Passkeys -> stringResource(BitwardenString.p384_passkeys)
 }

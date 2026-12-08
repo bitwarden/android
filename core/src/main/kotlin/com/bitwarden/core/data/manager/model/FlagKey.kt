@@ -52,6 +52,7 @@ sealed class FlagKey<out T : Any> {
                 UpdatedOnboardingFlow,
                 AutofillOffBanner,
                 DesktopAutoType,
+                P384Passkeys,
             )
         }
     }
