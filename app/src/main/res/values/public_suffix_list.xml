@@ -19,19 +19,18 @@
         <item>com.ac</item>
         <item>edu.ac</item>
         <item>gov.ac</item>
-        <item>net.ac</item>
         <item>mil.ac</item>
+        <item>net.ac</item>
         <item>org.ac</item>
         <item>ad</item>
-        <item>nom.ad</item>
         <item>ae</item>
+        <item>ac.ae</item>
         <item>co.ae</item>
+        <item>gov.ae</item>
+        <item>mil.ae</item>
         <item>net.ae</item>
         <item>org.ae</item>
         <item>sch.ae</item>
-        <item>ac.ae</item>
-        <item>gov.ae</item>
-        <item>mil.ae</item>
         <item>aero</item>
         <item>airline.aero</item>
         <item>airport.aero</item>
@@ -122,21 +121,21 @@
         <item>workinggroup.aero</item>
         <item>works.aero</item>
         <item>af</item>
-        <item>gov.af</item>
         <item>com.af</item>
-        <item>org.af</item>
-        <item>net.af</item>
         <item>edu.af</item>
+        <item>gov.af</item>
+        <item>net.af</item>
+        <item>org.af</item>
         <item>ag</item>
-        <item>com.ag</item>
-        <item>org.ag</item>
-        <item>net.ag</item>
         <item>co.ag</item>
+        <item>com.ag</item>
+        <item>net.ag</item>
         <item>nom.ag</item>
+        <item>org.ag</item>
         <item>ai</item>
-        <item>off.ai</item>
         <item>com.ai</item>
         <item>net.ai</item>
+        <item>off.ai</item>
         <item>org.ai</item>
         <item>al</item>
         <item>com.al</item>
@@ -152,12 +151,15 @@
         <item>net.am</item>
         <item>org.am</item>
         <item>ao</item>
-        <item>ed.ao</item>
-        <item>gv.ao</item>
-        <item>og.ao</item>
         <item>co.ao</item>
-        <item>pb.ao</item>
+        <item>ed.ao</item>
+        <item>edu.ao</item>
+        <item>gov.ao</item>
+        <item>gv.ao</item>
         <item>it.ao</item>
+        <item>og.ao</item>
+        <item>org.ao</item>
+        <item>pb.ao</item>
         <item>aq</item>
         <item>ar</item>
         <item>bet.ar</item>
@@ -172,10 +174,12 @@
         <item>mutual.ar</item>
         <item>net.ar</item>
         <item>org.ar</item>
+        <item>seg.ar</item>
         <item>senasa.ar</item>
         <item>tur.ar</item>
         <item>arpa</item>
         <item>e164.arpa</item>
+        <item>home.arpa</item>
         <item>in-addr.arpa</item>
         <item>ip6.arpa</item>
         <item>iris.arpa</item>
@@ -186,19 +190,18 @@
         <item>asia</item>
         <item>at</item>
         <item>ac.at</item>
+        <item>sth.ac.at</item>
         <item>co.at</item>
         <item>gv.at</item>
         <item>or.at</item>
-        <item>sth.ac.at</item>
         <item>au</item>
+        <item>asn.au</item>
         <item>com.au</item>
-        <item>net.au</item>
-        <item>org.au</item>
         <item>edu.au</item>
         <item>gov.au</item>
-        <item>asn.au</item>
         <item>id.au</item>
-        <item>info.au</item>
+        <item>net.au</item>
+        <item>org.au</item>
         <item>conf.au</item>
         <item>oz.au</item>
         <item>act.au</item>
@@ -223,23 +226,23 @@
         <item>tas.gov.au</item>
         <item>vic.gov.au</item>
         <item>wa.gov.au</item>
-        <item>schools.nsw.edu.au</item>
         <item>aw</item>
         <item>com.aw</item>
         <item>ax</item>
         <item>az</item>
+        <item>biz.az</item>
+        <item>co.az</item>
         <item>com.az</item>
-        <item>net.az</item>
-        <item>int.az</item>
-        <item>gov.az</item>
-        <item>org.az</item>
         <item>edu.az</item>
+        <item>gov.az</item>
         <item>info.az</item>
-        <item>pp.az</item>
+        <item>int.az</item>
         <item>mil.az</item>
         <item>name.az</item>
+        <item>net.az</item>
+        <item>org.az</item>
+        <item>pp.az</item>
         <item>pro.az</item>
-        <item>biz.az</item>
         <item>ba</item>
         <item>com.ba</item>
         <item>edu.ba</item>
@@ -258,11 +261,36 @@
         <item>org.bb</item>
         <item>store.bb</item>
         <item>tv.bb</item>
+        <item>bd</item>
+        <item>ac.bd</item>
+        <item>ai.bd</item>
+        <item>co.bd</item>
+        <item>com.bd</item>
+        <item>edu.bd</item>
+        <item>gov.bd</item>
+        <item>id.bd</item>
+        <item>info.bd</item>
+        <item>it.bd</item>
+        <item>mil.bd</item>
+        <item>net.bd</item>
+        <item>org.bd</item>
+        <item>sch.bd</item>
+        <item>tv.bd</item>
         <item>be</item>
         <item>ac.be</item>
         <item>bf</item>
         <item>gov.bf</item>
         <item>bg</item>
+        <item>0.bg</item>
+        <item>1.bg</item>
+        <item>2.bg</item>
+        <item>3.bg</item>
+        <item>4.bg</item>
+        <item>5.bg</item>
+        <item>6.bg</item>
+        <item>7.bg</item>
+        <item>8.bg</item>
+        <item>9.bg</item>
         <item>a.bg</item>
         <item>b.bg</item>
         <item>c.bg</item>
@@ -289,22 +317,12 @@
         <item>x.bg</item>
         <item>y.bg</item>
         <item>z.bg</item>
-        <item>0.bg</item>
-        <item>1.bg</item>
-        <item>2.bg</item>
-        <item>3.bg</item>
-        <item>4.bg</item>
-        <item>5.bg</item>
-        <item>6.bg</item>
-        <item>7.bg</item>
-        <item>8.bg</item>
-        <item>9.bg</item>
         <item>bh</item>
         <item>com.bh</item>
         <item>edu.bh</item>
+        <item>gov.bh</item>
         <item>net.bh</item>
         <item>org.bh</item>
-        <item>gov.bh</item>
         <item>bi</item>
         <item>co.bi</item>
         <item>com.bi</item>
@@ -329,8 +347,8 @@
         <item>net.bj</item>
         <item>org.bj</item>
         <item>ote.bj</item>
-        <item>resto.bj</item>
         <item>restaurant.bj</item>
+        <item>resto.bj</item>
         <item>tourism.bj</item>
         <item>univ.bj</item>
         <item>bm</item>
@@ -350,9 +368,9 @@
         <item>edu.bo</item>
         <item>gob.bo</item>
         <item>int.bo</item>
-        <item>org.bo</item>
-        <item>net.bo</item>
         <item>mil.bo</item>
+        <item>net.bo</item>
+        <item>org.bo</item>
         <item>tv.bo</item>
         <item>web.bo</item>
         <item>academia.bo</item>
@@ -367,6 +385,7 @@
         <item>ecologia.bo</item>
         <item>economia.bo</item>
         <item>empresa.bo</item>
+        <item>ia.bo</item>
         <item>indigena.bo</item>
         <item>industria.bo</item>
         <item>info.bo</item>
@@ -377,9 +396,9 @@
         <item>nombre.bo</item>
         <item>noticias.bo</item>
         <item>patria.bo</item>
+        <item>plurinacional.bo</item>
         <item>politica.bo</item>
         <item>profesional.bo</item>
-        <item>plurinacional.bo</item>
         <item>pueblo.bo</item>
         <item>revista.bo</item>
         <item>salud.bo</item>
@@ -397,6 +416,7 @@
         <item>am.br</item>
         <item>anani.br</item>
         <item>aparecida.br</item>
+        <item>api.br</item>
         <item>app.br</item>
         <item>arq.br</item>
         <item>art.br</item>
@@ -404,6 +424,7 @@
         <item>b.br</item>
         <item>barueri.br</item>
         <item>belem.br</item>
+        <item>bet.br</item>
         <item>bhz.br</item>
         <item>bib.br</item>
         <item>bio.br</item>
@@ -480,6 +501,7 @@
         <item>sp.gov.br</item>
         <item>to.gov.br</item>
         <item>gru.br</item>
+        <item>ia.br</item>
         <item>imb.br</item>
         <item>ind.br</item>
         <item>inf.br</item>
@@ -490,6 +512,7 @@
         <item>jor.br</item>
         <item>jus.br</item>
         <item>leg.br</item>
+        <item>leilao.br</item>
         <item>lel.br</item>
         <item>log.br</item>
         <item>londrina.br</item>
@@ -538,6 +561,7 @@
         <item>sjc.br</item>
         <item>slg.br</item>
         <item>slz.br</item>
+        <item>social.br</item>
         <item>sorocaba.br</item>
         <item>srv.br</item>
         <item>taxi.br</item>
@@ -554,13 +578,14 @@
         <item>vix.br</item>
         <item>vlog.br</item>
         <item>wiki.br</item>
+        <item>xyz.br</item>
         <item>zlg.br</item>
         <item>bs</item>
         <item>com.bs</item>
-        <item>net.bs</item>
-        <item>org.bs</item>
         <item>edu.bs</item>
         <item>gov.bs</item>
+        <item>net.bs</item>
+        <item>org.bs</item>
         <item>bt</item>
         <item>com.bt</item>
         <item>edu.bt</item>
@@ -569,19 +594,26 @@
         <item>org.bt</item>
         <item>bv</item>
         <item>bw</item>
+        <item>ac.bw</item>
+        <item>agric.bw</item>
         <item>co.bw</item>
+        <item>gov.bw</item>
+        <item>me.bw</item>
+        <item>net.bw</item>
         <item>org.bw</item>
+        <item>shop.bw</item>
         <item>by</item>
         <item>gov.by</item>
         <item>mil.by</item>
         <item>com.by</item>
         <item>of.by</item>
         <item>bz</item>
+        <item>co.bz</item>
         <item>com.bz</item>
-        <item>net.bz</item>
-        <item>org.bz</item>
         <item>edu.bz</item>
         <item>gov.bz</item>
+        <item>net.bz</item>
+        <item>org.bz</item>
         <item>ca</item>
         <item>ab.ca</item>
         <item>bc.ca</item>
@@ -606,21 +638,19 @@
         <item>cg</item>
         <item>ch</item>
         <item>ci</item>
-        <item>org.ci</item>
-        <item>or.ci</item>
-        <item>com.ci</item>
-        <item>co.ci</item>
-        <item>edu.ci</item>
-        <item>ed.ci</item>
         <item>ac.ci</item>
-        <item>net.ci</item>
-        <item>go.ci</item>
-        <item>asso.ci</item>
         <item>aéroport.ci</item>
-        <item>int.ci</item>
-        <item>presse.ci</item>
-        <item>md.ci</item>
+        <item>asso.ci</item>
+        <item>co.ci</item>
+        <item>com.ci</item>
+        <item>ed.ci</item>
+        <item>edu.ci</item>
+        <item>go.ci</item>
         <item>gouv.ci</item>
+        <item>int.ci</item>
+        <item>net.ci</item>
+        <item>or.ci</item>
+        <item>org.ci</item>
         <item>cl</item>
         <item>co.cl</item>
         <item>gob.cl</item>
@@ -636,30 +666,32 @@
         <item>com.cn</item>
         <item>edu.cn</item>
         <item>gov.cn</item>
+        <item>mil.cn</item>
         <item>net.cn</item>
         <item>org.cn</item>
-        <item>mil.cn</item>
         <item>公司.cn</item>
-        <item>网络.cn</item>
         <item>網絡.cn</item>
+        <item>网络.cn</item>
         <item>ah.cn</item>
         <item>bj.cn</item>
         <item>cq.cn</item>
         <item>fj.cn</item>
         <item>gd.cn</item>
         <item>gs.cn</item>
-        <item>gz.cn</item>
         <item>gx.cn</item>
+        <item>gz.cn</item>
         <item>ha.cn</item>
         <item>hb.cn</item>
         <item>he.cn</item>
         <item>hi.cn</item>
+        <item>hk.cn</item>
         <item>hl.cn</item>
         <item>hn.cn</item>
         <item>jl.cn</item>
         <item>js.cn</item>
         <item>jx.cn</item>
         <item>ln.cn</item>
+        <item>mo.cn</item>
         <item>nm.cn</item>
         <item>nx.cn</item>
         <item>qh.cn</item>
@@ -669,27 +701,19 @@
         <item>sn.cn</item>
         <item>sx.cn</item>
         <item>tj.cn</item>
+        <item>tw.cn</item>
         <item>xj.cn</item>
         <item>xz.cn</item>
         <item>yn.cn</item>
         <item>zj.cn</item>
-        <item>hk.cn</item>
-        <item>mo.cn</item>
-        <item>tw.cn</item>
         <item>co</item>
-        <item>arts.co</item>
         <item>com.co</item>
         <item>edu.co</item>
-        <item>firm.co</item>
         <item>gov.co</item>
-        <item>info.co</item>
-        <item>int.co</item>
         <item>mil.co</item>
         <item>net.co</item>
         <item>nom.co</item>
         <item>org.co</item>
-        <item>rec.co</item>
-        <item>web.co</item>
         <item>com</item>
         <item>coop</item>
         <item>cr</item>
@@ -703,16 +727,20 @@
         <item>cu</item>
         <item>com.cu</item>
         <item>edu.cu</item>
-        <item>org.cu</item>
-        <item>net.cu</item>
-        <item>gov.cu</item>
+        <item>gob.cu</item>
         <item>inf.cu</item>
+        <item>nat.cu</item>
+        <item>net.cu</item>
+        <item>org.cu</item>
         <item>cv</item>
         <item>com.cv</item>
         <item>edu.cv</item>
+        <item>id.cv</item>
         <item>int.cv</item>
+        <item>net.cv</item>
         <item>nome.cv</item>
         <item>org.cv</item>
+        <item>publ.cv</item>
         <item>cw</item>
         <item>com.cw</item>
         <item>edu.cw</item>
@@ -734,15 +762,17 @@
         <item>pro.cy</item>
         <item>tm.cy</item>
         <item>cz</item>
+        <item>gov.cz</item>
         <item>de</item>
         <item>dj</item>
         <item>dk</item>
         <item>dm</item>
+        <item>co.dm</item>
         <item>com.dm</item>
-        <item>net.dm</item>
-        <item>org.dm</item>
         <item>edu.dm</item>
         <item>gov.dm</item>
+        <item>net.dm</item>
+        <item>org.dm</item>
         <item>do</item>
         <item>art.do</item>
         <item>com.do</item>
@@ -760,61 +790,105 @@
         <item>com.dz</item>
         <item>edu.dz</item>
         <item>gov.dz</item>
-        <item>org.dz</item>
         <item>net.dz</item>
+        <item>org.dz</item>
         <item>pol.dz</item>
         <item>soc.dz</item>
         <item>tm.dz</item>
         <item>ec</item>
+        <item>abg.ec</item>
+        <item>adm.ec</item>
+        <item>agron.ec</item>
+        <item>arqt.ec</item>
+        <item>art.ec</item>
+        <item>bar.ec</item>
+        <item>chef.ec</item>
         <item>com.ec</item>
-        <item>info.ec</item>
-        <item>net.ec</item>
-        <item>fin.ec</item>
-        <item>k12.ec</item>
-        <item>med.ec</item>
-        <item>pro.ec</item>
-        <item>org.ec</item>
+        <item>cont.ec</item>
+        <item>cpa.ec</item>
+        <item>cue.ec</item>
+        <item>dent.ec</item>
+        <item>dgn.ec</item>
+        <item>disco.ec</item>
+        <item>doc.ec</item>
         <item>edu.ec</item>
-        <item>gov.ec</item>
+        <item>eng.ec</item>
+        <item>esm.ec</item>
+        <item>fin.ec</item>
+        <item>fot.ec</item>
+        <item>gal.ec</item>
         <item>gob.ec</item>
+        <item>gov.ec</item>
+        <item>gye.ec</item>
+        <item>ibr.ec</item>
+        <item>info.ec</item>
+        <item>k12.ec</item>
+        <item>lat.ec</item>
+        <item>loj.ec</item>
+        <item>med.ec</item>
         <item>mil.ec</item>
+        <item>mktg.ec</item>
+        <item>mon.ec</item>
+        <item>net.ec</item>
+        <item>ntr.ec</item>
+        <item>odont.ec</item>
+        <item>org.ec</item>
+        <item>pro.ec</item>
+        <item>prof.ec</item>
+        <item>psic.ec</item>
+        <item>psiq.ec</item>
+        <item>pub.ec</item>
+        <item>rio.ec</item>
+        <item>rrpp.ec</item>
+        <item>sal.ec</item>
+        <item>tech.ec</item>
+        <item>tul.ec</item>
+        <item>tur.ec</item>
+        <item>uio.ec</item>
+        <item>vet.ec</item>
+        <item>xxx.ec</item>
         <item>edu</item>
         <item>ee</item>
+        <item>aip.ee</item>
+        <item>com.ee</item>
         <item>edu.ee</item>
+        <item>fie.ee</item>
         <item>gov.ee</item>
-        <item>riik.ee</item>
         <item>lib.ee</item>
         <item>med.ee</item>
-        <item>com.ee</item>
-        <item>pri.ee</item>
-        <item>aip.ee</item>
         <item>org.ee</item>
-        <item>fie.ee</item>
+        <item>pri.ee</item>
+        <item>riik.ee</item>
         <item>eg</item>
+        <item>ac.eg</item>
         <item>com.eg</item>
         <item>edu.eg</item>
         <item>eun.eg</item>
         <item>gov.eg</item>
+        <item>info.eg</item>
+        <item>me.eg</item>
         <item>mil.eg</item>
         <item>name.eg</item>
         <item>net.eg</item>
         <item>org.eg</item>
         <item>sci.eg</item>
+        <item>sport.eg</item>
+        <item>tv.eg</item>
         <item>es</item>
         <item>com.es</item>
+        <item>edu.es</item>
+        <item>gob.es</item>
         <item>nom.es</item>
         <item>org.es</item>
-        <item>gob.es</item>
-        <item>edu.es</item>
         <item>et</item>
-        <item>com.et</item>
-        <item>gov.et</item>
-        <item>org.et</item>
-        <item>edu.et</item>
         <item>biz.et</item>
-        <item>name.et</item>
+        <item>com.et</item>
+        <item>edu.et</item>
+        <item>gov.et</item>
         <item>info.et</item>
+        <item>name.et</item>
         <item>net.et</item>
+        <item>org.et</item>
         <item>eu</item>
         <item>fi</item>
         <item>aland.fi</item>
@@ -822,18 +896,20 @@
         <item>ac.fj</item>
         <item>biz.fj</item>
         <item>com.fj</item>
+        <item>edu.fj</item>
         <item>gov.fj</item>
+        <item>id.fj</item>
         <item>info.fj</item>
         <item>mil.fj</item>
         <item>name.fj</item>
         <item>net.fj</item>
         <item>org.fj</item>
         <item>pro.fj</item>
+        <item>fm</item>
         <item>com.fm</item>
         <item>edu.fm</item>
         <item>net.fm</item>
         <item>org.fm</item>
-        <item>fm</item>
         <item>fo</item>
         <item>fr</item>
         <item>asso.fr</item>
@@ -848,34 +924,40 @@
         <item>huissier-justice.fr</item>
         <item>ga</item>
         <item>gb</item>
+        <item>gd</item>
         <item>edu.gd</item>
         <item>gov.gd</item>
-        <item>gd</item>
         <item>ge</item>
         <item>com.ge</item>
+        <item>cyb.ge</item>
         <item>edu.ge</item>
         <item>gov.ge</item>
-        <item>org.ge</item>
-        <item>mil.ge</item>
+        <item>llc.ge</item>
         <item>net.ge</item>
+        <item>online.ge</item>
+        <item>org.ge</item>
         <item>pvt.ge</item>
+        <item>school.ge</item>
+        <item>tnx.ge</item>
         <item>gf</item>
         <item>gg</item>
         <item>co.gg</item>
         <item>net.gg</item>
         <item>org.gg</item>
         <item>gh</item>
+        <item>biz.gh</item>
         <item>com.gh</item>
         <item>edu.gh</item>
         <item>gov.gh</item>
-        <item>org.gh</item>
         <item>mil.gh</item>
+        <item>net.gh</item>
+        <item>org.gh</item>
         <item>gi</item>
         <item>com.gi</item>
-        <item>ltd.gi</item>
-        <item>gov.gi</item>
-        <item>mod.gi</item>
         <item>edu.gi</item>
+        <item>gov.gi</item>
+        <item>ltd.gi</item>
+        <item>mod.gi</item>
         <item>org.gi</item>
         <item>gl</item>
         <item>co.gl</item>
@@ -889,23 +971,23 @@
         <item>com.gn</item>
         <item>edu.gn</item>
         <item>gov.gn</item>
-        <item>org.gn</item>
         <item>net.gn</item>
+        <item>org.gn</item>
         <item>gov</item>
         <item>gp</item>
-        <item>com.gp</item>
-        <item>net.gp</item>
-        <item>mobi.gp</item>
-        <item>edu.gp</item>
-        <item>org.gp</item>
         <item>asso.gp</item>
+        <item>com.gp</item>
+        <item>edu.gp</item>
+        <item>mobi.gp</item>
+        <item>net.gp</item>
+        <item>org.gp</item>
         <item>gq</item>
         <item>gr</item>
         <item>com.gr</item>
         <item>edu.gr</item>
+        <item>gov.gr</item>
         <item>net.gr</item>
         <item>org.gr</item>
-        <item>gov.gr</item>
         <item>gs</item>
         <item>gt</item>
         <item>com.gt</item>
@@ -939,90 +1021,92 @@
         <item>idv.hk</item>
         <item>net.hk</item>
         <item>org.hk</item>
-        <item>公司.hk</item>
-        <item>教育.hk</item>
-        <item>敎育.hk</item>
-        <item>政府.hk</item>
-        <item>個人.hk</item>
         <item>个人.hk</item>
+        <item>個人.hk</item>
+        <item>公司.hk</item>
+        <item>政府.hk</item>
+        <item>敎育.hk</item>
+        <item>教育.hk</item>
         <item>箇人.hk</item>
-        <item>網络.hk</item>
-        <item>网络.hk</item>
-        <item>组織.hk</item>
-        <item>網絡.hk</item>
-        <item>网絡.hk</item>
-        <item>组织.hk</item>
         <item>組織.hk</item>
         <item>組织.hk</item>
+        <item>網絡.hk</item>
+        <item>網络.hk</item>
+        <item>组織.hk</item>
+        <item>组织.hk</item>
+        <item>网絡.hk</item>
+        <item>网络.hk</item>
         <item>hm</item>
         <item>hn</item>
         <item>com.hn</item>
         <item>edu.hn</item>
-        <item>org.hn</item>
-        <item>net.hn</item>
-        <item>mil.hn</item>
         <item>gob.hn</item>
+        <item>mil.hn</item>
+        <item>net.hn</item>
+        <item>org.hn</item>
         <item>hr</item>
-        <item>iz.hr</item>
-        <item>from.hr</item>
-        <item>name.hr</item>
         <item>com.hr</item>
+        <item>from.hr</item>
+        <item>iz.hr</item>
+        <item>name.hr</item>
         <item>ht</item>
-        <item>com.ht</item>
-        <item>shop.ht</item>
-        <item>firm.ht</item>
-        <item>info.ht</item>
         <item>adult.ht</item>
-        <item>net.ht</item>
-        <item>pro.ht</item>
-        <item>org.ht</item>
-        <item>med.ht</item>
         <item>art.ht</item>
-        <item>coop.ht</item>
-        <item>pol.ht</item>
         <item>asso.ht</item>
+        <item>com.ht</item>
+        <item>coop.ht</item>
         <item>edu.ht</item>
-        <item>rel.ht</item>
+        <item>firm.ht</item>
         <item>gouv.ht</item>
+        <item>info.ht</item>
+        <item>med.ht</item>
+        <item>net.ht</item>
+        <item>org.ht</item>
         <item>perso.ht</item>
+        <item>pol.ht</item>
+        <item>pro.ht</item>
+        <item>rel.ht</item>
+        <item>shop.ht</item>
         <item>hu</item>
-        <item>co.hu</item>
-        <item>info.hu</item>
-        <item>org.hu</item>
-        <item>priv.hu</item>
-        <item>sport.hu</item>
-        <item>tm.hu</item>
         <item>2000.hu</item>
         <item>agrar.hu</item>
         <item>bolt.hu</item>
         <item>casino.hu</item>
         <item>city.hu</item>
+        <item>co.hu</item>
         <item>erotica.hu</item>
         <item>erotika.hu</item>
         <item>film.hu</item>
         <item>forum.hu</item>
         <item>games.hu</item>
         <item>hotel.hu</item>
+        <item>info.hu</item>
         <item>ingatlan.hu</item>
         <item>jogasz.hu</item>
         <item>konyvelo.hu</item>
         <item>lakas.hu</item>
         <item>media.hu</item>
         <item>news.hu</item>
+        <item>org.hu</item>
+        <item>priv.hu</item>
         <item>reklam.hu</item>
         <item>sex.hu</item>
         <item>shop.hu</item>
+        <item>sport.hu</item>
         <item>suli.hu</item>
         <item>szex.hu</item>
+        <item>tm.hu</item>
         <item>tozsde.hu</item>
         <item>utazas.hu</item>
         <item>video.hu</item>
         <item>id</item>
         <item>ac.id</item>
+        <item>ai.id</item>
         <item>biz.id</item>
         <item>co.id</item>
         <item>desa.id</item>
         <item>go.id</item>
+        <item>kop.id</item>
         <item>mil.id</item>
         <item>my.id</item>
         <item>net.id</item>
@@ -1030,6 +1114,7 @@
         <item>ponpes.id</item>
         <item>sch.id</item>
         <item>web.id</item>
+        <item>ᬩᬮᬶ.id</item>
         <item>ie</item>
         <item>gov.ie</item>
         <item>il</item>
@@ -1049,19 +1134,22 @@
         <item>im</item>
         <item>ac.im</item>
         <item>co.im</item>
-        <item>com.im</item>
         <item>ltd.co.im</item>
+        <item>plc.co.im</item>
+        <item>com.im</item>
         <item>net.im</item>
         <item>org.im</item>
-        <item>plc.co.im</item>
         <item>tt.im</item>
         <item>tv.im</item>
         <item>in</item>
         <item>5g.in</item>
         <item>6g.in</item>
         <item>ac.in</item>
+        <item>aero.in</item>
         <item>ai.in</item>
+        <item>alumni.in</item>
         <item>am.in</item>
+        <item>bank.in</item>
         <item>bihar.in</item>
         <item>biz.in</item>
         <item>business.in</item>
@@ -1075,6 +1163,7 @@
         <item>dr.in</item>
         <item>edu.in</item>
         <item>er.in</item>
+        <item>fin.in</item>
         <item>firm.in</item>
         <item>gen.in</item>
         <item>gov.in</item>
@@ -1093,8 +1182,10 @@
         <item>post.in</item>
         <item>pro.in</item>
         <item>res.in</item>
+        <item>school.in</item>
         <item>travel.in</item>
         <item>tv.in</item>
+        <item>ub.in</item>
         <item>uk.in</item>
         <item>up.in</item>
         <item>us.in</item>
@@ -1102,14 +1193,21 @@
         <item>int</item>
         <item>eu.int</item>
         <item>io</item>
+        <item>co.io</item>
         <item>com.io</item>
+        <item>edu.io</item>
+        <item>gov.io</item>
+        <item>mil.io</item>
+        <item>net.io</item>
+        <item>nom.io</item>
+        <item>org.io</item>
         <item>iq</item>
-        <item>gov.iq</item>
-        <item>edu.iq</item>
-        <item>mil.iq</item>
         <item>com.iq</item>
-        <item>org.iq</item>
+        <item>edu.iq</item>
+        <item>gov.iq</item>
+        <item>mil.iq</item>
         <item>net.iq</item>
+        <item>org.iq</item>
         <item>ir</item>
         <item>ac.ir</item>
         <item>co.ir</item>
@@ -1121,15 +1219,9 @@
         <item>ایران.ir</item>
         <item>ايران.ir</item>
         <item>is</item>
-        <item>net.is</item>
-        <item>com.is</item>
-        <item>edu.is</item>
-        <item>gov.is</item>
-        <item>org.is</item>
-        <item>int.is</item>
         <item>it</item>
-        <item>gov.it</item>
         <item>edu.it</item>
+        <item>gov.it</item>
         <item>abr.it</item>
         <item>abruzzo.it</item>
         <item>aosta-valley.it</item>
@@ -1200,7 +1292,6 @@
         <item>trentino-südtirol.it</item>
         <item>trentino-sued-tirol.it</item>
         <item>trentino-suedtirol.it</item>
-        <item>trentino.it</item>
         <item>trentinoa-adige.it</item>
         <item>trentinoaadige.it</item>
         <item>trentinoalto-adige.it</item>
@@ -1209,7 +1300,6 @@
         <item>trentinostirol.it</item>
         <item>trentinosud-tirol.it</item>
         <item>trentinosüd-tirol.it</item>
-        <item>trentinosudtirol.it</item>
         <item>trentinosüdtirol.it</item>
         <item>trentinosued-tirol.it</item>
         <item>trentinosuedtirol.it</item>
@@ -1225,7 +1315,6 @@
         <item>val-d-aosta.it</item>
         <item>val-daosta.it</item>
         <item>vald-aosta.it</item>
-        <item>valdaosta.it</item>
         <item>valle-aosta.it</item>
         <item>valle-d-aosta.it</item>
         <item>valle-daosta.it</item>
@@ -1261,7 +1350,6 @@
         <item>aoste.it</item>
         <item>ap.it</item>
         <item>aq.it</item>
-        <item>aquila.it</item>
         <item>ar.it</item>
         <item>arezzo.it</item>
         <item>ascoli-piceno.it</item>
@@ -1271,10 +1359,10 @@
         <item>av.it</item>
         <item>avellino.it</item>
         <item>ba.it</item>
+        <item>balsan.it</item>
         <item>balsan-sudtirol.it</item>
         <item>balsan-südtirol.it</item>
         <item>balsan-suedtirol.it</item>
-        <item>balsan.it</item>
         <item>bari.it</item>
         <item>barletta-trani-andria.it</item>
         <item>barlettatraniandria.it</item>
@@ -1288,21 +1376,21 @@
         <item>bn.it</item>
         <item>bo.it</item>
         <item>bologna.it</item>
-        <item>bolzano-altoadige.it</item>
         <item>bolzano.it</item>
+        <item>bolzano-altoadige.it</item>
+        <item>bozen.it</item>
         <item>bozen-sudtirol.it</item>
         <item>bozen-südtirol.it</item>
         <item>bozen-suedtirol.it</item>
-        <item>bozen.it</item>
         <item>br.it</item>
         <item>brescia.it</item>
         <item>brindisi.it</item>
         <item>bs.it</item>
         <item>bt.it</item>
+        <item>bulsan.it</item>
         <item>bulsan-sudtirol.it</item>
         <item>bulsan-südtirol.it</item>
         <item>bulsan-suedtirol.it</item>
-        <item>bulsan.it</item>
         <item>bz.it</item>
         <item>ca.it</item>
         <item>cagliari.it</item>
@@ -1404,9 +1492,9 @@
         <item>mn.it</item>
         <item>mo.it</item>
         <item>modena.it</item>
+        <item>monza.it</item>
         <item>monza-brianza.it</item>
         <item>monza-e-della-brianza.it</item>
-        <item>monza.it</item>
         <item>monzabrianza.it</item>
         <item>monzaebrianza.it</item>
         <item>monzaedellabrianza.it</item>
@@ -1485,8 +1573,11 @@
         <item>sp.it</item>
         <item>sr.it</item>
         <item>ss.it</item>
-        <item>suedtirol.it</item>
+        <item>su.it</item>
+        <item>sud-sardegna.it</item>
+        <item>sudsardegna.it</item>
         <item>südtirol.it</item>
+        <item>suedtirol.it</item>
         <item>sv.it</item>
         <item>ta.it</item>
         <item>taranto.it</item>
@@ -1505,6 +1596,7 @@
         <item>traniandriabarletta.it</item>
         <item>tranibarlettaandria.it</item>
         <item>trapani.it</item>
+        <item>trentino.it</item>
         <item>trento.it</item>
         <item>treviso.it</item>
         <item>trieste.it</item>
@@ -1523,6 +1615,7 @@
         <item>venezia.it</item>
         <item>venice.it</item>
         <item>verbania.it</item>
+        <item>verbano-cusio-ossola.it</item>
         <item>vercelli.it</item>
         <item>verona.it</item>
         <item>vi.it</item>
@@ -1539,14 +1632,20 @@
         <item>net.je</item>
         <item>org.je</item>
         <item>jo</item>
+        <item>agri.jo</item>
+        <item>ai.jo</item>
         <item>com.jo</item>
-        <item>org.jo</item>
-        <item>net.jo</item>
         <item>edu.jo</item>
-        <item>sch.jo</item>
+        <item>eng.jo</item>
+        <item>fm.jo</item>
         <item>gov.jo</item>
         <item>mil.jo</item>
-        <item>name.jo</item>
+        <item>net.jo</item>
+        <item>org.jo</item>
+        <item>per.jo</item>
+        <item>phd.jo</item>
+        <item>sch.jo</item>
+        <item>tv.jo</item>
         <item>jobs</item>
         <item>jp</item>
         <item>ac.jp</item>
@@ -1605,26 +1704,14 @@
         <item>yamagata.jp</item>
         <item>yamaguchi.jp</item>
         <item>yamanashi.jp</item>
-        <item>栃木.jp</item>
-        <item>愛知.jp</item>
-        <item>愛媛.jp</item>
-        <item>兵庫.jp</item>
-        <item>熊本.jp</item>
-        <item>茨城.jp</item>
-        <item>北海道.jp</item>
-        <item>千葉.jp</item>
-        <item>和歌山.jp</item>
-        <item>長崎.jp</item>
-        <item>長野.jp</item>
-        <item>新潟.jp</item>
-        <item>青森.jp</item>
-        <item>静岡.jp</item>
-        <item>東京.jp</item>
-        <item>石川.jp</item>
-        <item>埼玉.jp</item>
         <item>三重.jp</item>
         <item>京都.jp</item>
         <item>佐賀.jp</item>
+        <item>兵庫.jp</item>
+        <item>北海道.jp</item>
+        <item>千葉.jp</item>
+        <item>和歌山.jp</item>
+        <item>埼玉.jp</item>
         <item>大分.jp</item>
         <item>大阪.jp</item>
         <item>奈良.jp</item>
@@ -1634,20 +1721,32 @@
         <item>山口.jp</item>
         <item>山形.jp</item>
         <item>山梨.jp</item>
-        <item>岩手.jp</item>
         <item>岐阜.jp</item>
         <item>岡山.jp</item>
+        <item>岩手.jp</item>
         <item>島根.jp</item>
         <item>広島.jp</item>
         <item>徳島.jp</item>
+        <item>愛媛.jp</item>
+        <item>愛知.jp</item>
+        <item>新潟.jp</item>
+        <item>東京.jp</item>
+        <item>栃木.jp</item>
         <item>沖縄.jp</item>
         <item>滋賀.jp</item>
+        <item>熊本.jp</item>
+        <item>石川.jp</item>
         <item>神奈川.jp</item>
         <item>福井.jp</item>
         <item>福岡.jp</item>
         <item>福島.jp</item>
         <item>秋田.jp</item>
         <item>群馬.jp</item>
+        <item>茨城.jp</item>
+        <item>長崎.jp</item>
+        <item>長野.jp</item>
+        <item>青森.jp</item>
+        <item>静岡.jp</item>
         <item>香川.jp</item>
         <item>高知.jp</item>
         <item>鳥取.jp</item>
@@ -3336,43 +3435,49 @@
         <item>or.ke</item>
         <item>sc.ke</item>
         <item>kg</item>
-        <item>org.kg</item>
-        <item>net.kg</item>
         <item>com.kg</item>
         <item>edu.kg</item>
         <item>gov.kg</item>
         <item>mil.kg</item>
+        <item>net.kg</item>
+        <item>org.kg</item>
+        <item>kh</item>
+        <item>com.kh</item>
+        <item>edu.kh</item>
+        <item>gov.kh</item>
+        <item>net.kh</item>
+        <item>org.kh</item>
         <item>ki</item>
-        <item>edu.ki</item>
         <item>biz.ki</item>
-        <item>net.ki</item>
-        <item>org.ki</item>
+        <item>com.ki</item>
+        <item>edu.ki</item>
         <item>gov.ki</item>
         <item>info.ki</item>
-        <item>com.ki</item>
+        <item>net.ki</item>
+        <item>org.ki</item>
         <item>km</item>
-        <item>org.km</item>
-        <item>nom.km</item>
-        <item>gov.km</item>
-        <item>prd.km</item>
-        <item>tm.km</item>
-        <item>edu.km</item>
-        <item>mil.km</item>
         <item>ass.km</item>
         <item>com.km</item>
-        <item>coop.km</item>
+        <item>edu.km</item>
+        <item>gov.km</item>
+        <item>mil.km</item>
+        <item>nom.km</item>
+        <item>org.km</item>
+        <item>prd.km</item>
+        <item>tm.km</item>
         <item>asso.km</item>
-        <item>presse.km</item>
+        <item>coop.km</item>
+        <item>gouv.km</item>
         <item>medecin.km</item>
         <item>notaires.km</item>
         <item>pharmaciens.km</item>
+        <item>presse.km</item>
         <item>veterinaire.km</item>
-        <item>gouv.km</item>
         <item>kn</item>
-        <item>net.kn</item>
-        <item>org.kn</item>
         <item>edu.kn</item>
         <item>gov.kn</item>
+        <item>net.kn</item>
+        <item>org.kn</item>
         <item>kp</item>
         <item>com.kp</item>
         <item>edu.kp</item>
@@ -3382,11 +3487,15 @@
         <item>tra.kp</item>
         <item>kr</item>
         <item>ac.kr</item>
+        <item>ai.kr</item>
         <item>co.kr</item>
         <item>es.kr</item>
         <item>go.kr</item>
         <item>hs.kr</item>
+        <item>io.kr</item>
+        <item>it.kr</item>
         <item>kg.kr</item>
+        <item>me.kr</item>
         <item>mil.kr</item>
         <item>ms.kr</item>
         <item>ne.kr</item>
@@ -3424,21 +3533,21 @@
         <item>net.ky</item>
         <item>org.ky</item>
         <item>kz</item>
-        <item>org.kz</item>
+        <item>com.kz</item>
         <item>edu.kz</item>
-        <item>net.kz</item>
         <item>gov.kz</item>
         <item>mil.kz</item>
-        <item>com.kz</item>
+        <item>net.kz</item>
+        <item>org.kz</item>
         <item>la</item>
-        <item>int.la</item>
-        <item>net.la</item>
-        <item>info.la</item>
+        <item>com.la</item>
         <item>edu.la</item>
         <item>gov.la</item>
-        <item>per.la</item>
-        <item>com.la</item>
+        <item>info.la</item>
+        <item>int.la</item>
+        <item>net.la</item>
         <item>org.la</item>
+        <item>per.la</item>
         <item>lb</item>
         <item>com.lb</item>
         <item>edu.lb</item>
@@ -3446,35 +3555,35 @@
         <item>net.lb</item>
         <item>org.lb</item>
         <item>lc</item>
-        <item>com.lc</item>
-        <item>net.lc</item>
         <item>co.lc</item>
-        <item>org.lc</item>
+        <item>com.lc</item>
         <item>edu.lc</item>
         <item>gov.lc</item>
+        <item>net.lc</item>
+        <item>org.lc</item>
         <item>li</item>
         <item>lk</item>
-        <item>gov.lk</item>
-        <item>sch.lk</item>
-        <item>net.lk</item>
-        <item>int.lk</item>
-        <item>com.lk</item>
-        <item>org.lk</item>
-        <item>edu.lk</item>
-        <item>ngo.lk</item>
-        <item>soc.lk</item>
-        <item>web.lk</item>
-        <item>ltd.lk</item>
+        <item>ac.lk</item>
         <item>assn.lk</item>
+        <item>com.lk</item>
+        <item>edu.lk</item>
+        <item>gov.lk</item>
         <item>grp.lk</item>
         <item>hotel.lk</item>
-        <item>ac.lk</item>
+        <item>int.lk</item>
+        <item>ltd.lk</item>
+        <item>net.lk</item>
+        <item>ngo.lk</item>
+        <item>org.lk</item>
+        <item>sch.lk</item>
+        <item>soc.lk</item>
+        <item>web.lk</item>
         <item>lr</item>
         <item>com.lr</item>
         <item>edu.lr</item>
         <item>gov.lr</item>
-        <item>org.lr</item>
         <item>net.lr</item>
+        <item>org.lr</item>
         <item>ls</item>
         <item>ac.ls</item>
         <item>biz.ls</item>
@@ -3489,83 +3598,88 @@
         <item>gov.lt</item>
         <item>lu</item>
         <item>lv</item>
+        <item>asn.lv</item>
         <item>com.lv</item>
+        <item>conf.lv</item>
         <item>edu.lv</item>
         <item>gov.lv</item>
-        <item>org.lv</item>
-        <item>mil.lv</item>
         <item>id.lv</item>
+        <item>mil.lv</item>
         <item>net.lv</item>
-        <item>asn.lv</item>
-        <item>conf.lv</item>
+        <item>org.lv</item>
         <item>ly</item>
         <item>com.ly</item>
-        <item>net.ly</item>
-        <item>gov.ly</item>
-        <item>plc.ly</item>
         <item>edu.ly</item>
-        <item>sch.ly</item>
-        <item>med.ly</item>
-        <item>org.ly</item>
+        <item>gov.ly</item>
         <item>id.ly</item>
+        <item>med.ly</item>
+        <item>net.ly</item>
+        <item>org.ly</item>
+        <item>plc.ly</item>
+        <item>sch.ly</item>
         <item>ma</item>
-        <item>co.ma</item>
-        <item>net.ma</item>
-        <item>gov.ma</item>
-        <item>org.ma</item>
         <item>ac.ma</item>
+        <item>co.ma</item>
+        <item>gov.ma</item>
+        <item>net.ma</item>
+        <item>org.ma</item>
         <item>press.ma</item>
         <item>mc</item>
-        <item>tm.mc</item>
         <item>asso.mc</item>
+        <item>tm.mc</item>
         <item>md</item>
         <item>me</item>
-        <item>co.me</item>
-        <item>net.me</item>
-        <item>org.me</item>
-        <item>edu.me</item>
         <item>ac.me</item>
+        <item>co.me</item>
+        <item>edu.me</item>
         <item>gov.me</item>
         <item>its.me</item>
+        <item>net.me</item>
+        <item>org.me</item>
         <item>priv.me</item>
         <item>mg</item>
-        <item>org.mg</item>
-        <item>nom.mg</item>
-        <item>gov.mg</item>
-        <item>prd.mg</item>
-        <item>tm.mg</item>
-        <item>edu.mg</item>
-        <item>mil.mg</item>
-        <item>com.mg</item>
         <item>co.mg</item>
+        <item>com.mg</item>
+        <item>edu.mg</item>
+        <item>gov.mg</item>
+        <item>mil.mg</item>
+        <item>nom.mg</item>
+        <item>org.mg</item>
+        <item>prd.mg</item>
         <item>mh</item>
         <item>mil</item>
         <item>mk</item>
         <item>com.mk</item>
-        <item>org.mk</item>
-        <item>net.mk</item>
         <item>edu.mk</item>
         <item>gov.mk</item>
         <item>inf.mk</item>
         <item>name.mk</item>
+        <item>net.mk</item>
+        <item>org.mk</item>
         <item>ml</item>
+        <item>ac.ml</item>
+        <item>art.ml</item>
+        <item>asso.ml</item>
         <item>com.ml</item>
         <item>edu.ml</item>
         <item>gouv.ml</item>
         <item>gov.ml</item>
+        <item>info.ml</item>
+        <item>inst.ml</item>
         <item>net.ml</item>
         <item>org.ml</item>
+        <item>pr.ml</item>
         <item>presse.ml</item>
         <item>mn</item>
-        <item>gov.mn</item>
         <item>edu.mn</item>
+        <item>gov.mn</item>
         <item>org.mn</item>
         <item>mo</item>
         <item>com.mo</item>
-        <item>net.mo</item>
-        <item>org.mo</item>
         <item>edu.mo</item>
         <item>gov.mo</item>
+        <item>net.mo</item>
+        <item>org.mo</item>
         <item>mobi</item>
         <item>mp</item>
         <item>mq</item>
@@ -3583,13 +3697,13 @@
         <item>net.mt</item>
         <item>org.mt</item>
         <item>mu</item>
-        <item>com.mu</item>
-        <item>net.mu</item>
-        <item>org.mu</item>
-        <item>gov.mu</item>
         <item>ac.mu</item>
         <item>co.mu</item>
+        <item>com.mu</item>
+        <item>gov.mu</item>
+        <item>net.mu</item>
         <item>or.mu</item>
+        <item>org.mu</item>
         <item>museum</item>
         <item>mv</item>
         <item>aero.mv</item>
@@ -3615,15 +3729,14 @@
         <item>edu.mw</item>
         <item>gov.mw</item>
         <item>int.mw</item>
-        <item>museum.mw</item>
         <item>net.mw</item>
         <item>org.mw</item>
         <item>mx</item>
         <item>com.mx</item>
-        <item>org.mx</item>
-        <item>gob.mx</item>
         <item>edu.mx</item>
+        <item>gob.mx</item>
         <item>net.mx</item>
+        <item>org.mx</item>
         <item>my</item>
         <item>biz.my</item>
         <item>com.my</item>
@@ -3643,22 +3756,11 @@
         <item>net.mz</item>
         <item>org.mz</item>
         <item>na</item>
-        <item>info.na</item>
-        <item>pro.na</item>
-        <item>name.na</item>
-        <item>school.na</item>
-        <item>or.na</item>
-        <item>dr.na</item>
-        <item>us.na</item>
-        <item>mx.na</item>
-        <item>ca.na</item>
-        <item>in.na</item>
-        <item>cc.na</item>
-        <item>tv.na</item>
-        <item>ws.na</item>
-        <item>mobi.na</item>
+        <item>alt.na</item>
         <item>co.na</item>
         <item>com.na</item>
+        <item>gov.na</item>
+        <item>net.na</item>
         <item>org.na</item>
         <item>name</item>
         <item>nc</item>
@@ -3667,16 +3769,16 @@
         <item>ne</item>
         <item>net</item>
         <item>nf</item>
-        <item>com.nf</item>
-        <item>net.nf</item>
-        <item>per.nf</item>
-        <item>rec.nf</item>
-        <item>web.nf</item>
         <item>arts.nf</item>
+        <item>com.nf</item>
         <item>firm.nf</item>
         <item>info.nf</item>
+        <item>net.nf</item>
         <item>other.nf</item>
+        <item>per.nf</item>
+        <item>rec.nf</item>
         <item>store.nf</item>
+        <item>web.nf</item>
         <item>ng</item>
         <item>com.ng</item>
         <item>edu.ng</item>
@@ -3706,17 +3808,21 @@
         <item>nl</item>
         <item>no</item>
         <item>fhs.no</item>
-        <item>vgs.no</item>
-        <item>fylkesbibl.no</item>
         <item>folkebibl.no</item>
-        <item>museum.no</item>
+        <item>fylkesbibl.no</item>
+        <item>gielda.no</item>
+        <item>herad.no</item>
         <item>idrett.no</item>
+        <item>kommune.no</item>
+        <item>museum.no</item>
         <item>priv.no</item>
+        <item>suohkan.no</item>
+        <item>tjielte.no</item>
+        <item>uenorge.no</item>
+        <item>vgs.no</item>
+        <item>dep.no</item>
         <item>mil.no</item>
         <item>stat.no</item>
-        <item>dep.no</item>
-        <item>kommune.no</item>
-        <item>herad.no</item>
         <item>aa.no</item>
         <item>ah.no</item>
         <item>bu.no</item>
@@ -3764,10 +3870,10 @@
         <item>algard.no</item>
         <item>ålgård.no</item>
         <item>arna.no</item>
-        <item>brumunddal.no</item>
-        <item>bryne.no</item>
         <item>bronnoysund.no</item>
         <item>brønnøysund.no</item>
+        <item>brumunddal.no</item>
+        <item>bryne.no</item>
         <item>drobak.no</item>
         <item>drøbak.no</item>
         <item>egersund.no</item>
@@ -3810,27 +3916,32 @@
         <item>tananger.no</item>
         <item>tranby.no</item>
         <item>vossevangen.no</item>
+        <item>aarborte.no</item>
+        <item>aejrie.no</item>
         <item>afjord.no</item>
         <item>åfjord.no</item>
         <item>agdenes.no</item>
+        <item>nes.akershus.no</item>
+        <item>aknoluokta.no</item>
+        <item>ákŋoluokta.no</item>
         <item>al.no</item>
         <item>ål.no</item>
+        <item>alaheadju.no</item>
+        <item>álaheadju.no</item>
         <item>alesund.no</item>
         <item>ålesund.no</item>
         <item>alstahaug.no</item>
         <item>alta.no</item>
         <item>áltá.no</item>
-        <item>alaheadju.no</item>
-        <item>álaheadju.no</item>
         <item>alvdal.no</item>
         <item>amli.no</item>
         <item>åmli.no</item>
         <item>amot.no</item>
         <item>åmot.no</item>
+        <item>andasuolo.no</item>
         <item>andebu.no</item>
         <item>andoy.no</item>
         <item>andøy.no</item>
-        <item>andasuolo.no</item>
         <item>ardal.no</item>
         <item>årdal.no</item>
         <item>aremark.no</item>
@@ -3840,12 +3951,12 @@
         <item>åseral.no</item>
         <item>asker.no</item>
         <item>askim.no</item>
-        <item>askvoll.no</item>
         <item>askoy.no</item>
         <item>askøy.no</item>
+        <item>askvoll.no</item>
         <item>asnes.no</item>
         <item>åsnes.no</item>
-        <item>audnedaln.no</item>
+        <item>audnedal.no</item>
         <item>aukra.no</item>
         <item>aure.no</item>
         <item>aurland.no</item>
@@ -3855,65 +3966,69 @@
         <item>austrheim.no</item>
         <item>averoy.no</item>
         <item>averøy.no</item>
-        <item>balestrand.no</item>
-        <item>ballangen.no</item>
-        <item>balat.no</item>
-        <item>bálát.no</item>
-        <item>balsfjord.no</item>
+        <item>badaddja.no</item>
+        <item>bådåddjå.no</item>
+        <item>bærum.no</item>
+        <item>bahcavuotna.no</item>
+        <item>báhcavuotna.no</item>
         <item>bahccavuotna.no</item>
         <item>báhccavuotna.no</item>
-        <item>bamble.no</item>
-        <item>bardu.no</item>
-        <item>beardu.no</item>
-        <item>beiarn.no</item>
-        <item>bajddar.no</item>
-        <item>bájddar.no</item>
         <item>baidar.no</item>
         <item>báidár.no</item>
+        <item>bajddar.no</item>
+        <item>bájddar.no</item>
+        <item>balat.no</item>
+        <item>bálát.no</item>
+        <item>balestrand.no</item>
+        <item>ballangen.no</item>
+        <item>balsfjord.no</item>
+        <item>bamble.no</item>
+        <item>bardu.no</item>
+        <item>barum.no</item>
+        <item>batsfjord.no</item>
+        <item>båtsfjord.no</item>
+        <item>bearalvahki.no</item>
+        <item>bearalváhki.no</item>
+        <item>beardu.no</item>
+        <item>beiarn.no</item>
         <item>berg.no</item>
         <item>bergen.no</item>
         <item>berlevag.no</item>
         <item>berlevåg.no</item>
-        <item>bearalvahki.no</item>
-        <item>bearalváhki.no</item>
+        <item>bievat.no</item>
+        <item>bievát.no</item>
         <item>bindal.no</item>
         <item>birkenes.no</item>
-        <item>bjarkoy.no</item>
-        <item>bjarkøy.no</item>
         <item>bjerkreim.no</item>
         <item>bjugn.no</item>
         <item>bodo.no</item>
         <item>bodø.no</item>
-        <item>badaddja.no</item>
-        <item>bådåddjå.no</item>
-        <item>budejju.no</item>
         <item>bokn.no</item>
+        <item>bomlo.no</item>
+        <item>bømlo.no</item>
         <item>bremanger.no</item>
         <item>bronnoy.no</item>
         <item>brønnøy.no</item>
+        <item>budejju.no</item>
+        <item>nes.buskerud.no</item>
         <item>bygland.no</item>
         <item>bykle.no</item>
-        <item>barum.no</item>
-        <item>bærum.no</item>
-        <item>bo.telemark.no</item>
-        <item>bø.telemark.no</item>
-        <item>bo.nordland.no</item>
-        <item>bø.nordland.no</item>
-        <item>bievat.no</item>
-        <item>bievát.no</item>
-        <item>bomlo.no</item>
-        <item>bømlo.no</item>
-        <item>batsfjord.no</item>
-        <item>båtsfjord.no</item>
-        <item>bahcavuotna.no</item>
-        <item>báhcavuotna.no</item>
+        <item>cahcesuolo.no</item>
+        <item>čáhcesuolo.no</item>
+        <item>davvenjarga.no</item>
+        <item>davvenjárga.no</item>
+        <item>davvesiida.no</item>
+        <item>deatnu.no</item>
+        <item>dielddanuorri.no</item>
+        <item>divtasvuodna.no</item>
+        <item>divttasvuotna.no</item>
+        <item>donna.no</item>
+        <item>dønna.no</item>
         <item>dovre.no</item>
         <item>drammen.no</item>
         <item>drangedal.no</item>
         <item>dyroy.no</item>
         <item>dyrøy.no</item>
-        <item>donna.no</item>
-        <item>dønna.no</item>
         <item>eid.no</item>
         <item>eidfjord.no</item>
         <item>eidsberg.no</item>
@@ -3925,14 +4040,12 @@
         <item>engerdal.no</item>
         <item>etne.no</item>
         <item>etnedal.no</item>
-        <item>evenes.no</item>
         <item>evenassi.no</item>
         <item>evenášši.no</item>
+        <item>evenes.no</item>
         <item>evje-og-hornnes.no</item>
         <item>farsund.no</item>
         <item>fauske.no</item>
-        <item>fuossko.no</item>
-        <item>fuoisku.no</item>
         <item>fedje.no</item>
         <item>fet.no</item>
         <item>finnoy.no</item>
@@ -3940,33 +4053,39 @@
         <item>fitjar.no</item>
         <item>fjaler.no</item>
         <item>fjell.no</item>
+        <item>fla.no</item>
+        <item>flå.no</item>
         <item>flakstad.no</item>
         <item>flatanger.no</item>
         <item>flekkefjord.no</item>
         <item>flesberg.no</item>
         <item>flora.no</item>
-        <item>fla.no</item>
-        <item>flå.no</item>
         <item>folldal.no</item>
+        <item>forde.no</item>
+        <item>førde.no</item>
         <item>forsand.no</item>
         <item>fosnes.no</item>
-        <item>frei.no</item>
+        <item>fræna.no</item>
+        <item>frana.no</item>
         <item>frogn.no</item>
         <item>froland.no</item>
         <item>frosta.no</item>
-        <item>frana.no</item>
-        <item>fræna.no</item>
         <item>froya.no</item>
         <item>frøya.no</item>
+        <item>fuoisku.no</item>
+        <item>fuossko.no</item>
         <item>fusa.no</item>
         <item>fyresdal.no</item>
-        <item>forde.no</item>
-        <item>førde.no</item>
+        <item>gaivuotna.no</item>
+        <item>gáivuotna.no</item>
+        <item>galsa.no</item>
+        <item>gálsá.no</item>
         <item>gamvik.no</item>
         <item>gangaviika.no</item>
         <item>gáŋgaviika.no</item>
         <item>gaular.no</item>
         <item>gausdal.no</item>
+        <item>giehtavuoatna.no</item>
         <item>gildeskal.no</item>
         <item>gildeskål.no</item>
         <item>giske.no</item>
@@ -3984,38 +4103,38 @@
         <item>gratangen.no</item>
         <item>grimstad.no</item>
         <item>grong.no</item>
-        <item>kraanghke.no</item>
-        <item>kråanghke.no</item>
         <item>grue.no</item>
         <item>gulen.no</item>
+        <item>guovdageaidnu.no</item>
+        <item>ha.no</item>
+        <item>hå.no</item>
+        <item>habmer.no</item>
+        <item>hábmer.no</item>
         <item>hadsel.no</item>
+        <item>hægebostad.no</item>
+        <item>hagebostad.no</item>
         <item>halden.no</item>
         <item>halsa.no</item>
         <item>hamar.no</item>
         <item>hamaroy.no</item>
-        <item>habmer.no</item>
-        <item>hábmer.no</item>
-        <item>hapmir.no</item>
-        <item>hápmir.no</item>
-        <item>hammerfest.no</item>
+        <item>hamarøy.no</item>
         <item>hammarfeasta.no</item>
         <item>hámmárfeasta.no</item>
+        <item>hammerfest.no</item>
+        <item>hapmir.no</item>
+        <item>hápmir.no</item>
         <item>haram.no</item>
         <item>hareid.no</item>
         <item>harstad.no</item>
         <item>hasvik.no</item>
-        <item>aknoluokta.no</item>
-        <item>ákŋoluokta.no</item>
         <item>hattfjelldal.no</item>
-        <item>aarborte.no</item>
         <item>haugesund.no</item>
+        <item>os.hedmark.no</item>
+        <item>valer.hedmark.no</item>
+        <item>våler.hedmark.no</item>
         <item>hemne.no</item>
         <item>hemnes.no</item>
         <item>hemsedal.no</item>
-        <item>heroy.more-og-romsdal.no</item>
-        <item>herøy.møre-og-romsdal.no</item>
-        <item>heroy.nordland.no</item>
-        <item>herøy.nordland.no</item>
         <item>hitra.no</item>
         <item>hjartdal.no</item>
         <item>hjelmeland.no</item>
@@ -4027,96 +4146,96 @@
         <item>holmestrand.no</item>
         <item>holtalen.no</item>
         <item>holtålen.no</item>
+        <item>os.hordaland.no</item>
         <item>hornindal.no</item>
         <item>horten.no</item>
-        <item>hurdal.no</item>
-        <item>hurum.no</item>
-        <item>hvaler.no</item>
-        <item>hyllestad.no</item>
-        <item>hagebostad.no</item>
-        <item>hægebostad.no</item>
         <item>hoyanger.no</item>
         <item>høyanger.no</item>
         <item>hoylandet.no</item>
         <item>høylandet.no</item>
-        <item>ha.no</item>
-        <item>hå.no</item>
+        <item>hurdal.no</item>
+        <item>hurum.no</item>
+        <item>hvaler.no</item>
+        <item>hyllestad.no</item>
         <item>ibestad.no</item>
         <item>inderoy.no</item>
         <item>inderøy.no</item>
         <item>iveland.no</item>
+        <item>ivgu.no</item>
         <item>jevnaker.no</item>
-        <item>jondal.no</item>
         <item>jolster.no</item>
         <item>jølster.no</item>
-        <item>karasjok.no</item>
+        <item>jondal.no</item>
+        <item>kafjord.no</item>
+        <item>kåfjord.no</item>
         <item>karasjohka.no</item>
         <item>kárášjohka.no</item>
+        <item>karasjok.no</item>
         <item>karlsoy.no</item>
-        <item>galsa.no</item>
-        <item>gálsá.no</item>
+        <item>karlsøy.no</item>
         <item>karmoy.no</item>
         <item>karmøy.no</item>
         <item>kautokeino.no</item>
-        <item>guovdageaidnu.no</item>
-        <item>klepp.no</item>
         <item>klabu.no</item>
         <item>klæbu.no</item>
+        <item>klepp.no</item>
         <item>kongsberg.no</item>
         <item>kongsvinger.no</item>
+        <item>kraanghke.no</item>
+        <item>kråanghke.no</item>
         <item>kragero.no</item>
         <item>kragerø.no</item>
         <item>kristiansand.no</item>
         <item>kristiansund.no</item>
         <item>krodsherad.no</item>
         <item>krødsherad.no</item>
+        <item>kvæfjord.no</item>
+        <item>kvænangen.no</item>
+        <item>kvafjord.no</item>
         <item>kvalsund.no</item>
-        <item>rahkkeravju.no</item>
-        <item>ráhkkerávju.no</item>
         <item>kvam.no</item>
+        <item>kvanangen.no</item>
         <item>kvinesdal.no</item>
         <item>kvinnherad.no</item>
         <item>kviteseid.no</item>
         <item>kvitsoy.no</item>
         <item>kvitsøy.no</item>
-        <item>kvafjord.no</item>
-        <item>kvæfjord.no</item>
-        <item>giehtavuoatna.no</item>
-        <item>kvanangen.no</item>
-        <item>kvænangen.no</item>
-        <item>navuotna.no</item>
-        <item>návuotna.no</item>
-        <item>kafjord.no</item>
-        <item>kåfjord.no</item>
-        <item>gaivuotna.no</item>
-        <item>gáivuotna.no</item>
+        <item>laakesvuemie.no</item>
+        <item>lærdal.no</item>
+        <item>lahppi.no</item>
+        <item>láhppi.no</item>
+        <item>lardal.no</item>
         <item>larvik.no</item>
-        <item>lavangen.no</item>
         <item>lavagis.no</item>
-        <item>loabat.no</item>
-        <item>loabát.no</item>
+        <item>lavangen.no</item>
+        <item>leangaviika.no</item>
+        <item>leaŋgaviika.no</item>
         <item>lebesby.no</item>
-        <item>davvesiida.no</item>
         <item>leikanger.no</item>
         <item>leirfjord.no</item>
         <item>leka.no</item>
         <item>leksvik.no</item>
         <item>lenvik.no</item>
-        <item>leangaviika.no</item>
-        <item>leaŋgaviika.no</item>
+        <item>lerdal.no</item>
         <item>lesja.no</item>
         <item>levanger.no</item>
         <item>lier.no</item>
         <item>lierne.no</item>
         <item>lillehammer.no</item>
         <item>lillesand.no</item>
-        <item>lindesnes.no</item>
         <item>lindas.no</item>
         <item>lindås.no</item>
+        <item>lindesnes.no</item>
+        <item>loabat.no</item>
+        <item>loabát.no</item>
+        <item>lodingen.no</item>
+        <item>lødingen.no</item>
         <item>lom.no</item>
         <item>loppa.no</item>
-        <item>lahppi.no</item>
-        <item>láhppi.no</item>
+        <item>lorenskog.no</item>
+        <item>lørenskog.no</item>
+        <item>loten.no</item>
+        <item>løten.no</item>
         <item>lund.no</item>
         <item>lunner.no</item>
         <item>luroy.no</item>
@@ -4124,25 +4243,19 @@
         <item>luster.no</item>
         <item>lyngdal.no</item>
         <item>lyngen.no</item>
-        <item>ivgu.no</item>
-        <item>lardal.no</item>
-        <item>lerdal.no</item>
-        <item>lærdal.no</item>
-        <item>lodingen.no</item>
-        <item>lødingen.no</item>
-        <item>lorenskog.no</item>
-        <item>lørenskog.no</item>
-        <item>loten.no</item>
-        <item>løten.no</item>
+        <item>malatvuopmi.no</item>
+        <item>málatvuopmi.no</item>
+        <item>malselv.no</item>
+        <item>målselv.no</item>
         <item>malvik.no</item>
-        <item>masoy.no</item>
-        <item>måsøy.no</item>
-        <item>muosat.no</item>
-        <item>muosát.no</item>
         <item>mandal.no</item>
         <item>marker.no</item>
         <item>marnardal.no</item>
         <item>masfjorden.no</item>
+        <item>masoy.no</item>
+        <item>måsøy.no</item>
+        <item>matta-varjjat.no</item>
+        <item>mátta-várjjat.no</item>
         <item>meland.no</item>
         <item>meldal.no</item>
         <item>melhus.no</item>
@@ -4150,39 +4263,38 @@
         <item>meløy.no</item>
         <item>meraker.no</item>
         <item>meråker.no</item>
-        <item>moareke.no</item>
-        <item>moåreke.no</item>
         <item>midsund.no</item>
         <item>midtre-gauldal.no</item>
+        <item>moareke.no</item>
+        <item>moåreke.no</item>
         <item>modalen.no</item>
         <item>modum.no</item>
         <item>molde.no</item>
+        <item>heroy.more-og-romsdal.no</item>
+        <item>sande.more-og-romsdal.no</item>
+        <item>herøy.møre-og-romsdal.no</item>
+        <item>sande.møre-og-romsdal.no</item>
         <item>moskenes.no</item>
         <item>moss.no</item>
-        <item>mosvik.no</item>
-        <item>malselv.no</item>
-        <item>målselv.no</item>
-        <item>malatvuopmi.no</item>
-        <item>málatvuopmi.no</item>
-        <item>namdalseid.no</item>
-        <item>aejrie.no</item>
-        <item>namsos.no</item>
-        <item>namsskogan.no</item>
+        <item>muosat.no</item>
+        <item>muosát.no</item>
         <item>naamesjevuemie.no</item>
         <item>nååmesjevuemie.no</item>
-        <item>laakesvuemie.no</item>
+        <item>nærøy.no</item>
+        <item>namdalseid.no</item>
+        <item>namsos.no</item>
+        <item>namsskogan.no</item>
         <item>nannestad.no</item>
-        <item>narvik.no</item>
+        <item>naroy.no</item>
         <item>narviika.no</item>
+        <item>narvik.no</item>
         <item>naustdal.no</item>
+        <item>navuotna.no</item>
+        <item>návuotna.no</item>
         <item>nedre-eiker.no</item>
-        <item>nes.akershus.no</item>
-        <item>nes.buskerud.no</item>
         <item>nesna.no</item>
         <item>nesodden.no</item>
         <item>nesseby.no</item>
-        <item>unjarga.no</item>
-        <item>unjárga.no</item>
         <item>nesset.no</item>
         <item>nissedal.no</item>
         <item>nittedal.no</item>
@@ -4191,21 +4303,20 @@
         <item>nord-odal.no</item>
         <item>norddal.no</item>
         <item>nordkapp.no</item>
-        <item>davvenjarga.no</item>
-        <item>davvenjárga.no</item>
+        <item>bo.nordland.no</item>
+        <item>bø.nordland.no</item>
+        <item>heroy.nordland.no</item>
+        <item>herøy.nordland.no</item>
         <item>nordre-land.no</item>
         <item>nordreisa.no</item>
-        <item>raisa.no</item>
-        <item>ráisa.no</item>
         <item>nore-og-uvdal.no</item>
         <item>notodden.no</item>
-        <item>naroy.no</item>
-        <item>nærøy.no</item>
         <item>notteroy.no</item>
         <item>nøtterøy.no</item>
         <item>odda.no</item>
         <item>oksnes.no</item>
         <item>øksnes.no</item>
+        <item>omasvuotna.no</item>
         <item>oppdal.no</item>
         <item>oppegard.no</item>
         <item>oppegård.no</item>
@@ -4216,11 +4327,11 @@
         <item>ørskog.no</item>
         <item>orsta.no</item>
         <item>ørsta.no</item>
-        <item>os.hedmark.no</item>
-        <item>os.hordaland.no</item>
         <item>osen.no</item>
         <item>osteroy.no</item>
         <item>osterøy.no</item>
+        <item>valer.ostfold.no</item>
+        <item>våler.østfold.no</item>
         <item>ostre-toten.no</item>
         <item>østre-toten.no</item>
         <item>overhalla.no</item>
@@ -4236,13 +4347,21 @@
         <item>porsangu.no</item>
         <item>porsáŋgu.no</item>
         <item>porsgrunn.no</item>
+        <item>rade.no</item>
+        <item>råde.no</item>
         <item>radoy.no</item>
         <item>radøy.no</item>
+        <item>rælingen.no</item>
+        <item>rahkkeravju.no</item>
+        <item>ráhkkerávju.no</item>
+        <item>raisa.no</item>
+        <item>ráisa.no</item>
         <item>rakkestad.no</item>
+        <item>ralingen.no</item>
         <item>rana.no</item>
-        <item>ruovat.no</item>
         <item>randaberg.no</item>
         <item>rauma.no</item>
+        <item>re.no</item>
         <item>rendalen.no</item>
         <item>rennebu.no</item>
         <item>rennesoy.no</item>
@@ -4251,16 +4370,14 @@
         <item>ringebu.no</item>
         <item>ringerike.no</item>
         <item>ringsaker.no</item>
-        <item>rissa.no</item>
         <item>risor.no</item>
         <item>risør.no</item>
+        <item>rissa.no</item>
         <item>roan.no</item>
-        <item>rollag.no</item>
-        <item>rygge.no</item>
-        <item>ralingen.no</item>
-        <item>rælingen.no</item>
         <item>rodoy.no</item>
         <item>rødøy.no</item>
+        <item>rollag.no</item>
+        <item>romsa.no</item>
         <item>romskog.no</item>
         <item>rømskog.no</item>
         <item>roros.no</item>
@@ -4271,18 +4388,14 @@
         <item>røyken.no</item>
         <item>royrvik.no</item>
         <item>røyrvik.no</item>
-        <item>rade.no</item>
-        <item>råde.no</item>
+        <item>ruovat.no</item>
+        <item>rygge.no</item>
         <item>salangen.no</item>
-        <item>siellak.no</item>
-        <item>saltdal.no</item>
         <item>salat.no</item>
-        <item>sálát.no</item>
         <item>sálat.no</item>
+        <item>sálát.no</item>
+        <item>saltdal.no</item>
         <item>samnanger.no</item>
-        <item>sande.more-og-romsdal.no</item>
-        <item>sande.møre-og-romsdal.no</item>
-        <item>sande.vestfold.no</item>
         <item>sandefjord.no</item>
         <item>sandnes.no</item>
         <item>sandoy.no</item>
@@ -4294,39 +4407,60 @@
         <item>selbu.no</item>
         <item>selje.no</item>
         <item>seljord.no</item>
+        <item>siellak.no</item>
         <item>sigdal.no</item>
         <item>siljan.no</item>
         <item>sirdal.no</item>
+        <item>skanit.no</item>
+        <item>skánit.no</item>
+        <item>skanland.no</item>
+        <item>skånland.no</item>
         <item>skaun.no</item>
         <item>skedsmo.no</item>
         <item>ski.no</item>
         <item>skien.no</item>
-        <item>skiptvet.no</item>
-        <item>skjervoy.no</item>
-        <item>skjervøy.no</item>
         <item>skierva.no</item>
         <item>skiervá.no</item>
+        <item>skiptvet.no</item>
         <item>skjak.no</item>
         <item>skjåk.no</item>
+        <item>skjervoy.no</item>
+        <item>skjervøy.no</item>
         <item>skodje.no</item>
-        <item>skanland.no</item>
-        <item>skånland.no</item>
-        <item>skanit.no</item>
-        <item>skánit.no</item>
         <item>smola.no</item>
         <item>smøla.no</item>
-        <item>snillfjord.no</item>
-        <item>snasa.no</item>
-        <item>snåsa.no</item>
-        <item>snoasa.no</item>
         <item>snaase.no</item>
         <item>snåase.no</item>
+        <item>snasa.no</item>
+        <item>snåsa.no</item>
+        <item>snillfjord.no</item>
+        <item>snoasa.no</item>
         <item>sogndal.no</item>
+        <item>sogne.no</item>
+        <item>søgne.no</item>
         <item>sokndal.no</item>
         <item>sola.no</item>
         <item>solund.no</item>
+        <item>somna.no</item>
+        <item>sømna.no</item>
+        <item>sondre-land.no</item>
+        <item>søndre-land.no</item>
         <item>songdalen.no</item>
+        <item>sor-aurdal.no</item>
+        <item>sør-aurdal.no</item>
+        <item>sor-fron.no</item>
+        <item>sør-fron.no</item>
+        <item>sor-odal.no</item>
+        <item>sør-odal.no</item>
+        <item>sor-varanger.no</item>
+        <item>sør-varanger.no</item>
+        <item>sorfold.no</item>
+        <item>sørfold.no</item>
+        <item>sorreisa.no</item>
+        <item>sørreisa.no</item>
         <item>sortland.no</item>
+        <item>sorum.no</item>
+        <item>sørum.no</item>
         <item>spydeberg.no</item>
         <item>stange.no</item>
         <item>stavanger.no</item>
@@ -4339,7 +4473,6 @@
         <item>stord.no</item>
         <item>stordal.no</item>
         <item>storfjord.no</item>
-        <item>omasvuotna.no</item>
         <item>strand.no</item>
         <item>stranda.no</item>
         <item>stryn.no</item>
@@ -4351,72 +4484,56 @@
         <item>sveio.no</item>
         <item>svelvik.no</item>
         <item>sykkylven.no</item>
-        <item>sogne.no</item>
-        <item>søgne.no</item>
-        <item>somna.no</item>
-        <item>sømna.no</item>
-        <item>sondre-land.no</item>
-        <item>søndre-land.no</item>
-        <item>sor-aurdal.no</item>
-        <item>sør-aurdal.no</item>
-        <item>sor-fron.no</item>
-        <item>sør-fron.no</item>
-        <item>sor-odal.no</item>
-        <item>sør-odal.no</item>
-        <item>sor-varanger.no</item>
-        <item>sør-varanger.no</item>
-        <item>matta-varjjat.no</item>
-        <item>mátta-várjjat.no</item>
-        <item>sorfold.no</item>
-        <item>sørfold.no</item>
-        <item>sorreisa.no</item>
-        <item>sørreisa.no</item>
-        <item>sorum.no</item>
-        <item>sørum.no</item>
         <item>tana.no</item>
-        <item>deatnu.no</item>
+        <item>bo.telemark.no</item>
+        <item>bø.telemark.no</item>
         <item>time.no</item>
         <item>tingvoll.no</item>
         <item>tinn.no</item>
         <item>tjeldsund.no</item>
-        <item>dielddanuorri.no</item>
         <item>tjome.no</item>
         <item>tjøme.no</item>
         <item>tokke.no</item>
         <item>tolga.no</item>
+        <item>tonsberg.no</item>
+        <item>tønsberg.no</item>
         <item>torsken.no</item>
+        <item>træna.no</item>
+        <item>trana.no</item>
         <item>tranoy.no</item>
         <item>tranøy.no</item>
-        <item>tromso.no</item>
-        <item>tromsø.no</item>
-        <item>tromsa.no</item>
-        <item>romsa.no</item>
-        <item>trondheim.no</item>
         <item>troandin.no</item>
-        <item>trysil.no</item>
-        <item>trana.no</item>
-        <item>træna.no</item>
         <item>trogstad.no</item>
         <item>trøgstad.no</item>
+        <item>tromsa.no</item>
+        <item>tromso.no</item>
+        <item>tromsø.no</item>
+        <item>trondheim.no</item>
+        <item>trysil.no</item>
         <item>tvedestrand.no</item>
         <item>tydal.no</item>
         <item>tynset.no</item>
         <item>tysfjord.no</item>
-        <item>divtasvuodna.no</item>
-        <item>divttasvuotna.no</item>
         <item>tysnes.no</item>
-        <item>tysvar.no</item>
         <item>tysvær.no</item>
-        <item>tonsberg.no</item>
-        <item>tønsberg.no</item>
+        <item>tysvar.no</item>
         <item>ullensaker.no</item>
         <item>ullensvang.no</item>
+        <item>ulstein.no</item>
         <item>ulvik.no</item>
+        <item>unjarga.no</item>
+        <item>unjárga.no</item>
         <item>utsira.no</item>
+        <item>vaapste.no</item>
         <item>vadso.no</item>
         <item>vadsø.no</item>
-        <item>cahcesuolo.no</item>
-        <item>čáhcesuolo.no</item>
+        <item>værøy.no</item>
+        <item>vaga.no</item>
+        <item>vågå.no</item>
+        <item>vagan.no</item>
+        <item>vågan.no</item>
+        <item>vagsoy.no</item>
+        <item>vågsøy.no</item>
         <item>vaksdal.no</item>
         <item>valle.no</item>
         <item>vang.no</item>
@@ -4425,8 +4542,8 @@
         <item>vardø.no</item>
         <item>varggat.no</item>
         <item>várggát.no</item>
+        <item>varoy.no</item>
         <item>vefsn.no</item>
-        <item>vaapste.no</item>
         <item>vega.no</item>
         <item>vegarshei.no</item>
         <item>vegårshei.no</item>
@@ -4434,6 +4551,7 @@
         <item>verdal.no</item>
         <item>verran.no</item>
         <item>vestby.no</item>
+        <item>sande.vestfold.no</item>
         <item>vestnes.no</item>
         <item>vestre-slidre.no</item>
         <item>vestre-toten.no</item>
@@ -4443,29 +4561,17 @@
         <item>vik.no</item>
         <item>vikna.no</item>
         <item>vindafjord.no</item>
+        <item>voagat.no</item>
         <item>volda.no</item>
         <item>voss.no</item>
-        <item>varoy.no</item>
-        <item>værøy.no</item>
-        <item>vagan.no</item>
-        <item>vågan.no</item>
-        <item>voagat.no</item>
-        <item>vagsoy.no</item>
-        <item>vågsøy.no</item>
-        <item>vaga.no</item>
-        <item>vågå.no</item>
-        <item>valer.ostfold.no</item>
-        <item>våler.østfold.no</item>
-        <item>valer.hedmark.no</item>
-        <item>våler.hedmark.no</item>
         <item>nr</item>
         <item>biz.nr</item>
-        <item>info.nr</item>
-        <item>gov.nr</item>
-        <item>edu.nr</item>
-        <item>org.nr</item>
-        <item>net.nr</item>
         <item>com.nr</item>
+        <item>edu.nr</item>
+        <item>gov.nr</item>
+        <item>info.nr</item>
+        <item>net.nr</item>
+        <item>org.nr</item>
         <item>nu</item>
         <item>nz</item>
         <item>ac.nz</item>
@@ -4478,8 +4584,8 @@
         <item>iwi.nz</item>
         <item>kiwi.nz</item>
         <item>maori.nz</item>
-        <item>mil.nz</item>
         <item>māori.nz</item>
+        <item>mil.nz</item>
         <item>net.nz</item>
         <item>org.nz</item>
         <item>parliament.nz</item>
@@ -4497,38 +4603,38 @@
         <item>onion</item>
         <item>org</item>
         <item>pa</item>
+        <item>abo.pa</item>
         <item>ac.pa</item>
-        <item>gob.pa</item>
         <item>com.pa</item>
+        <item>edu.pa</item>
+        <item>gob.pa</item>
+        <item>ing.pa</item>
+        <item>med.pa</item>
+        <item>net.pa</item>
+        <item>nom.pa</item>
         <item>org.pa</item>
         <item>sld.pa</item>
-        <item>edu.pa</item>
-        <item>net.pa</item>
-        <item>ing.pa</item>
-        <item>abo.pa</item>
-        <item>med.pa</item>
-        <item>nom.pa</item>
         <item>pe</item>
+        <item>com.pe</item>
         <item>edu.pe</item>
         <item>gob.pe</item>
-        <item>nom.pe</item>
         <item>mil.pe</item>
-        <item>org.pe</item>
-        <item>com.pe</item>
         <item>net.pe</item>
+        <item>nom.pe</item>
+        <item>org.pe</item>
         <item>pf</item>
         <item>com.pf</item>
-        <item>org.pf</item>
         <item>edu.pf</item>
+        <item>org.pf</item>
         <item>ph</item>
         <item>com.ph</item>
-        <item>net.ph</item>
-        <item>org.ph</item>
-        <item>gov.ph</item>
         <item>edu.ph</item>
-        <item>ngo.ph</item>
-        <item>mil.ph</item>
+        <item>gov.ph</item>
         <item>i.ph</item>
+        <item>mil.ph</item>
+        <item>net.ph</item>
+        <item>ngo.ph</item>
+        <item>org.ph</item>
         <item>pk</item>
         <item>ac.pk</item>
         <item>biz.pk</item>
@@ -4539,7 +4645,6 @@
         <item>gob.pk</item>
         <item>gog.pk</item>
         <item>gok.pk</item>
-        <item>gon.pk</item>
         <item>gop.pk</item>
         <item>gos.pk</item>
         <item>gov.pk</item>
@@ -4550,8 +4655,8 @@
         <item>com.pl</item>
         <item>net.pl</item>
         <item>org.pl</item>
-        <item>aid.pl</item>
         <item>agro.pl</item>
+        <item>aid.pl</item>
         <item>atm.pl</item>
         <item>auto.pl</item>
         <item>biz.pl</item>
@@ -4560,8 +4665,8 @@
         <item>gsm.pl</item>
         <item>info.pl</item>
         <item>mail.pl</item>
-        <item>miasta.pl</item>
         <item>media.pl</item>
+        <item>miasta.pl</item>
         <item>mil.pl</item>
         <item>nieruchomosci.pl</item>
         <item>nom.pl</item>
@@ -4662,11 +4767,11 @@
         <item>jelenia-gora.pl</item>
         <item>jgora.pl</item>
         <item>kalisz.pl</item>
-        <item>kazimierz-dolny.pl</item>
         <item>karpacz.pl</item>
         <item>kartuzy.pl</item>
         <item>kaszuby.pl</item>
         <item>katowice.pl</item>
+        <item>kazimierz-dolny.pl</item>
         <item>kepno.pl</item>
         <item>ketrzyn.pl</item>
         <item>klodzko.pl</item>
@@ -4709,8 +4814,8 @@
         <item>podhale.pl</item>
         <item>podlasie.pl</item>
         <item>polkowice.pl</item>
-        <item>pomorze.pl</item>
         <item>pomorskie.pl</item>
+        <item>pomorze.pl</item>
         <item>prochowice.pl</item>
         <item>pruszkow.pl</item>
         <item>przeworsk.pl</item>
@@ -4721,11 +4826,11 @@
         <item>rzeszow.pl</item>
         <item>sanok.pl</item>
         <item>sejny.pl</item>
+        <item>skoczow.pl</item>
         <item>slask.pl</item>
         <item>slupsk.pl</item>
         <item>sosnowiec.pl</item>
         <item>stalowa-wola.pl</item>
-        <item>skoczow.pl</item>
         <item>starachowice.pl</item>
         <item>stargard.pl</item>
         <item>suwalki.pl</item>
@@ -4757,26 +4862,26 @@
         <item>zgorzelec.pl</item>
         <item>pm</item>
         <item>pn</item>
-        <item>gov.pn</item>
         <item>co.pn</item>
-        <item>org.pn</item>
         <item>edu.pn</item>
+        <item>gov.pn</item>
         <item>net.pn</item>
+        <item>org.pn</item>
         <item>post</item>
         <item>pr</item>
+        <item>ac.pr</item>
+        <item>biz.pr</item>
         <item>com.pr</item>
+        <item>edu.pr</item>
+        <item>est.pr</item>
+        <item>gov.pr</item>
+        <item>info.pr</item>
+        <item>isla.pr</item>
+        <item>name.pr</item>
         <item>net.pr</item>
         <item>org.pr</item>
-        <item>gov.pr</item>
-        <item>edu.pr</item>
-        <item>isla.pr</item>
         <item>pro.pr</item>
-        <item>biz.pr</item>
-        <item>info.pr</item>
-        <item>name.pr</item>
-        <item>est.pr</item>
         <item>prof.pr</item>
-        <item>ac.pr</item>
         <item>pro</item>
         <item>aaa.pro</item>
         <item>aca.pro</item>
@@ -4790,29 +4895,24 @@
         <item>med.pro</item>
         <item>recht.pro</item>
         <item>ps</item>
+        <item>com.ps</item>
         <item>edu.ps</item>
         <item>gov.ps</item>
-        <item>sec.ps</item>
-        <item>plo.ps</item>
-        <item>com.ps</item>
-        <item>org.ps</item>
         <item>net.ps</item>
+        <item>org.ps</item>
+        <item>plo.ps</item>
+        <item>sec.ps</item>
         <item>pt</item>
-        <item>net.pt</item>
-        <item>gov.pt</item>
-        <item>org.pt</item>
-        <item>edu.pt</item>
-        <item>int.pt</item>
-        <item>publ.pt</item>
         <item>com.pt</item>
+        <item>edu.pt</item>
+        <item>gov.pt</item>
+        <item>int.pt</item>
+        <item>net.pt</item>
         <item>nome.pt</item>
+        <item>org.pt</item>
+        <item>publ.pt</item>
         <item>pw</item>
-        <item>co.pw</item>
-        <item>ne.pw</item>
-        <item>or.pw</item>
-        <item>ed.pw</item>
-        <item>go.pw</item>
-        <item>belau.pw</item>
+        <item>gov.pw</item>
         <item>py</item>
         <item>com.py</item>
         <item>coop.py</item>
@@ -4833,7 +4933,6 @@
         <item>re</item>
         <item>asso.re</item>
         <item>com.re</item>
-        <item>nom.re</item>
         <item>ro</item>
         <item>arts.ro</item>
         <item>com.ro</item>
@@ -4864,12 +4963,12 @@
         <item>org.rw</item>
         <item>sa</item>
         <item>com.sa</item>
-        <item>net.sa</item>
-        <item>org.sa</item>
+        <item>edu.sa</item>
         <item>gov.sa</item>
         <item>med.sa</item>
+        <item>net.sa</item>
+        <item>org.sa</item>
         <item>pub.sa</item>
-        <item>edu.sa</item>
         <item>sch.sa</item>
         <item>sb</item>
         <item>com.sb</item>
@@ -4879,19 +4978,19 @@
         <item>org.sb</item>
         <item>sc</item>
         <item>com.sc</item>
+        <item>edu.sc</item>
         <item>gov.sc</item>
         <item>net.sc</item>
         <item>org.sc</item>
-        <item>edu.sc</item>
         <item>sd</item>
         <item>com.sd</item>
-        <item>net.sd</item>
-        <item>org.sd</item>
         <item>edu.sd</item>
-        <item>med.sd</item>
-        <item>tv.sd</item>
         <item>gov.sd</item>
         <item>info.sd</item>
+        <item>med.sd</item>
+        <item>net.sd</item>
+        <item>org.sd</item>
+        <item>tv.sd</item>
         <item>se</item>
         <item>a.se</item>
         <item>ac.se</item>
@@ -4934,25 +5033,25 @@
         <item>z.se</item>
         <item>sg</item>
         <item>com.sg</item>
+        <item>edu.sg</item>
+        <item>gov.sg</item>
         <item>net.sg</item>
         <item>org.sg</item>
-        <item>gov.sg</item>
-        <item>edu.sg</item>
-        <item>per.sg</item>
         <item>sh</item>
         <item>com.sh</item>
-        <item>net.sh</item>
         <item>gov.sh</item>
-        <item>org.sh</item>
         <item>mil.sh</item>
+        <item>net.sh</item>
+        <item>org.sh</item>
         <item>si</item>
         <item>sj</item>
         <item>sk</item>
+        <item>org.sk</item>
         <item>sl</item>
         <item>com.sl</item>
-        <item>net.sl</item>
         <item>edu.sl</item>
         <item>gov.sl</item>
+        <item>net.sl</item>
         <item>org.sl</item>
         <item>sm</item>
         <item>sn</item>
@@ -4961,7 +5060,6 @@
         <item>edu.sn</item>
         <item>gouv.sn</item>
         <item>org.sn</item>
-        <item>perso.sn</item>
         <item>univ.sn</item>
         <item>so</item>
         <item>com.so</item>
@@ -4973,6 +5071,7 @@
         <item>sr</item>
         <item>ss</item>
         <item>biz.ss</item>
+        <item>co.ss</item>
         <item>com.ss</item>
         <item>edu.ss</item>
         <item>gov.ss</item>
@@ -5002,15 +5101,15 @@
         <item>sx</item>
         <item>gov.sx</item>
         <item>sy</item>
+        <item>com.sy</item>
         <item>edu.sy</item>
         <item>gov.sy</item>
-        <item>net.sy</item>
         <item>mil.sy</item>
-        <item>com.sy</item>
+        <item>net.sy</item>
         <item>org.sy</item>
         <item>sz</item>
-        <item>co.sz</item>
         <item>ac.sz</item>
+        <item>co.sz</item>
         <item>org.sz</item>
         <item>tc</item>
         <item>td</item>
@@ -5026,7 +5125,6 @@
         <item>net.th</item>
         <item>or.th</item>
         <item>tj</item>
-        <item>ac.tj</item>
         <item>biz.tj</item>
         <item>co.tj</item>
         <item>com.tj</item>
@@ -5045,14 +5143,14 @@
         <item>tl</item>
         <item>gov.tl</item>
         <item>tm</item>
-        <item>com.tm</item>
         <item>co.tm</item>
-        <item>org.tm</item>
-        <item>net.tm</item>
-        <item>nom.tm</item>
+        <item>com.tm</item>
+        <item>edu.tm</item>
         <item>gov.tm</item>
         <item>mil.tm</item>
-        <item>edu.tm</item>
+        <item>net.tm</item>
+        <item>nom.tm</item>
+        <item>org.tm</item>
         <item>tn</item>
         <item>com.tn</item>
         <item>ens.tn</item>
@@ -5069,11 +5167,11 @@
         <item>tourism.tn</item>
         <item>to</item>
         <item>com.to</item>
+        <item>edu.to</item>
         <item>gov.to</item>
+        <item>mil.to</item>
         <item>net.to</item>
         <item>org.to</item>
-        <item>edu.to</item>
-        <item>mil.to</item>
         <item>tr</item>
         <item>av.tr</item>
         <item>bbs.tr</item>
@@ -5085,9 +5183,9 @@
         <item>gen.tr</item>
         <item>gov.tr</item>
         <item>info.tr</item>
-        <item>mil.tr</item>
         <item>k12.tr</item>
         <item>kep.tr</item>
+        <item>mil.tr</item>
         <item>name.tr</item>
         <item>net.tr</item>
         <item>org.tr</item>
@@ -5099,38 +5197,29 @@
         <item>nc.tr</item>
         <item>gov.nc.tr</item>
         <item>tt</item>
+        <item>biz.tt</item>
         <item>co.tt</item>
         <item>com.tt</item>
-        <item>org.tt</item>
-        <item>net.tt</item>
-        <item>biz.tt</item>
-        <item>info.tt</item>
-        <item>pro.tt</item>
-        <item>int.tt</item>
-        <item>coop.tt</item>
-        <item>jobs.tt</item>
-        <item>mobi.tt</item>
-        <item>travel.tt</item>
-        <item>museum.tt</item>
-        <item>aero.tt</item>
-        <item>name.tt</item>
-        <item>gov.tt</item>
         <item>edu.tt</item>
+        <item>gov.tt</item>
+        <item>info.tt</item>
+        <item>mil.tt</item>
+        <item>name.tt</item>
+        <item>net.tt</item>
+        <item>org.tt</item>
+        <item>pro.tt</item>
         <item>tv</item>
         <item>tw</item>
-        <item>edu.tw</item>
-        <item>gov.tw</item>
-        <item>mil.tw</item>
+        <item>club.tw</item>
         <item>com.tw</item>
+        <item>ebiz.tw</item>
+        <item>edu.tw</item>
+        <item>game.tw</item>
+        <item>gov.tw</item>
+        <item>idv.tw</item>
+        <item>mil.tw</item>
         <item>net.tw</item>
         <item>org.tw</item>
-        <item>idv.tw</item>
-        <item>game.tw</item>
-        <item>ebiz.tw</item>
-        <item>club.tw</item>
-        <item>網路.tw</item>
-        <item>組織.tw</item>
-        <item>商業.tw</item>
         <item>tz</item>
         <item>ac.tz</item>
         <item>co.tz</item>
@@ -5225,14 +5314,18 @@
         <item>zp.ua</item>
         <item>zt.ua</item>
         <item>ug</item>
-        <item>co.ug</item>
-        <item>or.ug</item>
         <item>ac.ug</item>
-        <item>sc.ug</item>
-        <item>go.ug</item>
-        <item>ne.ug</item>
+        <item>co.ug</item>
         <item>com.ug</item>
+        <item>edu.ug</item>
+        <item>go.ug</item>
+        <item>gov.ug</item>
+        <item>mil.ug</item>
+        <item>ne.ug</item>
+        <item>or.ug</item>
         <item>org.ug</item>
+        <item>sc.ug</item>
+        <item>us.ug</item>
         <item>uk</item>
         <item>ac.uk</item>
         <item>co.uk</item>
@@ -5246,9 +5339,7 @@
         <item>police.uk</item>
         <item>us</item>
         <item>dni.us</item>
-        <item>fed.us</item>
         <item>isa.us</item>
-        <item>kids.us</item>
         <item>nsn.us</item>
         <item>ak.us</item>
         <item>al.us</item>
@@ -5298,9 +5389,9 @@
         <item>tn.us</item>
         <item>tx.us</item>
         <item>ut.us</item>
+        <item>va.us</item>
         <item>vi.us</item>
         <item>vt.us</item>
-        <item>va.us</item>
         <item>wa.us</item>
         <item>wi.us</item>
         <item>wv.us</item>
@@ -5348,123 +5439,120 @@
         <item>k12.tn.us</item>
         <item>k12.tx.us</item>
         <item>k12.ut.us</item>
+        <item>k12.va.us</item>
         <item>k12.vi.us</item>
         <item>k12.vt.us</item>
-        <item>k12.va.us</item>
         <item>k12.wa.us</item>
         <item>k12.wi.us</item>
-        <item>k12.wy.us</item>
         <item>cc.ak.us</item>
+        <item>lib.ak.us</item>
         <item>cc.al.us</item>
+        <item>lib.al.us</item>
         <item>cc.ar.us</item>
+        <item>lib.ar.us</item>
         <item>cc.as.us</item>
+        <item>lib.as.us</item>
         <item>cc.az.us</item>
+        <item>lib.az.us</item>
         <item>cc.ca.us</item>
+        <item>lib.ca.us</item>
         <item>cc.co.us</item>
+        <item>lib.co.us</item>
         <item>cc.ct.us</item>
+        <item>lib.ct.us</item>
         <item>cc.dc.us</item>
+        <item>lib.dc.us</item>
         <item>cc.de.us</item>
         <item>cc.fl.us</item>
+        <item>lib.fl.us</item>
         <item>cc.ga.us</item>
+        <item>lib.ga.us</item>
         <item>cc.gu.us</item>
+        <item>lib.gu.us</item>
         <item>cc.hi.us</item>
+        <item>lib.hi.us</item>
         <item>cc.ia.us</item>
+        <item>lib.ia.us</item>
         <item>cc.id.us</item>
+        <item>lib.id.us</item>
         <item>cc.il.us</item>
+        <item>lib.il.us</item>
         <item>cc.in.us</item>
+        <item>lib.in.us</item>
         <item>cc.ks.us</item>
+        <item>lib.ks.us</item>
         <item>cc.ky.us</item>
+        <item>lib.ky.us</item>
         <item>cc.la.us</item>
+        <item>lib.la.us</item>
         <item>cc.ma.us</item>
+        <item>lib.ma.us</item>
         <item>cc.md.us</item>
+        <item>lib.md.us</item>
         <item>cc.me.us</item>
+        <item>lib.me.us</item>
         <item>cc.mi.us</item>
+        <item>lib.mi.us</item>
         <item>cc.mn.us</item>
+        <item>lib.mn.us</item>
         <item>cc.mo.us</item>
+        <item>lib.mo.us</item>
         <item>cc.ms.us</item>
         <item>cc.mt.us</item>
+        <item>lib.mt.us</item>
         <item>cc.nc.us</item>
-        <item>cc.nd.us</item>
+        <item>lib.nc.us</item>
         <item>cc.ne.us</item>
+        <item>lib.ne.us</item>
         <item>cc.nh.us</item>
+        <item>lib.nh.us</item>
         <item>cc.nj.us</item>
+        <item>lib.nj.us</item>
         <item>cc.nm.us</item>
+        <item>lib.nm.us</item>
         <item>cc.nv.us</item>
+        <item>lib.nv.us</item>
         <item>cc.ny.us</item>
+        <item>lib.ny.us</item>
         <item>cc.oh.us</item>
+        <item>lib.oh.us</item>
         <item>cc.ok.us</item>
+        <item>lib.ok.us</item>
         <item>cc.or.us</item>
+        <item>lib.or.us</item>
         <item>cc.pa.us</item>
+        <item>lib.pa.us</item>
         <item>cc.pr.us</item>
+        <item>lib.pr.us</item>
         <item>cc.ri.us</item>
+        <item>lib.ri.us</item>
         <item>cc.sc.us</item>
+        <item>lib.sc.us</item>
         <item>cc.sd.us</item>
+        <item>lib.sd.us</item>
         <item>cc.tn.us</item>
+        <item>lib.tn.us</item>
         <item>cc.tx.us</item>
+        <item>lib.tx.us</item>
         <item>cc.ut.us</item>
-        <item>cc.vi.us</item>
-        <item>cc.vt.us</item>
+        <item>lib.ut.us</item>
         <item>cc.va.us</item>
+        <item>lib.va.us</item>
+        <item>cc.vi.us</item>
+        <item>lib.vi.us</item>
+        <item>cc.vt.us</item>
+        <item>lib.vt.us</item>
         <item>cc.wa.us</item>
+        <item>lib.wa.us</item>
         <item>cc.wi.us</item>
+        <item>lib.wi.us</item>
         <item>cc.wv.us</item>
         <item>cc.wy.us</item>
-        <item>lib.ak.us</item>
-        <item>lib.al.us</item>
-        <item>lib.ar.us</item>
-        <item>lib.as.us</item>
-        <item>lib.az.us</item>
-        <item>lib.ca.us</item>
-        <item>lib.co.us</item>
-        <item>lib.ct.us</item>
-        <item>lib.dc.us</item>
-        <item>lib.fl.us</item>
-        <item>lib.ga.us</item>
-        <item>lib.gu.us</item>
-        <item>lib.hi.us</item>
-        <item>lib.ia.us</item>
-        <item>lib.id.us</item>
-        <item>lib.il.us</item>
-        <item>lib.in.us</item>
-        <item>lib.ks.us</item>
-        <item>lib.ky.us</item>
-        <item>lib.la.us</item>
-        <item>lib.ma.us</item>
-        <item>lib.md.us</item>
-        <item>lib.me.us</item>
-        <item>lib.mi.us</item>
-        <item>lib.mn.us</item>
-        <item>lib.mo.us</item>
-        <item>lib.ms.us</item>
-        <item>lib.mt.us</item>
-        <item>lib.nc.us</item>
-        <item>lib.nd.us</item>
-        <item>lib.ne.us</item>
-        <item>lib.nh.us</item>
-        <item>lib.nj.us</item>
-        <item>lib.nm.us</item>
-        <item>lib.nv.us</item>
-        <item>lib.ny.us</item>
-        <item>lib.oh.us</item>
-        <item>lib.ok.us</item>
-        <item>lib.or.us</item>
-        <item>lib.pa.us</item>
-        <item>lib.pr.us</item>
-        <item>lib.ri.us</item>
-        <item>lib.sc.us</item>
-        <item>lib.sd.us</item>
-        <item>lib.tn.us</item>
-        <item>lib.tx.us</item>
-        <item>lib.ut.us</item>
-        <item>lib.vi.us</item>
-        <item>lib.vt.us</item>
-        <item>lib.va.us</item>
-        <item>lib.wa.us</item>
-        <item>lib.wi.us</item>
+        <item>k12.wy.us</item>
         <item>lib.wy.us</item>
-        <item>pvt.k12.ma.us</item>
         <item>chtr.k12.ma.us</item>
         <item>paroch.k12.ma.us</item>
+        <item>pvt.k12.ma.us</item>
         <item>ann-arbor.mi.us</item>
         <item>cog.mi.us</item>
         <item>dst.mi.us</item>
@@ -5488,11 +5576,11 @@
         <item>va</item>
         <item>vc</item>
         <item>com.vc</item>
-        <item>net.vc</item>
-        <item>org.vc</item>
+        <item>edu.vc</item>
         <item>gov.vc</item>
         <item>mil.vc</item>
-        <item>edu.vc</item>
+        <item>net.vc</item>
+        <item>org.vc</item>
         <item>ve</item>
         <item>arts.ve</item>
         <item>bib.ve</item>
@@ -5500,9 +5588,11 @@
         <item>com.ve</item>
         <item>e12.ve</item>
         <item>edu.ve</item>
+        <item>emprende.ve</item>
         <item>firm.ve</item>
         <item>gob.ve</item>
         <item>gov.ve</item>
+        <item>ia.ve</item>
         <item>info.ve</item>
         <item>int.ve</item>
         <item>mil.ve</item>
@@ -5515,6 +5605,7 @@
         <item>tec.ve</item>
         <item>web.ve</item>
         <item>vg</item>
+        <item>edu.vg</item>
         <item>vi</item>
         <item>co.vi</item>
         <item>com.vi</item>
@@ -5523,7 +5614,9 @@
         <item>org.vi</item>
         <item>vn</item>
         <item>ac.vn</item>
+        <item>ad.vn</item>
         <item>ai.vn</item>
+        <item>ap.vn</item>
         <item>biz.vn</item>
         <item>com.vn</item>
         <item>edu.vn</item>
@@ -5535,6 +5628,7 @@
         <item>io.vn</item>
         <item>name.vn</item>
         <item>net.vn</item>
+        <item>on.vn</item>
         <item>org.vn</item>
         <item>pro.vn</item>
         <item>angiang.vn</item>
@@ -5566,6 +5660,7 @@
         <item>hatinh.vn</item>
         <item>haugiang.vn</item>
         <item>hoabinh.vn</item>
+        <item>hue.vn</item>
         <item>hungyen.vn</item>
         <item>khanhhoa.vn</item>
         <item>kiengiang.vn</item>
@@ -5608,10 +5703,10 @@
         <item>wf</item>
         <item>ws</item>
         <item>com.ws</item>
+        <item>edu.ws</item>
+        <item>gov.ws</item>
         <item>net.ws</item>
         <item>org.ws</item>
-        <item>gov.ws</item>
-        <item>edu.ws</item>
         <item>yt</item>
         <item>امارات</item>
         <item>հայ</item>
@@ -5629,12 +5724,12 @@
         <item>გე</item>
         <item>ελ</item>
         <item>香港</item>
-        <item>公司.香港</item>
-        <item>教育.香港</item>
-        <item>政府.香港</item>
         <item>個人.香港</item>
-        <item>網絡.香港</item>
+        <item>公司.香港</item>
+        <item>政府.香港</item>
+        <item>教育.香港</item>
         <item>組織.香港</item>
+        <item>網絡.香港</item>
         <item>ಭಾರತ</item>
         <item>ଭାରତ</item>
         <item>ভাৰত</item>
@@ -5670,12 +5765,12 @@
         <item>پاكستان</item>
         <item>فلسطين</item>
         <item>срб</item>
-        <item>пр.срб</item>
-        <item>орг.срб</item>
+        <item>ак.срб</item>
         <item>обр.срб</item>
         <item>од.срб</item>
+        <item>орг.срб</item>
+        <item>пр.срб</item>
         <item>упр.срб</item>
-        <item>ак.срб</item>
         <item>рф</item>
         <item>قطر</item>
         <item>السعودية</item>
@@ -5688,11 +5783,11 @@
         <item>سورية</item>
         <item>سوريا</item>
         <item>ไทย</item>
-        <item>ศึกษา.ไทย</item>
-        <item>ธุรกิจ.ไทย</item>
-        <item>รัฐบาล.ไทย</item>
         <item>ทหาร.ไทย</item>
+        <item>ธุรกิจ.ไทย</item>
         <item>เน็ต.ไทย</item>
+        <item>รัฐบาล.ไทย</item>
+        <item>ศึกษา.ไทย</item>
         <item>องค์กร.ไทย</item>
         <item>تونس</item>
         <item>台灣</item>
@@ -5705,8 +5800,8 @@
         <item>com.ye</item>
         <item>edu.ye</item>
         <item>gov.ye</item>
-        <item>net.ye</item>
         <item>mil.ye</item>
+        <item>net.ye</item>
         <item>org.ye</item>
         <item>ac.za</item>
         <item>agric.za</item>
@@ -5839,7 +5934,6 @@
         <item>beats</item>
         <item>beauty</item>
         <item>beer</item>
-        <item>bentley</item>
         <item>berlin</item>
         <item>best</item>
         <item>bestbuy</item>
@@ -5980,7 +6074,6 @@
         <item>cuisinella</item>
         <item>cymru</item>
         <item>cyou</item>
-        <item>dabur</item>
         <item>dad</item>
         <item>dance</item>
         <item>data</item>
@@ -6024,7 +6117,6 @@
         <item>drive</item>
         <item>dtv</item>
         <item>dubai</item>
-        <item>dunlop</item>
         <item>dupont</item>
         <item>durban</item>
         <item>dvag</item>
@@ -6141,7 +6233,6 @@
         <item>gold</item>
         <item>goldpoint</item>
         <item>golf</item>
-        <item>goo</item>
         <item>goodyear</item>
         <item>goog</item>
         <item>google</item>
@@ -6169,7 +6260,6 @@
         <item>health</item>
         <item>healthcare</item>
         <item>help</item>
-        <item>helsinki</item>
         <item>here</item>
         <item>hermes</item>
         <item>hiphop</item>
@@ -6190,6 +6280,7 @@
         <item>host</item>
         <item>hosting</item>
         <item>hot</item>
+        <item>hotel</item>
         <item>hotels</item>
         <item>hotmail</item>
         <item>house</item>
@@ -6243,11 +6334,9 @@
         <item>jpmorgan</item>
         <item>jprs</item>
         <item>juegos</item>
-        <item>juniper</item>
         <item>kaufen</item>
         <item>kddi</item>
         <item>kerryhotels</item>
-        <item>kerrylogistics</item>
         <item>kerryproperties</item>
         <item>kfh</item>
         <item>kia</item>
@@ -6268,7 +6357,6 @@
         <item>lacaixa</item>
         <item>lamborghini</item>
         <item>lamer</item>
-        <item>lancaster</item>
         <item>land</item>
         <item>landrover</item>
         <item>lanxess</item>
@@ -6297,7 +6385,6 @@
         <item>limo</item>
         <item>lincoln</item>
         <item>link</item>
-        <item>lipsy</item>
         <item>live</item>
         <item>living</item>
         <item>llc</item>
@@ -6342,6 +6429,7 @@
         <item>memorial</item>
         <item>men</item>
         <item>menu</item>
+        <item>merck</item>
         <item>merckmsd</item>
         <item>miami</item>
         <item>microsoft</item>
@@ -6463,7 +6551,6 @@
         <item>poker</item>
         <item>politie</item>
         <item>porn</item>
-        <item>pramerica</item>
         <item>praxi</item>
         <item>press</item>
         <item>prime</item>
@@ -6490,7 +6577,6 @@
         <item>realty</item>
         <item>recipes</item>
         <item>red</item>
-        <item>redstone</item>
         <item>redumbrella</item>
         <item>rehab</item>
         <item>reise</item>
@@ -6724,6 +6810,7 @@
         <item>watches</item>
         <item>weather</item>
         <item>weatherchannel</item>
+        <item>web</item>
         <item>webcam</item>
         <item>weber</item>
         <item>website</item>
@@ -6740,7 +6827,6 @@
         <item>wine</item>
         <item>winners</item>
         <item>wme</item>
-        <item>wolterskluwer</item>
         <item>woodside</item>
         <item>work</item>
         <item>works</item>
@@ -6750,7 +6836,6 @@
         <item>wtf</item>
         <item>xbox</item>
         <item>xerox</item>
-        <item>xihuan</item>
         <item>xin</item>
         <item>कॉम</item>
         <item>セール</item>
@@ -6867,34 +6952,38 @@
         <item>poznan.pl</item>
         <item>wroc.pl</item>
         <item>zakopane.pl</item>
-        <item>lib.de.us</item>
-        <item>12chars.dev</item>
-        <item>12chars.it</item>
-        <item>12chars.pro</item>
         <item>cc.ua</item>
         <item>inf.ua</item>
         <item>ltd.ua</item>
+        <item>1sol.pk</item>
         <item>611.to</item>
         <item>a2hosted.com</item>
         <item>cpserver.com</item>
-        <item>aaa.vodka</item>
+        <item>abasthan.app</item>
+        <item>abyme.dev</item>
         <item>activetrail.biz</item>
-        <item>adaptable.app</item>
+        <item>myaddr.dev</item>
+        <item>myaddr.io</item>
+        <item>dyn.addr.tools</item>
+        <item>myaddr.tools</item>
         <item>adobeaemcloud.com</item>
         <item>aem.live</item>
         <item>hlx.live</item>
         <item>adobeaemcloud.net</item>
+        <item>aem.network</item>
         <item>aem.page</item>
         <item>hlx.page</item>
-        <item>hlx3.page</item>
+        <item>aem.reviews</item>
         <item>adobeio-static.net</item>
         <item>adobeioruntime.net</item>
+        <item>getadri.app</item>
         <item>africa.com</item>
+        <item>agent37.app</item>
+        <item>agental.site</item>
+        <item>agilevibes.app</item>
         <item>beep.pl</item>
-        <item>airkitapps.com</item>
-        <item>airkitapps-au.com</item>
-        <item>airkitapps.eu</item>
-        <item>aivencloud.com</item>
+        <item>aiven.app</item>
+        <item>aiwebinfra.app</item>
         <item>akadns.net</item>
         <item>akamai.net</item>
         <item>akamai-staging.net</item>
@@ -6911,6 +7000,9 @@
         <item>edgesuite.net</item>
         <item>edgesuite-staging.net</item>
         <item>barsy.ca</item>
+        <item>alibabacloudcs.com</item>
+        <item>ms.fun</item>
+        <item>ms.show</item>
         <item>kasserver.com</item>
         <item>altervista.org</item>
         <item>alwaysdata.net</item>
@@ -6928,6 +7020,7 @@
         <item>execute-api.ap-southeast-2.amazonaws.com</item>
         <item>execute-api.ap-southeast-3.amazonaws.com</item>
         <item>execute-api.ap-southeast-4.amazonaws.com</item>
+        <item>execute-api.ap-southeast-5.amazonaws.com</item>
         <item>execute-api.ca-central-1.amazonaws.com</item>
         <item>execute-api.ca-west-1.amazonaws.com</item>
         <item>execute-api.eu-central-1.amazonaws.com</item>
@@ -6948,9 +7041,32 @@
         <item>execute-api.us-gov-west-1.amazonaws.com</item>
         <item>execute-api.us-west-1.amazonaws.com</item>
         <item>execute-api.us-west-2.amazonaws.com</item>
+        <item>consent-portal.bedrock-agentcore.ap-northeast-1.amazonaws.com</item>
+        <item>consent-portal.bedrock-agentcore.ap-northeast-2.amazonaws.com</item>
+        <item>consent-portal.bedrock-agentcore.ap-south-1.amazonaws.com</item>
+        <item>consent-portal.bedrock-agentcore.ap-south-2.amazonaws.com</item>
+        <item>consent-portal.bedrock-agentcore.ap-southeast-1.amazonaws.com</item>
+        <item>consent-portal.bedrock-agentcore.ap-southeast-2.amazonaws.com</item>
+        <item>consent-portal.bedrock-agentcore.ap-southeast-5.amazonaws.com</item>
+        <item>consent-portal.bedrock-agentcore.ap-southeast-7.amazonaws.com</item>
+        <item>consent-portal.bedrock-agentcore.ca-central-1.amazonaws.com</item>
+        <item>consent-portal.bedrock-agentcore.eu-central-1.amazonaws.com</item>
+        <item>consent-portal.bedrock-agentcore.eu-north-1.amazonaws.com</item>
+        <item>consent-portal.bedrock-agentcore.eu-south-1.amazonaws.com</item>
+        <item>consent-portal.bedrock-agentcore.eu-south-2.amazonaws.com</item>
+        <item>consent-portal.bedrock-agentcore.eu-west-1.amazonaws.com</item>
+        <item>consent-portal.bedrock-agentcore.eu-west-2.amazonaws.com</item>
+        <item>consent-portal.bedrock-agentcore.eu-west-3.amazonaws.com</item>
+        <item>consent-portal.bedrock-agentcore.sa-east-1.amazonaws.com</item>
+        <item>consent-portal.bedrock-agentcore.us-east-1.amazonaws.com</item>
+        <item>consent-portal.bedrock-agentcore.us-east-2.amazonaws.com</item>
+        <item>consent-portal.bedrock-agentcore.us-gov-west-1.amazonaws.com</item>
+        <item>consent-portal.bedrock-agentcore.us-west-1.amazonaws.com</item>
+        <item>consent-portal.bedrock-agentcore.us-west-2.amazonaws.com</item>
         <item>cloudfront.net</item>
         <item>auth.af-south-1.amazoncognito.com</item>
         <item>auth.ap-east-1.amazoncognito.com</item>
+        <item>auth.ap-east-2.amazoncognito.com</item>
         <item>auth.ap-northeast-1.amazoncognito.com</item>
         <item>auth.ap-northeast-2.amazoncognito.com</item>
         <item>auth.ap-northeast-3.amazoncognito.com</item>
@@ -6960,6 +7076,9 @@
         <item>auth.ap-southeast-2.amazoncognito.com</item>
         <item>auth.ap-southeast-3.amazoncognito.com</item>
         <item>auth.ap-southeast-4.amazoncognito.com</item>
+        <item>auth.ap-southeast-5.amazoncognito.com</item>
+        <item>auth.ap-southeast-6.amazoncognito.com</item>
+        <item>auth.ap-southeast-7.amazoncognito.com</item>
         <item>auth.ca-central-1.amazoncognito.com</item>
         <item>auth.ca-west-1.amazoncognito.com</item>
         <item>auth.eu-central-1.amazoncognito.com</item>
@@ -6973,16 +7092,19 @@
         <item>auth.il-central-1.amazoncognito.com</item>
         <item>auth.me-central-1.amazoncognito.com</item>
         <item>auth.me-south-1.amazoncognito.com</item>
+        <item>auth.mx-central-1.amazoncognito.com</item>
         <item>auth.sa-east-1.amazoncognito.com</item>
         <item>auth.us-east-1.amazoncognito.com</item>
         <item>auth-fips.us-east-1.amazoncognito.com</item>
         <item>auth.us-east-2.amazoncognito.com</item>
         <item>auth-fips.us-east-2.amazoncognito.com</item>
+        <item>auth-fips.us-gov-east-1.amazoncognito.com</item>
         <item>auth-fips.us-gov-west-1.amazoncognito.com</item>
         <item>auth.us-west-1.amazoncognito.com</item>
         <item>auth-fips.us-west-1.amazoncognito.com</item>
         <item>auth.us-west-2.amazoncognito.com</item>
         <item>auth-fips.us-west-2.amazoncognito.com</item>
+        <item>auth.cognito-idp.eusc-de-east-1.on.amazonwebservices.eu</item>
         <item>us-east-1.amazonaws.com</item>
         <item>emrappui-prod.cn-north-1.amazonaws.com.cn</item>
         <item>emrnotebooks-prod.cn-north-1.amazonaws.com.cn</item>
@@ -7083,6 +7205,7 @@
         <item>emrappui-prod.us-west-2.amazonaws.com</item>
         <item>emrnotebooks-prod.us-west-2.amazonaws.com</item>
         <item>emrstudio-prod.us-west-2.amazonaws.com</item>
+        <item>amazonlightsail.com</item>
         <item>s3.dualstack.cn-north-1.amazonaws.com.cn</item>
         <item>s3-accesspoint.dualstack.cn-north-1.amazonaws.com.cn</item>
         <item>s3-website.dualstack.cn-north-1.amazonaws.com.cn</item>
@@ -7140,6 +7263,7 @@
         <item>s3-website.ap-south-1.amazonaws.com</item>
         <item>s3.dualstack.ap-south-2.amazonaws.com</item>
         <item>s3-accesspoint.dualstack.ap-south-2.amazonaws.com</item>
+        <item>s3-website.dualstack.ap-south-2.amazonaws.com</item>
         <item>s3.ap-south-2.amazonaws.com</item>
         <item>s3-accesspoint.ap-south-2.amazonaws.com</item>
         <item>s3-object-lambda.ap-south-2.amazonaws.com</item>
@@ -7160,16 +7284,26 @@
         <item>s3-website.ap-southeast-2.amazonaws.com</item>
         <item>s3.dualstack.ap-southeast-3.amazonaws.com</item>
         <item>s3-accesspoint.dualstack.ap-southeast-3.amazonaws.com</item>
+        <item>s3-website.dualstack.ap-southeast-3.amazonaws.com</item>
         <item>s3.ap-southeast-3.amazonaws.com</item>
         <item>s3-accesspoint.ap-southeast-3.amazonaws.com</item>
         <item>s3-object-lambda.ap-southeast-3.amazonaws.com</item>
         <item>s3-website.ap-southeast-3.amazonaws.com</item>
         <item>s3.dualstack.ap-southeast-4.amazonaws.com</item>
         <item>s3-accesspoint.dualstack.ap-southeast-4.amazonaws.com</item>
+        <item>s3-website.dualstack.ap-southeast-4.amazonaws.com</item>
         <item>s3.ap-southeast-4.amazonaws.com</item>
         <item>s3-accesspoint.ap-southeast-4.amazonaws.com</item>
         <item>s3-object-lambda.ap-southeast-4.amazonaws.com</item>
         <item>s3-website.ap-southeast-4.amazonaws.com</item>
+        <item>s3.dualstack.ap-southeast-5.amazonaws.com</item>
+        <item>s3-accesspoint.dualstack.ap-southeast-5.amazonaws.com</item>
+        <item>s3-website.dualstack.ap-southeast-5.amazonaws.com</item>
+        <item>s3.ap-southeast-5.amazonaws.com</item>
+        <item>s3-accesspoint.ap-southeast-5.amazonaws.com</item>
+        <item>s3-deprecated.ap-southeast-5.amazonaws.com</item>
+        <item>s3-object-lambda.ap-southeast-5.amazonaws.com</item>
+        <item>s3-website.ap-southeast-5.amazonaws.com</item>
         <item>s3.dualstack.ca-central-1.amazonaws.com</item>
         <item>s3-accesspoint.dualstack.ca-central-1.amazonaws.com</item>
         <item>s3-accesspoint-fips.dualstack.ca-central-1.amazonaws.com</item>
@@ -7190,6 +7324,7 @@
         <item>s3-accesspoint.ca-west-1.amazonaws.com</item>
         <item>s3-accesspoint-fips.ca-west-1.amazonaws.com</item>
         <item>s3-fips.ca-west-1.amazonaws.com</item>
+        <item>s3-object-lambda.ca-west-1.amazonaws.com</item>
         <item>s3-website.ca-west-1.amazonaws.com</item>
         <item>s3.dualstack.eu-central-1.amazonaws.com</item>
         <item>s3-accesspoint.dualstack.eu-central-1.amazonaws.com</item>
@@ -7200,6 +7335,7 @@
         <item>s3-website.eu-central-1.amazonaws.com</item>
         <item>s3.dualstack.eu-central-2.amazonaws.com</item>
         <item>s3-accesspoint.dualstack.eu-central-2.amazonaws.com</item>
+        <item>s3-website.dualstack.eu-central-2.amazonaws.com</item>
         <item>s3.eu-central-2.amazonaws.com</item>
         <item>s3-accesspoint.eu-central-2.amazonaws.com</item>
         <item>s3-object-lambda.eu-central-2.amazonaws.com</item>
@@ -7219,6 +7355,7 @@
         <item>s3-website.eu-south-1.amazonaws.com</item>
         <item>s3.dualstack.eu-south-2.amazonaws.com</item>
         <item>s3-accesspoint.dualstack.eu-south-2.amazonaws.com</item>
+        <item>s3-website.dualstack.eu-south-2.amazonaws.com</item>
         <item>s3.eu-south-2.amazonaws.com</item>
         <item>s3-accesspoint.eu-south-2.amazonaws.com</item>
         <item>s3-object-lambda.eu-south-2.amazonaws.com</item>
@@ -7246,12 +7383,14 @@
         <item>s3-website.eu-west-3.amazonaws.com</item>
         <item>s3.dualstack.il-central-1.amazonaws.com</item>
         <item>s3-accesspoint.dualstack.il-central-1.amazonaws.com</item>
+        <item>s3-website.dualstack.il-central-1.amazonaws.com</item>
         <item>s3.il-central-1.amazonaws.com</item>
         <item>s3-accesspoint.il-central-1.amazonaws.com</item>
         <item>s3-object-lambda.il-central-1.amazonaws.com</item>
         <item>s3-website.il-central-1.amazonaws.com</item>
         <item>s3.dualstack.me-central-1.amazonaws.com</item>
         <item>s3-accesspoint.dualstack.me-central-1.amazonaws.com</item>
+        <item>s3-website.dualstack.me-central-1.amazonaws.com</item>
         <item>s3.me-central-1.amazonaws.com</item>
         <item>s3-accesspoint.me-central-1.amazonaws.com</item>
         <item>s3-object-lambda.me-central-1.amazonaws.com</item>
@@ -7320,6 +7459,7 @@
         <item>s3-accesspoint.dualstack.us-east-2.amazonaws.com</item>
         <item>s3-accesspoint-fips.dualstack.us-east-2.amazonaws.com</item>
         <item>s3-fips.dualstack.us-east-2.amazonaws.com</item>
+        <item>s3-website.dualstack.us-east-2.amazonaws.com</item>
         <item>s3.us-east-2.amazonaws.com</item>
         <item>s3-accesspoint.us-east-2.amazonaws.com</item>
         <item>s3-accesspoint-fips.us-east-2.amazonaws.com</item>
@@ -7331,6 +7471,7 @@
         <item>s3-accesspoint.dualstack.us-gov-east-1.amazonaws.com</item>
         <item>s3-accesspoint-fips.dualstack.us-gov-east-1.amazonaws.com</item>
         <item>s3-fips.dualstack.us-gov-east-1.amazonaws.com</item>
+        <item>s3-website.dualstack.us-gov-east-1.amazonaws.com</item>
         <item>s3.us-gov-east-1.amazonaws.com</item>
         <item>s3-accesspoint.us-gov-east-1.amazonaws.com</item>
         <item>s3-accesspoint-fips.us-gov-east-1.amazonaws.com</item>
@@ -7341,6 +7482,7 @@
         <item>s3-accesspoint.dualstack.us-gov-west-1.amazonaws.com</item>
         <item>s3-accesspoint-fips.dualstack.us-gov-west-1.amazonaws.com</item>
         <item>s3-fips.dualstack.us-gov-west-1.amazonaws.com</item>
+        <item>s3-website.dualstack.us-gov-west-1.amazonaws.com</item>
         <item>s3.us-gov-west-1.amazonaws.com</item>
         <item>s3-accesspoint.us-gov-west-1.amazonaws.com</item>
         <item>s3-accesspoint-fips.us-gov-west-1.amazonaws.com</item>
@@ -7434,6 +7576,7 @@
         <item>studio.ap-southeast-3.sagemaker.aws</item>
         <item>studio.ca-central-1.sagemaker.aws</item>
         <item>studio.eu-central-1.sagemaker.aws</item>
+        <item>studio.eu-central-2.sagemaker.aws</item>
         <item>studio.eu-north-1.sagemaker.aws</item>
         <item>studio.eu-south-1.sagemaker.aws</item>
         <item>studio.eu-south-2.sagemaker.aws</item>
@@ -7540,17 +7683,26 @@
         <item>ap-northeast-2.elasticbeanstalk.com</item>
         <item>ap-northeast-3.elasticbeanstalk.com</item>
         <item>ap-south-1.elasticbeanstalk.com</item>
+        <item>ap-south-2.elasticbeanstalk.com</item>
         <item>ap-southeast-1.elasticbeanstalk.com</item>
         <item>ap-southeast-2.elasticbeanstalk.com</item>
         <item>ap-southeast-3.elasticbeanstalk.com</item>
+        <item>ap-southeast-4.elasticbeanstalk.com</item>
+        <item>ap-southeast-5.elasticbeanstalk.com</item>
+        <item>ap-southeast-6.elasticbeanstalk.com</item>
+        <item>ap-southeast-7.elasticbeanstalk.com</item>
         <item>ca-central-1.elasticbeanstalk.com</item>
+        <item>ca-west-1.elasticbeanstalk.com</item>
         <item>eu-central-1.elasticbeanstalk.com</item>
+        <item>eu-central-2.elasticbeanstalk.com</item>
         <item>eu-north-1.elasticbeanstalk.com</item>
         <item>eu-south-1.elasticbeanstalk.com</item>
+        <item>eu-south-2.elasticbeanstalk.com</item>
         <item>eu-west-1.elasticbeanstalk.com</item>
         <item>eu-west-2.elasticbeanstalk.com</item>
         <item>eu-west-3.elasticbeanstalk.com</item>
         <item>il-central-1.elasticbeanstalk.com</item>
+        <item>me-central-1.elasticbeanstalk.com</item>
         <item>me-south-1.elasticbeanstalk.com</item>
         <item>sa-east-1.elasticbeanstalk.com</item>
         <item>us-east-1.elasticbeanstalk.com</item>
@@ -7560,35 +7712,115 @@
         <item>us-west-1.elasticbeanstalk.com</item>
         <item>us-west-2.elasticbeanstalk.com</item>
         <item>awsglobalaccelerator.com</item>
+        <item>lambda-url.af-south-1.on.aws</item>
+        <item>lambda-url.ap-east-1.on.aws</item>
+        <item>lambda-url.ap-northeast-1.on.aws</item>
+        <item>lambda-url.ap-northeast-2.on.aws</item>
+        <item>lambda-url.ap-northeast-3.on.aws</item>
+        <item>lambda-url.ap-south-1.on.aws</item>
+        <item>lambda-url.ap-southeast-1.on.aws</item>
+        <item>lambda-url.ap-southeast-2.on.aws</item>
+        <item>lambda-url.ap-southeast-3.on.aws</item>
+        <item>lambda-url.ca-central-1.on.aws</item>
+        <item>lambda-url.eu-central-1.on.aws</item>
+        <item>lambda-url.eu-north-1.on.aws</item>
+        <item>lambda-url.eu-south-1.on.aws</item>
+        <item>lambda-url.eu-west-1.on.aws</item>
+        <item>lambda-url.eu-west-2.on.aws</item>
+        <item>lambda-url.eu-west-3.on.aws</item>
+        <item>lambda-url.me-south-1.on.aws</item>
+        <item>lambda-url.sa-east-1.on.aws</item>
+        <item>lambda-url.us-east-1.on.aws</item>
+        <item>lambda-url.us-east-2.on.aws</item>
+        <item>lambda-url.us-west-1.on.aws</item>
+        <item>lambda-url.us-west-2.on.aws</item>
+        <item>transfer-webapp.af-south-1.on.aws</item>
+        <item>transfer-webapp.ap-east-1.on.aws</item>
+        <item>transfer-webapp.ap-east-2.on.aws</item>
+        <item>transfer-webapp.ap-northeast-1.on.aws</item>
+        <item>transfer-webapp.ap-northeast-2.on.aws</item>
+        <item>transfer-webapp.ap-northeast-3.on.aws</item>
+        <item>transfer-webapp.ap-south-1.on.aws</item>
+        <item>transfer-webapp.ap-south-2.on.aws</item>
+        <item>transfer-webapp.ap-southeast-1.on.aws</item>
+        <item>transfer-webapp.ap-southeast-2.on.aws</item>
+        <item>transfer-webapp.ap-southeast-3.on.aws</item>
+        <item>transfer-webapp.ap-southeast-4.on.aws</item>
+        <item>transfer-webapp.ap-southeast-5.on.aws</item>
+        <item>transfer-webapp.ap-southeast-6.on.aws</item>
+        <item>transfer-webapp.ap-southeast-7.on.aws</item>
+        <item>transfer-webapp.ca-central-1.on.aws</item>
+        <item>transfer-webapp.ca-west-1.on.aws</item>
+        <item>transfer-webapp.eu-central-1.on.aws</item>
+        <item>transfer-webapp.eu-central-2.on.aws</item>
+        <item>transfer-webapp.eu-north-1.on.aws</item>
+        <item>transfer-webapp.eu-south-1.on.aws</item>
+        <item>transfer-webapp.eu-south-2.on.aws</item>
+        <item>transfer-webapp.eu-west-1.on.aws</item>
+        <item>transfer-webapp.eu-west-2.on.aws</item>
+        <item>transfer-webapp.eu-west-3.on.aws</item>
+        <item>transfer-webapp.il-central-1.on.aws</item>
+        <item>transfer-webapp.me-central-1.on.aws</item>
+        <item>transfer-webapp.me-south-1.on.aws</item>
+        <item>transfer-webapp.mx-central-1.on.aws</item>
+        <item>transfer-webapp.sa-east-1.on.aws</item>
+        <item>transfer-webapp.us-east-1.on.aws</item>
+        <item>transfer-webapp.us-east-2.on.aws</item>
+        <item>transfer-webapp.us-gov-east-1.on.aws</item>
+        <item>transfer-webapp-fips.us-gov-east-1.on.aws</item>
+        <item>transfer-webapp.us-gov-west-1.on.aws</item>
+        <item>transfer-webapp-fips.us-gov-west-1.on.aws</item>
+        <item>transfer-webapp.us-west-1.on.aws</item>
+        <item>transfer-webapp.us-west-2.on.aws</item>
+        <item>transfer-webapp.cn-north-1.on.amazonwebservices.com.cn</item>
+        <item>transfer-webapp.cn-northwest-1.on.amazonwebservices.com.cn</item>
+        <item>transfer-webapp.eusc-de-east-1.on.amazonwebservices.eu</item>
         <item>eero.online</item>
         <item>eero-stage.online</item>
+        <item>app.amba.host</item>
+        <item>cdn.amba.host</item>
+        <item>fn.amba.host</item>
+        <item>go.amba.host</item>
+        <item>onamp.dev</item>
+        <item>opentunnel.xyz</item>
+        <item>antagonist.cloud</item>
+        <item>claude.app</item>
+        <item>claudeusercontent.com</item>
+        <item>frame.claudeusercontent.com</item>
         <item>apigee.io</item>
         <item>panel.dev</item>
+        <item>apps.devs.ai</item>
         <item>siiites.com</item>
+        <item>int.apple</item>
+        <item>applippli.site</item>
         <item>appspacehosted.com</item>
         <item>appspaceusercontent.com</item>
         <item>appudo.net</item>
+        <item>appwrite.global</item>
+        <item>appwrite.network</item>
         <item>on-aptible.com</item>
         <item>f5.si</item>
+        <item>artifen.site</item>
+        <item>arvanedge.ir</item>
         <item>user.aseinet.ne.jp</item>
         <item>gv.vc</item>
         <item>d.gv.vc</item>
         <item>user.party.eus</item>
+        <item>sites.aspirethemes.com</item>
         <item>pimienta.org</item>
         <item>poivron.org</item>
         <item>potager.org</item>
         <item>sweetpepper.org</item>
         <item>myasustor.com</item>
         <item>cdn.prod.atlassian-dev.net</item>
-        <item>translated.page</item>
-        <item>autocode.dev</item>
+        <item>space.fast</item>
+        <item>view.fast</item>
+        <item>deed.page</item>
         <item>myfritz.link</item>
         <item>myfritz.net</item>
-        <item>onavstack.net</item>
         <item>ecommerce-shop.pl</item>
         <item>b-data.io</item>
         <item>balena-devices.com</item>
-        <item>app.banzaicloud.io</item>
         <item>base.ec</item>
         <item>official.ec</item>
         <item>buyshop.jp</item>
@@ -7600,14 +7832,21 @@
         <item>shopselect.net</item>
         <item>base.shop</item>
         <item>beagleboard.io</item>
+        <item>bearblog.dev</item>
+        <item>bearly.sh</item>
         <item>pages.gay</item>
-        <item>betainabox.com</item>
+        <item>bigscoots-staging.com</item>
         <item>bnr.la</item>
-        <item>bip.sh</item>
         <item>bitbucket.io</item>
+        <item>ship.place</item>
         <item>blackbaudcdn.net</item>
+        <item>blacktops.app</item>
+        <item>blacktops.page</item>
         <item>of.je</item>
+        <item>prod.page</item>
+        <item>square.site</item>
         <item>bluebite.io</item>
+        <item>bonto.page</item>
         <item>boomla.net</item>
         <item>boutir.com</item>
         <item>boxfuse.io</item>
@@ -7617,18 +7856,31 @@
         <item>square7.de</item>
         <item>bplaced.net</item>
         <item>square7.net</item>
+        <item>brainerce.app</item>
+        <item>brave.app</item>
+        <item>brave.dev</item>
+        <item>brave.io</item>
+        <item>shop.brendly.ba</item>
         <item>shop.brendly.hr</item>
         <item>shop.brendly.rs</item>
         <item>browsersafetymark.io</item>
         <item>radio.am</item>
         <item>radio.fm</item>
-        <item>uk0.bigv.io</item>
-        <item>dh.bytemark.co.uk</item>
-        <item>vm.bytemark.co.uk</item>
+        <item>cdn.bubble.io</item>
+        <item>bubbleapps.io</item>
+        <item>manus.space</item>
         <item>cafjs.com</item>
-        <item>mycd.eu</item>
         <item>canva-apps.cn</item>
+        <item>canva-code.cn</item>
+        <item>my.canvasite.cn</item>
+        <item>khsj.cn</item>
         <item>canva-apps.com</item>
+        <item>canva-hosted-embed.com</item>
+        <item>canvacode.com</item>
+        <item>rice-labs.com</item>
+        <item>canva.link</item>
+        <item>canva.run</item>
+        <item>my.canva.site</item>
         <item>drr.ac</item>
         <item>uwu.ai</item>
         <item>carrd.co</item>
@@ -7642,6 +7894,7 @@
         <item>c.cdn77.org</item>
         <item>rsc.cdn77.org</item>
         <item>ssl.origin.cdn77-secure.org</item>
+        <item>ceero.site</item>
         <item>za.bz</item>
         <item>br.com</item>
         <item>cn.com</item>
@@ -7662,8 +7915,8 @@
         <item>uk.net</item>
         <item>ae.org</item>
         <item>com.se</item>
-        <item>certmgr.org</item>
         <item>cx.ua</item>
+        <item>discourse.diy</item>
         <item>discourse.group</item>
         <item>discourse.team</item>
         <item>clerk.app</item>
@@ -7674,32 +7927,39 @@
         <item>clickrising.net</item>
         <item>cloudns.asia</item>
         <item>cloudns.be</item>
+        <item>cloud-ip.biz</item>
         <item>cloudns.biz</item>
+        <item>cloud-ip.cc</item>
         <item>cloudns.cc</item>
         <item>cloudns.ch</item>
         <item>cloudns.cl</item>
         <item>cloudns.club</item>
+        <item>abrdns.com</item>
         <item>dnsabr.com</item>
+        <item>ip-ddns.com</item>
         <item>cloudns.cx</item>
         <item>cloudns.eu</item>
         <item>cloudns.in</item>
         <item>cloudns.info</item>
+        <item>ddns-ip.net</item>
         <item>dns-cloud.net</item>
         <item>dns-dynamic.net</item>
         <item>cloudns.nz</item>
         <item>cloudns.org</item>
+        <item>ip-dynamic.org</item>
         <item>cloudns.ph</item>
         <item>cloudns.pro</item>
         <item>cloudns.pw</item>
         <item>cloudns.us</item>
         <item>c66.me</item>
         <item>cloud66.ws</item>
-        <item>cloud66.zone</item>
         <item>jdevcloud.com</item>
         <item>wpdevcloud.com</item>
         <item>cloudaccess.host</item>
         <item>freesite.host</item>
         <item>cloudaccess.net</item>
+        <item>cloudbeesusercontent.io</item>
+        <item>cloudflare.app</item>
         <item>cf-ipfs.com</item>
         <item>cloudflare-ipfs.com</item>
         <item>trycloudflare.com</item>
@@ -7714,24 +7974,44 @@
         <item>cust.cloudscale.ch</item>
         <item>objects.lpg.cloudscale.ch</item>
         <item>objects.rma.cloudscale.ch</item>
+        <item>lpg.objectstorage.ch</item>
+        <item>rma.objectstorage.ch</item>
+        <item>cloudzyro.app</item>
         <item>wnext.app</item>
         <item>cnpy.gdn</item>
         <item>co.ca</item>
         <item>co.com</item>
+        <item>sch.ac</item>
+        <item>dev.cv</item>
+        <item>store.cv</item>
         <item>codeberg.page</item>
+        <item>codepen.app</item>
+        <item>codepen.dev</item>
         <item>csb.app</item>
         <item>preview.csb.app</item>
+        <item>codigate.app</item>
         <item>co.nl</item>
         <item>co.no</item>
         <item>webhosting.be</item>
+        <item>site.webhosting.be</item>
+        <item>prvw.eu</item>
         <item>hosting-cluster.nl</item>
+        <item>site.hosting-cluster.nl</item>
+        <item>ctfcloud.net</item>
+        <item>prod.enter.pro</item>
+        <item>convex.app</item>
+        <item>convex.cloud</item>
+        <item>eu-west-1.convex.cloud</item>
+        <item>us-east-1.convex.cloud</item>
         <item>convex.site</item>
+        <item>eu-west-1.convex.site</item>
+        <item>us-east-1.convex.site</item>
         <item>ac.ru</item>
         <item>edu.ru</item>
         <item>gov.ru</item>
         <item>int.ru</item>
         <item>mil.ru</item>
-        <item>test.ru</item>
+        <item>corespeed.app</item>
         <item>dyn.cosidns.de</item>
         <item>dnsupdater.de</item>
         <item>dynamisches-dns.de</item>
@@ -7743,24 +8023,22 @@
         <item>static-access.net</item>
         <item>craft.me</item>
         <item>realm.cz</item>
-        <item>on.crisp.email</item>
-        <item>curv.dev</item>
+        <item>ctfd.io</item>
+        <item>crbts.app</item>
         <item>cfolks.pl</item>
         <item>cyon.link</item>
         <item>cyon.site</item>
-        <item>platform0.app</item>
-        <item>fnwk.site</item>
-        <item>folionetwork.site</item>
         <item>biz.dk</item>
         <item>co.dk</item>
         <item>firm.dk</item>
         <item>reg.dk</item>
         <item>store.dk</item>
-        <item>daplie.me</item>
-        <item>localhost.daplie.me</item>
         <item>dyndns.dappnode.io</item>
         <item>builtwithdark.com</item>
         <item>darklang.io</item>
+        <item>aws.databricksapps.com</item>
+        <item>gcp.databricksapps.com</item>
+        <item>aws-gov.databricksapps.us</item>
         <item>demo.datadetect.com</item>
         <item>instance.datadetect.com</item>
         <item>edgestack.me</item>
@@ -7770,7 +8048,7 @@
         <item>mydatto.com</item>
         <item>dattolocal.net</item>
         <item>mydatto.net</item>
-        <item>ddns5.com</item>
+        <item>ddns.ge</item>
         <item>ddnss.de</item>
         <item>dyn.ddnss.de</item>
         <item>dyndns.ddnss.de</item>
@@ -7781,35 +8059,81 @@
         <item>myhome-server.de</item>
         <item>ddnss.org</item>
         <item>debian.net</item>
+        <item>deepdynamic.space</item>
         <item>definima.io</item>
         <item>definima.net</item>
         <item>deno.dev</item>
         <item>deno-staging.dev</item>
+        <item>deno.net</item>
+        <item>sandbox.deno.net</item>
+        <item>deployagent.com</item>
+        <item>piebox.site</item>
+        <item>deployagent.space</item>
         <item>dedyn.io</item>
-        <item>deta.app</item>
-        <item>deta.dev</item>
+        <item>deuxfleurs.eu</item>
+        <item>deuxfleurs.page</item>
+        <item>d6.ply.gg</item>
+        <item>joinmc.link</item>
+        <item>playit.plus</item>
+        <item>with.playit.plus</item>
+        <item>icp0.io</item>
+        <item>icp1.io</item>
+        <item>opencloud.me</item>
+        <item>caffeine.site</item>
+        <item>caffeine.xyz</item>
+        <item>mybox.company</item>
+        <item>intouch.email</item>
+        <item>mybox.me</item>
+        <item>mybox.page</item>
         <item>dfirma.pl</item>
         <item>dkonto.pl</item>
         <item>you2.pl</item>
+        <item>digicompute.dev</item>
         <item>ondigitalocean.app</item>
+        <item>qzz.io</item>
         <item>us.kg</item>
+        <item>xx.kg</item>
+        <item>dpdns.org</item>
         <item>discordsays.com</item>
         <item>discordsez.com</item>
         <item>jozi.biz</item>
+        <item>ccwu.cc</item>
+        <item>bot.cd</item>
+        <item>cc.cd</item>
+        <item>l.cd</item>
+        <item>us.ci</item>
+        <item>bbroot.com</item>
+        <item>de5.net</item>
+        <item>dnshome.at</item>
+        <item>resolve.bar</item>
+        <item>ddns.berlin</item>
+        <item>dnshome.cloud</item>
+        <item>ddnssec.de</item>
         <item>dnshome.de</item>
-        <item>bci.dnstrace.pro</item>
+        <item>dyndnssec.de</item>
+        <item>heimdns.de</item>
+        <item>srvdns.de</item>
+        <item>dnshome.eu</item>
+        <item>dnshome.it</item>
+        <item>dyn.now</item>
+        <item>heimdns.online</item>
+        <item>ddns.wtf</item>
+        <item>docsflowy.site</item>
         <item>online.th</item>
         <item>shop.th</item>
+        <item>co.scot</item>
+        <item>me.scot</item>
+        <item>org.scot</item>
+        <item>draftbit.dev</item>
+        <item>draftbit.page</item>
         <item>drayddns.com</item>
         <item>shoparena.pl</item>
         <item>dreamhosters.com</item>
         <item>durumis.com</item>
-        <item>mydrobo.com</item>
-        <item>drud.io</item>
-        <item>drud.us</item>
         <item>duckdns.org</item>
         <item>dy.fi</item>
         <item>tunk.org</item>
+        <item>dyn.ninja</item>
         <item>dyndns.biz</item>
         <item>for-better.biz</item>
         <item>for-more.biz</item>
@@ -8089,44 +8413,68 @@
         <item>stuff-4-sale.us</item>
         <item>dyndns.ws</item>
         <item>mypets.ws</item>
+        <item>1cooldns.com</item>
+        <item>bumbleshrimp.com</item>
         <item>ddnsfree.com</item>
         <item>ddnsgeek.com</item>
+        <item>ddnsguru.com</item>
+        <item>dynuddns.com</item>
+        <item>dynuhosting.com</item>
         <item>giize.com</item>
         <item>gleeze.com</item>
         <item>kozow.com</item>
         <item>loseyourip.com</item>
         <item>ooguy.com</item>
+        <item>pivohosting.com</item>
         <item>theworkpc.com</item>
+        <item>wiredbladehosting.com</item>
         <item>casacam.net</item>
         <item>dynu.net</item>
+        <item>dynuddns.net</item>
+        <item>mysynology.net</item>
+        <item>opik.net</item>
+        <item>spryt.net</item>
         <item>accesscam.org</item>
         <item>camdvr.org</item>
         <item>freeddns.org</item>
         <item>mywire.org</item>
+        <item>roxa.org</item>
         <item>webredirect.org</item>
         <item>myddns.rocks</item>
-        <item>blogsite.xyz</item>
+        <item>dns.army</item>
+        <item>v6.army</item>
+        <item>dns.navy</item>
+        <item>v6.navy</item>
         <item>dynv6.net</item>
+        <item>v6.rocks</item>
         <item>e4.cz</item>
         <item>easypanel.app</item>
         <item>easypanel.host</item>
-        <item>onred.one</item>
-        <item>staging.onred.one</item>
         <item>twmail.cc</item>
         <item>twmail.net</item>
         <item>twmail.org</item>
         <item>mymailer.com.tw</item>
         <item>url.tw</item>
+        <item>ipdisk.co.kr</item>
+        <item>iptime.org</item>
         <item>at.emf.camp</item>
         <item>rt.ht</item>
         <item>elementor.cloud</item>
         <item>elementor.cool</item>
-        <item>en-root.fr</item>
+        <item>elf.site</item>
+        <item>emergent.cloud</item>
+        <item>preview.emergentagent.com</item>
+        <item>emergent.host</item>
         <item>mytuleap.com</item>
         <item>tuleap-partners.com</item>
         <item>encr.app</item>
+        <item>frontend.encr.app</item>
         <item>encoreapi.com</item>
+        <item>lp.dev</item>
+        <item>api.lp.dev</item>
+        <item>objects.lp.dev</item>
         <item>eu.encoway.cloud</item>
+        <item>entrypages.net</item>
         <item>eu.org</item>
         <item>al.eu.org</item>
         <item>asso.eu.org</item>
@@ -8161,7 +8509,6 @@
         <item>lt.eu.org</item>
         <item>lu.eu.org</item>
         <item>lv.eu.org</item>
-        <item>mc.eu.org</item>
         <item>me.eu.org</item>
         <item>mk.eu.org</item>
         <item>mt.eu.org</item>
@@ -8171,10 +8518,8 @@
         <item>nl.eu.org</item>
         <item>no.eu.org</item>
         <item>nz.eu.org</item>
-        <item>paris.eu.org</item>
         <item>pl.eu.org</item>
         <item>pt.eu.org</item>
-        <item>q-a.eu.org</item>
         <item>ro.eu.org</item>
         <item>ru.eu.org</item>
         <item>se.eu.org</item>
@@ -8194,9 +8539,13 @@
         <item>us-4.evennode.com</item>
         <item>relay.evervault.app</item>
         <item>relay.evervault.dev</item>
+        <item>exe.xyz</item>
         <item>expo.app</item>
+        <item>on.expo.app</item>
         <item>staging.expo.app</item>
-        <item>onfabrica.com</item>
+        <item>on.staging.expo.app</item>
+        <item>faable.link</item>
+        <item>fspages.org</item>
         <item>ru.net</item>
         <item>adygeya.ru</item>
         <item>bashkiria.ru</item>
@@ -8297,26 +8646,35 @@
         <item>app.os.fedoraproject.org</item>
         <item>app.os.stg.fedoraproject.org</item>
         <item>mydobiss.com</item>
+        <item>ferrite.run</item>
         <item>fh-muenster.io</item>
+        <item>payload.dev</item>
+        <item>figma.site</item>
+        <item>figma-gov.site</item>
+        <item>preview.site</item>
         <item>filegear.me</item>
+        <item>hosted-by-files.com</item>
         <item>firebaseapp.com</item>
-        <item>fireweb.app</item>
-        <item>flap.id</item>
         <item>fldrv.com</item>
+        <item>on-fleek.app</item>
         <item>flutterflow.app</item>
+        <item>sprites.app</item>
         <item>fly.dev</item>
-        <item>shw.io</item>
-        <item>edgeapp.net</item>
-        <item>forgeblocks.com</item>
-        <item>id.forgerock.io</item>
+        <item>flypod.page</item>
+        <item>foundable.app</item>
+        <item>e2b.app</item>
         <item>framer.ai</item>
         <item>framer.app</item>
+        <item>frmr.app</item>
+        <item>frmr.build</item>
         <item>framercanvas.com</item>
+        <item>framersandbox.com</item>
+        <item>frmr.link</item>
         <item>framer.media</item>
         <item>framer.photos</item>
+        <item>frmr.run</item>
         <item>framer.website</item>
         <item>framer.wiki</item>
-        <item>0e.vc</item>
         <item>freebox-os.com</item>
         <item>freeboxos.com</item>
         <item>fbx-os.fr</item>
@@ -8324,8 +8682,13 @@
         <item>freebox-os.fr</item>
         <item>freeboxos.fr</item>
         <item>freedesktop.org</item>
+        <item>pvf.cc</item>
+        <item>kz.ci</item>
+        <item>xyz.ci</item>
         <item>freemyip.com</item>
+        <item>freshasite.com</item>
         <item>wien.funkfeuer.at</item>
+        <item>fusebase.site</item>
         <item>daemon.asia</item>
         <item>dix.asia</item>
         <item>mydns.bz</item>
@@ -8343,7 +8706,10 @@
         <item>mydns.vc</item>
         <item>futurehosting.at</item>
         <item>futuremailing.at</item>
-        <item>aliases121.com</item>
+        <item>gadget.app</item>
+        <item>gadget.host</item>
+        <item>fastedge.app</item>
+        <item>gcorecdn.com</item>
         <item>campaign.gov.uk</item>
         <item>service.gov.uk</item>
         <item>independent-commission.uk</item>
@@ -8357,19 +8723,17 @@
         <item>usercontent.jp</item>
         <item>gentapps.com</item>
         <item>gentlentapis.com</item>
-        <item>lab.ms</item>
         <item>cdn-edges.net</item>
-        <item>localcert.net</item>
-        <item>localhostcert.net</item>
-        <item>corpnet.work</item>
         <item>gsj.bz</item>
+        <item>ginta.page</item>
+        <item>gitbook.io</item>
+        <item>github.app</item>
         <item>githubusercontent.com</item>
         <item>githubpreview.dev</item>
         <item>github.io</item>
         <item>gitlab.io</item>
-        <item>gitapp.si</item>
         <item>gitpage.si</item>
-        <item>glitch.me</item>
+        <item>glideos.app</item>
         <item>nog.community</item>
         <item>co.ro</item>
         <item>shop.ro</item>
@@ -8480,110 +8844,36 @@
         <item>whitesnow.jp</item>
         <item>zombie.jp</item>
         <item>heteml.net</item>
+        <item>vibehost.space</item>
         <item>graphic.design</item>
         <item>goip.de</item>
-        <item>blogspot.ae</item>
-        <item>blogspot.al</item>
-        <item>blogspot.am</item>
         <item>web.app</item>
-        <item>blogspot.com.ar</item>
-        <item>blogspot.co.at</item>
-        <item>blogspot.com.au</item>
-        <item>blogspot.ba</item>
-        <item>blogspot.be</item>
-        <item>blogspot.bg</item>
-        <item>blogspot.bj</item>
-        <item>blogspot.com.br</item>
-        <item>blogspot.com.by</item>
-        <item>blogspot.ca</item>
-        <item>blogspot.cf</item>
-        <item>blogspot.ch</item>
-        <item>blogspot.cl</item>
-        <item>blogspot.com.co</item>
         <item>appspot.com</item>
         <item>blogspot.com</item>
         <item>codespot.com</item>
         <item>googleapis.com</item>
         <item>googlecode.com</item>
         <item>pagespeedmobilizer.com</item>
-        <item>publishproxy.com</item>
         <item>withgoogle.com</item>
         <item>withyoutube.com</item>
-        <item>blogspot.cv</item>
-        <item>blogspot.com.cy</item>
-        <item>blogspot.cz</item>
-        <item>blogspot.de</item>
-        <item>blogspot.dk</item>
-        <item>blogspot.com.ee</item>
-        <item>blogspot.com.eg</item>
-        <item>blogspot.com.es</item>
-        <item>blogspot.fi</item>
-        <item>blogspot.fr</item>
         <item>cloud.goog</item>
         <item>translate.goog</item>
-        <item>blogspot.gr</item>
-        <item>blogspot.hk</item>
-        <item>blogspot.hr</item>
-        <item>blogspot.hu</item>
-        <item>blogspot.co.id</item>
-        <item>blogspot.ie</item>
-        <item>blogspot.co.il</item>
-        <item>blogspot.in</item>
-        <item>blogspot.is</item>
-        <item>blogspot.it</item>
-        <item>blogspot.jp</item>
-        <item>blogspot.co.ke</item>
-        <item>blogspot.kr</item>
-        <item>blogspot.li</item>
-        <item>blogspot.lt</item>
-        <item>blogspot.lu</item>
-        <item>blogspot.md</item>
-        <item>blogspot.mk</item>
-        <item>blogspot.mr</item>
-        <item>blogspot.com.mt</item>
-        <item>blogspot.mx</item>
-        <item>blogspot.my</item>
         <item>cloudfunctions.net</item>
-        <item>blogspot.com.ng</item>
-        <item>blogspot.nl</item>
-        <item>blogspot.no</item>
-        <item>blogspot.co.nz</item>
-        <item>blogspot.pe</item>
-        <item>blogspot.pt</item>
-        <item>blogspot.qa</item>
-        <item>blogspot.re</item>
-        <item>blogspot.ro</item>
-        <item>blogspot.rs</item>
-        <item>blogspot.ru</item>
-        <item>blogspot.se</item>
-        <item>blogspot.sg</item>
-        <item>blogspot.si</item>
-        <item>blogspot.sk</item>
-        <item>blogspot.sn</item>
-        <item>blogspot.td</item>
-        <item>blogspot.com.tr</item>
-        <item>blogspot.tw</item>
-        <item>blogspot.ug</item>
-        <item>blogspot.co.uk</item>
-        <item>blogspot.com.uy</item>
-        <item>blogspot.vn</item>
-        <item>blogspot.co.za</item>
+        <item>cloud.run</item>
+        <item>ai.studio</item>
         <item>goupile.fr</item>
         <item>pymnt.uk</item>
-        <item>cloudapps.digital</item>
-        <item>london.cloudapps.digital</item>
+        <item>gov.de</item>
         <item>gov.nl</item>
+        <item>grafana-dev.net</item>
         <item>grayjayleagues.com</item>
+        <item>grebedoc.dev</item>
+        <item>greybull.site</item>
         <item>günstigbestellen.de</item>
         <item>günstigliefern.de</item>
-        <item>fin.ci</item>
-        <item>free.hr</item>
-        <item>caa.li</item>
-        <item>ua.rs</item>
-        <item>conf.se</item>
+        <item>gv.uy</item>
+        <item>hackclub.app</item>
         <item>häkkinen.fi</item>
-        <item>hs.run</item>
-        <item>hs.zone</item>
         <item>hashbang.sh</item>
         <item>hasura.app</item>
         <item>hasura-app.io</item>
@@ -8594,30 +8884,47 @@
         <item>hatenadiary.jp</item>
         <item>hatenadiary.org</item>
         <item>pages.it.hs-heilbronn.de</item>
+        <item>pages-research.it.hs-heilbronn.de</item>
         <item>heiyu.space</item>
         <item>helioho.st</item>
         <item>heliohost.us</item>
         <item>hepforge.org</item>
+        <item>onhercules.app</item>
+        <item>hercules-dev.com</item>
+        <item>here.now</item>
         <item>herokuapp.com</item>
-        <item>herokussl.com</item>
+        <item>heyflow.page</item>
+        <item>heyflow.site</item>
         <item>ravendb.cloud</item>
         <item>ravendb.community</item>
         <item>development.run</item>
         <item>ravendb.run</item>
+        <item>hidns.cc</item>
+        <item>hidns.co</item>
+        <item>hidns.vip</item>
         <item>homesklep.pl</item>
-        <item>secaas.hk</item>
+        <item>onhomemade.com</item>
+        <item>seprox.hooc.me</item>
         <item>hoplix.shop</item>
         <item>orx.biz</item>
-        <item>biz.gl</item>
+        <item>biz.ng</item>
+        <item>co.biz.ng</item>
+        <item>dl.biz.ng</item>
+        <item>go.biz.ng</item>
+        <item>lg.biz.ng</item>
+        <item>on.biz.ng</item>
         <item>col.ng</item>
         <item>firm.ng</item>
         <item>gen.ng</item>
         <item>ltd.ng</item>
         <item>ngo.ng</item>
-        <item>edu.scot</item>
-        <item>sch.so</item>
-        <item>ie.ua</item>
+        <item>plc.ng</item>
+        <item>hstgr.cloud</item>
+        <item>hostney.app</item>
+        <item>hostney.cloud</item>
         <item>hostyhosting.io</item>
+        <item>hf.space</item>
+        <item>static.hf.space</item>
         <item>hypernode.io</item>
         <item>iobb.net</item>
         <item>co.cz</item>
@@ -8641,9 +8948,10 @@
         <item>in-vpn.net</item>
         <item>in-dsl.org</item>
         <item>in-vpn.org</item>
-        <item>biz.at</item>
-        <item>info.at</item>
+        <item>oninferno.net</item>
         <item>info.cx</item>
+        <item>infusion-ai.cloud</item>
+        <item>int.yt</item>
         <item>ac.leg.br</item>
         <item>al.leg.br</item>
         <item>am.leg.br</item>
@@ -8673,29 +8981,41 @@
         <item>to.leg.br</item>
         <item>pixolino.com</item>
         <item>na4u.ru</item>
+        <item>botdash.app</item>
+        <item>botdash.dev</item>
+        <item>botdash.gg</item>
+        <item>botdash.net</item>
+        <item>botda.sh</item>
+        <item>botdash.xyz</item>
+        <item>online-server.cloud</item>
         <item>apps-1and1.com</item>
         <item>live-website.com</item>
+        <item>webspace-host.com</item>
         <item>apps-1and1.net</item>
         <item>websitebuilder.online</item>
         <item>app-ionos.space</item>
         <item>iopsys.se</item>
         <item>ipifony.net</item>
+        <item>home64.de</item>
+        <item>ipv64.de</item>
+        <item>ipv64.net</item>
+        <item>iqhs.pl</item>
         <item>ir.md</item>
-        <item>is-a.dev</item>
         <item>is-a-good.dev</item>
         <item>iservschule.de</item>
         <item>mein-iserv.de</item>
+        <item>schuldock.de</item>
         <item>schulplattform.de</item>
         <item>schulserver.de</item>
         <item>test-iserv.de</item>
         <item>iserv.dev</item>
+        <item>iserv.host</item>
+        <item>ispmanager.name</item>
         <item>mel.cloudlets.com.au</item>
         <item>cloud.interhostsolutions.be</item>
-        <item>mycloud.by</item>
         <item>alp1.ae.flow.ch</item>
         <item>appengine.flow.ch</item>
         <item>es-1.axarnet.cloud</item>
-        <item>diadem.cloud</item>
         <item>vip.jelastic.cloud</item>
         <item>jele.cloud</item>
         <item>it1.eur.aruba.jenv-aruba.cloud</item>
@@ -8713,7 +9033,6 @@
         <item>ch.trendhosting.cloud</item>
         <item>de.trendhosting.cloud</item>
         <item>jele.club</item>
-        <item>amscompute.com</item>
         <item>dopaas.com</item>
         <item>paas.hosted-by-previder.com</item>
         <item>rag-cloud.hosteur.com</item>
@@ -8721,33 +9040,24 @@
         <item>jcloud.ik-server.com</item>
         <item>jcloud-ver-jpc.ik-server.com</item>
         <item>demo.jelastic.com</item>
-        <item>kilatiron.com</item>
         <item>paas.massivegrid.com</item>
         <item>jed.wafaicloud.com</item>
-        <item>lon.wafaicloud.com</item>
         <item>ryd.wafaicloud.com</item>
         <item>j.scaleforce.com.cy</item>
         <item>jelastic.dogado.eu</item>
         <item>fi.cloudplatform.fi</item>
-        <item>demo.datacenter.fi</item>
-        <item>paas.datacenter.fi</item>
         <item>jele.host</item>
-        <item>mircloud.host</item>
         <item>paas.beebyte.io</item>
         <item>sekd1.beebyteapp.io</item>
         <item>jele.io</item>
-        <item>cloud-fr1.unispace.io</item>
         <item>jc.neen.it</item>
-        <item>cloud.jelastic.open.tim.it</item>
         <item>jcloud.kz</item>
-        <item>upaas.kazteleport.kz</item>
         <item>cloudjiffy.net</item>
         <item>fra1-de.cloudjiffy.net</item>
         <item>west1-us.cloudjiffy.net</item>
         <item>jls-sto1.elastx.net</item>
         <item>jls-sto2.elastx.net</item>
         <item>jls-sto3.elastx.net</item>
-        <item>faststacks.net</item>
         <item>fr-1.paas.massivegrid.net</item>
         <item>lon-1.paas.massivegrid.net</item>
         <item>lon-2.paas.massivegrid.net</item>
@@ -8757,44 +9067,70 @@
         <item>jelastic.saveincloud.net</item>
         <item>nordeste-idc.saveincloud.net</item>
         <item>j.scaleforce.net</item>
-        <item>jelastic.tsukaeru.net</item>
         <item>sdscloud.pl</item>
         <item>unicloud.pl</item>
         <item>mircloud.ru</item>
-        <item>jelastic.regruhosting.ru</item>
         <item>enscaled.sg</item>
         <item>jele.site</item>
         <item>jelastic.team</item>
         <item>orangecloud.tn</item>
         <item>j.layershift.co.uk</item>
         <item>phx.enscaled.us</item>
-        <item>mircloud.us</item>
         <item>myjino.ru</item>
+        <item>jote.cloud</item>
         <item>jotelulu.cloud</item>
+        <item>eu1-plenit.com</item>
+        <item>la1-plenit.com</item>
+        <item>us1-plenit.com</item>
         <item>webadorsite.com</item>
         <item>jouwweb.site</item>
         <item>js.org</item>
+        <item>elastic.k2.cloud</item>
+        <item>lb.ru-msk.k2.cloud</item>
+        <item>s3.ru-msk.k2.cloud</item>
+        <item>website.ru-msk.k2.cloud</item>
+        <item>lb.ru-spb.k2.cloud</item>
+        <item>s3.ru-spb.k2.cloud</item>
+        <item>website.ru-spb.k2.cloud</item>
+        <item>s3.k2.cloud</item>
+        <item>website.k2.cloud</item>
         <item>kaas.gg</item>
         <item>khplay.nl</item>
-        <item>ktistory.com</item>
         <item>kapsi.fi</item>
+        <item>kgdrop.com</item>
+        <item>kdns.fr</item>
         <item>ezproxy.kuleuven.be</item>
         <item>kuleuven.cloud</item>
+        <item>keenetic.io</item>
+        <item>keenetic.link</item>
+        <item>keenetic.name</item>
+        <item>keenetic.pro</item>
+        <item>ae.kg</item>
         <item>keymachine.de</item>
+        <item>kiloapps.ai</item>
+        <item>kiloapps.io</item>
         <item>kinghost.net</item>
         <item>uni5.net</item>
-        <item>knightpoint.systems</item>
+        <item>kliv.site</item>
         <item>koobin.events</item>
         <item>webthings.io</item>
         <item>krellian.net</item>
-        <item>oya.to</item>
+        <item>co.de</item>
+        <item>lambforge.app</item>
+        <item>lancert.dev</item>
+        <item>shiptoday.app</item>
+        <item>shiptoday.build</item>
+        <item>laravel.cloud</item>
+        <item>on-forge.com</item>
+        <item>on-vapor.com</item>
         <item>git-repos.de</item>
         <item>lcube-server.de</item>
         <item>svn-repos.de</item>
         <item>leadpages.co</item>
         <item>lpages.co</item>
         <item>lpusercontent.com</item>
-        <item>lelux.site</item>
+        <item>liara.run</item>
+        <item>iran.liara.run</item>
         <item>libp2p.direct</item>
         <item>runcontainers.dev</item>
         <item>co.business</item>
@@ -8806,18 +9142,30 @@
         <item>co.technology</item>
         <item>linkyard-cloud.ch</item>
         <item>linkyard.cloud</item>
+        <item>linkyhost.page</item>
         <item>members.linode.com</item>
         <item>ip.linodeusercontent.com</item>
         <item>we.bs</item>
         <item>filegear-sg.me</item>
         <item>ggff.net</item>
+        <item>localtonet.com</item>
+        <item>lodz.pl</item>
+        <item>pabianice.pl</item>
+        <item>plock.pl</item>
+        <item>sieradz.pl</item>
+        <item>skierniewice.pl</item>
+        <item>zgierz.pl</item>
         <item>loginline.app</item>
         <item>loginline.dev</item>
         <item>loginline.io</item>
         <item>loginline.services</item>
         <item>loginline.site</item>
         <item>lohmus.me</item>
-        <item>servers.run</item>
+        <item>lovable.app</item>
+        <item>auth.lovable.app</item>
+        <item>lovableproject.com</item>
+        <item>lovable.run</item>
+        <item>lovable.sh</item>
         <item>krasnik.pl</item>
         <item>leczna.pl</item>
         <item>lubartow.pl</item>
@@ -8857,18 +9205,28 @@
         <item>barsy.uk</item>
         <item>barsy.co.uk</item>
         <item>barsyonline.co.uk</item>
+        <item>luyani.app</item>
+        <item>luyani.net</item>
+        <item>mymagic.page</item>
+        <item>magicpatterns.app</item>
+        <item>magicpatternsapp.com</item>
         <item>hb.cldmail.ru</item>
+        <item>mailerpage.io</item>
+        <item>subscribepage.io</item>
+        <item>matlab.cloud</item>
+        <item>modelscape.com</item>
+        <item>mwcloudnonprod.com</item>
+        <item>polyspace.com</item>
         <item>mayfirst.info</item>
-        <item>mayfirst.org</item>
-        <item>mazeplay.com</item>
         <item>mcdir.me</item>
         <item>mcdir.ru</item>
         <item>vps.mcdir.ru</item>
         <item>mcpre.ru</item>
-        <item>mcpe.me</item>
         <item>mediatech.by</item>
         <item>mediatech.dev</item>
         <item>hra.health</item>
+        <item>medusajs.app</item>
+        <item>medusajs.site</item>
         <item>miniserver.com</item>
         <item>memset.net</item>
         <item>messerli.app</item>
@@ -8877,6 +9235,8 @@
         <item>custom.metacentrum.cz</item>
         <item>flt.cloud.muni.cz</item>
         <item>usr.cloud.muni.cz</item>
+        <item>atoms.world</item>
+        <item>pub.atoms.world</item>
         <item>meteorapp.com</item>
         <item>eu.meteorapp.com</item>
         <item>co.pl</item>
@@ -8898,18 +9258,120 @@
         <item>westeurope.azurestaticapps.net</item>
         <item>westus2.azurestaticapps.net</item>
         <item>azurewebsites.net</item>
+        <item>australiacentral-01.azurewebsites.net</item>
+        <item>australiacentral2-01.azurewebsites.net</item>
+        <item>australiaeast-01.azurewebsites.net</item>
+        <item>australiasoutheast-01.azurewebsites.net</item>
+        <item>austriaeast-01.azurewebsites.net</item>
+        <item>belgiumcentral-01.azurewebsites.net</item>
+        <item>brazilsouth-01.azurewebsites.net</item>
+        <item>brazilsoutheast-01.azurewebsites.net</item>
+        <item>canadacentral-01.azurewebsites.net</item>
+        <item>canadaeast-01.azurewebsites.net</item>
+        <item>centralindia-01.azurewebsites.net</item>
+        <item>centralus-01.azurewebsites.net</item>
+        <item>centraluseuap-01.azurewebsites.net</item>
+        <item>chilecentral-01.azurewebsites.net</item>
+        <item>denmarkeast-01.azurewebsites.net</item>
+        <item>eastasia-01.azurewebsites.net</item>
+        <item>eastasiastage-01.azurewebsites.net</item>
+        <item>eastus-01.azurewebsites.net</item>
+        <item>eastus2-01.azurewebsites.net</item>
+        <item>eastus2euap-01.azurewebsites.net</item>
+        <item>eastus3-01.azurewebsites.net</item>
+        <item>francecentral-01.azurewebsites.net</item>
+        <item>francesouth-01.azurewebsites.net</item>
+        <item>germanynorth-01.azurewebsites.net</item>
+        <item>germanywestcentral-01.azurewebsites.net</item>
+        <item>indiasouthcentral-01.azurewebsites.net</item>
+        <item>indonesiacentral-01.azurewebsites.net</item>
+        <item>israelcentral-01.azurewebsites.net</item>
+        <item>israelnorthwest-01.azurewebsites.net</item>
+        <item>italynorth-01.azurewebsites.net</item>
+        <item>japaneast-01.azurewebsites.net</item>
+        <item>japanwest-01.azurewebsites.net</item>
+        <item>jioindiacentral-01.azurewebsites.net</item>
+        <item>jioindiawest-01.azurewebsites.net</item>
+        <item>koreacentral-01.azurewebsites.net</item>
+        <item>koreasouth-01.azurewebsites.net</item>
+        <item>malaysiawest-01.azurewebsites.net</item>
+        <item>mexicocentral-01.azurewebsites.net</item>
+        <item>newzealandnorth-01.azurewebsites.net</item>
+        <item>northcentralus-01.azurewebsites.net</item>
+        <item>northcentralusstage-01.azurewebsites.net</item>
+        <item>northeastus5-01.azurewebsites.net</item>
+        <item>northeurope-01.azurewebsites.net</item>
+        <item>norwayeast-01.azurewebsites.net</item>
+        <item>norwaywest-01.azurewebsites.net</item>
+        <item>polandcentral-01.azurewebsites.net</item>
+        <item>qatarcentral-01.azurewebsites.net</item>
+        <item>southafricanorth-01.azurewebsites.net</item>
+        <item>southafricawest-01.azurewebsites.net</item>
+        <item>southcentralus-01.azurewebsites.net</item>
+        <item>southcentralus2-01.azurewebsites.net</item>
+        <item>southeastasia-01.azurewebsites.net</item>
+        <item>southeastus5-01.azurewebsites.net</item>
+        <item>southindia-01.azurewebsites.net</item>
+        <item>spaincentral-01.azurewebsites.net</item>
+        <item>swedencentral-01.azurewebsites.net</item>
+        <item>swedensouth-01.azurewebsites.net</item>
+        <item>switzerlandnorth-01.azurewebsites.net</item>
+        <item>switzerlandwest-01.azurewebsites.net</item>
+        <item>taiwannorth-01.azurewebsites.net</item>
+        <item>taiwannorthwest-01.azurewebsites.net</item>
+        <item>uaecentral-01.azurewebsites.net</item>
+        <item>uaenorth-01.azurewebsites.net</item>
+        <item>uksouth-01.azurewebsites.net</item>
+        <item>ukwest-01.azurewebsites.net</item>
+        <item>westcentralus-01.azurewebsites.net</item>
+        <item>westeurope-01.azurewebsites.net</item>
+        <item>westindia-01.azurewebsites.net</item>
+        <item>westus-01.azurewebsites.net</item>
+        <item>westus2-01.azurewebsites.net</item>
+        <item>westus3-01.azurewebsites.net</item>
         <item>cloudapp.net</item>
         <item>trafficmanager.net</item>
+        <item>blob.core.usgovcloudapi.net</item>
+        <item>file.core.usgovcloudapi.net</item>
+        <item>web.core.usgovcloudapi.net</item>
+        <item>servicebus.usgovcloudapi.net</item>
+        <item>usgovcloudapp.net</item>
+        <item>usgovtrafficmanager.net</item>
         <item>blob.core.windows.net</item>
+        <item>file.core.windows.net</item>
+        <item>web.core.windows.net</item>
         <item>servicebus.windows.net</item>
+        <item>azure-api.us</item>
+        <item>azurewebsites.us</item>
+        <item>routingthecloud.com</item>
         <item>sn.mynetname.net</item>
+        <item>routingthecloud.net</item>
+        <item>routingthecloud.org</item>
+        <item>same-app.com</item>
+        <item>same-preview.com</item>
         <item>csx.cc</item>
-        <item>forte.id</item>
+        <item>miren.app</item>
+        <item>miren.systems</item>
+        <item>mydbserver.com</item>
+        <item>webspaceconfig.de</item>
+        <item>mittwald.info</item>
+        <item>mittwaldserver.info</item>
+        <item>typo3server.info</item>
+        <item>project.space</item>
+        <item>mkm.fan</item>
+        <item>mocha.app</item>
+        <item>mochausercontent.com</item>
+        <item>mocha-sandbox.dev</item>
+        <item>modelence.app</item>
+        <item>cloud.modelence.app</item>
+        <item>sandbox.modelence.app</item>
         <item>modx.dev</item>
         <item>bmoattachments.org</item>
         <item>net.ru</item>
         <item>org.ru</item>
         <item>pp.ru</item>
+        <item>my.be</item>
+        <item>mythex.app</item>
         <item>hostedpi.com</item>
         <item>caracal.mythic-beasts.com</item>
         <item>customer.mythic-beasts.com</item>
@@ -8924,8 +9386,51 @@
         <item>yali.mythic-beasts.com</item>
         <item>cust.retrosnub.co.uk</item>
         <item>ui.nabu.casa</item>
+        <item>nanou.page</item>
+        <item>kr.object.fin-ncloudstorage.com</item>
+        <item>s3-website.kr.object.fin-ncloudstorage.com</item>
+        <item>kr.object.private.fin-ncloudstorage.com</item>
+        <item>kr.gov-ncloudstorage.com</item>
+        <item>kr-private.gov-ncloudstorage.com</item>
+        <item>kr.object.gov-ncloudstorage.com</item>
+        <item>s3-website.kr.object.gov-ncloudstorage.com</item>
+        <item>krs.object.gov-ncloudstorage.com</item>
+        <item>s3-website.krs.object.gov-ncloudstorage.com</item>
+        <item>kr.object.private.gov-ncloudstorage.com</item>
+        <item>krs.object.private.gov-ncloudstorage.com</item>
+        <item>kr.objectstorage.ncloud.com</item>
+        <item>sg.objectstorage.ncloud.com</item>
+        <item>kr.ncloudstorage.com</item>
+        <item>kr-naver.ncloudstorage.com</item>
+        <item>kr-naver-dev.ncloudstorage.com</item>
+        <item>kr-private.ncloudstorage.com</item>
+        <item>de.object.ncloudstorage.com</item>
+        <item>s3-website.de.object.ncloudstorage.com</item>
+        <item>kr.object.ncloudstorage.com</item>
+        <item>s3-website.kr.object.ncloudstorage.com</item>
+        <item>sg.object.ncloudstorage.com</item>
+        <item>s3-website.sg.object.ncloudstorage.com</item>
+        <item>us.object.ncloudstorage.com</item>
+        <item>s3-website.us.object.ncloudstorage.com</item>
+        <item>kr.object.private.ncloudstorage.com</item>
+        <item>sg.object.private.ncloudstorage.com</item>
+        <item>kr.website.ncloudstorage.com</item>
+        <item>kr-naver.website.ncloudstorage.com</item>
+        <item>kr-naver-dev.website.ncloudstorage.com</item>
+        <item>jp.object.ncpstorage.com</item>
+        <item>jp.jp4.object.ncpstorage.com</item>
+        <item>jp.jp5.object.ncpstorage.com</item>
+        <item>kr.object.ncpstorage.com</item>
+        <item>s3-website-jp.object.ncpstorage.com</item>
+        <item>jp.object.private.ncpstorage.com</item>
+        <item>jp.jp4.object.private.ncpstorage.com</item>
+        <item>jp.jp5.object.private.ncpstorage.com</item>
+        <item>kr.object.private.ncpstorage.com</item>
+        <item>needle.run</item>
+        <item>co.site</item>
         <item>cloud.nospamproxy.com</item>
-        <item>netfy.app</item>
+        <item>o365.cloud.nospamproxy.com</item>
+        <item>netlib.re</item>
         <item>netlify.app</item>
         <item>4u.com</item>
         <item>nfshost.com</item>
@@ -8948,12 +9453,8 @@
         <item>torun.pl</item>
         <item>nh-serv.co.uk</item>
         <item>nimsite.uk</item>
-        <item>ar.com</item>
-        <item>hu.com</item>
-        <item>kr.com</item>
-        <item>no.com</item>
-        <item>qc.com</item>
-        <item>uy.com</item>
+        <item>ninjaneer-sites.com</item>
+        <item>nippy.site</item>
         <item>mmafan.biz</item>
         <item>myftp.biz</item>
         <item>no-ip.biz</item>
@@ -9041,18 +9542,37 @@
         <item>pointto.us</item>
         <item>stage.nodeart.io</item>
         <item>noop.app</item>
+        <item>aberdeen.wa.us</item>
+        <item>bainbridge-isl.wa.us</item>
+        <item>bellevue.wa.us</item>
+        <item>bremerton.wa.us</item>
+        <item>centralia.wa.us</item>
+        <item>chehalis.wa.us</item>
+        <item>forks.wa.us</item>
+        <item>gig-harbor.wa.us</item>
+        <item>hoquiam.wa.us</item>
+        <item>keyport.wa.us</item>
+        <item>kingston.wa.us</item>
+        <item>olympia.wa.us</item>
+        <item>port-angeles.wa.us</item>
+        <item>port-ludlow.wa.us</item>
+        <item>port-orchard.wa.us</item>
+        <item>port-townsend.wa.us</item>
+        <item>poulsbo.wa.us</item>
+        <item>redmond.wa.us</item>
+        <item>renton.wa.us</item>
+        <item>sea.wa.us</item>
+        <item>seattle.wa.us</item>
+        <item>sequim.wa.us</item>
+        <item>shelton.wa.us</item>
+        <item>silverdale.wa.us</item>
+        <item>yarrow-point.wa.us</item>
         <item>noticeable.news</item>
         <item>notion.site</item>
         <item>dnsking.ch</item>
         <item>mypi.co</item>
-        <item>n4t.co</item>
-        <item>001www.com</item>
-        <item>ddnslive.com</item>
         <item>myiphost.com</item>
         <item>forumz.info</item>
-        <item>16-b.it</item>
-        <item>32-b.it</item>
-        <item>64-b.it</item>
         <item>soundcast.me</item>
         <item>tcp4.me</item>
         <item>dnsup.net</item>
@@ -9063,20 +9583,17 @@
         <item>dynserv.org</item>
         <item>now-dns.org</item>
         <item>x443.pw</item>
-        <item>now-dns.top</item>
         <item>ntdll.top</item>
         <item>freeddns.us</item>
-        <item>crafting.xyz</item>
-        <item>zapto.xyz</item>
         <item>nsupdate.info</item>
         <item>nerdpol.ovh</item>
-        <item>nyc.mn</item>
         <item>prvcy.page</item>
-        <item>obl.ong</item>
         <item>observablehq.cloud</item>
         <item>static.observableusercontent.com</item>
+        <item>omgs.page</item>
         <item>omg.lol</item>
         <item>cloudycluster.net</item>
+        <item>eureka.zone</item>
         <item>omniwe.site</item>
         <item>123webseite.at</item>
         <item>123website.be</item>
@@ -9094,30 +9611,37 @@
         <item>123website.nl</item>
         <item>123hjemmeside.no</item>
         <item>service.one</item>
+        <item>website.one</item>
         <item>simplesite.pl</item>
         <item>123paginaweb.pt</item>
         <item>123minsida.se</item>
+        <item>onid.ca</item>
         <item>is-a-fullstack.dev</item>
         <item>is-cool.dev</item>
         <item>is-not-a.dev</item>
         <item>localplayer.dev</item>
         <item>is-local.org</item>
         <item>opensocial.site</item>
+        <item>chatgpt.site</item>
         <item>opencraft.hosting</item>
+        <item>16-b.it</item>
+        <item>32-b.it</item>
+        <item>64-b.it</item>
         <item>orsites.com</item>
         <item>operaunite.com</item>
         <item>tech.orange</item>
         <item>can.re</item>
+        <item>var.re</item>
         <item>authgear-staging.com</item>
         <item>authgearapps.com</item>
-        <item>skygearapp.com</item>
         <item>outsystemscloud.com</item>
         <item>ownprovider.com</item>
         <item>own.pm</item>
         <item>ox.rs</item>
+        <item>myoxypages.com</item>
         <item>oy.lc</item>
+        <item>pagelemon.dev</item>
         <item>pgfog.com</item>
-        <item>pagexl.com</item>
         <item>gotpantheon.com</item>
         <item>pantheonsite.io</item>
         <item>xmit.dev</item>
@@ -9125,19 +9649,21 @@
         <item>srv.us</item>
         <item>gh.srv.us</item>
         <item>gl.srv.us</item>
-        <item>lk3.ru</item>
+        <item>pdaspace.cz</item>
         <item>mypep.link</item>
-        <item>perspecta.cloud</item>
+        <item>pplx.app</item>
+        <item>phronusercontent.com</item>
+        <item>forgeblocks.com</item>
+        <item>id.forgerock.io</item>
+        <item>support.site</item>
         <item>on-web.fr</item>
         <item>upsunapp.com</item>
         <item>ent.platform.sh</item>
         <item>eu.platform.sh</item>
         <item>us.platform.sh</item>
-        <item>platter-app.com</item>
-        <item>platter-app.dev</item>
-        <item>platterp.us</item>
+        <item>playcode.site</item>
         <item>pley.games</item>
-        <item>dyn53.io</item>
+        <item>cans.page</item>
         <item>onporter.run</item>
         <item>co.bn</item>
         <item>postman-echo.com</item>
@@ -9146,24 +9672,45 @@
         <item>httpbin.org</item>
         <item>prequalifyme.today</item>
         <item>xen.prgmr.com</item>
+        <item>ec.cc</item>
+        <item>eu.cc</item>
+        <item>gu.cc</item>
+        <item>uk.cc</item>
+        <item>us.cc</item>
         <item>priv.at</item>
-        <item>protonet.io</item>
+        <item>c01.kr</item>
+        <item>eliv-api.kr</item>
+        <item>eliv-cdn.kr</item>
+        <item>eliv-dns.kr</item>
+        <item>mmv.kr</item>
+        <item>vki.kr</item>
+        <item>dev.project-study.com</item>
+        <item>platter-app.dev</item>
+        <item>e.id</item>
         <item>chirurgiens-dentistes-en-france.fr</item>
         <item>byen.site</item>
+        <item>fs.kg</item>
+        <item>bg5.net</item>
+        <item>is-a.si</item>
+        <item>nyc.mn</item>
         <item>pubtls.org</item>
+        <item>puter.app</item>
+        <item>puter.site</item>
+        <item>puter.work</item>
+        <item>pymaia.app</item>
         <item>pythonanywhere.com</item>
         <item>eu.pythonanywhere.com</item>
         <item>qa2.com</item>
         <item>qcx.io</item>
         <item>myqnapcloud.cn</item>
-        <item>alpha-myqnapcloud.com</item>
-        <item>dev-myqnapcloud.com</item>
         <item>mycloudnas.com</item>
         <item>mynascloud.com</item>
         <item>myqnapcloud.com</item>
         <item>qoto.io</item>
         <item>qualifioapp.com</item>
         <item>ladesk.com</item>
+        <item>apps.aos.quanticxusercontent.com</item>
+        <item>apps.aos.qa.quanticxusercontent.com</item>
         <item>qbuser.com</item>
         <item>vapor.cloud</item>
         <item>vaporcloud.io</item>
@@ -9176,10 +9723,17 @@
         <item>in.net</item>
         <item>myrdbx.io</item>
         <item>site.rb-hosting.io</item>
+        <item>up.railway.app</item>
         <item>ravpage.co.il</item>
+        <item>readthedocs-hosted.com</item>
         <item>readthedocs.io</item>
+        <item>rwx.run</item>
         <item>rhcloud.com</item>
         <item>instances.spawn.cc</item>
+        <item>reliantlabs.dev</item>
+        <item>sites.reliantlabs.dev</item>
+        <item>reliantpreview.dev</item>
+        <item>relumesite.ai</item>
         <item>onrender.com</item>
         <item>app.render.com</item>
         <item>replit.app</item>
@@ -9188,45 +9742,23 @@
         <item>id.firewalledreplit.co</item>
         <item>repl.co</item>
         <item>id.repl.co</item>
-        <item>replit.dev</item>
-        <item>archer.replit.dev</item>
-        <item>bones.replit.dev</item>
-        <item>canary.replit.dev</item>
-        <item>global.replit.dev</item>
-        <item>hacker.replit.dev</item>
-        <item>id.replit.dev</item>
-        <item>janeway.replit.dev</item>
-        <item>kim.replit.dev</item>
-        <item>kira.replit.dev</item>
-        <item>kirk.replit.dev</item>
-        <item>odo.replit.dev</item>
-        <item>paris.replit.dev</item>
-        <item>picard.replit.dev</item>
-        <item>pike.replit.dev</item>
-        <item>prerelease.replit.dev</item>
-        <item>reed.replit.dev</item>
-        <item>riker.replit.dev</item>
-        <item>sisko.replit.dev</item>
-        <item>spock.replit.dev</item>
-        <item>staging.replit.dev</item>
-        <item>sulu.replit.dev</item>
-        <item>tarpit.replit.dev</item>
-        <item>teams.replit.dev</item>
-        <item>tucker.replit.dev</item>
-        <item>wesley.replit.dev</item>
-        <item>worf.replit.dev</item>
         <item>repl.run</item>
         <item>resindevice.io</item>
         <item>devices.resinstaging.io</item>
-        <item>hzc.io</item>
-        <item>wellbeingzone.eu</item>
-        <item>wellbeingzone.co.uk</item>
-        <item>adimo.co.uk</item>
+        <item>retool.app</item>
         <item>itcouldbewor.se</item>
         <item>aus.basketball</item>
         <item>nz.basketball</item>
+        <item>subsc-pay.com</item>
+        <item>subsc-pay.net</item>
         <item>git-pages.rit.edu</item>
+        <item>rocketpreview.app</item>
         <item>rocky.page</item>
+        <item>rub.de</item>
+        <item>ruhr-uni-bochum.de</item>
+        <item>io.noc.ruhr-uni-bochum.de</item>
+        <item>runable.site</item>
+        <item>runable.tech</item>
         <item>биз.рус</item>
         <item>ком.рус</item>
         <item>крым.рус</item>
@@ -9238,6 +9770,8 @@
         <item>спб.рус</item>
         <item>я.рус</item>
         <item>ras.ru</item>
+        <item>sail.box</item>
+        <item>nyat.app</item>
         <item>180r.com</item>
         <item>dojin.com</item>
         <item>sakuratan.com</item>
@@ -9286,39 +9820,67 @@
         <item>from.tv</item>
         <item>sakura.tv</item>
         <item>sandcats.io</item>
+        <item>sanity.run</item>
+        <item>sanity.studio</item>
+        <item>sav.case</item>
         <item>logoip.com</item>
         <item>logoip.de</item>
         <item>fr-par-1.baremetal.scw.cloud</item>
         <item>fr-par-2.baremetal.scw.cloud</item>
         <item>nl-ams-1.baremetal.scw.cloud</item>
         <item>cockpit.fr-par.scw.cloud</item>
+        <item>ddl.fr-par.scw.cloud</item>
+        <item>dtwh.fr-par.scw.cloud</item>
         <item>fnc.fr-par.scw.cloud</item>
         <item>functions.fnc.fr-par.scw.cloud</item>
+        <item>ifr.fr-par.scw.cloud</item>
         <item>k8s.fr-par.scw.cloud</item>
         <item>nodes.k8s.fr-par.scw.cloud</item>
+        <item>kafk.fr-par.scw.cloud</item>
+        <item>mgdb.fr-par.scw.cloud</item>
+        <item>rdb.fr-par.scw.cloud</item>
         <item>s3.fr-par.scw.cloud</item>
         <item>s3-website.fr-par.scw.cloud</item>
+        <item>scbl.fr-par.scw.cloud</item>
         <item>whm.fr-par.scw.cloud</item>
         <item>priv.instances.scw.cloud</item>
         <item>pub.instances.scw.cloud</item>
         <item>k8s.scw.cloud</item>
         <item>cockpit.nl-ams.scw.cloud</item>
+        <item>ddl.nl-ams.scw.cloud</item>
+        <item>dtwh.nl-ams.scw.cloud</item>
+        <item>ifr.nl-ams.scw.cloud</item>
         <item>k8s.nl-ams.scw.cloud</item>
         <item>nodes.k8s.nl-ams.scw.cloud</item>
+        <item>kafk.nl-ams.scw.cloud</item>
+        <item>mgdb.nl-ams.scw.cloud</item>
+        <item>rdb.nl-ams.scw.cloud</item>
         <item>s3.nl-ams.scw.cloud</item>
         <item>s3-website.nl-ams.scw.cloud</item>
+        <item>scbl.nl-ams.scw.cloud</item>
         <item>whm.nl-ams.scw.cloud</item>
         <item>cockpit.pl-waw.scw.cloud</item>
+        <item>ddl.pl-waw.scw.cloud</item>
+        <item>dtwh.pl-waw.scw.cloud</item>
+        <item>ifr.pl-waw.scw.cloud</item>
         <item>k8s.pl-waw.scw.cloud</item>
         <item>nodes.k8s.pl-waw.scw.cloud</item>
+        <item>kafk.pl-waw.scw.cloud</item>
+        <item>mgdb.pl-waw.scw.cloud</item>
+        <item>rdb.pl-waw.scw.cloud</item>
         <item>s3.pl-waw.scw.cloud</item>
         <item>s3-website.pl-waw.scw.cloud</item>
+        <item>scbl.pl-waw.scw.cloud</item>
         <item>scalebook.scw.cloud</item>
         <item>smartlabeling.scw.cloud</item>
         <item>dedibox.fr</item>
+        <item>scw.site</item>
+        <item>ams.scw.site</item>
+        <item>waw.scw.site</item>
         <item>schokokeks.net</item>
         <item>gov.scot</item>
         <item>service.gov.scot</item>
+        <item>mygov.scot</item>
         <item>scrysec.com</item>
         <item>client.scrypted.io</item>
         <item>firewall-gateway.com</item>
@@ -9336,17 +9898,25 @@
         <item>minisite.ms</item>
         <item>senseering.net</item>
         <item>servebolt.cloud</item>
-        <item>magnet.page</item>
         <item>biz.ua</item>
         <item>co.ua</item>
         <item>pp.ua</item>
         <item>as.sh.cn</item>
+        <item>vicp.fun</item>
+        <item>yicp.fun</item>
+        <item>zicp.fun</item>
         <item>sheezy.games</item>
-        <item>shiftedit.io</item>
+        <item>shipo.dev</item>
+        <item>shipstatic.com</item>
         <item>myshopblocks.com</item>
         <item>myshopify.com</item>
         <item>shopitsite.com</item>
+        <item>shopware.shop</item>
         <item>shopware.store</item>
+        <item>co.fo</item>
+        <item>com.fo</item>
+        <item>wz.io</item>
+        <item>wz.org</item>
         <item>mo-siemens.io</item>
         <item>1kapp.com</item>
         <item>appchizi.com</item>
@@ -9354,9 +9924,8 @@
         <item>sinaapp.com</item>
         <item>vipsinaapp.com</item>
         <item>siteleaf.net</item>
-        <item>bounty-full.com</item>
-        <item>alpha.bounty-full.com</item>
-        <item>beta.bounty-full.com</item>
+        <item>skyscribe.site</item>
+        <item>sliplane.app</item>
         <item>small-web.org</item>
         <item>aeroport.fr</item>
         <item>avocat.fr</item>
@@ -9372,13 +9941,22 @@
         <item>streamlit.app</item>
         <item>streamlitapp.com</item>
         <item>try-snowplow.com</item>
+        <item>mysoftr.app</item>
+        <item>softr.app</item>
         <item>mafelo.net</item>
+        <item>sol.site</item>
+        <item>solidres.page</item>
         <item>playstation-cloud.com</item>
         <item>srht.site</item>
         <item>apps.lair.io</item>
-        <item>spacekit.io</item>
-        <item>ind.mom</item>
+        <item>4.at</item>
+        <item>my.at</item>
+        <item>my.de</item>
+        <item>nx.gw</item>
+        <item>grok.me</item>
+        <item>spawnbase.app</item>
         <item>customer.speedpartner.de</item>
+        <item>spheron.live</item>
         <item>myspreadshop.at</item>
         <item>myspreadshop.com.au</item>
         <item>myspreadshop.be</item>
@@ -9401,15 +9979,19 @@
         <item>w-corp-staticblitz.com</item>
         <item>w-credentialless-staticblitz.com</item>
         <item>w-staticblitz.com</item>
+        <item>bolt.host</item>
         <item>stackhero-network.com</item>
         <item>runs.onstackit.cloud</item>
         <item>stackit.gg</item>
         <item>stackit.rocks</item>
         <item>stackit.run</item>
         <item>stackit.zone</item>
+        <item>sryze.cc</item>
+        <item>indevs.in</item>
         <item>musician.io</item>
         <item>novecore.site</item>
-        <item>api.stdlib.com</item>
+        <item>staticrun.app</item>
+        <item>statichost.page</item>
         <item>feedback.ac</item>
         <item>forms.ac</item>
         <item>assessments.cx</item>
@@ -9420,9 +10002,9 @@
         <item>researched.cx</item>
         <item>tests.cx</item>
         <item>surveys.so</item>
+        <item>ipfs.storacha.link</item>
+        <item>ipfs.w3s.link</item>
         <item>storebase.store</item>
-        <item>storipress.app</item>
-        <item>storj.farm</item>
         <item>strapiapp.com</item>
         <item>media.strapiapp.com</item>
         <item>vps-host.net</item>
@@ -9436,9 +10018,13 @@
         <item>user.srcf.net</item>
         <item>utwente.io</item>
         <item>temp-dns.com</item>
+        <item>suddn.page</item>
         <item>supabase.co</item>
+        <item>realtime.supabase.co</item>
+        <item>storage.supabase.co</item>
         <item>supabase.in</item>
         <item>supabase.net</item>
+        <item>surge.sh</item>
         <item>syncloud.it</item>
         <item>dscloud.biz</item>
         <item>direct.quickconnect.cn</item>
@@ -9460,20 +10046,27 @@
         <item>mytabit.co.il</item>
         <item>tabitorder.co.il</item>
         <item>taifun-dns.de</item>
-        <item>beta.tailscale.net</item>
+        <item>erp.dev</item>
+        <item>web.erp.dev</item>
         <item>ts.net</item>
         <item>gda.pl</item>
         <item>gdansk.pl</item>
         <item>gdynia.pl</item>
         <item>med.pl</item>
         <item>sopot.pl</item>
+        <item>taveusercontent.com</item>
         <item>p.tawk.email</item>
         <item>p.tawkto.email</item>
+        <item>tche.br</item>
         <item>site.tb-hosting.com</item>
+        <item>directwp.eu</item>
         <item>edugit.io</item>
         <item>s3.teckids.org</item>
         <item>telebit.app</item>
         <item>telebit.io</item>
+        <item>teleport.sh</item>
+        <item>tnas.online</item>
+        <item>terramind.io</item>
         <item>reservd.com</item>
         <item>thingdustdata.com</item>
         <item>cust.dev.thingdust.io</item>
@@ -9483,13 +10076,15 @@
         <item>cust.prod.thingdust.io</item>
         <item>cust.testing.thingdust.io</item>
         <item>reservd.testing.thingdust.io</item>
+        <item>threadedstack.dev</item>
         <item>tickets.io</item>
+        <item>t3.storage.dev</item>
+        <item>t3.storageapi.dev</item>
         <item>arvo.network</item>
         <item>azimuth.network</item>
         <item>tlon.network</item>
         <item>torproject.net</item>
         <item>pages.torproject.net</item>
-        <item>bloxcms.com</item>
         <item>townnews-staging.com</item>
         <item>12hp.at</item>
         <item>2ix.at</item>
@@ -9510,21 +10105,10 @@
         <item>lima-city.rocks</item>
         <item>webspace.rocks</item>
         <item>lima.zone</item>
+        <item>xwx.me</item>
         <item>site.transip.me</item>
+        <item>tunnelmole.net</item>
         <item>tuxfamily.org</item>
-        <item>dd-dns.de</item>
-        <item>dray-dns.de</item>
-        <item>draydns.de</item>
-        <item>dyn-vpn.de</item>
-        <item>dynvpn.de</item>
-        <item>mein-vigor.de</item>
-        <item>my-vigor.de</item>
-        <item>my-wan.de</item>
-        <item>syno-ds.de</item>
-        <item>synology-diskstation.de</item>
-        <item>synology-ds.de</item>
-        <item>diskstation.eu</item>
-        <item>diskstation.org</item>
         <item>typedream.app</item>
         <item>pro.typeform.com</item>
         <item>uber.space</item>
@@ -9533,9 +10117,13 @@
         <item>ltd.hk</item>
         <item>hk.org</item>
         <item>it.com</item>
+        <item>umso.co</item>
+        <item>lifedb.host</item>
+        <item>uncld.dev</item>
         <item>unison-services.cloud</item>
         <item>virtual-user.de</item>
         <item>virtualuser.de</item>
+        <item>obj.ag</item>
         <item>name.pm</item>
         <item>sch.tf</item>
         <item>biz.wf</item>
@@ -9543,41 +10131,71 @@
         <item>org.yt</item>
         <item>rs.ba</item>
         <item>bielsko.pl</item>
-        <item>upli.io</item>
         <item>urown.cloud</item>
         <item>dnsupdate.info</item>
         <item>us.org</item>
         <item>v.ua</item>
-        <item>express.val.run</item>
+        <item>val.run</item>
         <item>web.val.run</item>
+        <item>preview.vekrunapp.com</item>
         <item>vercel.app</item>
+        <item>v0.build</item>
         <item>vercel.dev</item>
+        <item>vusercontent.net</item>
+        <item>tmp.now</item>
+        <item>vercel.run</item>
         <item>now.sh</item>
         <item>2038.io</item>
-        <item>router.management</item>
+        <item>vibekit.page</item>
         <item>v-info.info</item>
+        <item>visordeploy.com</item>
+        <item>vistablog.ir</item>
+        <item>deus-canvas.com</item>
+        <item>vivenushop.com</item>
+        <item>vivenushop.dev</item>
+        <item>voati.host</item>
         <item>voorloper.cloud</item>
         <item>wafflecell.com</item>
+        <item>wal.app</item>
+        <item>wasmer.app</item>
+        <item>sm.run</item>
         <item>webflow.io</item>
         <item>webflowtest.io</item>
-        <item>bookonline.app</item>
         <item>hotelwithflight.com</item>
-        <item>reserve-online.com</item>
         <item>reserve-online.net</item>
+        <item>book.online</item>
         <item>cprapid.com</item>
         <item>pleskns.com</item>
         <item>wp2.host</item>
         <item>pdns.page</item>
         <item>plesk.page</item>
+        <item>cpanel.site</item>
         <item>wpsquared.site</item>
+        <item>wwxx.uk</item>
         <item>remotewd.com</item>
+        <item>editor-canvas.weweb.app</item>
+        <item>editor-canvas-dev.weweb.app</item>
+        <item>production.weweb.app</item>
+        <item>staging.weweb.app</item>
         <item>box.ca</item>
         <item>pages.wiardweb.com</item>
         <item>toolforge.org</item>
         <item>wmcloud.org</item>
+        <item>beta.wmcloud.org</item>
         <item>wmflabs.org</item>
+        <item>hrsn.dev</item>
+        <item>is-a.dev</item>
+        <item>vps.hrsn.net</item>
+        <item>localcert.net</item>
+        <item>windsurf.app</item>
+        <item>windsurf.build</item>
+        <item>wirechunk.site</item>
+        <item>drive-platform.com</item>
+        <item>drive-platform.io</item>
         <item>panel.gg</item>
         <item>daemon.panel.gg</item>
+        <item>base44.app</item>
+        <item>base44-sandbox.com</item>
         <item>wixsite.com</item>
         <item>wixstudio.com</item>
         <item>editorx.io</item>
@@ -9593,27 +10211,30 @@
         <item>affinitylottery.org.uk</item>
         <item>raffleentry.org.uk</item>
         <item>weeklylottery.org.uk</item>
+        <item>wordsmithmcpcontent.com</item>
+        <item>staging.wordsmithmcpcontent.com</item>
         <item>wpenginepowered.com</item>
         <item>js.wpenginepowered.com</item>
+        <item>myxclade.com</item>
+        <item>api.myxclade.com</item>
         <item>half.host</item>
-        <item>xnbay.com</item>
-        <item>u2.xnbay.com</item>
-        <item>u2-local.xnbay.com</item>
+        <item>xport.free</item>
+        <item>xport.host</item>
+        <item>xport.sh</item>
         <item>cistron.nl</item>
         <item>demon.nl</item>
         <item>xs4all.space</item>
+        <item>xtooldevice.com</item>
         <item>yandexcloud.net</item>
         <item>storage.yandexcloud.net</item>
         <item>website.yandexcloud.net</item>
+        <item>sourcecraft.site</item>
+        <item>html2site.com</item>
+        <item>c-om.kr</item>
+        <item>c-om.us</item>
         <item>official.academy</item>
         <item>yolasite.com</item>
-        <item>ybo.faith</item>
-        <item>yombo.me</item>
-        <item>homelink.one</item>
-        <item>ybo.party</item>
-        <item>ybo.review</item>
-        <item>ybo.science</item>
-        <item>ybo.trade</item>
+        <item>loc.cc</item>
         <item>ynh.fr</item>
         <item>nohost.me</item>
         <item>noho.st</item>
@@ -9621,13 +10242,20 @@
         <item>za.org</item>
         <item>zap.cloud</item>
         <item>zeabur.app</item>
+        <item>fj.kg</item>
+        <item>prg1-zerops.zone</item>
         <item>bss.design</item>
         <item>basicserver.io</item>
         <item>virtualserver.io</item>
         <item>enterprisecloud.nu</item>
+        <item>zite.so</item>
+        <item>zone.id</item>
+        <item>nett.to</item>
+        <item>zabc.net</item>
+        <item>zz.ac</item>
+        <item>zzo.kr</item>
     </string-array>
     <string-array name="wild_card_suffixes">
-        <item>bd</item>
         <item>nom.br</item>
         <item>ck</item>
         <item>er</item>
@@ -9640,20 +10268,73 @@
         <item>sapporo.jp</item>
         <item>sendai.jp</item>
         <item>yokohama.jp</item>
-        <item>kh</item>
         <item>mm</item>
         <item>np</item>
         <item>pg</item>
         <item>sch.uk</item>
-        <item>on-acorn.io</item>
         <item>dev.adobeaemcloud.com</item>
+        <item>auiusercontent.com</item>
+        <item>aivencloud.com</item>
         <item>compute.estate</item>
         <item>alces.network</item>
+        <item>ztna-dingtalk.com</item>
         <item>compute.amazonaws.com.cn</item>
         <item>compute.amazonaws.com</item>
         <item>compute-1.amazonaws.com</item>
+        <item>ap-east-1.cs.amazonlightsail.com</item>
+        <item>ap-northeast-1.cs.amazonlightsail.com</item>
+        <item>ap-northeast-2.cs.amazonlightsail.com</item>
+        <item>ap-south-1.cs.amazonlightsail.com</item>
+        <item>ap-southeast-1.cs.amazonlightsail.com</item>
+        <item>ap-southeast-2.cs.amazonlightsail.com</item>
+        <item>ap-southeast-3.cs.amazonlightsail.com</item>
+        <item>ap-southeast-5.cs.amazonlightsail.com</item>
+        <item>ca-central-1.cs.amazonlightsail.com</item>
+        <item>eu-central-1.cs.amazonlightsail.com</item>
+        <item>eu-north-1.cs.amazonlightsail.com</item>
+        <item>eu-south-2.cs.amazonlightsail.com</item>
+        <item>eu-west-1.cs.amazonlightsail.com</item>
+        <item>eu-west-2.cs.amazonlightsail.com</item>
+        <item>eu-west-3.cs.amazonlightsail.com</item>
+        <item>sa-east-1.cs.amazonlightsail.com</item>
+        <item>us-east-1.cs.amazonlightsail.com</item>
+        <item>us-east-2.cs.amazonlightsail.com</item>
+        <item>us-west-2.cs.amazonlightsail.com</item>
+        <item>airflow.af-south-1.on.aws</item>
+        <item>airflow.ap-east-1.on.aws</item>
+        <item>airflow.ap-northeast-1.on.aws</item>
+        <item>airflow.ap-northeast-2.on.aws</item>
+        <item>airflow.ap-northeast-3.on.aws</item>
+        <item>airflow.ap-south-1.on.aws</item>
+        <item>airflow.ap-south-2.on.aws</item>
+        <item>airflow.ap-southeast-1.on.aws</item>
+        <item>airflow.ap-southeast-2.on.aws</item>
+        <item>airflow.ap-southeast-3.on.aws</item>
+        <item>airflow.ap-southeast-4.on.aws</item>
+        <item>airflow.ap-southeast-5.on.aws</item>
+        <item>airflow.ap-southeast-7.on.aws</item>
+        <item>airflow.ca-central-1.on.aws</item>
+        <item>airflow.ca-west-1.on.aws</item>
+        <item>airflow.eu-central-1.on.aws</item>
+        <item>airflow.eu-central-2.on.aws</item>
+        <item>airflow.eu-north-1.on.aws</item>
+        <item>airflow.eu-south-1.on.aws</item>
+        <item>airflow.eu-south-2.on.aws</item>
+        <item>airflow.eu-west-1.on.aws</item>
+        <item>airflow.eu-west-2.on.aws</item>
+        <item>airflow.eu-west-3.on.aws</item>
+        <item>airflow.il-central-1.on.aws</item>
+        <item>airflow.me-central-1.on.aws</item>
+        <item>airflow.me-south-1.on.aws</item>
+        <item>airflow.sa-east-1.on.aws</item>
+        <item>airflow.us-east-1.on.aws</item>
+        <item>airflow.us-east-2.on.aws</item>
+        <item>airflow.us-west-1.on.aws</item>
+        <item>airflow.us-west-2.on.aws</item>
         <item>cn-north-1.airflow.amazonaws.com.cn</item>
         <item>cn-northwest-1.airflow.amazonaws.com.cn</item>
+        <item>airflow.cn-north-1.on.amazonwebservices.com.cn</item>
+        <item>airflow.cn-northwest-1.on.amazonwebservices.com.cn</item>
         <item>af-south-1.airflow.amazonaws.com</item>
         <item>ap-east-1.airflow.amazonaws.com</item>
         <item>ap-northeast-1.airflow.amazonaws.com</item>
@@ -9665,6 +10346,8 @@
         <item>ap-southeast-2.airflow.amazonaws.com</item>
         <item>ap-southeast-3.airflow.amazonaws.com</item>
         <item>ap-southeast-4.airflow.amazonaws.com</item>
+        <item>ap-southeast-5.airflow.amazonaws.com</item>
+        <item>ap-southeast-7.airflow.amazonaws.com</item>
         <item>ca-central-1.airflow.amazonaws.com</item>
         <item>ca-west-1.airflow.amazonaws.com</item>
         <item>eu-central-1.airflow.amazonaws.com</item>
@@ -9683,19 +10366,76 @@
         <item>us-east-2.airflow.amazonaws.com</item>
         <item>us-west-1.airflow.amazonaws.com</item>
         <item>us-west-2.airflow.amazonaws.com</item>
+        <item>rds.cn-north-1.amazonaws.com.cn</item>
+        <item>rds.cn-northwest-1.amazonaws.com.cn</item>
+        <item>af-south-1.rds.amazonaws.com</item>
+        <item>ap-east-1.rds.amazonaws.com</item>
+        <item>ap-east-2.rds.amazonaws.com</item>
+        <item>ap-northeast-1.rds.amazonaws.com</item>
+        <item>ap-northeast-2.rds.amazonaws.com</item>
+        <item>ap-northeast-3.rds.amazonaws.com</item>
+        <item>ap-south-1.rds.amazonaws.com</item>
+        <item>ap-south-2.rds.amazonaws.com</item>
+        <item>ap-southeast-1.rds.amazonaws.com</item>
+        <item>ap-southeast-2.rds.amazonaws.com</item>
+        <item>ap-southeast-3.rds.amazonaws.com</item>
+        <item>ap-southeast-4.rds.amazonaws.com</item>
+        <item>ap-southeast-5.rds.amazonaws.com</item>
+        <item>ap-southeast-6.rds.amazonaws.com</item>
+        <item>ap-southeast-7.rds.amazonaws.com</item>
+        <item>ca-central-1.rds.amazonaws.com</item>
+        <item>ca-west-1.rds.amazonaws.com</item>
+        <item>eu-central-1.rds.amazonaws.com</item>
+        <item>eu-central-2.rds.amazonaws.com</item>
+        <item>eu-west-1.rds.amazonaws.com</item>
+        <item>eu-west-2.rds.amazonaws.com</item>
+        <item>eu-west-3.rds.amazonaws.com</item>
+        <item>il-central-1.rds.amazonaws.com</item>
+        <item>me-central-1.rds.amazonaws.com</item>
+        <item>me-south-1.rds.amazonaws.com</item>
+        <item>mx-central-1.rds.amazonaws.com</item>
+        <item>sa-east-1.rds.amazonaws.com</item>
+        <item>us-east-1.rds.amazonaws.com</item>
+        <item>us-east-2.rds.amazonaws.com</item>
+        <item>us-gov-east-1.rds.amazonaws.com</item>
+        <item>us-gov-west-1.rds.amazonaws.com</item>
+        <item>us-northeast-1.rds.amazonaws.com</item>
+        <item>us-west-1.rds.amazonaws.com</item>
+        <item>us-west-2.rds.amazonaws.com</item>
         <item>experiments.sagemaker.aws</item>
         <item>awsapprunner.com</item>
         <item>elb.amazonaws.com.cn</item>
         <item>elb.amazonaws.com</item>
         <item>private.repost.aws</item>
+        <item>cloud.int.apple</item>
+        <item>r.cloud.int.apple</item>
+        <item>ap-north-1.r.cloud.int.apple</item>
+        <item>ap-south-1.r.cloud.int.apple</item>
+        <item>ap-south-2.r.cloud.int.apple</item>
+        <item>eu-central-1.r.cloud.int.apple</item>
+        <item>eu-north-1.r.cloud.int.apple</item>
+        <item>us-central-1.r.cloud.int.apple</item>
+        <item>us-central-2.r.cloud.int.apple</item>
+        <item>us-east-1.r.cloud.int.apple</item>
+        <item>us-east-2.r.cloud.int.apple</item>
+        <item>us-west-1.r.cloud.int.apple</item>
+        <item>us-west-2.r.cloud.int.apple</item>
+        <item>us-west-3.r.cloud.int.apple</item>
+        <item>appwrite.run</item>
+        <item>atlassian-3p.com</item>
+        <item>shared.atlassian-3p.com</item>
+        <item>atlassian-3p-us-gov-mod.com</item>
+        <item>shared.atlassian-3p-us-gov-mod.com</item>
+        <item>atlassian-isolated-3p.com</item>
+        <item>shared.atlassian-isolated-3p.com</item>
         <item>awdev.ca</item>
         <item>advisor.ws</item>
-        <item>banzai.cloud</item>
-        <item>backyards.banzaicloud.io</item>
         <item>beget.app</item>
+        <item>begetcdn.cloud</item>
+        <item>s.brave.app</item>
+        <item>s.brave.dev</item>
         <item>s.brave.io</item>
-        <item>my.canvasite.cn</item>
-        <item>my.canva.site</item>
+        <item>bwcloud-os-instance.de</item>
         <item>lcl.dev</item>
         <item>lclstage.dev</item>
         <item>stg.dev</item>
@@ -9703,18 +10443,17 @@
         <item>services.clever-cloud.com</item>
         <item>cloudera.site</item>
         <item>otap.co</item>
-        <item>cryptonomic.net</item>
-        <item>customer-oci.com</item>
-        <item>oci.customer-oci.com</item>
-        <item>ocp.customer-oci.com</item>
-        <item>ocs.customer-oci.com</item>
-        <item>dapps.earth</item>
-        <item>bzz.dapps.earth</item>
+        <item>devinapps.com</item>
+        <item>azure.databricksapps.com</item>
+        <item>at.ply.gg</item>
+        <item>at.playit.plus</item>
+        <item>raw.icp0.io</item>
+        <item>raw.icp1.io</item>
+        <item>icp.net</item>
         <item>digitaloceanspaces.com</item>
-        <item>rss.my.id</item>
-        <item>diher.solutions</item>
         <item>ewp.live</item>
         <item>user.fm</item>
+        <item>0e.vc</item>
         <item>frusky.de</item>
         <item>futurecms.at</item>
         <item>ex.futurecms.at</item>
@@ -9722,34 +10461,56 @@
         <item>ex.ortsinfo.at</item>
         <item>kunden.ortsinfo.at</item>
         <item>statics.cloud</item>
+        <item>airoapp.ai</item>
+        <item>host.cloud</item>
         <item>hosted.app</item>
         <item>run.app</item>
+        <item>mtls.run.app</item>
         <item>0emm.com</item>
         <item>r.appspot.com</item>
         <item>gateway.dev</item>
         <item>usercontent.goog</item>
+        <item>hercules.cloud</item>
+        <item>compute.herokuapp.com</item>
         <item>kin.one</item>
         <item>id.pub</item>
         <item>kin.pub</item>
         <item>moonscale.io</item>
+        <item>inbrowser.dev</item>
+        <item>dweb.link</item>
+        <item>inbrowser.link</item>
         <item>hosting.myjino.ru</item>
         <item>landing.myjino.ru</item>
         <item>spectrum.myjino.ru</item>
         <item>vps.myjino.ru</item>
-        <item>cns.joyent.com</item>
-        <item>triton.zone</item>
+        <item>eth.limo</item>
+        <item>eth.link</item>
+        <item>litng.ai</item>
         <item>nodebalancer.linode.com</item>
         <item>linodeobjects.com</item>
         <item>user.localcert.dev</item>
+        <item>localto.net</item>
+        <item>loop32.app</item>
+        <item>lutrausercontent.com</item>
         <item>magentosite.cloud</item>
+        <item>metaaiusercontent.com</item>
         <item>cloud.metacentrum.cz</item>
         <item>azurecontainer.io</item>
+        <item>p.azurewebsites.net</item>
         <item>developer.app</item>
         <item>northflank.app</item>
         <item>build.run</item>
         <item>code.run</item>
         <item>database.run</item>
         <item>migration.run</item>
+        <item>oaiusercontent.com</item>
+        <item>customer-oci.com</item>
+        <item>oci.customer-oci.com</item>
+        <item>ocp.customer-oci.com</item>
+        <item>ocs.customer-oci.com</item>
+        <item>oraclecloudapps.com</item>
+        <item>oraclegovcloudapps.com</item>
+        <item>oraclegovcloudapps.uk</item>
         <item>hosting.ovh.net</item>
         <item>webpaas.ovh.net</item>
         <item>owo.codes</item>
@@ -9758,17 +10519,38 @@
         <item>upsun.app</item>
         <item>platformsh.site</item>
         <item>tst.site</item>
-        <item>dweb.link</item>
+        <item>prairielearn-user-content.com</item>
+        <item>cn.st</item>
         <item>sys.qcx.io</item>
+        <item>qualyhqpartner.com</item>
+        <item>qualyhqportal.com</item>
         <item>quipelements.com</item>
         <item>on-rancher.cloud</item>
         <item>on-k3s.io</item>
         <item>on-rio.io</item>
+        <item>clusters.rdpa.co</item>
+        <item>srvrless.rdpa.co</item>
+        <item>replit.dev</item>
+        <item>teams.replit.dev</item>
+        <item>builtwithrocket.new</item>
         <item>builder.code.com</item>
         <item>dev-builder.code.com</item>
         <item>stg-builder.code.com</item>
         <item>001.test.code-builder-stg.platform.salesforce.com</item>
+        <item>aa.crm.dev</item>
+        <item>ab.crm.dev</item>
+        <item>ac.crm.dev</item>
+        <item>ad.crm.dev</item>
+        <item>ae.crm.dev</item>
+        <item>af.crm.dev</item>
+        <item>ci.crm.dev</item>
         <item>d.crm.dev</item>
+        <item>pa.crm.dev</item>
+        <item>pb.crm.dev</item>
+        <item>pc.crm.dev</item>
+        <item>pd.crm.dev</item>
+        <item>pe.crm.dev</item>
+        <item>pf.crm.dev</item>
         <item>w.crm.dev</item>
         <item>wa.crm.dev</item>
         <item>wb.crm.dev</item>
@@ -9779,8 +10561,11 @@
         <item>snowflake.app</item>
         <item>privatelink.snowflake.app</item>
         <item>stolos.io</item>
-        <item>sensiosite.cloud</item>
-        <item>s5y.io</item>
+        <item>nxa.eu</item>
+        <item>apps.grok.bot</item>
+        <item>pages.grok.bot</item>
+        <item>cursorusercontent.com</item>
+        <item>strw.app</item>
         <item>c.ts.net</item>
         <item>telebit.xyz</item>
         <item>firenet.ch</item>
@@ -9788,11 +10573,15 @@
         <item>transurl.be</item>
         <item>transurl.eu</item>
         <item>transurl.nl</item>
-        <item>uberspace.de</item>
+        <item>triton.zone</item>
+        <item>2na.am</item>
         <item>vultrobjects.com</item>
         <item>webhare.dev</item>
         <item>wadl.top</item>
-        <item>wdh.app</item>
+        <item>xenonconnect.de</item>
+        <item>xver.run</item>
+        <item>zerops.app</item>
+        <item>zerops.zone</item>
     </string-array>
 </resources>
 
