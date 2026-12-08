@@ -155,6 +155,18 @@ class SettingsDiskSourceTest {
             userId = userId,
             isDismissed = true,
         )
+        settingsDiskSource.storePremiumTrialEndingSoonCardDismissed(
+            userId = userId,
+            isDismissed = true,
+        )
+        settingsDiskSource.storePremiumTrialLastDayDialogShown(
+            userId = userId,
+            isShown = true,
+        )
+        settingsDiskSource.storePremiumTrialEndedCardDismissed(
+            userId = userId,
+            isDismissed = true,
+        )
         settingsDiskSource.storeVaultPolicyBannerDismissedDate(
             userId = userId,
             dismissalRevisionDate = Instant.parse("2023-10-27T12:00:00Z"),
@@ -223,6 +235,12 @@ class SettingsDiskSourceTest {
         assertTrue(settingsDiskSource.getPremiumUpgradeBannerDismissed(userId = userId) ?: false)
         assertTrue(settingsDiskSource.getPremiumTrialWelcomeShown(userId = userId) ?: false)
         assertTrue(settingsDiskSource.getPremiumTrialCardDismissed(userId = userId) ?: false)
+        assertEquals(
+            true,
+            settingsDiskSource.getPremiumTrialEndingSoonCardDismissed(userId = userId),
+        )
+        assertEquals(true, settingsDiskSource.getPremiumTrialLastDayDialogShown(userId = userId))
+        assertEquals(true, settingsDiskSource.getPremiumTrialEndedCardDismissed(userId = userId))
         assertTrue(settingsDiskSource.getUpgradedToPremiumCardConsumed(userId = userId) ?: false)
         assertTrue(settingsDiskSource.getUpgradedToPremiumCardPending(userId = userId) ?: false)
         assertTrue(settingsDiskSource.getPremiumUpgradePending(userId = userId) ?: false)
@@ -1098,6 +1116,155 @@ class SettingsDiskSourceTest {
 
                     // Updating the disk source updates shared preferences
                     settingsDiskSource.storePremiumTrialCardDismissed(
+                        userId = mockUserId,
+                        isDismissed = true,
+                    )
+                    assertEquals(true, awaitItem())
+                }
+        }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `getPremiumTrialEndingSoonCardDismissed when values are present should pull from SharedPreferences`() {
+        val baseKey = "bwPreferencesStorage:premiumTrialEndingSoonCardDismissed"
+        val mockUserId = "mockUserId"
+        val key = "${baseKey}_$mockUserId"
+        assertNull(settingsDiskSource.getPremiumTrialEndingSoonCardDismissed(userId = mockUserId))
+        fakeSharedPreferences.edit { putBoolean(key, true) }
+        assertEquals(
+            true,
+            settingsDiskSource.getPremiumTrialEndingSoonCardDismissed(userId = mockUserId),
+        )
+    }
+
+    @Test
+    fun `storePremiumTrialEndingSoonCardDismissed should update SharedPreferences`() {
+        val baseKey = "bwPreferencesStorage:premiumTrialEndingSoonCardDismissed"
+        val mockUserId = "mockUserId"
+        val key = "${baseKey}_$mockUserId"
+        settingsDiskSource.storePremiumTrialEndingSoonCardDismissed(
+            userId = mockUserId,
+            isDismissed = true,
+        )
+        assertTrue(fakeSharedPreferences.getBoolean(key, false))
+    }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `getPremiumTrialEndingSoonCardDismissedFlow should react to storePremiumTrialEndingSoonCardDismissed`() =
+        runTest {
+            val mockUserId = "mockUserId"
+            settingsDiskSource
+                .getPremiumTrialEndingSoonCardDismissedFlow(userId = mockUserId)
+                .test {
+                    // The initial values of the Flow and the property are in sync
+                    assertNull(
+                        settingsDiskSource.getPremiumTrialEndingSoonCardDismissed(
+                            userId = mockUserId,
+                        ),
+                    )
+                    assertNull(awaitItem())
+
+                    // Updating the disk source updates shared preferences
+                    settingsDiskSource.storePremiumTrialEndingSoonCardDismissed(
+                        userId = mockUserId,
+                        isDismissed = true,
+                    )
+                    assertEquals(true, awaitItem())
+                }
+        }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `getPremiumTrialLastDayDialogShown when values are present should pull from SharedPreferences`() {
+        val baseKey = "bwPreferencesStorage:premiumTrialLastDayDialogShown"
+        val mockUserId = "mockUserId"
+        val key = "${baseKey}_$mockUserId"
+        assertNull(settingsDiskSource.getPremiumTrialLastDayDialogShown(userId = mockUserId))
+        fakeSharedPreferences.edit { putBoolean(key, true) }
+        assertEquals(
+            true,
+            settingsDiskSource.getPremiumTrialLastDayDialogShown(userId = mockUserId),
+        )
+    }
+
+    @Test
+    fun `storePremiumTrialLastDayDialogShown should update SharedPreferences`() {
+        val baseKey = "bwPreferencesStorage:premiumTrialLastDayDialogShown"
+        val mockUserId = "mockUserId"
+        val key = "${baseKey}_$mockUserId"
+        settingsDiskSource.storePremiumTrialLastDayDialogShown(
+            userId = mockUserId,
+            isShown = true,
+        )
+        assertTrue(fakeSharedPreferences.getBoolean(key, false))
+    }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `getPremiumTrialLastDayDialogShownFlow should react to storePremiumTrialLastDayDialogShown`() =
+        runTest {
+            val mockUserId = "mockUserId"
+            settingsDiskSource
+                .getPremiumTrialLastDayDialogShownFlow(userId = mockUserId)
+                .test {
+                    // The initial values of the Flow and the property are in sync
+                    assertNull(
+                        settingsDiskSource.getPremiumTrialLastDayDialogShown(userId = mockUserId),
+                    )
+                    assertNull(awaitItem())
+
+                    // Updating the disk source updates shared preferences
+                    settingsDiskSource.storePremiumTrialLastDayDialogShown(
+                        userId = mockUserId,
+                        isShown = true,
+                    )
+                    assertEquals(true, awaitItem())
+                }
+        }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `getPremiumTrialEndedCardDismissed when values are present should pull from SharedPreferences`() {
+        val baseKey = "bwPreferencesStorage:premiumTrialEndedCardDismissed"
+        val mockUserId = "mockUserId"
+        val key = "${baseKey}_$mockUserId"
+        assertNull(settingsDiskSource.getPremiumTrialEndedCardDismissed(userId = mockUserId))
+        fakeSharedPreferences.edit { putBoolean(key, true) }
+        assertEquals(
+            true,
+            settingsDiskSource.getPremiumTrialEndedCardDismissed(userId = mockUserId),
+        )
+    }
+
+    @Test
+    fun `storePremiumTrialEndedCardDismissed should update SharedPreferences`() {
+        val baseKey = "bwPreferencesStorage:premiumTrialEndedCardDismissed"
+        val mockUserId = "mockUserId"
+        val key = "${baseKey}_$mockUserId"
+        settingsDiskSource.storePremiumTrialEndedCardDismissed(
+            userId = mockUserId,
+            isDismissed = true,
+        )
+        assertTrue(fakeSharedPreferences.getBoolean(key, false))
+    }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `getPremiumTrialEndedCardDismissedFlow should react to storePremiumTrialEndedCardDismissed`() =
+        runTest {
+            val mockUserId = "mockUserId"
+            settingsDiskSource
+                .getPremiumTrialEndedCardDismissedFlow(userId = mockUserId)
+                .test {
+                    // The initial values of the Flow and the property are in sync
+                    assertNull(
+                        settingsDiskSource.getPremiumTrialEndedCardDismissed(userId = mockUserId),
+                    )
+                    assertNull(awaitItem())
+
+                    // Updating the disk source updates shared preferences
+                    settingsDiskSource.storePremiumTrialEndedCardDismissed(
                         userId = mockUserId,
                         isDismissed = true,
                     )

@@ -63,6 +63,12 @@ interface PremiumStateManager {
     val shouldShowPremiumTrialWelcomeFlow: StateFlow<Boolean>
 
     /**
+     * Emits `true` while the active user is on the last day of a reverse Premium trial, has not
+     * bought Premium and has not yet been shown the last day reminder, and `false` otherwise.
+     */
+    val shouldShowPremiumTrialLastDayDialogFlow: StateFlow<Boolean>
+
+    /**
      * Emits whether the current state should be treated as self-hosted for premium upgrade
      * gating. Reactive equivalent of [isSelfHosted].
      */
@@ -108,6 +114,24 @@ interface PremiumStateManager {
      * is not shown again.
      */
     fun dismissPremiumTrialCard()
+
+    /**
+     * Marks the action card reminding the user that their reverse Premium trial ends soon as
+     * dismissed for the current user, so that it is not shown again.
+     */
+    fun dismissPremiumTrialEndingSoonCard()
+
+    /**
+     * Marks the reminder shown on the last day of the reverse Premium trial as shown for the
+     * current user, so that it is not shown again.
+     */
+    fun markPremiumTrialLastDayDialogShown()
+
+    /**
+     * Marks the action card telling the user that their reverse Premium trial has ended as
+     * dismissed for the current user, so that it is not shown again.
+     */
+    fun dismissPremiumTrialEndedCard()
 
     /**
      * Marks the plan badge as dismissed for the current user so it is no longer shown.

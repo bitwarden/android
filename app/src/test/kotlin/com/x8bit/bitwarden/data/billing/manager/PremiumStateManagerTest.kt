@@ -1722,15 +1722,314 @@ class PremiumStateManagerTest {
             }
         }
 
+    @Suppress("MaxLineLength")
     @Test
-    fun `premiumCardStateFlow should emit UPGRADE again once the trial has ended`() = runTest {
-        fakeAuthDiskSource.userState = userStateJsonWith(
-            account = createAccountJson(premiumTrialEndDate = fixedClock.instant()),
-        )
-        val manager = createManager()
-        manager.premiumCardStateFlow.test {
-            assertEquals(PremiumCard.UPGRADE, awaitItem())
+    fun `premiumCardStateFlow should emit PREMIUM_TRIAL_ENDED once the trial has ended, then UPGRADE once it is dismissed`() =
+        runTest {
+            fakeAuthDiskSource.userState = userStateJsonWith(
+                account = createAccountJson(premiumTrialEndDate = fixedClock.instant()),
+            )
+            val manager = createManager()
+            manager.premiumCardStateFlow.test {
+                assertEquals(PremiumCard.PREMIUM_TRIAL_ENDED, awaitItem())
+
+                manager.dismissPremiumTrialEndedCard()
+                assertEquals(PremiumCard.UPGRADE, awaitItem())
+                fakeSettingsDiskSource.assertPremiumTrialEndedCardDismissed(
+                    userId = ACTIVE_USER_ID,
+                    expected = true,
+                )
+            }
         }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `premiumCardStateFlow should emit NONE once the ended card is dismissed when the upgrade card is not eligible`() =
+        runTest {
+            mutableIsInAppBillingSupportedFlow.value = false
+            fakeSettingsDiskSource.storePremiumTrialEndedCardDismissed(
+                userId = ACTIVE_USER_ID,
+                isDismissed = true,
+            )
+            fakeAuthDiskSource.userState = userStateJsonWith(
+                account = createAccountJson(premiumTrialEndDate = fixedClock.instant()),
+            )
+            val manager = createManager()
+            manager.premiumCardStateFlow.test {
+                assertEquals(PremiumCard.NONE, awaitItem())
+            }
+        }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `premiumCardStateFlow should emit PREMIUM_TRIAL_ENDED with fewer than 5 items and without in-app billing`() =
+        runTest {
+            mutableIsInAppBillingSupportedFlow.value = false
+            mutableVaultDataStateFlow.value = DataState.Loaded(
+                createVaultDataWithItemCount(count = 0),
+            )
+            fakeAuthDiskSource.userState = userStateJsonWith(
+                account = createAccountJson(premiumTrialEndDate = fixedClock.instant()),
+            )
+            val manager = createManager()
+            manager.premiumCardStateFlow.test {
+                assertEquals(PremiumCard.PREMIUM_TRIAL_ENDED, awaitItem())
+            }
+        }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `premiumCardStateFlow should switch from PREMIUM_TRIAL to PREMIUM_TRIAL_ENDING_SOON at 5 days left`() =
+        runTest {
+            val now = fixedClock.instant()
+            val manager = createManager()
+            manager.premiumCardStateFlow.test {
+                assertEquals(PremiumCard.UPGRADE, awaitItem())
+
+                fakeAuthDiskSource.userState = userStateJsonWith(
+                    account = createAccountJson(premiumTrialEndDate = now.plus(Duration.ofDays(6))),
+                )
+                assertEquals(PremiumCard.PREMIUM_TRIAL, awaitItem())
+
+                fakeAuthDiskSource.userState = userStateJsonWith(
+                    account = createAccountJson(premiumTrialEndDate = now.plus(Duration.ofDays(5))),
+                )
+                assertEquals(PremiumCard.PREMIUM_TRIAL_ENDING_SOON, awaitItem())
+
+                // The card stays through the last days.
+                fakeAuthDiskSource.userState = userStateJsonWith(
+                    account = createAccountJson(premiumTrialEndDate = now.plus(Duration.ofDays(2))),
+                )
+                fakeAuthDiskSource.userState = userStateJsonWith(
+                    account = createAccountJson(premiumTrialEndDate = now.plusSeconds(1)),
+                )
+                expectNoEvents()
+
+                fakeAuthDiskSource.userState = userStateJsonWith(
+                    account = createAccountJson(premiumTrialEndDate = now),
+                )
+                assertEquals(PremiumCard.PREMIUM_TRIAL_ENDED, awaitItem())
+            }
+        }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `premiumCardStateFlow should emit PREMIUM_TRIAL_ENDING_SOON with fewer than 5 items and without in-app billing`() =
+        runTest {
+            mutableIsInAppBillingSupportedFlow.value = false
+            mutableVaultDataStateFlow.value = DataState.Loaded(
+                createVaultDataWithItemCount(count = 0),
+            )
+            fakeAuthDiskSource.userState = userStateJsonWith(
+                account = createAccountJson(
+                    creationDate = fixedClock.instant().minus(Duration.ofDays(25)),
+                    premiumTrialEndDate = fixedClock.instant().plus(Duration.ofDays(5)),
+                ),
+            )
+            val manager = createManager()
+            manager.premiumCardStateFlow.test {
+                assertEquals(PremiumCard.PREMIUM_TRIAL_ENDING_SOON, awaitItem())
+            }
+        }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `premiumCardStateFlow should emit PREMIUM_TRIAL_ENDING_SOON even when the trial card was dismissed`() =
+        runTest {
+            fakeSettingsDiskSource.storePremiumTrialCardDismissed(
+                userId = ACTIVE_USER_ID,
+                isDismissed = true,
+            )
+            fakeAuthDiskSource.userState = userStateJsonWith(
+                account = createAccountJson(
+                    premiumTrialEndDate = fixedClock.instant().plus(Duration.ofDays(5)),
+                ),
+            )
+            val manager = createManager()
+            manager.premiumCardStateFlow.test {
+                assertEquals(PremiumCard.PREMIUM_TRIAL_ENDING_SOON, awaitItem())
+            }
+        }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `premiumCardStateFlow should emit NONE, not UPGRADE, once the ending soon card is dismissed`() =
+        runTest {
+            fakeAuthDiskSource.userState = userStateJsonWith(
+                account = createAccountJson(
+                    premiumTrialEndDate = fixedClock.instant().plus(Duration.ofDays(3)),
+                ),
+            )
+            val manager = createManager()
+            manager.premiumCardStateFlow.test {
+                assertEquals(PremiumCard.PREMIUM_TRIAL_ENDING_SOON, awaitItem())
+
+                manager.dismissPremiumTrialEndingSoonCard()
+                assertEquals(PremiumCard.NONE, awaitItem())
+                fakeSettingsDiskSource.assertPremiumTrialEndingSoonCardDismissed(
+                    userId = ACTIVE_USER_ID,
+                    expected = true,
+                )
+
+                // The ended card is still shown once the trial ends.
+                fakeAuthDiskSource.userState = userStateJsonWith(
+                    account = createAccountJson(premiumTrialEndDate = fixedClock.instant()),
+                )
+                assertEquals(PremiumCard.PREMIUM_TRIAL_ENDED, awaitItem())
+            }
+        }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `premiumCardStateFlow should emit NONE for the trial cards once the user has bought Premium`() =
+        runTest {
+            fakeAuthDiskSource.userState = userStateJsonWith(
+                account = createAccountJson(
+                    premiumTrialEndDate = fixedClock.instant().plus(Duration.ofDays(3)),
+                ),
+            )
+            val manager = createManager()
+            manager.premiumCardStateFlow.test {
+                assertEquals(PremiumCard.PREMIUM_TRIAL_ENDING_SOON, awaitItem())
+
+                // Checkout completed, awaiting the server.
+                manager.markPremiumUpgradePending(userId = ACTIVE_USER_ID)
+                assertEquals(PremiumCard.NONE, awaitItem())
+
+                fakeAuthDiskSource.userState = userStateJsonWith(
+                    account = createAccountJson(
+                        hasPremiumPersonally = true,
+                        premiumTrialEndDate = fixedClock.instant().plus(Duration.ofDays(3)),
+                    ),
+                )
+                expectNoEvents()
+            }
+        }
+
+    @Test
+    fun `premiumCardStateFlow should emit NONE for an ended trial once Premium is bought`() =
+        runTest {
+            fakeAuthDiskSource.userState = userStateJsonWith(
+                account = createAccountJson(
+                    hasPremiumPersonally = true,
+                    premiumTrialEndDate = fixedClock.instant(),
+                ),
+            )
+            val manager = createManager()
+            manager.premiumCardStateFlow.test {
+                assertEquals(PremiumCard.NONE, awaitItem())
+            }
+        }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `shouldShowPremiumTrialLastDayDialogFlow should emit true only on the last day until it is shown`() =
+        runTest {
+            val now = fixedClock.instant()
+            val manager = createManager()
+            manager.shouldShowPremiumTrialLastDayDialogFlow.test {
+                // No trial.
+                assertFalse(awaitItem())
+
+                // 2 days left.
+                fakeAuthDiskSource.userState = userStateJsonWith(
+                    account = createAccountJson(premiumTrialEndDate = now.plus(Duration.ofDays(2))),
+                )
+                expectNoEvents()
+
+                // 1 day left.
+                fakeAuthDiskSource.userState = userStateJsonWith(
+                    account = createAccountJson(premiumTrialEndDate = now.plus(Duration.ofDays(1))),
+                )
+                assertTrue(awaitItem())
+
+                manager.markPremiumTrialLastDayDialogShown()
+                assertFalse(awaitItem())
+                fakeSettingsDiskSource.assertPremiumTrialLastDayDialogShown(
+                    userId = ACTIVE_USER_ID,
+                    expected = true,
+                )
+            }
+        }
+
+    @Test
+    fun `shouldShowPremiumTrialLastDayDialogFlow should emit false once the trial has ended`() =
+        runTest {
+            fakeAuthDiskSource.userState = userStateJsonWith(
+                account = createAccountJson(premiumTrialEndDate = fixedClock.instant()),
+            )
+            val manager = createManager()
+            manager.shouldShowPremiumTrialLastDayDialogFlow.test {
+                assertFalse(awaitItem())
+            }
+        }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `shouldShowPremiumTrialLastDayDialogFlow should emit false while an upgrade is pending and once Premium is bought`() =
+        runTest {
+            val lastDay = fixedClock.instant().plus(Duration.ofHours(12))
+            fakeAuthDiskSource.userState = userStateJsonWith(
+                account = createAccountJson(premiumTrialEndDate = lastDay),
+            )
+            val manager = createManager()
+            manager.shouldShowPremiumTrialLastDayDialogFlow.test {
+                assertTrue(awaitItem())
+
+                manager.markPremiumUpgradePending(userId = ACTIVE_USER_ID)
+                assertFalse(awaitItem())
+
+                fakeAuthDiskSource.userState = userStateJsonWith(
+                    account = createAccountJson(
+                        hasPremiumPersonally = true,
+                        premiumTrialEndDate = lastDay,
+                    ),
+                )
+                expectNoEvents()
+            }
+        }
+
+    @Test
+    fun `shouldShowPremiumTrialLastDayDialogFlow should emit false with no active user`() =
+        runTest {
+            fakeAuthDiskSource.userState = null
+            val manager = createManager()
+            manager.shouldShowPremiumTrialLastDayDialogFlow.test {
+                assertFalse(awaitItem())
+            }
+        }
+
+    @Test
+    fun `dismissPremiumTrialEndingSoonCard with no active user is a no-op`() {
+        fakeAuthDiskSource.userState = null
+        val manager = createManager()
+        manager.dismissPremiumTrialEndingSoonCard()
+        fakeSettingsDiskSource.assertPremiumTrialEndingSoonCardDismissed(
+            userId = ACTIVE_USER_ID,
+            expected = null,
+        )
+    }
+
+    @Test
+    fun `markPremiumTrialLastDayDialogShown with no active user is a no-op`() {
+        fakeAuthDiskSource.userState = null
+        val manager = createManager()
+        manager.markPremiumTrialLastDayDialogShown()
+        fakeSettingsDiskSource.assertPremiumTrialLastDayDialogShown(
+            userId = ACTIVE_USER_ID,
+            expected = null,
+        )
+    }
+
+    @Test
+    fun `dismissPremiumTrialEndedCard with no active user is a no-op`() {
+        fakeAuthDiskSource.userState = null
+        val manager = createManager()
+        manager.dismissPremiumTrialEndedCard()
+        fakeSettingsDiskSource.assertPremiumTrialEndedCardDismissed(
+            userId = ACTIVE_USER_ID,
+            expected = null,
+        )
     }
 
     @Test

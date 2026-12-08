@@ -59,6 +59,9 @@ private const val INTRODUCING_ARCHIVE_ACTION_CARD_DISMISSED =
 private const val PREMIUM_UPGRADE_BANNER_DISMISSED = "premiumUpgradeBannerDismissed"
 private const val PREMIUM_TRIAL_WELCOME_SHOWN = "premiumTrialWelcomeShown"
 private const val PREMIUM_TRIAL_CARD_DISMISSED = "premiumTrialCardDismissed"
+private const val PREMIUM_TRIAL_ENDING_SOON_CARD_DISMISSED = "premiumTrialEndingSoonCardDismissed"
+private const val PREMIUM_TRIAL_LAST_DAY_DIALOG_SHOWN = "premiumTrialLastDayDialogShown"
+private const val PREMIUM_TRIAL_ENDED_CARD_DISMISSED = "premiumTrialEndedCardDismissed"
 private const val COLLAPSED_VAULT_SECTIONS = "collapsedVaultSections"
 private const val VAULT_POLICY_BANNER_DISMISSED_DATE = "vaultPolicyBannerDismissedDate"
 private const val UPGRADED_TO_PREMIUM_CARD_CONSUMED = "upgradedToPremiumCardConsumed"
@@ -117,6 +120,15 @@ class SettingsDiskSourceImpl(
         mutableMapOf<String, MutableSharedFlow<Boolean?>>()
 
     private val mutablePremiumTrialCardDismissedFlowMap =
+        mutableMapOf<String, MutableSharedFlow<Boolean?>>()
+
+    private val mutablePremiumTrialEndingSoonCardDismissedFlowMap =
+        mutableMapOf<String, MutableSharedFlow<Boolean?>>()
+
+    private val mutablePremiumTrialLastDayDialogShownFlowMap =
+        mutableMapOf<String, MutableSharedFlow<Boolean?>>()
+
+    private val mutablePremiumTrialEndedCardDismissedFlowMap =
         mutableMapOf<String, MutableSharedFlow<Boolean?>>()
 
     private val mutableCollapsedVaultSectionsFlowMap =
@@ -339,6 +351,9 @@ class SettingsDiskSourceImpl(
         // - Premium upgrade banner dismissed
         // - Premium trial welcome shown
         // - Premium trial action card dismissed
+        // - Premium trial ending soon action card dismissed
+        // - Premium trial last day dialog shown
+        // - Premium trial ended action card dismissed
         // - Upgraded to Premium action card consumed
         // - Upgraded to Premium action card pending
         // - Premium upgrade pending
@@ -452,6 +467,66 @@ class SettingsDiskSourceImpl(
     override fun getPremiumTrialCardDismissedFlow(userId: String): Flow<Boolean?> =
         getMutablePremiumTrialCardDismissedFlow(userId = userId)
             .onSubscription { emit(getPremiumTrialCardDismissed(userId = userId)) }
+
+    override fun getPremiumTrialEndingSoonCardDismissed(userId: String): Boolean? =
+        getBoolean(
+            key = PREMIUM_TRIAL_ENDING_SOON_CARD_DISMISSED.appendIdentifier(identifier = userId),
+        )
+
+    override fun storePremiumTrialEndingSoonCardDismissed(
+        userId: String,
+        isDismissed: Boolean?,
+    ) {
+        putBoolean(
+            key = PREMIUM_TRIAL_ENDING_SOON_CARD_DISMISSED.appendIdentifier(identifier = userId),
+            value = isDismissed,
+        )
+        getMutablePremiumTrialEndingSoonCardDismissedFlow(userId = userId).tryEmit(isDismissed)
+    }
+
+    override fun getPremiumTrialEndingSoonCardDismissedFlow(userId: String): Flow<Boolean?> =
+        getMutablePremiumTrialEndingSoonCardDismissedFlow(userId = userId)
+            .onSubscription { emit(getPremiumTrialEndingSoonCardDismissed(userId = userId)) }
+
+    override fun getPremiumTrialLastDayDialogShown(userId: String): Boolean? =
+        getBoolean(
+            key = PREMIUM_TRIAL_LAST_DAY_DIALOG_SHOWN.appendIdentifier(identifier = userId),
+        )
+
+    override fun storePremiumTrialLastDayDialogShown(
+        userId: String,
+        isShown: Boolean?,
+    ) {
+        putBoolean(
+            key = PREMIUM_TRIAL_LAST_DAY_DIALOG_SHOWN.appendIdentifier(identifier = userId),
+            value = isShown,
+        )
+        getMutablePremiumTrialLastDayDialogShownFlow(userId = userId).tryEmit(isShown)
+    }
+
+    override fun getPremiumTrialLastDayDialogShownFlow(userId: String): Flow<Boolean?> =
+        getMutablePremiumTrialLastDayDialogShownFlow(userId = userId)
+            .onSubscription { emit(getPremiumTrialLastDayDialogShown(userId = userId)) }
+
+    override fun getPremiumTrialEndedCardDismissed(userId: String): Boolean? =
+        getBoolean(
+            key = PREMIUM_TRIAL_ENDED_CARD_DISMISSED.appendIdentifier(identifier = userId),
+        )
+
+    override fun storePremiumTrialEndedCardDismissed(
+        userId: String,
+        isDismissed: Boolean?,
+    ) {
+        putBoolean(
+            key = PREMIUM_TRIAL_ENDED_CARD_DISMISSED.appendIdentifier(identifier = userId),
+            value = isDismissed,
+        )
+        getMutablePremiumTrialEndedCardDismissedFlow(userId = userId).tryEmit(isDismissed)
+    }
+
+    override fun getPremiumTrialEndedCardDismissedFlow(userId: String): Flow<Boolean?> =
+        getMutablePremiumTrialEndedCardDismissedFlow(userId = userId)
+            .onSubscription { emit(getPremiumTrialEndedCardDismissed(userId = userId)) }
 
     override fun getVaultPolicyBannerDismissedDate(
         userId: String,
@@ -956,6 +1031,27 @@ class SettingsDiskSourceImpl(
         userId: String,
     ): MutableSharedFlow<Boolean?> =
         mutablePremiumTrialCardDismissedFlowMap.getOrPut(userId) {
+            bufferedMutableSharedFlow(replay = 1)
+        }
+
+    private fun getMutablePremiumTrialEndingSoonCardDismissedFlow(
+        userId: String,
+    ): MutableSharedFlow<Boolean?> =
+        mutablePremiumTrialEndingSoonCardDismissedFlowMap.getOrPut(userId) {
+            bufferedMutableSharedFlow(replay = 1)
+        }
+
+    private fun getMutablePremiumTrialLastDayDialogShownFlow(
+        userId: String,
+    ): MutableSharedFlow<Boolean?> =
+        mutablePremiumTrialLastDayDialogShownFlowMap.getOrPut(userId) {
+            bufferedMutableSharedFlow(replay = 1)
+        }
+
+    private fun getMutablePremiumTrialEndedCardDismissedFlow(
+        userId: String,
+    ): MutableSharedFlow<Boolean?> =
+        mutablePremiumTrialEndedCardDismissedFlowMap.getOrPut(userId) {
             bufferedMutableSharedFlow(replay = 1)
         }
 

@@ -234,6 +234,66 @@ interface SettingsDiskSource : FlightRecorderDiskSource {
     fun getPremiumTrialCardDismissedFlow(userId: String): Flow<Boolean?>
 
     /**
+     * Retrieves the stored value of whether the action card reminding the user that their
+     * reverse Premium trial ends soon has been dismissed.
+     */
+    fun getPremiumTrialEndingSoonCardDismissed(userId: String): Boolean?
+
+    /**
+     * Stores whether the action card reminding the user that their reverse Premium trial ends
+     * soon has been dismissed.
+     */
+    fun storePremiumTrialEndingSoonCardDismissed(
+        userId: String,
+        isDismissed: Boolean?,
+    )
+
+    /**
+     * Emits updates that track [getPremiumTrialEndingSoonCardDismissed] for the given [userId].
+     */
+    fun getPremiumTrialEndingSoonCardDismissedFlow(userId: String): Flow<Boolean?>
+
+    /**
+     * Retrieves the stored value of whether the dialog shown on the last day of the reverse
+     * Premium trial has been shown.
+     */
+    fun getPremiumTrialLastDayDialogShown(userId: String): Boolean?
+
+    /**
+     * Stores whether the dialog shown on the last day of the reverse Premium trial has been
+     * shown.
+     */
+    fun storePremiumTrialLastDayDialogShown(
+        userId: String,
+        isShown: Boolean?,
+    )
+
+    /**
+     * Emits updates that track [getPremiumTrialLastDayDialogShown] for the given [userId].
+     */
+    fun getPremiumTrialLastDayDialogShownFlow(userId: String): Flow<Boolean?>
+
+    /**
+     * Retrieves the stored value of whether the action card telling the user that their reverse
+     * Premium trial has ended has been dismissed.
+     */
+    fun getPremiumTrialEndedCardDismissed(userId: String): Boolean?
+
+    /**
+     * Stores whether the action card telling the user that their reverse Premium trial has ended
+     * has been dismissed.
+     */
+    fun storePremiumTrialEndedCardDismissed(
+        userId: String,
+        isDismissed: Boolean?,
+    )
+
+    /**
+     * Emits updates that track [getPremiumTrialEndedCardDismissed] for the given [userId].
+     */
+    fun getPremiumTrialEndedCardDismissedFlow(userId: String): Flow<Boolean?>
+
+    /**
      * Retrieves the stored value of whether the vault policy banner has been dismissed.
      */
     fun getVaultPolicyBannerDismissedDate(userId: String): Instant?
