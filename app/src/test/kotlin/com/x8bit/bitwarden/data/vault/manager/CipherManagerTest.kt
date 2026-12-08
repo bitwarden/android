@@ -2480,7 +2480,7 @@ class CipherManagerTest {
             val mockCipherView = createMockCipherView(number = 1)
             val mockCipher = createMockSdkCipher(number = 1, clock = clock)
             val mockFile = File.createTempFile("mockFile", "temp")
-            val error = IllegalStateException("upload failed")
+            val error = Throwable("upload failed")
             val createdAttachment = CreatedAttachment(
                 attachmentId = "mockId-1",
                 uploadUrl = "mockUrl-1",
@@ -2545,7 +2545,7 @@ class CipherManagerTest {
                 fileUploadType = AttachmentFileUploadType.DIRECT,
                 cipher = mockCipher,
             )
-            val uploadError = IllegalStateException("offline")
+            val uploadError = Throwable("offline")
             val keptAttachment = createMockAttachment(number = 2)
             val storedCipher = createMockCipher(
                 number = 1,

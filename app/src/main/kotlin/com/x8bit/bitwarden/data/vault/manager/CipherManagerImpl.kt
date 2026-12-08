@@ -606,10 +606,7 @@ class CipherManagerImpl(
                     CreateAttachmentResult.Error(
                         error = it,
                         message = when (it) {
-                            is AttachmentValidationException,
-                            is NoActiveUserException,
-                            -> it.message
-
+                            is IllegalStateException -> it.message
                             else -> null
                         },
                     )
@@ -902,8 +899,8 @@ class CipherManagerImpl(
     /**
      * Registers the [attachment] with the server for the cipher with the given [cipherId], and
      * returns where to upload the file. With the SDK flag on, the SDK registers it and updates
-     * local storage. A request the server rejects is returned as an
-     * [AttachmentValidationException].
+     * local storage. A request the server rejects is returned as an [IllegalStateException] with
+     * the server's message.
      */
     private suspend fun registerAttachment(
         userId: String,
@@ -921,7 +918,7 @@ class CipherManagerImpl(
                 .flatMap { response ->
                     when (response) {
                         is AttachmentJsonResponse.Invalid -> {
-                            AttachmentValidationException(message = response.message).asFailure()
+                            IllegalStateException(response.message).asFailure()
                         }
 
                         is AttachmentJsonResponse.Success -> response.asSuccess()
@@ -942,9 +939,7 @@ class CipherManagerImpl(
                     // Show the server's message when it rejects the request, like the legacy
                     // path.
                     is SdkApiResult.Error -> {
-                        AttachmentValidationException(
-                            message = result.errorResponse.firstValidationErrorMessage,
-                        )
+                        IllegalStateException(result.errorResponse.firstValidationErrorMessage)
                             .asFailure()
                     }
 
@@ -1191,8 +1186,3 @@ class CipherManagerImpl(
             )
     }
 }
-
-/**
- * The server rejected an attachment request. Its [message] is shown to the user.
- */
-private class AttachmentValidationException(message: String) : IllegalStateException(message)
