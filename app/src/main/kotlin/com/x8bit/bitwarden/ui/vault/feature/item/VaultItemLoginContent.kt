@@ -19,6 +19,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.bitwarden.ui.platform.base.util.standardHorizontalMargin
 import com.bitwarden.ui.platform.base.util.toListItemCardStyle
+import com.bitwarden.ui.platform.components.badge.BitwardenPremiumTrialLabel
 import com.bitwarden.ui.platform.components.button.BitwardenStandardIconButton
 import com.bitwarden.ui.platform.components.button.model.BitwardenHelpButtonData
 import com.bitwarden.ui.platform.components.field.BitwardenHiddenPasswordField
@@ -45,6 +46,9 @@ private const val AUTH_CODE_SPACING_INTERVAL = 3
 
 /**
  * The top level content UI state for the [VaultItemScreen] when viewing a Login cipher.
+ *
+ * @param isPremiumTrialActive Whether the user's Premium trial is active, which marks the
+ * verification code as included in the trial.
  */
 @Suppress("LongMethod")
 @Composable
@@ -54,6 +58,7 @@ fun VaultItemLoginContent(
     vaultCommonItemTypeHandlers: VaultCommonItemTypeHandlers,
     vaultLoginItemTypeHandlers: VaultLoginItemTypeHandlers,
     modifier: Modifier = Modifier,
+    isPremiumTrialActive: Boolean = false,
 ) {
     var isExpanded by rememberSaveable { mutableStateOf(value = false) }
     LazyColumn(
@@ -144,6 +149,7 @@ fun VaultItemLoginContent(
                 TotpField(
                     totpCodeItemData = totpCodeItemData,
                     enabled = loginItemState.canViewTotpCode,
+                    isPremiumTrialActive = isPremiumTrialActive,
                     onCopyTotpClick = vaultLoginItemTypeHandlers.onCopyTotpCodeClick,
                     onAuthenticatorHelpToolTipClick = vaultLoginItemTypeHandlers
                         .onAuthenticatorHelpToolTipClick,
@@ -292,6 +298,7 @@ private fun PasswordField(
 private fun TotpField(
     totpCodeItemData: TotpCodeItemData,
     enabled: Boolean,
+    isPremiumTrialActive: Boolean,
     onCopyTotpClick: () -> Unit,
     onAuthenticatorHelpToolTipClick: () -> Unit,
     onPremiumRequiredClick: () -> Unit,
@@ -325,6 +332,11 @@ private fun TotpField(
                 )
             },
             textFieldTestTag = "LoginTotpEntry",
+            supportingContent = if (isPremiumTrialActive) {
+                { BitwardenPremiumTrialLabel(modifier = Modifier.fillMaxWidth()) }
+            } else {
+                null
+            },
             cardStyle = CardStyle.Full,
             modifier = modifier,
         )

@@ -12,6 +12,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -33,6 +34,7 @@ import com.bitwarden.ui.platform.theme.BitwardenTheme
  * @param cardStyle Indicates the type of card style to be applied.
  * @param modifier The [Modifier] to be applied to the [Row] composable that holds the list item.
  * @param subLabel The secondary text label to be displayed in the group item.
+ * @param subLabelColor The color of the [subLabel].
  * @param endIcon The [IconData] object used to draw the icon at the end of the group item.
  */
 @Composable
@@ -44,6 +46,7 @@ fun BitwardenGroupItem(
     cardStyle: CardStyle?,
     modifier: Modifier = Modifier,
     subLabel: String? = null,
+    subLabelColor: Color = BitwardenTheme.colorScheme.text.secondary,
     endIcon: IconData.Local? = null,
 ) {
     Row(
@@ -78,7 +81,7 @@ fun BitwardenGroupItem(
                 Text(
                     text = it,
                     style = BitwardenTheme.typography.bodyMedium,
-                    color = BitwardenTheme.colorScheme.text.secondary,
+                    color = subLabelColor,
                     modifier = Modifier.fillMaxWidth(),
                 )
             }

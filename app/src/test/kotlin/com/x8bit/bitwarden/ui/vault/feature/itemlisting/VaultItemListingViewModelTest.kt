@@ -57,6 +57,7 @@ import com.x8bit.bitwarden.data.autofill.manager.AutofillSelectionManagerImpl
 import com.x8bit.bitwarden.data.autofill.model.AutofillSaveItem
 import com.x8bit.bitwarden.data.autofill.model.AutofillSelectionData
 import com.x8bit.bitwarden.data.billing.manager.PremiumStateManager
+import com.x8bit.bitwarden.data.billing.repository.model.PremiumTrialState
 import com.x8bit.bitwarden.data.credentials.manager.BitwardenCredentialManager
 import com.x8bit.bitwarden.data.credentials.manager.OriginManager
 import com.x8bit.bitwarden.data.credentials.model.CreateCredentialRequest
@@ -300,8 +301,11 @@ class VaultItemListingViewModelTest : BaseViewModelTest() {
         every { parse(any<GetPublicKeyCredentialOption>()) } returns DEFAULT_RELYING_PARTY_ID
         every { parse(any<CreatePublicKeyCredentialRequest>()) } returns DEFAULT_RELYING_PARTY_ID
     }
+    private val mutablePremiumTrialStateFlow =
+        MutableStateFlow<PremiumTrialState>(PremiumTrialState.None)
     private val premiumStateManager: PremiumStateManager = mockk {
         every { isInAppUpgradeAvailable() } returns false
+        every { premiumTrialStateFlow } returns mutablePremiumTrialStateFlow
     }
     private val mutableNewItemTypesFlow = MutableStateFlow(false)
     private val mutableVfo1FoundationFlagFlow = MutableStateFlow(true)
@@ -3868,6 +3872,23 @@ class VaultItemListingViewModelTest : BaseViewModelTest() {
 
         mutableIsIconLoadingDisabledFlow.value = true
         assertTrue(viewModel.stateFlow.value.isIconLoadingDisabled)
+    }
+
+    @Test
+    fun `premiumTrialStateFlow updates should update isPremiumTrialActive`() = runTest {
+        val viewModel = createVaultItemListingViewModel()
+        assertFalse(viewModel.stateFlow.value.isPremiumTrialActive)
+
+        mutablePremiumTrialStateFlow.value = PremiumTrialState.Active(
+            endDate = Instant.parse("2023-11-26T12:00:00Z"),
+            daysRemaining = 30,
+        )
+        assertTrue(viewModel.stateFlow.value.isPremiumTrialActive)
+
+        mutablePremiumTrialStateFlow.value = PremiumTrialState.Ended(
+            endDate = Instant.parse("2023-11-26T12:00:00Z"),
+        )
+        assertFalse(viewModel.stateFlow.value.isPremiumTrialActive)
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)

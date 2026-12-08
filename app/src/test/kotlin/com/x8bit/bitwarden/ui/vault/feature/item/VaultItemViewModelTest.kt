@@ -30,6 +30,7 @@ import com.x8bit.bitwarden.data.auth.repository.model.BreachCountResult
 import com.x8bit.bitwarden.data.auth.repository.model.UserState
 import com.x8bit.bitwarden.data.auth.repository.model.createMockOrganization
 import com.x8bit.bitwarden.data.billing.manager.PremiumStateManager
+import com.x8bit.bitwarden.data.billing.repository.model.PremiumTrialState
 import com.x8bit.bitwarden.data.platform.manager.FeatureFlagManager
 import com.x8bit.bitwarden.data.platform.manager.clipboard.BitwardenClipboardManager
 import com.x8bit.bitwarden.data.platform.manager.event.OrganizationEventManager
@@ -135,8 +136,11 @@ class VaultItemViewModelTest : BaseViewModelTest() {
         } returns mutableSnackbarDataFlow
         every { sendSnackbarData(data = any(), relay = any()) } just runs
     }
+    private val mutablePremiumTrialStateFlow =
+        MutableStateFlow<PremiumTrialState>(PremiumTrialState.None)
     private val premiumStateManager: PremiumStateManager = mockk {
         every { isInAppUpgradeAvailable() } returns false
+        every { premiumTrialStateFlow } returns mutablePremiumTrialStateFlow
     }
     private val mutableVfo1FoundationFlagFlow = MutableStateFlow(true)
     private val featureFlagManager: FeatureFlagManager = mockk {
@@ -183,6 +187,26 @@ class VaultItemViewModelTest : BaseViewModelTest() {
             organizationEventManager.trackEvent(
                 event = OrganizationEvent.CipherClientViewed(cipherId = differentVaultItemId),
             )
+        }
+    }
+
+    @Test
+    fun `premiumTrialStateFlow updates should update isPremiumTrialActive`() = runTest {
+        val viewModel = createViewModel(state = DEFAULT_STATE)
+
+        viewModel.stateFlow.test {
+            assertEquals(DEFAULT_STATE, awaitItem())
+
+            mutablePremiumTrialStateFlow.value = PremiumTrialState.Active(
+                endDate = Instant.parse("2023-11-26T12:00:00Z"),
+                daysRemaining = 30,
+            )
+            assertEquals(DEFAULT_STATE.copy(isPremiumTrialActive = true), awaitItem())
+
+            mutablePremiumTrialStateFlow.value = PremiumTrialState.Ended(
+                endDate = Instant.parse("2023-11-26T12:00:00Z"),
+            )
+            assertEquals(DEFAULT_STATE, awaitItem())
         }
     }
 

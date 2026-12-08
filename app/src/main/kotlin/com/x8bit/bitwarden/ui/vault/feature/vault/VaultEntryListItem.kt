@@ -3,6 +3,7 @@ package com.x8bit.bitwarden.ui.vault.feature.vault
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import com.bitwarden.ui.platform.components.badge.premiumTrialSupportingLabelData
 import com.bitwarden.ui.platform.components.icon.model.IconData
 import com.bitwarden.ui.platform.components.model.CardStyle
 import com.bitwarden.ui.platform.resource.BitwardenDrawable
@@ -27,6 +28,9 @@ import kotlinx.collections.immutable.toImmutableList
  * @param cardStyle Indicates the type of card style to be applied.
  * @param modifier An optional [Modifier] for this Composable, defaulting to an empty Modifier.
  * This allows the caller to specify things like padding, size, etc.
+ * @param trailingLabelIcons An optional list of small icons to be displayed after the [label].
+ * @param isPremiumTrialActive Whether the user's Premium trial is active, which marks the Premium
+ * feature options as included in the trial.
  */
 @Composable
 fun VaultEntryListItem(
@@ -40,7 +44,9 @@ fun VaultEntryListItem(
     modifier: Modifier = Modifier,
     trailingLabelIcons: ImmutableList<IconData> = persistentListOf(),
     supportingLabel: String? = null,
+    isPremiumTrialActive: Boolean = false,
 ) {
+    val premiumTrialSupportingLabel = premiumTrialSupportingLabelData()
     BitwardenListItem(
         modifier = modifier,
         label = label,
@@ -55,6 +61,9 @@ fun VaultEntryListItem(
                     text = option.title(),
                     contentDescription = option.contentDescription(),
                     onClick = { onOverflowOptionClick(option) },
+                    supportingLabel = premiumTrialSupportingLabel.takeIf {
+                        isPremiumTrialActive && option.isPremiumFeature
+                    },
                 )
             }
             .toImmutableList(),

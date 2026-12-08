@@ -47,6 +47,7 @@ import com.x8bit.bitwarden.data.autofill.manager.AutofillSelectionManager
 import com.x8bit.bitwarden.data.autofill.model.AutofillSelectionData
 import com.x8bit.bitwarden.data.autofill.util.isActiveWithFido2Credentials
 import com.x8bit.bitwarden.data.billing.manager.PremiumStateManager
+import com.x8bit.bitwarden.data.billing.repository.model.PremiumTrialState
 import com.x8bit.bitwarden.data.credentials.manager.BitwardenCredentialManager
 import com.x8bit.bitwarden.data.credentials.manager.OriginManager
 import com.x8bit.bitwarden.data.credentials.model.CreateCredentialRequest
@@ -245,6 +246,12 @@ class VaultItemListingViewModel @AssistedInject constructor(
         featureFlagManager
             .getFeatureFlagFlow(FlagKey.Vfo1Foundation)
             .map { VaultItemListingsAction.Internal.Vfo1FoundationFlagUpdateReceive(it) }
+            .onEach(::sendAction)
+            .launchIn(viewModelScope)
+
+        premiumStateManager
+            .premiumTrialStateFlow
+            .map { VaultItemListingsAction.Internal.PremiumTrialStateReceive(it) }
             .onEach(::sendAction)
             .launchIn(viewModelScope)
 
@@ -1794,6 +1801,10 @@ class VaultItemListingViewModel @AssistedInject constructor(
                 handleVfo1FoundationFlagUpdateReceive(action)
             }
 
+            is VaultItemListingsAction.Internal.PremiumTrialStateReceive -> {
+                handlePremiumTrialStateReceive(action)
+            }
+
             is VaultItemListingsAction.Internal.SnackbarDataReceived -> {
                 handleSnackbarDataReceived(action)
             }
@@ -1919,6 +1930,14 @@ class VaultItemListingViewModel @AssistedInject constructor(
 
         vaultRepository.vaultDataStateFlow.value.data?.let { vaultData ->
             updateStateWithVaultData(vaultData, clearDialogState = false)
+        }
+    }
+
+    private fun handlePremiumTrialStateReceive(
+        action: VaultItemListingsAction.Internal.PremiumTrialStateReceive,
+    ) {
+        mutableStateFlow.update {
+            it.copy(isPremiumTrialActive = action.premiumTrialState is PremiumTrialState.Active)
         }
     }
 
@@ -3008,6 +3027,7 @@ data class VaultItemListingState(
     val isPremium: Boolean,
     val isRefreshing: Boolean,
     val isVfo1FoundationEnabled: Boolean = false,
+    val isPremiumTrialActive: Boolean = false,
 ) {
     /**
      * Indicates what action card to display.
@@ -4096,6 +4116,13 @@ sealed class VaultItemListingsAction {
          */
         data class Vfo1FoundationFlagUpdateReceive(
             val isEnabled: Boolean,
+        ) : Internal()
+
+        /**
+         * Indicates that the Premium trial state has been updated.
+         */
+        data class PremiumTrialStateReceive(
+            val premiumTrialState: PremiumTrialState,
         ) : Internal()
 
         /**
