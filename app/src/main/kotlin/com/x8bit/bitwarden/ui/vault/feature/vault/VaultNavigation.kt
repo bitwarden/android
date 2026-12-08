@@ -28,6 +28,8 @@ fun EntryProviderScope<VaultGraph>.vaultDestination(
     onNavigateToAboutScreen: () -> Unit,
     onNavigateToAutofillScreen: () -> Unit,
     onNavigateToPlan: () -> Unit,
+    onNavigateToSettings: () -> Unit,
+    onNavigateToPremiumTrial: () -> Unit,
 ) {
     rootPushEntry<VaultGraph.VaultRoute> {
         VaultScreen(
@@ -45,6 +47,8 @@ fun EntryProviderScope<VaultGraph>.vaultDestination(
             onNavigateToAboutScreen = onNavigateToAboutScreen,
             onNavigateToAutofillScreen = onNavigateToAutofillScreen,
             onNavigateToPlan = onNavigateToPlan,
+            onNavigateToSettings = onNavigateToSettings,
+            onNavigateToPremiumTrial = onNavigateToPremiumTrial,
         )
     }
 }

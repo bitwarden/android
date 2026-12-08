@@ -101,6 +101,8 @@ fun VaultScreen(
     onNavigateToAboutScreen: () -> Unit,
     onNavigateToAutofillScreen: () -> Unit,
     onNavigateToPlan: () -> Unit,
+    onNavigateToSettings: () -> Unit,
+    onNavigateToPremiumTrial: () -> Unit,
     intentManager: IntentManager = LocalIntentManager.current,
     appReviewManager: AppReviewManager = LocalAppReviewManager.current,
 ) {
@@ -190,6 +192,8 @@ fun VaultScreen(
             VaultEvent.NavigateToAutofillSettings -> onNavigateToAutofillScreen()
 
             VaultEvent.NavigateToUpgradePremium -> onNavigateToPlan()
+            VaultEvent.NavigateToSettings -> onNavigateToSettings()
+            VaultEvent.NavigateToPremiumTrial -> onNavigateToPremiumTrial()
         }
     }
     val vaultHandlers = remember(viewModel) { VaultHandlers.create(viewModel) }

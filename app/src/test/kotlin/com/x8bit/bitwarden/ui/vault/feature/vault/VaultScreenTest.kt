@@ -95,6 +95,8 @@ class VaultScreenTest : BitwardenComposeTest() {
     private var onNavigateToAboutCalled = false
     private var onNavigateToAutofillCalled = false
     private var onNavigateToPlanCalled = false
+    private var onNavigateToSettingsCalled = false
+    private var onNavigateToPremiumTrialCalled = false
     private var onNavigateToImportLoginsCalled = false
     private var onNavigateToSetupAutofillCalled = false
     private var onNavigateToSetupBrowserAutofillCalled = false
@@ -146,6 +148,8 @@ class VaultScreenTest : BitwardenComposeTest() {
                 onNavigateToAboutScreen = { onNavigateToAboutCalled = true },
                 onNavigateToAutofillScreen = { onNavigateToAutofillCalled = true },
                 onNavigateToPlan = { onNavigateToPlanCalled = true },
+                onNavigateToSettings = { onNavigateToSettingsCalled = true },
+                onNavigateToPremiumTrial = { onNavigateToPremiumTrialCalled = true },
             )
         }
     }
@@ -2008,6 +2012,137 @@ class VaultScreenTest : BitwardenComposeTest() {
     }
 
     @Test
+    fun `US PremiumTrial action card should display the days left and the US copy`() {
+        mutableStateFlow.value = DEFAULT_STATE.copy(
+            premiumCard = PremiumCard.PREMIUM_TRIAL,
+            premiumTrialDaysRemaining = 30,
+            isInAppUpgradeAvailable = true,
+            viewState = DEFAULT_CONTENT_VIEW_STATE,
+        )
+
+        composeTestRule
+            .onNodeWithText(text = "Premium trial • 30 days left")
+            .assertIsDisplayed()
+        composeTestRule
+            .onNodeWithText(
+                text = "Try Premium features like archive, verification codes, and more. " +
+                    "Upgrade anytime in Settings › Plan.",
+            )
+            .assertIsDisplayed()
+        composeTestRule
+            .onNodeWithText(text = "Go to settings")
+            .assertIsDisplayed()
+        composeTestRule
+            .onNodeWithText(text = "Unlock advanced security features")
+            .assertDoesNotExist()
+    }
+
+    @Test
+    fun `Non-US PremiumTrial action card should display the Non-US copy`() {
+        mutableStateFlow.value = DEFAULT_STATE.copy(
+            premiumCard = PremiumCard.PREMIUM_TRIAL,
+            premiumTrialDaysRemaining = 30,
+            isInAppUpgradeAvailable = false,
+            viewState = DEFAULT_CONTENT_VIEW_STATE,
+        )
+
+        composeTestRule
+            .onNodeWithText(text = "Premium trial • 30 days left")
+            .assertIsDisplayed()
+        composeTestRule
+            .onNodeWithText(
+                text = "Try Premium features like archive, verification codes, and more.",
+            )
+            .assertIsDisplayed()
+        composeTestRule
+            .onNodeWithText(text = "See trial details in Settings")
+            .assertIsDisplayed()
+    }
+
+    @Test
+    fun `PremiumTrial action card should use the singular for one day left`() {
+        mutableStateFlow.value = DEFAULT_STATE.copy(
+            premiumCard = PremiumCard.PREMIUM_TRIAL,
+            premiumTrialDaysRemaining = 1,
+            isInAppUpgradeAvailable = true,
+            viewState = DEFAULT_CONTENT_VIEW_STATE,
+        )
+
+        composeTestRule
+            .onNodeWithText(text = "Premium trial • 1 day left")
+            .assertIsDisplayed()
+    }
+
+    @Test
+    fun `PremiumTrial action card should update when the days left change`() {
+        mutableStateFlow.value = DEFAULT_STATE.copy(
+            premiumCard = PremiumCard.PREMIUM_TRIAL,
+            premiumTrialDaysRemaining = 30,
+            isInAppUpgradeAvailable = true,
+            viewState = DEFAULT_CONTENT_VIEW_STATE,
+        )
+        composeTestRule
+            .onNodeWithText(text = "Premium trial • 30 days left")
+            .assertIsDisplayed()
+
+        mutableStateFlow.update { it.copy(premiumTrialDaysRemaining = 29) }
+
+        composeTestRule
+            .onNodeWithText(text = "Premium trial • 29 days left")
+            .assertIsDisplayed()
+    }
+
+    @Test
+    fun `PremiumTrial action card CTA click should send ActionCardClick`() {
+        mutableStateFlow.value = DEFAULT_STATE.copy(
+            premiumCard = PremiumCard.PREMIUM_TRIAL,
+            premiumTrialDaysRemaining = 30,
+            isInAppUpgradeAvailable = true,
+            viewState = DEFAULT_CONTENT_VIEW_STATE,
+        )
+
+        composeTestRule
+            .onNodeWithText(text = "Go to settings")
+            .performClick()
+
+        verify(exactly = 1) {
+            viewModel.trySendAction(
+                VaultAction.ActionCardClick(
+                    actionCard = VaultState.ActionCardState.PremiumTrial(
+                        daysRemaining = 30,
+                        isInAppUpgradeAvailable = true,
+                    ),
+                ),
+            )
+        }
+    }
+
+    @Test
+    fun `PremiumTrial action card dismiss click should send DismissActionCardClick`() {
+        mutableStateFlow.value = DEFAULT_STATE.copy(
+            premiumCard = PremiumCard.PREMIUM_TRIAL,
+            premiumTrialDaysRemaining = 30,
+            isInAppUpgradeAvailable = false,
+            viewState = DEFAULT_CONTENT_VIEW_STATE,
+        )
+
+        composeTestRule
+            .onNodeWithContentDescription(label = "Close")
+            .performClick()
+
+        verify(exactly = 1) {
+            viewModel.trySendAction(
+                VaultAction.DismissActionCardClick(
+                    VaultState.ActionCardState.PremiumTrial(
+                        daysRemaining = 30,
+                        isInAppUpgradeAvailable = false,
+                    ),
+                ),
+            )
+        }
+    }
+
+    @Test
     fun `PremiumNeedsAttention action card should display when eligible`() {
         mutableStateFlow.value = DEFAULT_STATE.copy(
             premiumCard = PremiumCard.NEEDS_ATTENTION,
@@ -3078,6 +3213,18 @@ class VaultScreenTest : BitwardenComposeTest() {
     fun `when NavigateToUpgradePremium is sent, it should call onNavigateToPlan`() {
         mutableEventFlow.tryEmit(VaultEvent.NavigateToUpgradePremium)
         assertTrue(onNavigateToPlanCalled)
+    }
+
+    @Test
+    fun `when NavigateToSettings is sent, it should call onNavigateToSettings`() {
+        mutableEventFlow.tryEmit(VaultEvent.NavigateToSettings)
+        assertTrue(onNavigateToSettingsCalled)
+    }
+
+    @Test
+    fun `when NavigateToPremiumTrial is sent, it should call onNavigateToPremiumTrial`() {
+        mutableEventFlow.tryEmit(VaultEvent.NavigateToPremiumTrial)
+        assertTrue(onNavigateToPremiumTrialCalled)
     }
 
     @Test

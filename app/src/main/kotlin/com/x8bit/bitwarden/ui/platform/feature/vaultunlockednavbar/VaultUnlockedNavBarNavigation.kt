@@ -18,6 +18,7 @@ import com.x8bit.bitwarden.ui.auth.feature.accountsetup.navigateToSetupAutoFillS
 import com.x8bit.bitwarden.ui.auth.feature.accountsetup.navigateToSetupBrowserAutofillScreen
 import com.x8bit.bitwarden.ui.auth.feature.accountsetup.navigateToSetupUnlockScreen
 import com.x8bit.bitwarden.ui.platform.feature.premium.plan.PlanMode
+import com.x8bit.bitwarden.ui.platform.feature.premium.plan.navigateToPlan
 import com.x8bit.bitwarden.ui.platform.feature.premium.plan.navigateToPlanModal
 import com.x8bit.bitwarden.ui.platform.feature.premium.upgraded.navigateToUpgradedToPremium
 import com.x8bit.bitwarden.ui.platform.feature.search.navigateToSearch
@@ -164,6 +165,15 @@ private fun VaultUnlockedNavBarNavigationControllers.vaultEntryProvider(
             settings.navigateToAutoFill()
         },
         onNavigateToPlan = { vaultUnlockedNavigationController.navigateToPlanModal() },
+        onNavigateToSettings = {
+            root.navigateToTopLevelRoute(route = VaultUnlockedNavBarGraph.Settings)
+            settings.popUpTo<SettingsGraph.SettingsRoute>()
+        },
+        onNavigateToPremiumTrial = {
+            root.navigateToTopLevelRoute(route = VaultUnlockedNavBarGraph.Settings)
+            settings.popUpTo<SettingsGraph.SettingsRoute>()
+            settings.navigateToPlan()
+        },
     )
 }
 

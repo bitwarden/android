@@ -279,6 +279,7 @@ class VaultViewModelTest : BaseViewModelTest() {
     private val mutablePremiumTrialStateFlow =
         MutableStateFlow<PremiumTrialState>(PremiumTrialState.None)
     private val mutableShouldShowPremiumTrialWelcomeFlow = MutableStateFlow(false)
+    private val mutableIsInAppUpgradeAvailableFlow = MutableStateFlow(false)
     private val premiumStateManager: PremiumStateManager = mockk {
         every {
             premiumCardStateFlow
@@ -294,6 +295,8 @@ class VaultViewModelTest : BaseViewModelTest() {
             shouldShowPremiumTrialWelcomeFlow
         } returns mutableShouldShowPremiumTrialWelcomeFlow
         every { markPremiumTrialWelcomeShown() } just runs
+        every { isInAppUpgradeAvailableFlow } returns mutableIsInAppUpgradeAvailableFlow
+        every { dismissPremiumTrialCard() } just runs
     }
 
     @AfterEach
@@ -4560,22 +4563,178 @@ class VaultViewModelTest : BaseViewModelTest() {
     }
 
     @Test
-    fun `premiumTrialStateFlow updates should update isPremiumTrialActive`() = runTest {
+    fun `premiumTrialStateFlow updates should update the trial and its days remaining`() =
+        runTest {
+            val viewModel = createViewModel()
+
+            viewModel.stateFlow.test {
+                assertEquals(DEFAULT_STATE, awaitItem())
+
+                mutablePremiumTrialStateFlow.value = PremiumTrialState.Active(
+                    endDate = Instant.parse("2023-11-26T12:00:00Z"),
+                    daysRemaining = 30,
+                )
+                assertEquals(
+                    DEFAULT_STATE.copy(
+                        isPremiumTrialActive = true,
+                        premiumTrialDaysRemaining = 30,
+                    ),
+                    awaitItem(),
+                )
+
+                mutablePremiumTrialStateFlow.value = PremiumTrialState.Active(
+                    endDate = Instant.parse("2023-11-26T12:00:00Z"),
+                    daysRemaining = 29,
+                )
+                assertEquals(
+                    DEFAULT_STATE.copy(
+                        isPremiumTrialActive = true,
+                        premiumTrialDaysRemaining = 29,
+                    ),
+                    awaitItem(),
+                )
+
+                mutablePremiumTrialStateFlow.value = PremiumTrialState.Ended(
+                    endDate = Instant.parse("2023-11-26T12:00:00Z"),
+                )
+                assertEquals(DEFAULT_STATE, awaitItem())
+            }
+        }
+
+    @Test
+    fun `isInAppUpgradeAvailableFlow updates should update state`() = runTest {
         val viewModel = createViewModel()
 
         viewModel.stateFlow.test {
             assertEquals(DEFAULT_STATE, awaitItem())
 
-            mutablePremiumTrialStateFlow.value = PremiumTrialState.Active(
-                endDate = Instant.parse("2023-11-26T12:00:00Z"),
-                daysRemaining = 30,
-            )
-            assertEquals(DEFAULT_STATE.copy(isPremiumTrialActive = true), awaitItem())
+            mutableIsInAppUpgradeAvailableFlow.value = true
+            assertEquals(DEFAULT_STATE.copy(isInAppUpgradeAvailable = true), awaitItem())
 
-            mutablePremiumTrialStateFlow.value = PremiumTrialState.Ended(
-                endDate = Instant.parse("2023-11-26T12:00:00Z"),
-            )
+            mutableIsInAppUpgradeAvailableFlow.value = false
             assertEquals(DEFAULT_STATE, awaitItem())
+        }
+    }
+
+    @Test
+    fun `actionCard should return PremiumTrial when the trial card is eligible`() {
+        val state = createMockVaultState(viewState = DEFAULT_CONTENT_VIEW_STATE).copy(
+            premiumCard = PremiumCard.PREMIUM_TRIAL,
+            isPremiumTrialActive = true,
+            premiumTrialDaysRemaining = 12,
+            isInAppUpgradeAvailable = true,
+        )
+
+        assertEquals(
+            VaultState.ActionCardState.PremiumTrial(
+                daysRemaining = 12,
+                isInAppUpgradeAvailable = true,
+            ),
+            state.actionCard,
+        )
+    }
+
+    @Test
+    fun `actionCard should return the Non-US PremiumTrial when in-app upgrade is unavailable`() {
+        val state = createMockVaultState(viewState = DEFAULT_CONTENT_VIEW_STATE).copy(
+            premiumCard = PremiumCard.PREMIUM_TRIAL,
+            isPremiumTrialActive = true,
+            premiumTrialDaysRemaining = 1,
+            isInAppUpgradeAvailable = false,
+        )
+
+        assertEquals(
+            VaultState.ActionCardState.PremiumTrial(
+                daysRemaining = 1,
+                isInAppUpgradeAvailable = false,
+            ),
+            state.actionCard,
+        )
+    }
+
+    @Test
+    fun `actionCard should not return PremiumTrial when the trial card is not eligible`() {
+        val state = createMockVaultState(viewState = DEFAULT_CONTENT_VIEW_STATE).copy(
+            premiumCard = PremiumCard.NONE,
+            isPremiumTrialActive = true,
+            premiumTrialDaysRemaining = 12,
+            isIntroducingArchiveActionCardDismissed = true,
+        )
+
+        assertNull(state.actionCard)
+    }
+
+    @Test
+    fun `actionCard should not return PremiumTrial before the days remaining are known`() {
+        val state = createMockVaultState(viewState = DEFAULT_CONTENT_VIEW_STATE).copy(
+            premiumCard = PremiumCard.PREMIUM_TRIAL,
+            premiumTrialDaysRemaining = null,
+            isIntroducingArchiveActionCardDismissed = true,
+        )
+
+        assertNull(state.actionCard)
+    }
+
+    @Test
+    fun `actionCard should show UpgradedToPremium ahead of PremiumTrial`() {
+        val state = createMockVaultState(viewState = DEFAULT_CONTENT_VIEW_STATE).copy(
+            isUpgradedToPremiumCardEligible = true,
+            premiumCard = PremiumCard.PREMIUM_TRIAL,
+            premiumTrialDaysRemaining = 12,
+        )
+
+        assertEquals(VaultState.ActionCardState.UpgradedToPremium, state.actionCard)
+    }
+
+    @Test
+    fun `DismissActionCardClick with PremiumTrial should call dismissPremiumTrialCard`() {
+        val viewModel = createViewModel()
+
+        viewModel.trySendAction(
+            VaultAction.DismissActionCardClick(
+                VaultState.ActionCardState.PremiumTrial(
+                    daysRemaining = 12,
+                    isInAppUpgradeAvailable = true,
+                ),
+            ),
+        )
+
+        verify(exactly = 1) { premiumStateManager.dismissPremiumTrialCard() }
+        verify(exactly = 0) { premiumStateManager.dismissPremiumUpgradeBanner() }
+    }
+
+    @Test
+    fun `ActionCardClick with US PremiumTrial should emit NavigateToSettings`() = runTest {
+        val viewModel = createViewModel()
+
+        viewModel.eventFlow.test {
+            viewModel.trySendAction(
+                VaultAction.ActionCardClick(
+                    VaultState.ActionCardState.PremiumTrial(
+                        daysRemaining = 12,
+                        isInAppUpgradeAvailable = true,
+                    ),
+                ),
+            )
+            assertEquals(VaultEvent.NavigateToSettings, awaitItem())
+        }
+        verify(exactly = 0) { premiumStateManager.dismissPremiumTrialCard() }
+    }
+
+    @Test
+    fun `ActionCardClick with Non-US PremiumTrial should emit NavigateToPremiumTrial`() = runTest {
+        val viewModel = createViewModel()
+
+        viewModel.eventFlow.test {
+            viewModel.trySendAction(
+                VaultAction.ActionCardClick(
+                    VaultState.ActionCardState.PremiumTrial(
+                        daysRemaining = 12,
+                        isInAppUpgradeAvailable = false,
+                    ),
+                ),
+            )
+            assertEquals(VaultEvent.NavigateToPremiumTrial, awaitItem())
         }
     }
 
