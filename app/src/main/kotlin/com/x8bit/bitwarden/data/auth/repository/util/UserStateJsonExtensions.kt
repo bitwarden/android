@@ -11,6 +11,7 @@ import com.bitwarden.network.model.UserDecryptionOptionsJson
 import com.bitwarden.policies.Policy
 import com.bitwarden.policies.PolicyType
 import com.bitwarden.ui.platform.base.util.toHexColorRepresentation
+import com.x8bit.bitwarden.data.auth.datasource.disk.model.AccountJson
 import com.x8bit.bitwarden.data.auth.datasource.disk.model.ForcePasswordResetReason
 import com.x8bit.bitwarden.data.auth.datasource.disk.model.OnboardingStatus
 import com.x8bit.bitwarden.data.auth.datasource.disk.model.UserStateJson
@@ -24,6 +25,7 @@ import com.x8bit.bitwarden.data.auth.util.KdfParamsConstants.DEFAULT_PBKDF2_ITER
 import com.x8bit.bitwarden.data.platform.manager.model.FirstTimeState
 import com.x8bit.bitwarden.data.vault.repository.model.VaultUnlockData
 import com.x8bit.bitwarden.data.vault.repository.util.statusFor
+import java.time.Clock
 
 /**
  * Updates the given [UserStateJson] with the data from the [syncResponse] to return a new
@@ -72,6 +74,7 @@ fun UserStateJson.toUpdatedUserStateJson(
         hasPremiumFromOrganization = syncProfile.isPremiumFromOrganization,
         isTwoFactorEnabled = syncProfile.isTwoFactorEnabled,
         creationDate = syncProfile.creationDate,
+        premiumTrialEndDate = syncProfile.premiumTrialEndDate,
         userDecryptionOptions = userDecryptionOptions,
         kdfType = masterPasswordUnlockKdf?.kdfType ?: profile.kdfType,
         kdfIterations = masterPasswordUnlockKdf?.iterations ?: profile.kdfIterations,
@@ -222,6 +225,7 @@ fun UserStateJson.toUserState(
     vaultUnlockTypeProvider: (userId: String) -> VaultUnlockType,
     isDeviceTrustedProvider: (userId: String) -> Boolean,
     getUserPolicies: (userId: String, policy: PolicyType) -> List<Policy>,
+    clock: Clock,
 ): UserState =
     UserState(
         activeUserId = this.activeUserId,
@@ -266,6 +270,8 @@ fun UserStateJson.toUserState(
                 val needsMasterPassword = decryptionOptions?.hasMasterPassword == false &&
                     userNeedsMasterPassword
 
+                val isPremiumTrialActive = profile.isPremiumTrialActive(clock = clock)
+
                 val hasPersonalOwnershipRestrictedOrg = getUserPolicies(
                     userId,
                     PolicyType.ORGANIZATION_DATA_OWNERSHIP,
@@ -288,7 +294,8 @@ fun UserStateJson.toUserState(
                         .environmentUrlData
                         .toEnvironmentUrlsOrDefault(),
                     isPremium = profile.hasPremiumPersonally == true ||
-                        profile.hasPremiumFromOrganization == true,
+                        profile.hasPremiumFromOrganization == true ||
+                        isPremiumTrialActive,
                     isPremiumFromSelf = profile.hasPremiumPersonally == true,
                     isLoggedIn = userAccountTokens
                         .find { it.userId == userId }
@@ -311,7 +318,17 @@ fun UserStateJson.toUserState(
                     isExportable = !hasPersonalOwnershipRestrictedOrg &&
                         !hasPersonalVaultExportRestrictedOrg,
                     creationDate = profile.creationDate,
+                    isPremiumTrialActive = isPremiumTrialActive,
+                    premiumTrialEndDate = profile.premiumTrialEndDate,
                 )
             },
         hasPendingAccountAddition = hasPendingAccountAddition,
     )
+
+/**
+ * Returns `true` when this profile is in a reverse Premium trial that has not ended yet according
+ * to the [clock]. A user who has bought Premium is never considered to be in a trial.
+ */
+fun AccountJson.Profile.isPremiumTrialActive(clock: Clock): Boolean =
+    this.hasPremiumPersonally != true &&
+        this.premiumTrialEndDate?.isAfter(clock.instant()) == true

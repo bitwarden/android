@@ -26,7 +26,9 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -35,7 +37,9 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertNull
+import java.time.Clock
 import java.time.Instant
+import java.time.ZoneOffset
 
 class UserStateManagerTest {
 
@@ -61,6 +65,7 @@ class UserStateManagerTest {
         vaultLockManager = vaultLockManager,
         dispatcherManager = dispatcherManager,
         policyManager = policyManager,
+        clock = FIXED_CLOCK,
     )
 
     @BeforeEach
@@ -95,6 +100,7 @@ class UserStateManagerTest {
                         isDeviceTrustedProvider = { false },
                         firstTimeState = FIRST_TIME_STATE,
                         getUserPolicies = { _, _ -> emptyList() },
+                        clock = FIXED_CLOCK,
                     ),
                     awaitItem(),
                 )
@@ -123,6 +129,7 @@ class UserStateManagerTest {
                         onboardingStatus = null,
                         firstTimeState = FIRST_TIME_STATE,
                         getUserPolicies = { _, _ -> emptyList() },
+                        clock = FIXED_CLOCK,
                     ),
                     awaitItem(),
                 )
@@ -142,6 +149,7 @@ class UserStateManagerTest {
                         onboardingStatus = null,
                         firstTimeState = FIRST_TIME_STATE,
                         getUserPolicies = { _, _ -> emptyList() },
+                        clock = FIXED_CLOCK,
                     ),
                     awaitItem(),
                 )
@@ -173,6 +181,7 @@ class UserStateManagerTest {
                         onboardingStatus = null,
                         firstTimeState = FIRST_TIME_STATE,
                         getUserPolicies = { _, _ -> emptyList() },
+                        clock = FIXED_CLOCK,
                     ),
                     awaitItem(),
                 )
@@ -193,6 +202,7 @@ class UserStateManagerTest {
             onboardingStatus = null,
             firstTimeState = FIRST_TIME_STATE,
             getUserPolicies = { _, _ -> emptyList() },
+            clock = FIXED_CLOCK,
         )
         val finalUserState = SINGLE_USER_STATE_2.toUserState(
             vaultState = VAULT_UNLOCK_DATA,
@@ -206,6 +216,7 @@ class UserStateManagerTest {
             onboardingStatus = null,
             firstTimeState = FIRST_TIME_STATE,
             getUserPolicies = { _, _ -> emptyList() },
+            clock = FIXED_CLOCK,
         )
         fakeAuthDiskSource.userState = SINGLE_USER_STATE_1
 
@@ -281,6 +292,7 @@ class UserStateManagerTest {
                 onboardingStatus = null,
                 firstTimeState = FIRST_TIME_STATE,
                 getUserPolicies = { _, _ -> listOf(policy) },
+                clock = FIXED_CLOCK,
             )
 
             // Assert
@@ -289,7 +301,53 @@ class UserStateManagerTest {
                 assertEquals(userState, actualItem)
             }
         }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `userStateFlow should stop reporting Premium when a reverse Premium trial ends`() =
+        runTest {
+            var now = FIXED_CLOCK.instant()
+            val movingClock = mockk<Clock> {
+                every { instant() } answers { now }
+            }
+            val trialEndDate = now.plusSeconds(60)
+            fakeAuthDiskSource.userState = SINGLE_USER_STATE_1.copy(
+                accounts = mapOf(
+                    USER_ID_1 to ACCOUNT_1.copy(
+                        profile = PROFILE_1.copy(premiumTrialEndDate = trialEndDate),
+                    ),
+                ),
+            )
+            val manager = UserStateManagerImpl(
+                authDiskSource = fakeAuthDiskSource,
+                firstTimeActionManager = firstTimeActionManager,
+                vaultLockManager = vaultLockManager,
+                dispatcherManager = FakeDispatcherManager(
+                    unconfined = UnconfinedTestDispatcher(testScheduler),
+                ),
+                policyManager = policyManager,
+                clock = movingClock,
+            )
+
+            val trialAccount = manager.userStateFlow.value?.activeAccount
+            assertEquals(true, trialAccount?.isPremium)
+            assertEquals(true, trialAccount?.isPremiumTrialActive)
+
+            now = trialEndDate
+            testScheduler.advanceTimeBy(delayTimeMillis = 61_000L)
+            testScheduler.runCurrent()
+
+            val endedAccount = manager.userStateFlow.value?.activeAccount
+            assertEquals(false, endedAccount?.isPremium)
+            assertEquals(false, endedAccount?.isPremiumTrialActive)
+            assertEquals(trialEndDate, endedAccount?.premiumTrialEndDate)
+        }
 }
+
+private val FIXED_CLOCK: Clock = Clock.fixed(
+    Instant.parse("2023-10-27T12:00:00Z"),
+    ZoneOffset.UTC,
+)
 
 private const val EMAIL_1 = "test@bitwarden.com"
 private const val EMAIL_2 = "test2@bitwarden.com"

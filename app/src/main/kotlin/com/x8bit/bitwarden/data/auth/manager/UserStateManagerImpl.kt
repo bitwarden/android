@@ -26,14 +26,23 @@ import com.x8bit.bitwarden.data.platform.manager.model.FirstTimeState
 import com.x8bit.bitwarden.data.vault.manager.VaultLockManager
 import com.x8bit.bitwarden.data.vault.repository.model.VaultUnlockData
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNot
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import java.time.Clock
+import java.time.Duration
 
 /**
  * The default implementation of the [UserStateManager].
@@ -43,6 +52,7 @@ class UserStateManagerImpl(
     firstTimeActionManager: FirstTimeActionManager,
     vaultLockManager: VaultLockManager,
     private val policyManager: PolicyManager,
+    private val clock: Clock,
     dispatcherManager: DispatcherManager,
 ) : UserStateManager {
     private val unconfinedScope = CoroutineScope(dispatcherManager.unconfined)
@@ -78,6 +88,38 @@ class UserStateManagerImpl(
      */
     private val mutableUserStateTransactionCountStateFlow = MutableStateFlow(0)
 
+    /**
+     * Emits each time a reverse Premium trial of one of the stored accounts ends, so that the
+     * [userStateFlow] stops reporting that account as Premium without waiting for a sync.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val premiumTrialEndedFlow: Flow<Unit>
+        get() = authDiskSource
+            .userStateFlow
+            .map { userStateJson ->
+                userStateJson
+                    ?.accounts
+                    ?.values
+                    ?.mapNotNull { it.profile.premiumTrialEndDate }
+                    .orEmpty()
+                    .sorted()
+            }
+            .distinctUntilChanged()
+            .flatMapLatest { trialEndDates ->
+                flow {
+                    trialEndDates
+                        .filter { it.isAfter(clock.instant()) }
+                        .forEach { trialEndDate ->
+                            val millisUntilEnd = Duration
+                                .between(clock.instant(), trialEndDate)
+                                .toMillis()
+                            // Wake just after the end: the trial is active up to that instant.
+                            delay(timeMillis = millisUntilEnd.coerceAtLeast(0L) + 1L)
+                            emit(Unit)
+                        }
+                }
+            }
+
     @Suppress("UNCHECKED_CAST", "MagicNumber")
     override val userStateFlow: StateFlow<UserState?> = combine(
         authDiskSource.userStateFlow,
@@ -93,6 +135,7 @@ class UserStateManagerImpl(
             mutableHasPendingAccountDeletionStateFlow,
             mutableUserStateTransactionCountStateFlow,
             vaultLockManager.isActiveUserUnlockingFlow,
+            premiumTrialEndedFlow,
         ),
     ) { array ->
         val userStateJson = array[0] as UserStateJson?
@@ -115,6 +158,7 @@ class UserStateManagerImpl(
             isDeviceTrustedProvider = ::isDeviceTrusted,
             firstTimeState = firstTimeState,
             getUserPolicies = ::existingPolicies,
+            clock = clock,
         )
     }
         .filterNot {
@@ -139,6 +183,7 @@ class UserStateManagerImpl(
                     isDeviceTrustedProvider = ::isDeviceTrusted,
                     firstTimeState = firstTimeActionManager.currentOrDefaultUserFirstTimeState,
                     getUserPolicies = ::existingPolicies,
+                    clock = clock,
                 ),
         )
 

@@ -14,6 +14,7 @@ import com.x8bit.bitwarden.data.billing.model.PremiumCard
 import com.x8bit.bitwarden.data.billing.repository.BillingRepository
 import com.x8bit.bitwarden.data.billing.repository.model.PlanCadence
 import com.x8bit.bitwarden.data.billing.repository.model.PremiumSubscriptionStatus
+import com.x8bit.bitwarden.data.billing.repository.model.PremiumTrialState
 import com.x8bit.bitwarden.data.billing.repository.model.SubscriptionInfo
 import com.x8bit.bitwarden.data.billing.repository.model.SubscriptionResult
 import com.x8bit.bitwarden.data.billing.repository.model.SubscriptionStatusState
@@ -31,14 +32,17 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.time.Clock
+import java.time.Duration
 import java.time.Instant
 import java.time.ZoneOffset
 
@@ -1472,6 +1476,137 @@ class PremiumStateManagerTest {
             assertEquals(PremiumCard.NONE, awaitItem())
         }
     }
+    @Test
+    fun `premiumTrialStateFlow should emit None when the user has no trial`() = runTest {
+        val manager = createManager()
+        manager.premiumTrialStateFlow.test {
+            assertEquals(PremiumTrialState.None, awaitItem())
+        }
+    }
+
+    @Test
+    fun `premiumTrialStateFlow should emit Active with the days remaining rounded up`() =
+        runTest {
+            val now = fixedClock.instant()
+            val manager = createManager()
+            manager.premiumTrialStateFlow.test {
+                assertEquals(PremiumTrialState.None, awaitItem())
+
+                val startedLastDay = now.plus(Duration.ofDays(29)).plusSeconds(1)
+                fakeAuthDiskSource.userState = userStateJsonWith(
+                    account = createAccountJson(premiumTrialEndDate = startedLastDay),
+                )
+                assertEquals(
+                    PremiumTrialState.Active(endDate = startedLastDay, daysRemaining = 30),
+                    awaitItem(),
+                )
+
+                val fiveDaysExactly = now.plus(Duration.ofDays(5))
+                fakeAuthDiskSource.userState = userStateJsonWith(
+                    account = createAccountJson(premiumTrialEndDate = fiveDaysExactly),
+                )
+                assertEquals(
+                    PremiumTrialState.Active(endDate = fiveDaysExactly, daysRemaining = 5),
+                    awaitItem(),
+                )
+
+                val oneSecondLeft = now.plusSeconds(1)
+                fakeAuthDiskSource.userState = userStateJsonWith(
+                    account = createAccountJson(premiumTrialEndDate = oneSecondLeft),
+                )
+                assertEquals(
+                    PremiumTrialState.Active(endDate = oneSecondLeft, daysRemaining = 1),
+                    awaitItem(),
+                )
+            }
+        }
+
+    @Test
+    fun `premiumTrialStateFlow should emit Ended once the end date has been reached`() = runTest {
+        val trialEndDate = fixedClock.instant()
+        fakeAuthDiskSource.userState = userStateJsonWith(
+            account = createAccountJson(premiumTrialEndDate = trialEndDate),
+        )
+        val manager = createManager()
+        manager.premiumTrialStateFlow.test {
+            assertEquals(PremiumTrialState.Ended(endDate = trialEndDate), awaitItem())
+        }
+    }
+
+    @Test
+    fun `premiumTrialStateFlow should emit None when the user has bought Premium`() = runTest {
+        fakeAuthDiskSource.userState = userStateJsonWith(
+            account = createAccountJson(
+                hasPremiumPersonally = true,
+                premiumTrialEndDate = fixedClock.instant().plus(Duration.ofDays(10)),
+            ),
+        )
+        val manager = createManager()
+        manager.premiumTrialStateFlow.test {
+            assertEquals(PremiumTrialState.None, awaitItem())
+        }
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `premiumTrialStateFlow should count down and end as time passes`() = runTest {
+        var now = fixedClock.instant()
+        val movingClock = mockk<Clock> {
+            every { instant() } answers { now }
+        }
+        val trialEndDate = now.plus(Duration.ofHours(36))
+        fakeAuthDiskSource.userState = userStateJsonWith(
+            account = createAccountJson(premiumTrialEndDate = trialEndDate),
+        )
+        val manager = PremiumStateManagerImpl(
+            authDiskSource = fakeAuthDiskSource,
+            billingRepository = billingRepository,
+            settingsDiskSource = fakeSettingsDiskSource,
+            vaultRepository = vaultRepository,
+            featureFlagManager = featureFlagManager,
+            environmentRepository = fakeEnvironmentRepository,
+            pushManager = pushManager,
+            clock = movingClock,
+            dispatcherManager = FakeDispatcherManager(
+                unconfined = UnconfinedTestDispatcher(testScheduler),
+            ),
+        )
+        assertEquals(
+            PremiumTrialState.Active(endDate = trialEndDate, daysRemaining = 2),
+            manager.premiumTrialStateFlow.value,
+        )
+
+        // 12 hours in, a full day is left.
+        now = now.plus(Duration.ofHours(12)).plusMillis(1)
+        testScheduler.advanceTimeBy(delayTimeMillis = Duration.ofHours(12).toMillis() + 1L)
+        testScheduler.runCurrent()
+        assertEquals(
+            PremiumTrialState.Active(endDate = trialEndDate, daysRemaining = 1),
+            manager.premiumTrialStateFlow.value,
+        )
+
+        now = trialEndDate.plusMillis(1)
+        testScheduler.advanceTimeBy(delayTimeMillis = Duration.ofHours(24).toMillis() + 1L)
+        testScheduler.runCurrent()
+        assertEquals(
+            PremiumTrialState.Ended(endDate = trialEndDate),
+            manager.premiumTrialStateFlow.value,
+        )
+    }
+
+    @Test
+    fun `upgradeLifecycleStateFlow should stay Free for a user in a reverse Premium trial`() =
+        runTest {
+            fakeAuthDiskSource.userState = userStateJsonWith(
+                account = createAccountJson(
+                    premiumTrialEndDate = fixedClock.instant().plus(Duration.ofDays(10)),
+                ),
+            )
+            val manager = createManager()
+            manager.upgradeLifecycleStateFlow.test {
+                assertEquals(UpgradeLifecycleState.Free, awaitItem())
+            }
+        }
 }
 
 private fun createSubscriptionInfo(
@@ -1517,6 +1652,7 @@ private fun createAccountJson(
     hasPremiumPersonally: Boolean = false,
     hasPremiumFromOrganization: Boolean = false,
     creationDate: Instant? = DEFAULT_CREATION_DATE,
+    premiumTrialEndDate: Instant? = null,
 ): AccountJson = AccountJson(
     profile = AccountJson.Profile(
         userId = userId,
@@ -1536,6 +1672,7 @@ private fun createAccountJson(
         kdfParallelism = null,
         userDecryptionOptions = null,
         creationDate = creationDate,
+        premiumTrialEndDate = premiumTrialEndDate,
     ),
     settings = AccountJson.Settings(environmentUrlData = EnvironmentUrlDataJson.DEFAULT_US),
 )

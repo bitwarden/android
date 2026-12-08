@@ -35,6 +35,7 @@ fun createMockProfile(
         createMockProvider(number = number),
     ),
     creationDate: Instant = Instant.parse("2024-09-13T01:00:00.00Z"),
+    premiumTrialEndDate: Instant? = null,
 ): SyncResponseJson.Profile =
     SyncResponseJson.Profile(
         providerOrganizations = providerOrganizations,
@@ -58,6 +59,7 @@ fun createMockProfile(
         securityStamp = securityStamp,
         providers = providers,
         creationDate = creationDate,
+        premiumTrialEndDate = premiumTrialEndDate,
     )
 
 /**

@@ -85,7 +85,7 @@ class PlanViewModel @AssistedInject constructor(
             .userStateFlow
             .value
             ?.activeAccount
-            ?.isPremium == true
+            ?.hasPremiumBeyondTrial == true
         val showsPremiumView = isPremium ||
             premiumStateManager.subscriptionStatusStateFlow.value.isPremiumViewEligible()
         val isSelfHosted = premiumStateManager.isSelfHosted
@@ -481,7 +481,11 @@ class PlanViewModel @AssistedInject constructor(
     ) {
         val status = (action.state as? SubscriptionStatusState.Available)?.status ?: return
         // ACTIVE status for a premium account must promote too, not just trouble statuses.
-        val isPremium = authRepository.userStateFlow.value?.activeAccount?.isPremium == true
+        val isPremium = authRepository
+            .userStateFlow
+            .value
+            ?.activeAccount
+            ?.hasPremiumBeyondTrial == true
         if (!isPremium && !status.isPremiumViewEligible()) {
             return
         }
@@ -496,7 +500,7 @@ class PlanViewModel @AssistedInject constructor(
     private fun handleUserStateUpdateReceive(
         action: PlanAction.Internal.UserStateUpdateReceive,
     ) {
-        val isPremium = action.userState?.activeAccount?.isPremium == true
+        val isPremium = action.userState?.activeAccount?.hasPremiumBeyondTrial == true
         val wasShowingPremiumView = state.showsPremiumView
         mutableStateFlow.update {
             it.copy(
@@ -563,7 +567,7 @@ class PlanViewModel @AssistedInject constructor(
             .userStateFlow
             .value
             ?.activeAccount
-            ?.isPremium == true
+            ?.hasPremiumBeyondTrial == true
         if (isPremium) {
             onPremiumUpgradeSuccess()
         } else {
@@ -598,7 +602,7 @@ class PlanViewModel @AssistedInject constructor(
                 .userStateFlow
                 .value
                 ?.activeAccount
-            val isPremium = activeAccount?.isPremium == true
+            val isPremium = activeAccount?.hasPremiumBeyondTrial == true
             if (isPremium) {
                 onPremiumUpgradeSuccess()
             } else {
