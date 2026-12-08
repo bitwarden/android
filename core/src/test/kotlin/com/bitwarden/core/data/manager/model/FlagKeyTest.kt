@@ -80,6 +80,10 @@ class FlagKeyTest {
             FlagKey.UpdatedOnboardingFlow.keyName,
             "pm-44455-account-setup-onboarding-on-sign-in",
         )
+        assertEquals(
+            FlagKey.P384Passkeys.keyName,
+            "p384-passkeys",
+        )
     }
 
     @Test
@@ -104,6 +108,7 @@ class FlagKeyTest {
                 FlagKey.SdkPreLogin,
                 FlagKey.SdkCipherOperations,
                 FlagKey.UpdatedOnboardingFlow,
+                FlagKey.P384Passkeys,
             ).all {
                 !it.defaultValue
             },
