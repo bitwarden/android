@@ -20,22 +20,22 @@ fun EntryProviderScope<RootNavGraph>.autofillGraph(
 ) {
     entry<RootNavGraph.AutofillRoute> {
         val navigationController = rememberNavigationController<AutofillGraph>(
-            routes = arrayOf(AutofillGraph.AutofillPlaceholderRoute),
+            routes = arrayOf(AutofillGraph.AutofillLoginRoute),
         )
         BitwardenNavDisplay(
             navigationController = navigationController,
             entryProvider = entryProvider {
-                autofillPlaceholderDestination(onNavigateBack = onNavigateBack)
+                autofillLoginDestination(onNavigateBack = onNavigateBack)
             },
         )
     }
 }
 
-private fun EntryProviderScope<AutofillGraph>.autofillPlaceholderDestination(
+private fun EntryProviderScope<AutofillGraph>.autofillLoginDestination(
     onNavigateBack: () -> Unit,
 ) {
-    rootPushEntry<AutofillGraph.AutofillPlaceholderRoute> {
-        AutofillPlaceholderScreen(
+    rootPushEntry<AutofillGraph.AutofillLoginRoute> {
+        AutofillLoginScreen(
             onNavigateBack = onNavigateBack,
         )
     }
