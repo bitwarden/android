@@ -251,7 +251,10 @@ class SetupBrowserAutofillScreenTest : BitwardenComposeTest() {
             it.copy(dialogState = SetupBrowserAutofillState.DialogState.TurnOnLaterDialog)
         }
 
-        composeTestRule.onNode(isDialog()).assertExists()
+        composeTestRule
+            .onNodeWithText(text = "You can return to complete this step anytime in Settings.")
+            .assert(matcher = hasAnyAncestor(matcher = isDialog()))
+            .assertExists()
 
         mutableStateFlow.update { it.copy(dialogState = null) }
         composeTestRule.assertNoDialogExists()
