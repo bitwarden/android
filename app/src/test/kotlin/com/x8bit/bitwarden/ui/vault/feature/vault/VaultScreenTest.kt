@@ -2678,7 +2678,7 @@ class VaultScreenTest : BitwardenComposeTest() {
 
     @Suppress("MaxLineLength")
     @Test
-    fun `archive row should show that Archive is included in the trial in place of its count during an active trial`() {
+    fun `archive row should show its count and that Archive is included in the trial during an active trial`() {
         val rowText = "Archive"
         mutableStateFlow.update {
             it.copy(
@@ -2690,7 +2690,7 @@ class VaultScreenTest : BitwardenComposeTest() {
         composeTestRule
             .onNodeWithTextAfterScroll(rowText)
             .assert(hasText("Included in your trial"))
-            .assert(!hasText("7"))
+            .assert(hasText("7"))
     }
 
     @Test
