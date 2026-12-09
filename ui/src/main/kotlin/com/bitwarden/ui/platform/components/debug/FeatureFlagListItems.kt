@@ -46,6 +46,7 @@ fun <T : Any> FlagKey<T>.ListItemContent(
     FlagKey.UpdatedOnboardingFlow,
     FlagKey.AutofillOffBanner,
     FlagKey.DesktopAutoType,
+    FlagKey.P384Passkeys,
     FlagKey.ReversePremiumTrial,
         -> {
         @Suppress("UNCHECKED_CAST")
@@ -120,5 +121,6 @@ private fun <T : Any> FlagKey<T>.getDisplayLabel(): String = when (this) {
     FlagKey.UpdatedOnboardingFlow -> stringResource(BitwardenString.updated_onboarding_flow)
     FlagKey.AutofillOffBanner -> stringResource(BitwardenString.autofill_off_banner)
     FlagKey.DesktopAutoType -> stringResource(BitwardenString.desktop_auto_type)
+    FlagKey.P384Passkeys -> stringResource(BitwardenString.p384_passkeys)
     FlagKey.ReversePremiumTrial -> stringResource(BitwardenString.reverse_premium_trial)
 }

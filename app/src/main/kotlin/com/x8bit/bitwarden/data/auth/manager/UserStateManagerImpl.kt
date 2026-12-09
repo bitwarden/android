@@ -95,10 +95,9 @@ class UserStateManagerImpl(
      * Emits whether the reverse Premium trial is turned on. While it is off, the stored trial end
      * dates are ignored.
      */
-    private val isReversePremiumTrialEnabledFlow: Flow<Boolean>
-        get() = featureFlagManager
-            .getFeatureFlagFlow(key = FlagKey.ReversePremiumTrial)
-            .distinctUntilChanged()
+    private val isReversePremiumTrialEnabledFlow: Flow<Boolean> = featureFlagManager
+        .getFeatureFlagFlow(key = FlagKey.ReversePremiumTrial)
+        .distinctUntilChanged()
 
     /**
      * Emits each time a reverse Premium trial of one of the stored accounts ends, so that the
@@ -106,34 +105,33 @@ class UserStateManagerImpl(
      * emits while the reverse Premium trial is turned off.
      */
     @OptIn(ExperimentalCoroutinesApi::class)
-    private val premiumTrialEndedFlow: Flow<Unit>
-        get() = combine(
-            authDiskSource.userStateFlow,
-            isReversePremiumTrialEnabledFlow,
-        ) { userStateJson, isReversePremiumTrialEnabled ->
-            userStateJson
-                ?.accounts
-                ?.values
-                ?.mapNotNull { it.profile.premiumTrialEndDate }
-                ?.takeIf { isReversePremiumTrialEnabled }
-                .orEmpty()
-                .sorted()
-        }
-            .distinctUntilChanged()
-            .flatMapLatest { trialEndDates ->
-                flow {
-                    trialEndDates
-                        .filter { it.isAfter(clock.instant()) }
-                        .forEach { trialEndDate ->
-                            val millisUntilEnd = Duration
-                                .between(clock.instant(), trialEndDate)
-                                .toMillis()
-                            // Wake just after the end: the trial is active up to that instant.
-                            delay(timeMillis = millisUntilEnd.coerceAtLeast(0L) + 1L)
-                            emit(Unit)
-                        }
-                }
+    private val premiumTrialEndedFlow: Flow<Unit> = combine(
+        authDiskSource.userStateFlow,
+        isReversePremiumTrialEnabledFlow,
+    ) { userStateJson, isReversePremiumTrialEnabled ->
+        userStateJson
+            ?.accounts
+            ?.values
+            ?.mapNotNull { it.profile.premiumTrialEndDate }
+            ?.takeIf { isReversePremiumTrialEnabled }
+            .orEmpty()
+            .sorted()
+    }
+        .distinctUntilChanged()
+        .flatMapLatest { trialEndDates ->
+            flow {
+                trialEndDates
+                    .filter { it.isAfter(clock.instant()) }
+                    .forEach { trialEndDate ->
+                        val millisUntilEnd = Duration
+                            .between(clock.instant(), trialEndDate)
+                            .toMillis()
+                        // Wake just after the end: the trial is active up to that instant.
+                        delay(timeMillis = millisUntilEnd.coerceAtLeast(0L) + 1L)
+                        emit(Unit)
+                    }
             }
+        }
 
     @Suppress("UNCHECKED_CAST", "MagicNumber")
     override val userStateFlow: StateFlow<UserState?> = combine(

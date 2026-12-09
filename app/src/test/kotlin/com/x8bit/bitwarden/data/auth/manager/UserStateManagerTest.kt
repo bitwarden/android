@@ -459,6 +459,7 @@ private val PROFILE_1 = AccountJson.Profile(
     userDecryptionOptions = null,
     isTwoFactorEnabled = false,
     creationDate = Instant.parse("2024-09-13T01:00:00.00Z"),
+    premiumTrialEndDate = null,
 )
 private val ACCOUNT_1 = AccountJson(
     profile = PROFILE_1,
@@ -485,6 +486,7 @@ private val ACCOUNT_2 = AccountJson(
         userDecryptionOptions = null,
         isTwoFactorEnabled = true,
         creationDate = Instant.parse("2024-09-13T01:00:00.00Z"),
+        premiumTrialEndDate = null,
     ),
     settings = AccountJson.Settings(
         environmentUrlData = EnvironmentUrlDataJson.DEFAULT_EU,

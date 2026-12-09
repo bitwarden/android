@@ -2106,6 +2106,7 @@ private val MOCK_BASE_PROFILE = AccountJson.Profile(
     userDecryptionOptions = null,
     isTwoFactorEnabled = false,
     creationDate = Instant.parse("2024-09-13T01:00:00.00Z"),
+    premiumTrialEndDate = null,
 )
 
 private val MOCK_PROFILE = MOCK_BASE_PROFILE.copy(

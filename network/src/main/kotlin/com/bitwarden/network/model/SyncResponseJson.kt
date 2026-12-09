@@ -254,7 +254,7 @@ data class SyncResponseJson(
 
         @SerialName("premiumTrialEndDate")
         @Contextual
-        val premiumTrialEndDate: Instant? = null,
+        val premiumTrialEndDate: Instant?,
     ) {
         /**
          * A list of organizations associated with the profile (nullable).

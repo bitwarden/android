@@ -205,6 +205,30 @@ class SearchViewModelTest : BaseViewModelTest() {
     }
 
     @Test
+    fun `initial state should be correct when UserState is not present`() {
+        mutableUserStateFlow.value = null
+        val viewModel = createViewModel()
+        assertEquals(
+            DEFAULT_STATE.copy(isPremium = false, hasMasterPassword = true),
+            viewModel.stateFlow.value,
+        )
+    }
+
+    @Test
+    fun `initial state should be correct for Sends when UserState is not present`() {
+        mutableUserStateFlow.value = null
+        val viewModel = createViewModel(searchType = SearchTypeData.Sends.All)
+        assertEquals(
+            DEFAULT_STATE.copy(
+                searchType = SearchTypeData.Sends.All,
+                isPremium = false,
+                hasMasterPassword = true,
+            ),
+            viewModel.stateFlow.value,
+        )
+    }
+
+    @Test
     fun `initial state should be correct when user has PERSONAL_OWNERSHIP policy`() {
         every {
             policyManager.getActivePolicies(type = PolicyType.ORGANIZATION_DATA_OWNERSHIP)
@@ -2357,9 +2381,10 @@ class SearchViewModelTest : BaseViewModelTest() {
     @Suppress("CyclomaticComplexMethod")
     private fun createViewModel(
         initialState: SearchState? = null,
+        searchType: SearchTypeData? = initialState?.searchType,
     ): SearchViewModel = SearchViewModel(
         route = VaultUnlockedGraph.SearchRoute(
-            searchType = when (val searchType = initialState?.searchType) {
+            searchType = when (searchType) {
                 SearchTypeData.Sends.All -> SearchType.Sends.All
                 SearchTypeData.Sends.Files -> SearchType.Sends.Files
                 SearchTypeData.Sends.Texts -> SearchType.Sends.Texts
