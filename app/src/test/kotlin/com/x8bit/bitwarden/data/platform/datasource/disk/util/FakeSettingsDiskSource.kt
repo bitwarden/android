@@ -79,7 +79,6 @@ class FakeSettingsDiskSource(
     private var storedCollapsedVaultSections = mutableMapOf<String, Set<VaultSection>?>()
     private var storedPremiumUpgradeBannerDismissed = mutableMapOf<String, Boolean?>()
     private var storedPremiumTrialWelcomeShown = mutableMapOf<String, Boolean?>()
-    private var storedPremiumTrialCardDismissed = mutableMapOf<String, Boolean?>()
     private val storedVaultPolicyBannerDismissedDate = mutableMapOf<String, Instant?>()
     private val storedUpgradedToPremiumCardConsumed = mutableMapOf<String, Boolean?>()
     private val storedUpgradedToPremiumCardPending = mutableMapOf<String, Boolean?>()
@@ -144,9 +143,6 @@ class FakeSettingsDiskSource(
         mutableMapOf<String, MutableSharedFlow<Boolean?>>()
 
     private val mutablePremiumTrialWelcomeShownFlow =
-        mutableMapOf<String, MutableSharedFlow<Boolean?>>()
-
-    private val mutablePremiumTrialCardDismissedFlow =
         mutableMapOf<String, MutableSharedFlow<Boolean?>>()
 
     private val mutableVaultPolicyBannerDismissedFlow =
@@ -471,18 +467,6 @@ class FakeSettingsDiskSource(
         getMutablePremiumTrialWelcomeShownFlow(userId = userId).tryEmit(isShown)
     }
 
-    override fun getPremiumTrialCardDismissed(userId: String): Boolean? =
-        storedPremiumTrialCardDismissed[userId]
-
-    override fun getPremiumTrialCardDismissedFlow(userId: String): Flow<Boolean?> =
-        getMutablePremiumTrialCardDismissedFlow(userId = userId)
-            .onSubscription { emit(getPremiumTrialCardDismissed(userId = userId)) }
-
-    override fun storePremiumTrialCardDismissed(userId: String, isDismissed: Boolean?) {
-        storedPremiumTrialCardDismissed[userId] = isDismissed
-        getMutablePremiumTrialCardDismissedFlow(userId = userId).tryEmit(isDismissed)
-    }
-
     override fun getVaultPolicyBannerDismissedDate(
         userId: String,
     ): Instant? = storedVaultPolicyBannerDismissedDate[userId]
@@ -746,13 +730,6 @@ class FakeSettingsDiskSource(
     }
 
     /**
-     * Asserts that the stored Premium trial action card dismissed matches the [expected] one.
-     */
-    fun assertPremiumTrialCardDismissed(userId: String, expected: Boolean?) {
-        assertEquals(expected, storedPremiumTrialCardDismissed[userId])
-    }
-
-    /**
      * Asserts that the stored Premium upgrade banner dismissed matches the [expected] one.
      */
     fun assertPremiumUpgradeBannerDismissed(userId: String, expected: Boolean?) {
@@ -883,13 +860,6 @@ class FakeSettingsDiskSource(
         userId: String,
     ): MutableSharedFlow<Boolean?> =
         mutablePremiumTrialWelcomeShownFlow.getOrPut(userId) {
-            bufferedMutableSharedFlow(replay = 1)
-        }
-
-    private fun getMutablePremiumTrialCardDismissedFlow(
-        userId: String,
-    ): MutableSharedFlow<Boolean?> =
-        mutablePremiumTrialCardDismissedFlow.getOrPut(userId) {
             bufferedMutableSharedFlow(replay = 1)
         }
 

@@ -1,19 +1,15 @@
 package com.x8bit.bitwarden.ui.vault.feature.vault
 
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.bitwarden.ui.platform.components.button.model.BitwardenButtonData
 import com.bitwarden.ui.platform.components.card.BitwardenActionCard
 import com.bitwarden.ui.platform.components.icon.BitwardenIcon
 import com.bitwarden.ui.platform.components.icon.model.IconData
 import com.bitwarden.ui.platform.components.util.rememberVectorPainter
 import com.bitwarden.ui.platform.resource.BitwardenDrawable
-import com.bitwarden.ui.platform.resource.BitwardenPlurals
 import com.bitwarden.ui.platform.resource.BitwardenString
 import com.bitwarden.ui.platform.theme.BitwardenTheme
 import com.bitwarden.ui.util.asText
@@ -69,14 +65,6 @@ fun VaultActionCard(
                     onClick = { vaultHandlers.actionCardClick(actionCardState) },
                 ),
                 onDismissClick = { vaultHandlers.dismissActionCardClick(actionCardState) },
-                modifier = modifier,
-            )
-        }
-
-        is VaultState.ActionCardState.PremiumTrial -> {
-            PremiumTrialActionCard(
-                actionCardState = actionCardState,
-                vaultHandlers = vaultHandlers,
                 modifier = modifier,
             )
         }
@@ -182,48 +170,4 @@ fun VaultActionCard(
             )
         }
     }
-}
-
-@Suppress("MaxLineLength")
-@Composable
-private fun PremiumTrialActionCard(
-    actionCardState: VaultState.ActionCardState.PremiumTrial,
-    vaultHandlers: VaultHandlers,
-    modifier: Modifier = Modifier,
-) {
-    BitwardenActionCard(
-        cardTitle = pluralStringResource(
-            id = BitwardenPlurals.premium_trial_bullet_x_days_left,
-            count = actionCardState.daysRemaining,
-            actionCardState.daysRemaining,
-        ),
-        cardSubtitle = if (actionCardState.isInAppUpgradeAvailable) {
-            stringResource(
-                id = BitwardenString
-                    .try_premium_features_like_archive_verification_codes_and_more_upgrade_anytime_in_settings_plan,
-            )
-        } else {
-            stringResource(
-                id = BitwardenString.try_premium_features_like_archive_verification_codes_and_more,
-            )
-        },
-        actionButton = BitwardenButtonData(
-            label = if (actionCardState.isInAppUpgradeAvailable) {
-                BitwardenString.go_to_settings_capitalized.asText()
-            } else {
-                BitwardenString.see_trial_details_in_settings.asText()
-            },
-            onClick = { vaultHandlers.actionCardClick(actionCardState) },
-        ),
-        leadingContent = {
-            Icon(
-                painter = rememberVectorPainter(id = BitwardenDrawable.ic_diamond_small),
-                contentDescription = null,
-                tint = BitwardenTheme.colorScheme.icon.secondary,
-                modifier = Modifier.size(size = 20.dp),
-            )
-        },
-        onDismissClick = { vaultHandlers.dismissActionCardClick(actionCardState) },
-        modifier = modifier,
-    )
 }

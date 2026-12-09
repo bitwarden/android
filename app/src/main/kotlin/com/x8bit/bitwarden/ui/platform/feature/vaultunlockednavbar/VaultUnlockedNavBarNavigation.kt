@@ -165,10 +165,6 @@ private fun VaultUnlockedNavBarNavigationControllers.vaultEntryProvider(
             settings.navigateToAutoFill()
         },
         onNavigateToPlan = { vaultUnlockedNavigationController.navigateToPlanModal() },
-        onNavigateToSettings = {
-            root.navigateToTopLevelRoute(route = VaultUnlockedNavBarGraph.Settings)
-            settings.popUpTo<SettingsGraph.SettingsRoute>()
-        },
         onNavigateToPremiumTrial = {
             root.navigateToTopLevelRoute(route = VaultUnlockedNavBarGraph.Settings)
             settings.popUpTo<SettingsGraph.SettingsRoute>()

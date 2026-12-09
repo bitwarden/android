@@ -101,7 +101,6 @@ fun VaultScreen(
     onNavigateToAboutScreen: () -> Unit,
     onNavigateToAutofillScreen: () -> Unit,
     onNavigateToPlan: () -> Unit,
-    onNavigateToSettings: () -> Unit,
     onNavigateToPremiumTrial: () -> Unit,
     intentManager: IntentManager = LocalIntentManager.current,
     appReviewManager: AppReviewManager = LocalAppReviewManager.current,
@@ -192,7 +191,6 @@ fun VaultScreen(
             VaultEvent.NavigateToAutofillSettings -> onNavigateToAutofillScreen()
 
             VaultEvent.NavigateToUpgradePremium -> onNavigateToPlan()
-            VaultEvent.NavigateToSettings -> onNavigateToSettings()
             VaultEvent.NavigateToPremiumTrial -> onNavigateToPremiumTrial()
         }
     }
@@ -353,6 +351,7 @@ private fun VaultScreenScaffold(
                     collapsedSections = state.collapsedSections,
                     vaultHandlers = vaultHandlers,
                     isPremiumTrialActive = state.isPremiumTrialActive,
+                    premiumTrialRow = state.premiumTrialRow,
                     modifier = Modifier.fillMaxSize(),
                 )
 
@@ -361,6 +360,16 @@ private fun VaultScreenScaffold(
                 )
 
                 is VaultState.ViewState.NoItems -> {
+                    state.premiumTrialRow?.let {
+                        VaultPremiumTrialRow(
+                            premiumTrialRow = it,
+                            onClick = vaultHandlers.premiumTrialRowClick,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .standardHorizontalMargin()
+                                .padding(top = 12.dp),
+                        )
+                    }
                     AnimateNullableContentVisibility(
                         targetState = state.actionCard,
                         exit = actionCardExitAnimation(),

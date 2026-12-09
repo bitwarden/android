@@ -37,6 +37,7 @@ import com.bitwarden.ui.platform.theme.BitwardenTheme
  * @param description The optional displayable description text.
  * @param descriptionColor The color of the [description] text.
  * @param leadingIcon An optional leading icon.
+ * @param leadingIconTint The tint of the [leadingIcon].
  * @param notificationCount The optional notification count to be displayed.
  */
 @Composable
@@ -48,6 +49,7 @@ fun BitwardenPushRow(
     description: String? = null,
     descriptionColor: Color = BitwardenTheme.colorScheme.text.secondary,
     leadingIcon: IconData? = null,
+    leadingIconTint: Color = BitwardenTheme.colorScheme.icon.primary,
     notificationCount: Int = 0,
 ) {
     Row(
@@ -75,7 +77,7 @@ fun BitwardenPushRow(
             leadingIcon?.let {
                 BitwardenIcon(
                     iconData = it,
-                    tint = BitwardenTheme.colorScheme.icon.primary,
+                    tint = leadingIconTint,
                     modifier = Modifier.size(size = 24.dp),
                 )
                 Spacer(modifier = Modifier.width(width = 12.dp))
