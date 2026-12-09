@@ -42,12 +42,12 @@ class ServerCommunicationConfigPlatformApiImpl(
      *
      * @throws CookiesRequiredException Always thrown to abort the SDK call chain.
      */
-    override suspend fun acquireCookies(hostname: String): List<AcquiredCookie>? {
+    override suspend fun acquireCookies(vaultUrl: String): List<AcquiredCookie>? {
         serverCommConfigManager.setPendingCookieAcquisition(
             CookieAcquisitionRequest(
-                hostname = hostname,
+                hostname = vaultUrl,
             ),
         )
-        throw CookiesRequiredException(hostname)
+        throw CookiesRequiredException(vaultUrl)
     }
 }

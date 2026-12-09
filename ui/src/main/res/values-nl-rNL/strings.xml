@@ -24,6 +24,7 @@
     <string name="folder_deleted">Map is verwijderd.</string>
     <string name="folder_none">Geen map</string>
     <string name="folder_updated">Map opgeslagen</string>
+    <string name="folders">Mappen</string>
     <string name="hide">Verbergen</string>
     <string name="internet_connection_required_message">Maak verbinding met internet voordat u doorgaat.</string>
     <string name="internet_connection_required_title">Internetverbinding is vereist</string>
@@ -47,6 +48,7 @@
     <string name="my_vault">Mijn kluis</string>
     <string name="name">Naam</string>
     <string name="item_name_required">Itemnaam (verplicht)</string>
+    <string name="send_name">Naam Send</string>
     <string name="send_name_required">Send naam (verplicht)</string>
     <string name="no">Nee</string>
     <string name="notes">Notities</string>
@@ -288,13 +290,15 @@ Het scannen gebeurt automatisch.</string>
     <string name="icons_url">Pictogrammenserver-URL</string>
     <string name="vault_is_locked">Kluis is vergrendeld</string>
     <string name="go_to_my_vault">Ga naar mijn kluis</string>
+    <string name="collections">Collecties</string>
     <string name="shared_folders">Gedeelde mappen</string>
+    <string name="no_items_collection">Er zijn geen items in deze collectie.</string>
     <string name="there_are_no_items_in_this_shared_folder">Er zijn geen items in deze gedeelde map.</string>
     <string name="no_items_folder">Er zijn geen items in deze map.</string>
     <string name="no_items_trash">Er zijn geen items in de prullenbak.</string>
     <string name="autofill_accessibility_summary">Help met het invullen van velden voor gebruikersnaam en wachtwoord in andere apps en op het web.</string>
     <string name="autofill_service_description">De Dienst Automatisch aanvullen van Bitwarden gebruikt het Android Autofill Framework om je te helpen met het invullen van inloggegevens, creditcards en identiteitsinformatie in andere apps op je apparaat.</string>
-    <string name="bitwarden_autofill_go_to_settings">Het instellingenmenu Android Automatisch aanvullen is niet geopend. Je kunt het menu handmatig openen via Android-instellingen &gt; Systeem &gt; Taal en invoer &gt; Geavanceerd &gt; Automatische aanvuldienst.</string>
+    <string name="we_were_unable_to_automatically_open_the_autofill_settings">Het instellingenmenu Android Automatisch aanvullen is niet geopend. Je kunt het menu handmatig openen via Android-instellingen.</string>
     <string name="custom_field_name">Naam van aangepast veld</string>
     <string name="field_type_boolean">Boolean</string>
     <string name="field_type_hidden">Verborgen</string>
@@ -342,11 +346,16 @@ Het scannen gebeurt automatisch.</string>
     <string name="type">Categorie</string>
     <string name="move_down">Omlaag</string>
     <string name="move_up">Omhoog</string>
+    <string name="owner">Eigenaar</string>
+    <string name="no_collections_to_list">Er zijn geen verzamelingen om weer te geven.</string>
     <string name="there_are_no_shared_folders_to_list">Er zijn geen gedeelde mappen om weer te geven.</string>
     <string name="moved_item_to_org">%1$s is verplaatst naar %2$s.</string>
     <string name="select_one_collection">Je moet tenminste één verzameling selecteren.</string>
     <string name="you_must_select_at_least_one_shared_folder">Je moet tenminste één gedeelde map selecteren.</string>
     <string name="share">Delen</string>
+    <string name="move_to_organization">Naar organisatie verplaatsen</string>
+    <string name="no_orgs_to_list">Geen organisaties om weer te geven.</string>
+    <string name="move_to_org_desc">Kies een organisatie waarnaar je dit item wilt verplaatsen. Door het verplaatsen krijgt de organisatie de eigendomsrechten van het item. Je bent niet langer de directe eigenaar meer van het item als het is verplaatst.</string>
     <string name="no_vaults_to_list">Geen kluizen om weer te geven.</string>
     <string name="move_to_vault_desc">Kies een kluis waarnaar je dit item wilt verplaatsen. Door het verplaatsen krijgt de organisatie de eigendomsrechten van het item. Je bent niet langer de directe eigenaar meer van het item als het is verplaatst.</string>
     <string name="number_of_words">Aantal woorden</string>
@@ -778,6 +787,7 @@ Wil je naar dit account wisselen?</string>
     <string name="you_can_return_to_complete_this_step_anytime_from_account_security_in_settings">Je kunt ieder moment terugkeren via Accountbeveiliging in Instellingen voor het afronden van deze stap.</string>
     <string name="confirm">Bevestigen</string>
     <string name="set_up_biometrics_or_choose_a_pin_code_to_quickly_access_your_vault_and_autofill_your_logins">Biometrie instellen of een pincode kiezen om snel toegang tot je kluis te krijgen en je inloggegevens automatisch in te vullen.</string>
+    <string name="set_up_biometrics_to_quickly_access_your_vault">Stel biometrie in om snel toegang te krijgen tot je kluis en je inloggegevens automatisch in te vullen. Ga naar Instellingen voor extra ontgrendelopties.</string>
     <string name="never_lose_access_to_your_vault">Nooit de toegang tot je kluis verliezen</string>
     <string name="the_best_way_to_make_sure_you_can_always_access_your_vault">De beste manier om ervoor te zorgen dat je altijd toegang tot je kluis hebt, is het direct instellen van vangnetten.</string>
     <string name="one_of_the_best_ways_to_create_a_secure_and_memorable_password">Een van de beste manieren om een veilig en onthoudbaar wachtwoord te maken is door een wachtwoordzin te gebruiken. \nZo werkt het:</string>
@@ -812,11 +822,13 @@ Wil je naar dit account wisselen?</string>
     <string name="there_was_an_issue_validating_the_registration_token">Er is een probleem opgetreden bij het valideren van het registratietoken.</string>
     <string name="turn_on_autofill">2. Automatisch invullen inschakelen</string>
     <string name="autofill_setup">Instellingen automatisch invullen</string>
+    <string name="choose_autofill_using_another_service_in_your_browser">Kies ‘Autofill using another service’ in je browser</string>
+    <string name="choose_autofill_using_another_service_in_your_browsers">Kies ‘Autofill using another service’ in je browser</string>
     <string name="turn_on_browser_autofill_integration">Automatisch aanvullen in browser later inschakelen</string>
     <string name="browser_requires_special_permissions_for_bitwarden_singular">Je gebruikt een browser die speciale rechten voor Bitwarden nodig heeft voor eht automatisch invullen van je wachtwoorden.</string>
     <string name="browser_requires_special_permissions_for_bitwarden_plural">Je gebruikt browsers die speciale rechten voor Bitwarden nodig heeft voor eht automatisch invullen van je wachtwoorden.</string>
     <string name="youre_using_a_browser_that_requires_special_permissions_singular">Je gebruikt een browser die speciale rechten voor Bitwarden nodig heeft voor eht automatisch invullen van je wachtwoorden. Schakel hieronder je voorkeur voor automatisch invullen in.</string>
-    <string name="youre_using_a_browser_that_requires_special_permissions_plural">Je gebruikt browsers die speciale rechten voor Bitwarden nodig heeft voor eht automatisch invullen van je wachtwoorden. Schakel automatisch invullen voor al je geïnstalleerde browsers in om door te gaan.</string>
+    <string name="youre_using_browsers_that_require_special_permissions_plural">Je gebruikt browsers die speciale rechten voor Bitwarden nodig hebben voor het automatisch invullen van je wachtwoorden. Schakel hieronder je voorkeur voor automatisch invullen in.</string>
     <string name="use_autofill_to_log_into_your_accounts">Gebruik automatisch invullen om met een enkele tik in te loggen op je accounts.</string>
     <string name="turn_on_later">Later inschakelen</string>
     <string name="turn_on_autofill_later">Automatisch aanvullen later inschakelen?</string>
@@ -1428,4 +1440,12 @@ Wil je naar dit account wisselen?</string>
     <string name="turn_off">Uitschakelen</string>
     <string name="turn_off_biometric_question">Biometrie uitschakelen?</string>
     <string name="unlocking_will_require_your_master_password">Ontgrendelen vereist je hoofdwachtwoord. Je kunt biometrie weer inschakelen in Instellingen.</string>
+    <string name="set_up_autofill">Automatisch invullen instellen</string>
+    <string name="bitwarden_can_suggest_your_passwords_and_other_credentials">Bitwarden kan je wachtwoorden en andere inloggegevens suggereren wanneer je inlogt bij apps en websites.</string>
+    <string name="dont_remind_me_again">Herinner me niet opnieuw</string>
+    <string name="turn_on_autofill_in_x">Automatisch invullen van %1$s inschakelen</string>
+    <string name="x_needs_one_more_setting_before_bitwarden_can_fill_your_passwords">%1$s heeft nog één instelling nodig voordat Bitwarden je wachtwoorden kan invullen.</string>
+    <string name="turn_on_in_x">Inschakelen in %1$s</string>
+    <string name="having_trouble_get_help">Heb je problemen? Krijg hulp</string>
+    <string name="text_to_share_required">Tekst om te delen (verplicht)</string>
 </resources>

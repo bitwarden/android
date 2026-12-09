@@ -3295,95 +3295,6 @@ class AuthRepositoryTest {
 
     @Test
     @Suppress("MaxLineLength")
-    fun `login with device get token succeeds should return Success, update AuthState, update stored keys, and sync with MasteryKey`() =
-        runTest {
-            val successResponse = GET_TOKEN_WITH_ACCOUNT_KEYS_RESPONSE_SUCCESS
-            coEvery {
-                identityService.getToken(
-                    email = EMAIL,
-                    authModel = IdentityTokenAuthModel.AuthRequest(
-                        username = EMAIL,
-                        authRequestId = DEVICE_REQUEST_ID,
-                        accessCode = DEVICE_ACCESS_CODE,
-                    ),
-                    uniqueAppId = UNIQUE_APP_ID,
-                    deeplinkScheme = DEEPLINK_SCHEME,
-                )
-            } returns successResponse.asSuccess()
-            coEvery { vaultRepository.syncIfNecessary() } just runs
-            every {
-                GET_TOKEN_WITH_ACCOUNT_KEYS_RESPONSE_SUCCESS.toUserState(
-                    previousUserState = null,
-                    environmentUrlData = EnvironmentUrlDataJson.DEFAULT_US,
-                    passwordPassesPolicy = true,
-                )
-            } returns SINGLE_USER_STATE_1
-            coEvery {
-                vaultRepository.unlockVault(
-                    accountCryptographicState = ACCOUNT_CRYPTOGRAPHIC_STATE_V2,
-                    userId = USER_ID_1,
-                    email = EMAIL,
-                    kdf = ACCOUNT_1.profile.toSdkParams(),
-                    initUserCryptoMethod = InitUserCryptoMethod.AuthRequest(
-                        requestPrivateKey = DEVICE_REQUEST_PRIVATE_KEY,
-                        method = AuthRequestMethod.MasterKey(
-                            authRequestKey = successResponse.key!!,
-                            protectedMasterKey = DEVICE_ASYMMETRICAL_KEY,
-                        ),
-                    ),
-                    organizationKeys = null,
-                )
-            } returns VaultUnlockResult.Success
-            val result = repository.login(
-                email = EMAIL,
-                requestId = DEVICE_REQUEST_ID,
-                accessCode = DEVICE_ACCESS_CODE,
-                asymmetricalKey = DEVICE_ASYMMETRICAL_KEY,
-                requestPrivateKey = DEVICE_REQUEST_PRIVATE_KEY,
-                masterPasswordHash = PASSWORD_HASH,
-            )
-            assertEquals(LoginResult.Success, result)
-            fakeAuthDiskSource.assertAccountCryptographicState(
-                userId = USER_ID_1,
-                accountCryptographicState = ACCOUNT_CRYPTOGRAPHIC_STATE_V2,
-            )
-            coVerify {
-                identityService.getToken(
-                    email = EMAIL,
-                    authModel = IdentityTokenAuthModel.AuthRequest(
-                        username = EMAIL,
-                        authRequestId = DEVICE_REQUEST_ID,
-                        accessCode = DEVICE_ACCESS_CODE,
-                    ),
-                    uniqueAppId = UNIQUE_APP_ID,
-                    deeplinkScheme = DEEPLINK_SCHEME,
-                )
-                vaultRepository.syncIfNecessary()
-                vaultRepository.unlockVault(
-                    accountCryptographicState = ACCOUNT_CRYPTOGRAPHIC_STATE_V2,
-                    userId = USER_ID_1,
-                    email = EMAIL,
-                    kdf = ACCOUNT_1.profile.toSdkParams(),
-                    initUserCryptoMethod = InitUserCryptoMethod.AuthRequest(
-                        requestPrivateKey = DEVICE_REQUEST_PRIVATE_KEY,
-                        method = AuthRequestMethod.MasterKey(
-                            authRequestKey = successResponse.key!!,
-                            protectedMasterKey = DEVICE_ASYMMETRICAL_KEY,
-                        ),
-                    ),
-                    organizationKeys = null,
-                )
-                settingsRepository.setDefaultsIfNecessary(userId = USER_ID_1)
-                settingsRepository.storeUserHasLoggedInValue(userId = USER_ID_1)
-            }
-            fakeAuthDiskSource.assertUserState(userState = SINGLE_USER_STATE_1)
-            verify(exactly = 1) {
-                userStateManager.hasPendingAccountAddition = false
-            }
-        }
-
-    @Test
-    @Suppress("MaxLineLength")
     fun `login with device should return Error result when get token succeeds but unlock vault fails`() =
         runTest {
             val successResponse = GET_TOKEN_WITH_ACCOUNT_KEYS_RESPONSE_SUCCESS
@@ -3415,9 +3326,8 @@ class AuthRepositoryTest {
                     kdf = ACCOUNT_1.profile.toSdkParams(),
                     initUserCryptoMethod = InitUserCryptoMethod.AuthRequest(
                         requestPrivateKey = DEVICE_REQUEST_PRIVATE_KEY,
-                        method = AuthRequestMethod.MasterKey(
-                            authRequestKey = successResponse.key!!,
-                            protectedMasterKey = DEVICE_ASYMMETRICAL_KEY,
+                        method = AuthRequestMethod.UserKey(
+                            protectedUserKey = DEVICE_ASYMMETRICAL_KEY,
                         ),
                     ),
                     organizationKeys = null,
@@ -3455,9 +3365,8 @@ class AuthRepositoryTest {
                     kdf = ACCOUNT_1.profile.toSdkParams(),
                     initUserCryptoMethod = InitUserCryptoMethod.AuthRequest(
                         requestPrivateKey = DEVICE_REQUEST_PRIVATE_KEY,
-                        method = AuthRequestMethod.MasterKey(
-                            authRequestKey = successResponse.key!!,
-                            protectedMasterKey = DEVICE_ASYMMETRICAL_KEY,
+                        method = AuthRequestMethod.UserKey(
+                            protectedUserKey = DEVICE_ASYMMETRICAL_KEY,
                         ),
                     ),
                     organizationKeys = null,
@@ -3599,9 +3508,8 @@ class AuthRepositoryTest {
                 kdf = SINGLE_USER_STATE_1.activeAccount.profile.toSdkParams(),
                 initUserCryptoMethod = InitUserCryptoMethod.AuthRequest(
                     requestPrivateKey = DEVICE_REQUEST_PRIVATE_KEY,
-                    method = AuthRequestMethod.MasterKey(
-                        protectedMasterKey = DEVICE_ASYMMETRICAL_KEY,
-                        authRequestKey = successResponse.key!!,
+                    method = AuthRequestMethod.UserKey(
+                        protectedUserKey = DEVICE_ASYMMETRICAL_KEY,
                     ),
                 ),
                 organizationKeys = null,
@@ -5230,6 +5138,87 @@ class AuthRepositoryTest {
     }
 
     @Test
+    fun `register should send a trimmed and lowercased salt`() = runTest {
+        val email = "  Test@Bitwarden.com "
+        coEvery {
+            authSdkSource.postKeysForUserPasswordRegistration(
+                email = email,
+                salt = EMAIL,
+                masterPassword = PASSWORD,
+                masterPasswordHint = null,
+                emailVerificationToken = EMAIL_VERIFICATION_TOKEN,
+            )
+        } returns mockk<UserMasterPasswordRegistrationResponse>().asSuccess()
+
+        val result = repository.register(
+            email = email,
+            masterPassword = PASSWORD,
+            masterPasswordHint = null,
+            emailVerificationToken = EMAIL_VERIFICATION_TOKEN,
+            shouldCheckDataBreaches = false,
+            isMasterPasswordStrong = true,
+        )
+
+        assertEquals(RegisterResult.Success, result)
+        coVerify(exactly = 1) {
+            authSdkSource.postKeysForUserPasswordRegistration(
+                email = email,
+                salt = EMAIL,
+                masterPassword = PASSWORD,
+                masterPasswordHint = null,
+                emailVerificationToken = EMAIL_VERIFICATION_TOKEN,
+            )
+        }
+    }
+
+    @Test
+    fun `register should send a trimmed and lowercased salt with v1 encryption`() = runTest {
+        every { featureFlagManager.getFeatureFlag(FlagKey.V2EncryptionPassword) } returns false
+        val email = "  Test@Bitwarden.com "
+        val kdf = Kdf.Pbkdf2(DEFAULT_KDF_ITERATIONS.toUInt())
+        coEvery {
+            authSdkSource.makeRegisterKeys(email = email, password = PASSWORD, kdf = kdf)
+        } returns RegisterKeyResponse(
+            masterPasswordHash = PASSWORD_HASH,
+            encryptedUserKey = ENCRYPTED_USER_KEY,
+            keys = RsaKeyPair(public = PUBLIC_KEY, private = PRIVATE_KEY),
+        ).asSuccess()
+        val request = RegisterFinishRequestJson(
+            email = email,
+            emailVerificationToken = EMAIL_VERIFICATION_TOKEN,
+            masterPasswordHint = null,
+            userAsymmetricKeys = KeysJson(
+                publicKey = PUBLIC_KEY,
+                encryptedPrivateKey = PRIVATE_KEY,
+            ),
+            kdf = KdfJson(
+                kdfType = KdfTypeJson.PBKDF2_SHA256,
+                iterations = DEFAULT_KDF_ITERATIONS,
+                memory = null,
+                parallelism = null,
+            ),
+            salt = EMAIL,
+            masterPasswordAuthenticationHash = PASSWORD_HASH,
+            masterKeyWrappedUserKey = ENCRYPTED_USER_KEY,
+        )
+        coEvery {
+            identityService.registerFinish(body = request)
+        } returns RegisterResponseJson.Success.asSuccess()
+
+        val result = repository.register(
+            email = email,
+            masterPassword = PASSWORD,
+            masterPasswordHint = null,
+            emailVerificationToken = EMAIL_VERIFICATION_TOKEN,
+            shouldCheckDataBreaches = false,
+            isMasterPasswordStrong = true,
+        )
+
+        assertEquals(RegisterResult.Success, result)
+        coVerify(exactly = 1) { identityService.registerFinish(body = request) }
+    }
+
+    @Test
     fun `removePassword with no active account should return error`() = runTest {
         fakeAuthDiskSource.userState = null
 
@@ -6288,7 +6277,7 @@ class AuthRepositoryTest {
                 organizationIdentifier = organizationIdentifier,
                 passwordHint = passwordHint,
                 kdf = profile.toKdfRequestModel(),
-                salt = SALT,
+                salt = EMAIL,
                 masterPasswordAuthenticationHash = passwordHash,
                 masterKeyWrappedUserKey = encryptedUserKey,
                 keys = KeysJson(

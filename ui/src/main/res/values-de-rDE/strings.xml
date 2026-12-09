@@ -24,6 +24,7 @@
     <string name="folder_deleted">Ordner wurde gelöscht.</string>
     <string name="folder_none">Kein Ordner</string>
     <string name="folder_updated">Ordner gespeichert</string>
+    <string name="folders">Ordner</string>
     <string name="hide">Verstecken</string>
     <string name="internet_connection_required_message">Bitte verbinde dich mit dem Internet um fortzufahren.</string>
     <string name="internet_connection_required_title">Internetverbindung erforderlich</string>
@@ -47,6 +48,7 @@
     <string name="my_vault">Mein Tresor</string>
     <string name="name">Name</string>
     <string name="item_name_required">Eintragsname (erforderlich)</string>
+    <string name="send_name">Send-Name</string>
     <string name="send_name_required">Send-Name (erforderlich)</string>
     <string name="no">Nein</string>
     <string name="notes">Notizen</string>
@@ -288,13 +290,15 @@ Das Scannen erfolgt automatisch.</string>
     <string name="icons_url">URL des Icons-Servers</string>
     <string name="vault_is_locked">Tresor ist gesperrt</string>
     <string name="go_to_my_vault">Zum Tresor gehen</string>
+    <string name="collections">Sammlungen</string>
     <string name="shared_folders">Geteilte Ordner</string>
+    <string name="no_items_collection">Diese Sammlung enthält keine Einträge.</string>
     <string name="there_are_no_items_in_this_shared_folder">Es gibt keine Einträge in diesem geteiltem Ordner.</string>
     <string name="no_items_folder">Es sind keine Objekte in diesem Ordner.</string>
     <string name="no_items_trash">Es sind keine Einträge im Papierkorb.</string>
     <string name="autofill_accessibility_summary">Unterstützung beim Ausfüllen von Benutzernamen und Passwort in anderen Apps und im Web.</string>
     <string name="autofill_service_description">Der Auto-Ausfüllen-Dienst von Bitwarden benutzt das Android Autofill Framework, um Zugangsdaten in anderen Apps auf deinem Gerät auszufüllen.</string>
-    <string name="bitwarden_autofill_go_to_settings">Die Android Auto-Fill Einstellungen konnten nicht automatisch geöffnet werden. Über Android Einstellungen &gt; Sprachen &amp; Eingabe &gt; AutoFill-Dienst kannst du manuell zu den Auto-Fill Einstellungen navigieren.</string>
+    <string name="we_were_unable_to_automatically_open_the_autofill_settings">Wir konnten das Android Auto-Ausfüllen-Einstellungsmenü nicht automatisch für dich öffnen. Du kannst das Auto-Ausfüllen-Einstellungsmenü manuell über die Android-Einstellungen aufrufen.</string>
     <string name="custom_field_name">Name des benutzerdefinierten Feldes</string>
     <string name="field_type_boolean">Ja/Nein</string>
     <string name="field_type_hidden">Versteckt</string>
@@ -342,11 +346,16 @@ Das Scannen erfolgt automatisch.</string>
     <string name="type">Typ</string>
     <string name="move_down">Nach unten bewegen</string>
     <string name="move_up">Nach oben bewegen</string>
+    <string name="owner">Besitzer</string>
+    <string name="no_collections_to_list">Keine Sammlungen vorhanden.</string>
     <string name="there_are_no_shared_folders_to_list">Es gibt keine geteilten Ordner zum Anzeigen.</string>
     <string name="moved_item_to_org">%1$s verschoben nach %2$s.</string>
     <string name="select_one_collection">Es muss mindestens eine Sammlung ausgewählt sein.</string>
     <string name="you_must_select_at_least_one_shared_folder">Du musst mindestens einen geteilten Ordner auswählen.</string>
     <string name="share">Teilen</string>
+    <string name="move_to_organization">In Organisation verschieben</string>
+    <string name="no_orgs_to_list">Keine Organisationen vorhanden.</string>
+    <string name="move_to_org_desc">Wähle eine Organisation aus, in die du diesen Eintrag verschieben möchtest. Das Verschieben in eine Organisation überträgt das Eigentum an diese Organisation. Du bist nicht mehr der direkte Eigentümer dieses Eintrags, sobald er verschoben wurde.</string>
     <string name="no_vaults_to_list">Keine Tresore zum Anzeigen.</string>
     <string name="move_to_vault_desc">Wähle einen Tresor aus, in den du diesen Eintrag verschieben möchtest. Das Verschieben in einen anderen Tresor übertragt das Eigentum an diese Organisation. Du bist nicht länger der Eigentümer dieses Eintrags, sobald er verschoben wurde.</string>
     <string name="number_of_words">Anzahl der Wörter</string>
@@ -777,6 +786,7 @@ Möchtest du zu diesem Konto wechseln?</string>
     <string name="you_can_return_to_complete_this_step_anytime_from_account_security_in_settings">Du kannst diesen Schritt jederzeit in den Einstellungen unter Kontosicherheit abschließen.</string>
     <string name="confirm">Bestätigen</string>
     <string name="set_up_biometrics_or_choose_a_pin_code_to_quickly_access_your_vault_and_autofill_your_logins">Richte Biometrie ein oder lege einen PIN-Code fest, um schnell auf deinen Tresor zuzugreifen und deinen Zugangsdaten automatisch auszufüllen.</string>
+    <string name="set_up_biometrics_to_quickly_access_your_vault">Richte Biometrie ein, um schnell auf deinen Tresor zuzugreifen und deine Zugangsdaten auszufüllen. Gehe in die Einstellungen für zusätzliche Entsperr-Optionen.</string>
     <string name="never_lose_access_to_your_vault">Verliere nie den Zugang zu deinem Tresor</string>
     <string name="the_best_way_to_make_sure_you_can_always_access_your_vault">Der beste Weg, um sicherzustellen, dass du immer auf deinen Tresor zugreifen kannst, ist, von Anfang an Sicherheitsvorkehrungen zu treffen.</string>
     <string name="one_of_the_best_ways_to_create_a_secure_and_memorable_password">Eine der besten Möglichkeiten, ein sicheres und einprägsames Passwort zu erstellen, ist die Verwendung einer Passphrase. \nHier erfährst du wie:</string>
@@ -811,11 +821,13 @@ Möchtest du zu diesem Konto wechseln?</string>
     <string name="there_was_an_issue_validating_the_registration_token">Es gab ein Problem bei der Validierung des Registrierung-Tokens.</string>
     <string name="turn_on_autofill">Auto-Ausfüllen einschalten</string>
     <string name="autofill_setup">Auto-Ausfüllen-Einrichtung</string>
+    <string name="choose_autofill_using_another_service_in_your_browser">Wähle in deinem Browser die Option „Automatisches Ausfüllen über einen anderen Dienst“ aus</string>
+    <string name="choose_autofill_using_another_service_in_your_browsers">Wähle in deinem Browser die Option „Automatisches Ausfüllen über einen anderen Dienst“ aus</string>
     <string name="turn_on_browser_autofill_integration">Browser Auto-Ausfüllen-Integration einschalten</string>
     <string name="browser_requires_special_permissions_for_bitwarden_singular">Du verwendest einen Browser, der spezielle Berechtigungen für Bitwarden benötigt, um deine Passwörter automatisch auszufüllen.</string>
     <string name="browser_requires_special_permissions_for_bitwarden_plural">Du verwendest Browser, die spezielle Berechtigungen für Bitwarden benötigen, um deine Passwörter automatisch auszufüllen.</string>
     <string name="youre_using_a_browser_that_requires_special_permissions_singular">Du verwendest einen Browser, der spezielle Berechtigungen für Bitwarden benötigt, um deine Passwörter automatisch auszufüllen. Schalte unten deine bevorzugte Auto-Ausfüllen-Integration ein.</string>
-    <string name="youre_using_a_browser_that_requires_special_permissions_plural">Du verwendest Browser, die spezielle Berechtigungen für Bitwarden benötigen, um deine Passwörter automatisch auszufüllen. Schalte für alle deine installierten Browser die Auto-Ausfüllen-Integration ein, um fortzufahren.</string>
+    <string name="youre_using_browsers_that_require_special_permissions_plural">Du verwendest Browser, die spezielle Berechtigungen für Bitwarden benötigen, um deine Passwörter automatisch auszufüllen. Schalte unten deine bevorzugte Auto-Ausfüllen-Integration ein.</string>
     <string name="use_autofill_to_log_into_your_accounts">Verwende Auto-Ausfüllen, um dich mit einem einzigen Fingertipp bei deinen Konten anzumelden.</string>
     <string name="turn_on_later">Später einschalten</string>
     <string name="turn_on_autofill_later">Auto-Ausfüllen später einschalten?</string>
@@ -1220,7 +1232,7 @@ Möchtest du zu diesem Konto wechseln?</string>
     <string name="archiving_items_is_a_premium_feature">Das Archivieren von Einträgen ist eine Premium-Funktion. Dein aktueller Tarif umfasst keinen Zugriff auf diese Funktion.</string>
     <string name="totp_is_a_premium_feature">Authentifizierungsschlüssel (TOTP) sind eine Premium-Funktion. Dein aktueller Tarif enthält keinen Zugriff auf diese Funktion.</string>
     <string name="upgrade_to_premium">Auf Premium upgraden</string>
-    <string name="explore_premium">Premium erkunden</string>
+    <string name="explore_premium">Premium entdecken</string>
     <string name="plan">Tarif</string>
     <string name="to_manage_your_premium_subscription_youll_need_to_login_to_your_web_vault_on_a_computer">Um dein Premium-Abonnement zu verwalten, musst du dich bei deinem Web-Tresor auf einem Computer anmelden.</string>
     <string name="unlock_advanced_security_features">Erweiterte Sicherheitsfunktionen freischalten</string>
@@ -1427,4 +1439,12 @@ Möchtest du zu diesem Konto wechseln?</string>
     <string name="turn_off">Deaktivieren</string>
     <string name="turn_off_biometric_question">Biometrie deaktivieren?</string>
     <string name="unlocking_will_require_your_master_password">Zum Entsperren ist dein Master-Passwort erforderlich. Du kannst Biometrie in den Einstellungen wieder aktivieren.</string>
+    <string name="set_up_autofill">Automatisches Ausfüllen einrichten</string>
+    <string name="bitwarden_can_suggest_your_passwords_and_other_credentials">Bitwarden kann dir deine Passwörter und andere Zugangsdaten vorschlagen, wenn du dich bei Apps und Websites anmeldest.</string>
+    <string name="dont_remind_me_again">Mich nicht erneut erinnern</string>
+    <string name="turn_on_autofill_in_x">Auto-Ausfüllen in %1$s einschalten</string>
+    <string name="x_needs_one_more_setting_before_bitwarden_can_fill_your_passwords">%1$s benötigt noch eine weitere Einstellung, bevor Bitwarden deine Passwörter ausfüllen kann.</string>
+    <string name="turn_on_in_x">Einschalten in %1$s</string>
+    <string name="having_trouble_get_help">Hast du Probleme? Hole dir Hilfe</string>
+    <string name="text_to_share_required">Text zum Teilen (erforderlich)</string>
 </resources>

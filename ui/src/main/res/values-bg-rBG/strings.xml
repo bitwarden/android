@@ -24,6 +24,7 @@
     <string name="folder_deleted">Папката е изтрита.</string>
     <string name="folder_none">Няма папка</string>
     <string name="folder_updated">Папката е обновена.</string>
+    <string name="folders">Папки</string>
     <string name="hide">Скриване</string>
     <string name="internet_connection_required_message">Свържете се с Интернет, за да продължите.</string>
     <string name="internet_connection_required_title">Необходима е връзка към Интернет</string>
@@ -47,6 +48,7 @@
     <string name="my_vault">Моят трезор</string>
     <string name="name">Име</string>
     <string name="item_name_required">Име на елемента (задължително)</string>
+    <string name="send_name">Име на Изпращането</string>
     <string name="send_name_required">Име на Изпращането (задължително)</string>
     <string name="no">Не</string>
     <string name="notes">Бележки</string>
@@ -288,13 +290,15 @@
     <string name="icons_url">Адрес на сървъра с иконки</string>
     <string name="vault_is_locked">Трезорът е заключен</string>
     <string name="go_to_my_vault">Към трезора</string>
+    <string name="collections">Колекции</string>
     <string name="shared_folders">Споделени папки</string>
+    <string name="no_items_collection">Няма елементи в тази колекция.</string>
     <string name="there_are_no_items_in_this_shared_folder">Няма елементи в тази споделена папка.</string>
     <string name="no_items_folder">Няма елементи в тази папка.</string>
     <string name="no_items_trash">Няма записи в кошчето.</string>
     <string name="autofill_accessibility_summary">Помощ с попълването на полета за потребителско име и парола в други приложения и в уеб сайтове.</string>
     <string name="autofill_service_description">Услугата на Битуорден за автоматично дописване разчита на инфраструктурата на Андроид на устройството ви за дописване, за да може да попълва полета с идентификационна информация и банкови карти.</string>
-    <string name="bitwarden_autofill_go_to_settings">Екранът за настройките за автоматично дописване не може да се отвори автоматично. Може да го достигнете през: Настройки (Android Settings) → Системни (System) → Езици и вход (Languages and input) → Допълнителни (Advanced) → Услуга за дописване (Autofill service).</string>
+    <string name="we_were_unable_to_automatically_open_the_autofill_settings">Екранът за настройките за автоматично дописване не може да се отвори автоматично. Може да го намерите в Настройките на Android.</string>
     <string name="custom_field_name">Име на допълнителното поле</string>
     <string name="field_type_boolean">Булево</string>
     <string name="field_type_hidden">Скрито</string>
@@ -342,11 +346,16 @@
     <string name="type">Вид</string>
     <string name="move_down">Преместване надолу</string>
     <string name="move_up">Преместване нагоре</string>
+    <string name="owner">Собственик</string>
+    <string name="no_collections_to_list">Няма колекции за показване.</string>
     <string name="there_are_no_shared_folders_to_list">Няма споделени папки за показване.</string>
     <string name="moved_item_to_org">%1$s се премести в %2$s.</string>
     <string name="select_one_collection">Изберете поне една колекция.</string>
     <string name="you_must_select_at_least_one_shared_folder">Изберете поне една споделена папка.</string>
     <string name="share">Споделяне</string>
+    <string name="move_to_organization">Преместване в организация</string>
+    <string name="no_orgs_to_list">Няма организации за показване.</string>
+    <string name="move_to_org_desc">Изберете организацията, в която искате да преместите записа. Преместването прехвърля собствеността му към новата организация. След това няма вече директно да го притежавате.</string>
     <string name="no_vaults_to_list">Няма трезори за показване.</string>
     <string name="move_to_vault_desc">Изберете трезор, в която искате да преместите записа. Преместването към друг трезор прехвърля собствеността му към съответната организация. След това няма вече директно да го притежавате.</string>
     <string name="number_of_words">Брой думи</string>
@@ -778,6 +787,7 @@
     <string name="you_can_return_to_complete_this_step_anytime_from_account_security_in_settings">Можете да се върнете и да завършите тази стъпка по всяко време в Настройките за сигурност на регистрацията.</string>
     <string name="confirm">Потвърждаване</string>
     <string name="set_up_biometrics_or_choose_a_pin_code_to_quickly_access_your_vault_and_autofill_your_logins">Настройте достъп чрез биометрични данни или изберете ПИН код, с който лесно да отключвате трезора си и да попълвате автоматично данните си за вписване.</string>
+    <string name="set_up_biometrics_to_quickly_access_your_vault">Настройте ползването на биометрични данни, за да получавате бързо достъп до трезора си и да попълвате автоматично данните си за вписване. Идете в Настройките за още възможности за отключване.</string>
     <string name="never_lose_access_to_your_vault">Никога не губете достъп до трезора си</string>
     <string name="the_best_way_to_make_sure_you_can_always_access_your_vault">Най-добрият начин да имате увереност, че винаги можете да достъпите трезора си, е да настроите предпазните мерки още в началото.</string>
     <string name="one_of_the_best_ways_to_create_a_secure_and_memorable_password">Един от най-добрите начини да създадете сигурна и лесна за помнене парола е да използвате парола-фраза. \nЕто как:</string>
@@ -812,11 +822,13 @@
     <string name="there_was_an_issue_validating_the_registration_token">Имаше проблем с проверката на идентификатора за регистриране.</string>
     <string name="turn_on_autofill">Включете автоматичното попълване</string>
     <string name="autofill_setup">Настройка на авт. попълване</string>
+    <string name="choose_autofill_using_another_service_in_your_browser">Изберете „Автоматично попълване чрез друга услуга“ в браузъра си</string>
+    <string name="choose_autofill_using_another_service_in_your_browsers">Изберете „Автоматично попълване чрез друга услуга“ в браузърите си</string>
     <string name="turn_on_browser_autofill_integration">Включете интеграцията с автоматичното попълване на браузъра</string>
     <string name="browser_requires_special_permissions_for_bitwarden_singular">Използвате браузър, който изисква специално разрешение, за да може Битуорден да попълва автоматично паролите.</string>
     <string name="browser_requires_special_permissions_for_bitwarden_plural">Използвате браузъри, които изискват специално разрешение, за да може Битуорден да попълва автоматично паролите.</string>
     <string name="youre_using_a_browser_that_requires_special_permissions_singular">Използвате браузър, който изисква специално разрешение, за да може Битуорден да попълва автоматично пароли. Включете предпочитаната интеграция за автоматично попълване по-долу.</string>
-    <string name="youre_using_a_browser_that_requires_special_permissions_plural">Използвате браузъри, които изискват специално разрешение, за да може Битуорден да попълва автоматично пароли. Включете предпочитаната интеграция за автоматично попълване във всички инсталирани браузъри, за да продължите.</string>
+    <string name="youre_using_browsers_that_require_special_permissions_plural">Използвате браузъри, който изискват специално разрешение, за да може Битуорден да попълва автоматично пароли. Включете предпочитаната интеграция за автоматично попълване по-долу.</string>
     <string name="use_autofill_to_log_into_your_accounts">Използвайте автоматичното попълване, за да се вписвате с едно докосване.</string>
     <string name="turn_on_later">Включване по-късно</string>
     <string name="turn_on_autofill_later">Искате да включите автоматичното попълване по-късно?</string>
@@ -1430,4 +1442,12 @@
     <string name="turn_off">Изключване</string>
     <string name="turn_off_biometric_question">Изключване на биометричните данни?</string>
     <string name="unlocking_will_require_your_master_password">Отключването ще изисква главната парола. Можете да включите биометричните данни отново в Настройките.</string>
+    <string name="set_up_autofill">Настройка на автоматичното попълване</string>
+    <string name="bitwarden_can_suggest_your_passwords_and_other_credentials">Битуорден може да предлага пароли и други данни за удостоверяване, когато се вписвате в приложения и уеб сайтове.</string>
+    <string name="dont_remind_me_again">Да не се напомня повече</string>
+    <string name="turn_on_autofill_in_x">Включете автоматичното попълване в %1$s</string>
+    <string name="x_needs_one_more_setting_before_bitwarden_can_fill_your_passwords">%1$s се нуждае от още една настройка, преди Битуорден да може да попълва паролите Ви.</string>
+    <string name="turn_on_in_x">Включване в %1$s</string>
+    <string name="having_trouble_get_help">Изпитвате ли затруднения? Получете помощ</string>
+    <string name="text_to_share_required">Текст за споделяне (задължително)</string>
 </resources>

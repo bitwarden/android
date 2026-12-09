@@ -49,6 +49,10 @@ class FlagKeyTest {
             "fedramp-gov-region",
         )
         assertEquals(
+            FlagKey.Vfo1Foundation.keyName,
+            "vfo1-foundation",
+        )
+        assertEquals(
             FlagKey.SendControls.keyName,
             "pm-31885-send-controls",
         )
@@ -76,6 +80,18 @@ class FlagKeyTest {
             FlagKey.UpdatedOnboardingFlow.keyName,
             "pm-44455-account-setup-onboarding-on-sign-in",
         )
+        assertEquals(
+            FlagKey.AutofillOffBanner.keyName,
+            "pm-42672-autofill-off-banner",
+        )
+        assertEquals(
+            FlagKey.P384Passkeys.keyName,
+            "p384-passkeys",
+        )
+        assertEquals(
+            FlagKey.DesktopAutoType.keyName,
+            "windows-desktop-autotype-ga",
+        )
     }
 
     @Test
@@ -92,6 +108,7 @@ class FlagKeyTest {
                 FlagKey.FillAssistTargetingRules,
                 FlagKey.ManageDevices,
                 FlagKey.FedRamp,
+                FlagKey.Vfo1Foundation,
                 FlagKey.SendControls,
                 FlagKey.SendControlsExistingSends,
                 FlagKey.IdentityAutofill,
@@ -99,6 +116,9 @@ class FlagKeyTest {
                 FlagKey.SdkPreLogin,
                 FlagKey.SdkCipherOperations,
                 FlagKey.UpdatedOnboardingFlow,
+                FlagKey.AutofillOffBanner,
+                FlagKey.P384Passkeys,
+                FlagKey.DesktopAutoType,
             ).all {
                 !it.defaultValue
             },

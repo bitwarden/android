@@ -24,6 +24,7 @@
     <string name="folder_deleted">Folder został usunięty.</string>
     <string name="folder_none">Nieprzypisane</string>
     <string name="folder_updated">Folder został zapisany</string>
+    <string name="folders">Foldery</string>
     <string name="hide">Ukryj</string>
     <string name="internet_connection_required_message">Najpierw połącz się z Internetem.</string>
     <string name="internet_connection_required_title">Połączenie internetowe jest wymagane</string>
@@ -47,6 +48,7 @@
     <string name="my_vault">Sejf</string>
     <string name="name">Nazwa</string>
     <string name="item_name_required">Nazwa elementu (wymagane)</string>
+    <string name="send_name">Nazwa wysyłki</string>
     <string name="send_name_required">Nazwa wysyłki (wymagane)</string>
     <string name="no">Nie</string>
     <string name="notes">Notatki</string>
@@ -290,13 +292,15 @@ Skanowanie nastąpi automatycznie.</string>
     <string name="icons_url">Adres URL serwera ikon</string>
     <string name="vault_is_locked">Sejf jest zablokowany</string>
     <string name="go_to_my_vault">Przejdź do sejfu</string>
+    <string name="collections">Kolekcje</string>
     <string name="shared_folders">Udostępnione foldery</string>
+    <string name="no_items_collection">Brak elementów w kolekcji.</string>
     <string name="there_are_no_items_in_this_shared_folder">Brak elementów w udostępnionym folderze.</string>
     <string name="no_items_folder">Brak elementów w folderze.</string>
     <string name="no_items_trash">Brak elementów w koszu.</string>
     <string name="autofill_accessibility_summary">Pomoc w uzupełnianiu pól nazwy użytkownika i hasła w innych aplikacjach oraz Internecie.</string>
     <string name="autofill_service_description">Usługa autouzupełniania Bitwarden wykorzystuje system autouzupełniania Android, aby pomóc uzupełniać dane logowania w innych aplikacjach.</string>
-    <string name="bitwarden_autofill_go_to_settings">Otwarcie ustawień autouzupełniania w systemie Android nie powiodło się. Otwórz ustawienia ręczne, przechodząc przez Ustawienia &gt; System &gt; Języki i wprowadzanie danych &gt; Zaawansowane &gt; Usługa autouzupełniania.</string>
+    <string name="we_were_unable_to_automatically_open_the_autofill_settings">Otwarcie ustawień autouzupełniania w systemie Android nie powiodło się. Otwórz ustawienia ręcznie.</string>
     <string name="custom_field_name">Nazwa pola niestandardowego</string>
     <string name="field_type_boolean">Wartość logiczna</string>
     <string name="field_type_hidden">Ukryty tekst</string>
@@ -346,11 +350,16 @@ Skanowanie nastąpi automatycznie.</string>
     <string name="type">Rodzaj</string>
     <string name="move_down">Przenieś w dół</string>
     <string name="move_up">Przenieś w górę</string>
+    <string name="owner">Właściciel</string>
+    <string name="no_collections_to_list">Brak kolekcji do wyświetlenia.</string>
     <string name="there_are_no_shared_folders_to_list">Brak udostępnionych folderów do wyświetlenia.</string>
     <string name="moved_item_to_org">Przeniesiono %1$s do %2$s.</string>
     <string name="select_one_collection">Musisz wybrać co najmniej jedną kolekcję.</string>
     <string name="you_must_select_at_least_one_shared_folder">Musisz wybrać co najmniej jeden udostępniony folder.</string>
     <string name="share">Udostępnij</string>
+    <string name="move_to_organization">Przenieś do organizacji</string>
+    <string name="no_orgs_to_list">Brak organizacji do wyświetlenia.</string>
+    <string name="move_to_org_desc">Wybierz organizację, do której chcesz przenieść ten element. Ta czynność spowoduje utratę własności elementu i przenosi te uprawnienia do organizacji.</string>
     <string name="no_vaults_to_list">Brak sejfów do wyświetlenia.</string>
     <string name="move_to_vault_desc">Wybierz sejf, do którego chcesz przenieść element. Przeniesienie spowoduje zmianę własności elementu na organizację.</string>
     <string name="number_of_words">Liczba słów</string>
@@ -785,6 +794,7 @@ Czy chcesz przełączyć się na to konto?</string>
     <string name="you_can_return_to_complete_this_step_anytime_from_account_security_in_settings">Możesz powrócić do wykonania tego kroku w dowolnym momencie z poziomu opcji bezpieczeństwa konta w ustawieniach.</string>
     <string name="confirm">Potwierdź</string>
     <string name="set_up_biometrics_or_choose_a_pin_code_to_quickly_access_your_vault_and_autofill_your_logins">Skonfiguruj biometrię lub ustaw kod PIN, aby szybko uzyskać dostęp do sejfu i automatycznie uzupełniać dane logowania.</string>
+    <string name="set_up_biometrics_to_quickly_access_your_vault">Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.</string>
     <string name="never_lose_access_to_your_vault">Nie strać dostępu do sejfu</string>
     <string name="the_best_way_to_make_sure_you_can_always_access_your_vault">Najlepszym sposobem zapewnienia dostępu do sejfu jest konfiguracja zabezpieczeń od początku.</string>
     <string name="one_of_the_best_ways_to_create_a_secure_and_memorable_password">Jednym z najlepszych sposobów na utworzenie bezpiecznego i łatwego do zapamiętania hasła jest użycie hasła wyrazowego.\nJak to zrobić:</string>
@@ -821,11 +831,13 @@ Czy chcesz przełączyć się na to konto?</string>
     <string name="there_was_an_issue_validating_the_registration_token">Wystąpił błąd podczas sprawdzania poprawności tokenu rejestracyjnego.</string>
     <string name="turn_on_autofill">Włącz autouzupełnienie</string>
     <string name="autofill_setup">Konfiguracja autouzupełniania</string>
+    <string name="choose_autofill_using_another_service_in_your_browser">Wybierz w przeglądarce „Autouzupełnianie przy użyciu innej usługi”</string>
+    <string name="choose_autofill_using_another_service_in_your_browsers">Wybierz w przeglądarkach „Autouzupełnianie przy użyciu innej usługi”</string>
     <string name="turn_on_browser_autofill_integration">Włącz autouzupełnianie przeglądarki</string>
     <string name="browser_requires_special_permissions_for_bitwarden_singular">Używasz przeglądarki, która wymaga specjalnych uprawnień, aby Bitwarden mógł uzupełniać hasła.</string>
     <string name="browser_requires_special_permissions_for_bitwarden_plural">Używasz przeglądarek, które wymagają specjalnych uprawnień, aby Bitwarden mógł uzupełniać hasła.</string>
     <string name="youre_using_a_browser_that_requires_special_permissions_singular">Używasz przeglądarki, która wymaga specjalnych uprawnień, aby Bitwarden mógł uzupełniać hasła. Włącz autouzupełnianie poniżej.</string>
-    <string name="youre_using_a_browser_that_requires_special_permissions_plural">Używasz przeglądarek, które wymagają specjalnych uprawnień, aby Bitwarden mógł uzupełniać hasła. Włącz autouzupełnianie dla wszystkich przeglądarek poniżej.</string>
+    <string name="youre_using_browsers_that_require_special_permissions_plural">You’re using browsers that require special permissions for Bitwarden to autofill your passwords. Enable your preferred autofill integration below.</string>
     <string name="use_autofill_to_log_into_your_accounts">Użyj autouzupełniania, aby zalogować się na swoje konta jednym dotknięciem.</string>
     <string name="turn_on_later">Włącz później</string>
     <string name="turn_on_autofill_later">Włączyć autouzupełnianie później?</string>
@@ -1238,7 +1250,7 @@ Czy chcesz przełączyć się na to konto?</string>
     <string name="archiving_items_is_a_premium_feature">Archiwizowanie elementów jest funkcją Premium. Twój obecny plan nie zawiera tej funkcji.</string>
     <string name="totp_is_a_premium_feature">Klucz uwierzytelniający (TOTP) jest funkcją Premium. Twój obecny plan nie zawiera tej funkcji.</string>
     <string name="upgrade_to_premium">Kup konto Premium</string>
-    <string name="explore_premium">Explore Premium</string>
+    <string name="explore_premium">Poznaj konto Premium</string>
     <string name="plan">Plan</string>
     <string name="to_manage_your_premium_subscription_youll_need_to_login_to_your_web_vault_on_a_computer">Aby zarządzać subskrypcją Premium, zaloguj się do sejfu internetowego na komputerze.</string>
     <string name="unlock_advanced_security_features">Odblokuj zaawansowane funkcje bezpieczeństwa</string>
@@ -1447,4 +1459,12 @@ Czy chcesz przełączyć się na to konto?</string>
     <string name="turn_off">Wyłącz</string>
     <string name="turn_off_biometric_question">Wyłączyć biometrię?</string>
     <string name="unlocking_will_require_your_master_password">Do odblokowania będzie wymagane hasło główne. W ułatwieniach możesz ponownie włączyć dane biometryczne.</string>
+    <string name="set_up_autofill">Skonfiguruj autouzupełnianie</string>
+    <string name="bitwarden_can_suggest_your_passwords_and_other_credentials">Bitwarden może sugerować hasła i inne poświadczenia podczas logowania do aplikacji i stron internetowych.</string>
+    <string name="dont_remind_me_again">Nie przypominaj ponownie</string>
+    <string name="turn_on_autofill_in_x">Turn on autofill in %1$s</string>
+    <string name="x_needs_one_more_setting_before_bitwarden_can_fill_your_passwords">%1$s needs one more setting before Bitwarden can fill your passwords.</string>
+    <string name="turn_on_in_x">Turn on in %1$s</string>
+    <string name="having_trouble_get_help">Having trouble? Get help</string>
+    <string name="text_to_share_required">Tekst do udostępnienia (wymagane)</string>
 </resources>

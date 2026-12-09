@@ -24,6 +24,7 @@
     <string name="folder_deleted">Pasta eliminada.</string>
     <string name="folder_none">Sem pasta</string>
     <string name="folder_updated">Pasta guardada</string>
+    <string name="folders">Pastas</string>
     <string name="hide">Ocultar</string>
     <string name="internet_connection_required_message">Estabeleça uma ligação à Internet antes de continuar.</string>
     <string name="internet_connection_required_title">Ligação à Internet necessária</string>
@@ -47,6 +48,7 @@
     <string name="my_vault">O meu cofre</string>
     <string name="name">Nome</string>
     <string name="item_name_required">Nome do item (obrigatório)</string>
+    <string name="send_name">Nome do Send</string>
     <string name="send_name_required">Nome do Send (obrigatório)</string>
     <string name="no">Não</string>
     <string name="notes">Notas</string>
@@ -288,13 +290,15 @@ A leitura será efetuada automaticamente.</string>
     <string name="icons_url">URL do servidor de ícones</string>
     <string name="vault_is_locked">O cofre está bloqueado</string>
     <string name="go_to_my_vault">Ir para o meu cofre</string>
+    <string name="collections">Coleções</string>
     <string name="shared_folders">Pastas partilhadas</string>
+    <string name="no_items_collection">Não existem itens nesta coleção.</string>
     <string name="there_are_no_items_in_this_shared_folder">Não existem itens nesta pasta partilhada.</string>
     <string name="no_items_folder">Não existem itens nesta pasta.</string>
     <string name="no_items_trash">Não existem itens no lixo.</string>
     <string name="autofill_accessibility_summary">Ajuda a preencher os campos de nome de utilizador e palavra-passe noutras aplicações e na web.</string>
     <string name="autofill_service_description">O serviço de preenchimento automático do Bitwarden utiliza o Android Autofill Framework para ajudar a preencher as informações de início de sessão noutras aplicações no seu dispositivo.</string>
-    <string name="bitwarden_autofill_go_to_settings">Não foi possível abrir automaticamente o menu de definições de preenchimento automático do Android. Pode navegar manualmente para o menu de definições de preenchimento automático a partir das Definições do Android &gt; Sistema &gt; Idiomas e introdução &gt; Avançado &gt; Serviço de preenchimento automático.</string>
+    <string name="we_were_unable_to_automatically_open_the_autofill_settings">Não foi possível abrir automaticamente o menu de definições do preenchimento automático do Android. Pode aceder manualmente a esse menu através das Definições do Android.</string>
     <string name="custom_field_name">Nome do campo personalizado</string>
     <string name="field_type_boolean">Booleano</string>
     <string name="field_type_hidden">Oculto</string>
@@ -342,11 +346,16 @@ A leitura será efetuada automaticamente.</string>
     <string name="type">Tipo</string>
     <string name="move_down">Mover para baixo</string>
     <string name="move_up">Mover para cima</string>
+    <string name="owner">Proprietário</string>
+    <string name="no_collections_to_list">Não existem coleções para apresentar.</string>
     <string name="there_are_no_shared_folders_to_list">Não existem pastas partilhadas para apresentar.</string>
     <string name="moved_item_to_org">%1$s movido para %2$s.</string>
     <string name="select_one_collection">Deve selecionar pelo menos uma coleção.</string>
     <string name="you_must_select_at_least_one_shared_folder">Tem de selecionar pelo menos uma pasta partilhada.</string>
     <string name="share">Partilhar</string>
+    <string name="move_to_organization">Mover para a organização</string>
+    <string name="no_orgs_to_list">Não existem organizações para apresentar.</string>
+    <string name="move_to_org_desc">Escolha a organização para a qual pretende mover este item. Ao movê-lo para uma organização, a propriedade do item será transferida para essa organização. Deixará de ser o proprietário direto deste item após a transferência.</string>
     <string name="no_vaults_to_list">Não existem cofres para apresentar.</string>
     <string name="move_to_vault_desc">Escolha o cofre para o qual pretende mover este item. Ao movê-lo para outro cofre, a propriedade do item será transferida para essa organização. Deixará de ser o proprietário direto deste item após a transferência.</string>
     <string name="number_of_words">Número de palavras</string>
@@ -778,6 +787,7 @@ Pretende mudar para esta conta?</string>
     <string name="you_can_return_to_complete_this_step_anytime_from_account_security_in_settings">Pode voltar a concluir este passo a qualquer altura a partir da Segurança da conta nas Definições.</string>
     <string name="confirm">Confirmar</string>
     <string name="set_up_biometrics_or_choose_a_pin_code_to_quickly_access_your_vault_and_autofill_your_logins">Configure a biometria ou escolha um código PIN para aceder rapidamente ao seu cofre e preencher automaticamente as suas credenciais.</string>
+    <string name="set_up_biometrics_to_quickly_access_your_vault">Configure a biometria para aceder rapidamente ao seu cofre e preencher automaticamente as suas credenciais. Aceda às Definições para ver outras opções de desbloqueio.</string>
     <string name="never_lose_access_to_your_vault">Nunca perca o acesso ao seu cofre</string>
     <string name="the_best_way_to_make_sure_you_can_always_access_your_vault">A melhor forma de garantir que pode sempre aceder ao seu cofre é definir salvaguardas desde o início.</string>
     <string name="one_of_the_best_ways_to_create_a_secure_and_memorable_password">Uma das melhores formas de criar uma palavra-passe segura e memorizável é utilizar uma frase de acesso. \nAqui está como:</string>
@@ -812,11 +822,13 @@ Pretende mudar para esta conta?</string>
     <string name="there_was_an_issue_validating_the_registration_token">Ocorreu um problema com a validação do token de registo.</string>
     <string name="turn_on_autofill">Ativar o preenchimento automático</string>
     <string name="autofill_setup">Configuração do preenchimento automático</string>
+    <string name="choose_autofill_using_another_service_in_your_browser">Selecione «Preenchimento automático com outro serviço» no navegador</string>
+    <string name="choose_autofill_using_another_service_in_your_browsers">Selecione «Preenchimento automático com outro serviço» nos navegadores</string>
     <string name="turn_on_browser_autofill_integration">Ativar a integração do preenchimento automático do navegador</string>
     <string name="browser_requires_special_permissions_for_bitwarden_singular">Está a utilizar um navegador que requer permissões especiais para que o Bitwarden preencha automaticamente as suas palavras-passe.</string>
     <string name="browser_requires_special_permissions_for_bitwarden_plural">Está a utilizar navegadores que requerem permissões especiais para que o Bitwarden preencha automaticamente as suas palavras-passe.</string>
-    <string name="youre_using_a_browser_that_requires_special_permissions_singular">Está a utilizar um navegador que requer permissões especiais para que o Bitwarden preencha automaticamente as suas palavras-passe. Ative a sua integração de preenchimento automático preferida abaixo.</string>
-    <string name="youre_using_a_browser_that_requires_special_permissions_plural">Está a utilizar navegadores que requerem permissões especiais para que o Bitwarden preencha automaticamente as suas palavras-passe. Ative o preenchimento automático para todos os navegadores instalados para continuar.</string>
+    <string name="youre_using_a_browser_that_requires_special_permissions_singular">Está a utilizar um navegador que requer permissões especiais para que o Bitwarden possa preencher automaticamente as suas palavras-passe. Ative abaixo a integração de preenchimento automático que prefere.</string>
+    <string name="youre_using_browsers_that_require_special_permissions_plural">Está a utilizar navegadores que requerem permissões especiais para que o Bitwarden possa preencher automaticamente as suas palavras-passe. Ative abaixo a integração de preenchimento automático que prefere.</string>
     <string name="use_autofill_to_log_into_your_accounts">Utilize o preenchimento automático para iniciar sessão nas suas contas com um simples toque.</string>
     <string name="turn_on_later">Ativar mais tarde</string>
     <string name="turn_on_autofill_later">Ativar o preenchimento automático mais tarde?</string>
@@ -1428,4 +1440,12 @@ Pretende mudar para esta conta?</string>
     <string name="turn_off">Desativar</string>
     <string name="turn_off_biometric_question">Desativar a biometria?</string>
     <string name="unlocking_will_require_your_master_password">Para desbloquear, terá de introduzir a sua palavra-passe mestra. Pode voltar a ativar a biometria nas Definições.</string>
+    <string name="set_up_autofill">Configurar o preenchimento automático</string>
+    <string name="bitwarden_can_suggest_your_passwords_and_other_credentials">O Bitwarden pode sugerir as suas palavras-passe e outras credenciais quando inicia sessão em apps e sites.</string>
+    <string name="dont_remind_me_again">Não voltar a lembrar-me</string>
+    <string name="turn_on_autofill_in_x">Ative o preenchimento automático em %1$s</string>
+    <string name="x_needs_one_more_setting_before_bitwarden_can_fill_your_passwords">%1$s precisa de mais uma configuração para que o Bitwarden possa preencher automaticamente as suas palavras-passe.</string>
+    <string name="turn_on_in_x">Ativar em %1$s</string>
+    <string name="having_trouble_get_help">Está com dificuldades? Obtenha ajuda</string>
+    <string name="text_to_share_required">Texto a partilhar (obrigatório)</string>
 </resources>

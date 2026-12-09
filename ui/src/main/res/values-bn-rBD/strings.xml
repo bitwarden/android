@@ -24,6 +24,7 @@
     <string name="folder_deleted">ফোল্ডারটি মুছে ফেলা হয়েছে।</string>
     <string name="folder_none">কোন ফোল্ডার নেই</string>
     <string name="folder_updated">ফোল্ডার হালনাগাদকৃত।</string>
+    <string name="folders">ফোল্ডারসমূহ</string>
     <string name="hide">লুকান</string>
     <string name="internet_connection_required_message">চালিয়ে যাওয়ার আগে দয়া করে ইন্টারনেটে সংযোগ করুন।</string>
     <string name="internet_connection_required_title">ইন্টারনেট সংযোগ প্রয়োজন</string>
@@ -47,6 +48,7 @@
     <string name="my_vault">আমার ভল্ট</string>
     <string name="name">নাম</string>
     <string name="item_name_required">আইটেমের নাম (প্রয়োজনীয়)</string>
+    <string name="send_name">Send name</string>
     <string name="send_name_required">সেন্ডের নাম (প্রয়োজনীয়)</string>
     <string name="no">না</string>
     <string name="notes">নোট</string>
@@ -288,13 +290,15 @@
     <string name="icons_url">আইকন সার্ভার URL</string>
     <string name="vault_is_locked">ভল্ট লক করা আছে</string>
     <string name="go_to_my_vault">আমার ভল্টে যান</string>
+    <string name="collections">সংগ্রহ</string>
     <string name="shared_folders">Shared folders</string>
+    <string name="no_items_collection">এই সংগ্রহে কোনও আইটেম নেই।</string>
     <string name="there_are_no_items_in_this_shared_folder">There are no items in this shared folder.</string>
     <string name="no_items_folder">এই ফোল্ডারে কোনও আইটেম নেই।</string>
     <string name="no_items_trash">ট্র্যাশে কোনও আইটেম নেই।</string>
     <string name="autofill_accessibility_summary">অন্যান্য অ্যাপ এবং ওয়েবে ব্যবহারকারীর নাম এবং পাসওয়ার্ড ফিল্ড পূরণ করতে সহায়তা করুন।</string>
     <string name="autofill_service_description">বিটওয়ার্ডেন অটোফিল পরিষেবা আপনার ডিভাইসের অন্যান্য অ্যাপে লগইন তথ্য পূরণ করতে সহায়তা করার জন্য অ্যান্ড্রয়েড অটোফিল ফ্রেমওয়ার্ক ব্যবহার করে।</string>
-    <string name="bitwarden_autofill_go_to_settings">আমরা আপনার জন্য Android অটোফিল সেটিংস মেনু স্বয়ংক্রিয়ভাবে খুলতে অক্ষম ছিলাম। আপনি Android সেটিংস &gt; সিস্টেম &gt; ভাষা এবং ইনপুট &gt; উন্নত &gt; অটোফিল পরিষেবা থেকে ম্যানুয়ালি অটোফিল সেটিংস মেনুতে নেভিগেট করতে পারেন।</string>
+    <string name="we_were_unable_to_automatically_open_the_autofill_settings">We were unable to automatically open the Android autofill settings menu for you. You can navigate to the autofill settings menu manually from Android Settings.</string>
     <string name="custom_field_name">কাস্টম ফিল্ডের নাম</string>
     <string name="field_type_boolean">বুলিয়ান</string>
     <string name="field_type_hidden">লুকোনো</string>
@@ -342,11 +346,16 @@
     <string name="type">ধরন</string>
     <string name="move_down">নিচে নামান</string>
     <string name="move_up">উপরে উঠান</string>
+    <string name="owner">মালিক</string>
+    <string name="no_collections_to_list">তালিকার জন্য কোনও সংগ্রহ নেই।</string>
     <string name="there_are_no_shared_folders_to_list">There are no shared folders to list.</string>
     <string name="moved_item_to_org">%1$s কে %2$s-এ সরানো হয়েছে।</string>
     <string name="select_one_collection">আপনাকে কমপক্ষে একটি সংগ্রহ নির্বাচন করতে হবে।</string>
     <string name="you_must_select_at_least_one_shared_folder">You must select at least one shared folder.</string>
     <string name="share">শেয়ার করুন</string>
+    <string name="move_to_organization">সংগঠনে সরান</string>
+    <string name="no_orgs_to_list">তালিকাভুক্ত করার মতো কোনও সংগঠন নেই।</string>
+    <string name="move_to_org_desc">আপনি এই আইটেমটি যে সংগঠনে সরাতে চান তা নির্বাচন করুন। একটি সংগঠনে সরানো আইটেমটির মালিকানা সেই সংগঠনে স্থানান্তর করে। একবার সরানোর পরে আপনি আর এই আইটেমটির প্রত্যক্ষ মালিক থাকবেন না।</string>
     <string name="no_vaults_to_list">No vaults to list.</string>
     <string name="move_to_vault_desc">Choose a vault that you wish to move this item to. Moving to another vault transfers ownership of the item to that organization. You will no longer be the direct owner of this item once it has been moved.</string>
     <string name="number_of_words">শব্দসংখ্যা</string>
@@ -778,6 +787,7 @@ Do you want to switch to this account?</string>
     <string name="you_can_return_to_complete_this_step_anytime_from_account_security_in_settings">আপনি সেটিংসে অ্যাকাউন্ট সিকিউরিটি থেকে যে কোনো সময় এই ধাপটি সম্পূর্ণ করতে ফিরে আসতে পারেন।</string>
     <string name="confirm">নিশ্চিত করুন</string>
     <string name="set_up_biometrics_or_choose_a_pin_code_to_quickly_access_your_vault_and_autofill_your_logins">আপনার ভল্ট দ্রুত অ্যাক্সেস করতে এবং আপনার লগইনগুলি অটোফিল করতে বায়োমেট্রিক্স সেট আপ করুন অথবা একটি পিন কোড বেছে নিন।</string>
+    <string name="set_up_biometrics_to_quickly_access_your_vault">Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.</string>
     <string name="never_lose_access_to_your_vault">আপনার ভল্টে অ্যাক্সেস কখনই হারাবেন না</string>
     <string name="the_best_way_to_make_sure_you_can_always_access_your_vault">আপনি সর্বদা আপনার ভল্ট অ্যাক্সেস করতে পারেন তা নিশ্চিত করার সর্বোত্তম উপায় হল শুরু থেকেই সুরক্ষা ব্যবস্থা সেট আপ করা।</string>
     <string name="one_of_the_best_ways_to_create_a_secure_and_memorable_password">একটি সুরক্ষিত এবং স্মরণীয় পাসওয়ার্ড তৈরি করার সেরা উপায়গুলির মধ্যে একটি হল একটি পাসফ্রেজ ব্যবহার করা। \nএখানে কীভাবে:</string>
@@ -812,11 +822,13 @@ Do you want to switch to this account?</string>
     <string name="there_was_an_issue_validating_the_registration_token">নিবন্ধন টোকেন যাচাই করতে একটি সমস্যা ছিল।</string>
     <string name="turn_on_autofill">অটোফিল চালু করুন</string>
     <string name="autofill_setup">অটোফিল সেটআপ</string>
+    <string name="choose_autofill_using_another_service_in_your_browser">Choose ‘Autofill using another service’ in your browser</string>
+    <string name="choose_autofill_using_another_service_in_your_browsers">Choose ‘Autofill using another service’ in your browsers</string>
     <string name="turn_on_browser_autofill_integration">ব্রাউজার অটোফিল ইন্টিগ্রেশন চালু করুন</string>
     <string name="browser_requires_special_permissions_for_bitwarden_singular">আপনি এমন একটি ব্রাউজার ব্যবহার করছেন যার জন্য Bitwarden-এর আপনার পাসওয়ার্ড অটোফিল করতে বিশেষ অনুমতির প্রয়োজন।</string>
     <string name="browser_requires_special_permissions_for_bitwarden_plural">আপনি এমন ব্রাউজার ব্যবহার করছেন যেগুলির জন্য Bitwarden-এর আপনার পাসওয়ার্ড অটোফিল করতে বিশেষ অনুমতির প্রয়োজন।</string>
     <string name="youre_using_a_browser_that_requires_special_permissions_singular">আপনি এমন একটি ব্রাউজার ব্যবহার করছেন যার জন্য Bitwarden-এর আপনার পাসওয়ার্ড অটোফিল করতে বিশেষ অনুমতির প্রয়োজন। নীচে আপনার পছন্দের অটোফিল ইন্টিগ্রেশন সক্ষম করুন।</string>
-    <string name="youre_using_a_browser_that_requires_special_permissions_plural">আপনি এমন ব্রাউজার ব্যবহার করছেন যেগুলির জন্য Bitwarden-এর আপনার পাসওয়ার্ড অটোফিল করতে বিশেষ অনুমতির প্রয়োজন। চালিয়ে যেতে আপনার সমস্ত ইনস্টল করা ব্রাউজারের জন্য অটোফিল সক্ষম করুন।</string>
+    <string name="youre_using_browsers_that_require_special_permissions_plural">You’re using browsers that require special permissions for Bitwarden to autofill your passwords. Enable your preferred autofill integration below.</string>
     <string name="use_autofill_to_log_into_your_accounts">এক ট্যাপ করে আপনার অ্যাকাউন্টে লগ ইন করতে অটোফিল ব্যবহার করুন।</string>
     <string name="turn_on_later">পরে চালু করুন</string>
     <string name="turn_on_autofill_later">অটোফিল পরে চালু করবেন?</string>
@@ -1428,4 +1440,12 @@ Do you want to switch to this account?</string>
     <string name="turn_off">Turn off</string>
     <string name="turn_off_biometric_question">Turn off biometrics?</string>
     <string name="unlocking_will_require_your_master_password">Unlocking will require your master password. You can turn biometrics back on in Settings.</string>
+    <string name="set_up_autofill">অটোফিল সেট আপ করুন</string>
+    <string name="bitwarden_can_suggest_your_passwords_and_other_credentials">আপনি অ্যাপ এবং ওয়েবসাইটে সাইন ইন করার সময় Bitwarden আপনার পাসওয়ার্ড এবং অন্যান্য শংসাপত্র সুপারিশ করতে পারে।</string>
+    <string name="dont_remind_me_again">Don’t remind me again</string>
+    <string name="turn_on_autofill_in_x">Turn on autofill in %1$s</string>
+    <string name="x_needs_one_more_setting_before_bitwarden_can_fill_your_passwords">%1$s needs one more setting before Bitwarden can fill your passwords.</string>
+    <string name="turn_on_in_x">Turn on in %1$s</string>
+    <string name="having_trouble_get_help">Having trouble? Get help</string>
+    <string name="text_to_share_required">Text to share (required)</string>
 </resources>
