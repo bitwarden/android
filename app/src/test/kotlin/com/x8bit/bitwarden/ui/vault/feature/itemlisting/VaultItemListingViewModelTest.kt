@@ -3420,6 +3420,47 @@ class VaultItemListingViewModelTest : BaseViewModelTest() {
             )
         }
 
+    @Test
+    fun `send policy update should not rebuild autofill filtered vault listing`() =
+        runTest {
+            setupMockUri()
+            val cipherView1 = createMockCipherListView(number = 1)
+            val cipherView2 = createMockCipherListView(number = 2)
+            mockFilteredCiphers = listOf(cipherView1)
+            specialCircumstanceManager.specialCircumstance =
+                SpecialCircumstance.AutofillSelection(
+                    autofillSelectionData = AutofillSelectionData(
+                        type = AutofillSelectionData.Type.LOGIN,
+                        framework = AutofillSelectionData.Framework.AUTOFILL,
+                        uri = "https://www.test.com",
+                    ),
+                    shouldFinishWhenComplete = true,
+                )
+            val viewModel = createVaultItemListingViewModel()
+            mutableVaultDataStateFlow.value = DataState.Loaded(
+                data = VaultData(
+                    decryptCipherListResult = createMockDecryptCipherListResult(
+                        number = 1,
+                        successes = listOf(cipherView1, cipherView2),
+                    ),
+                    folderViewList = emptyList(),
+                    collectionViewList = emptyList(),
+                    sendViewList = emptyList(),
+                ),
+            )
+            val filteredViewState = viewModel.stateFlow.value.viewState
+
+            mutableEffectiveSendPolicyFlow.value = DEFAULT_EFFECTIVE_SEND_POLICY.copy(
+                whoCanAccess = SendAccessTypeJson.PASSWORD_PROTECTED,
+            )
+
+            assertEquals(
+                filteredViewState,
+                viewModel.stateFlow.value.viewState,
+            )
+            assertTrue(viewModel.stateFlow.value.policyDisablesRemovePassword)
+        }
+
     @Suppress("MaxLineLength")
     @Test
     fun `vaultDataStateFlow Loaded with empty items should update ViewState to NoItems content for SendFile ItemListingType`() =

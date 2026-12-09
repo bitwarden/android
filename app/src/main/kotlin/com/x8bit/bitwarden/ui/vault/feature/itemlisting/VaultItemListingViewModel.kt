@@ -2325,6 +2325,9 @@ class VaultItemListingViewModel @AssistedInject constructor(
                 policyDisablesSend = action.policyDisablesSend,
             )
         }
+        // Only Send listings depend on the Send policy, and rebuilding from the raw vault data
+        // would bypass the autofill, credential creation, and TOTP filters.
+        if (state.itemListingType !is VaultItemListingState.ItemListingType.Send) return
         vaultRepository.vaultDataStateFlow.value.data?.let { vaultData ->
             updateStateWithVaultData(vaultData = vaultData, clearDialogState = false)
         }
