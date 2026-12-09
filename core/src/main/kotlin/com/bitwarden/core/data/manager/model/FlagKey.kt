@@ -50,6 +50,7 @@ sealed class FlagKey<out T : Any> {
                 SdkPreLogin,
                 SdkCipherOperations,
                 UpdatedOnboardingFlow,
+                P384Passkeys,
             )
         }
     }
@@ -226,6 +227,15 @@ sealed class FlagKey<out T : Any> {
      */
     data object UpdatedOnboardingFlow : FlagKey<Boolean>() {
         override val keyName: String = "pm-44455-account-setup-onboarding-on-sign-in"
+        override val defaultValue: Boolean = false
+    }
+
+    /**
+     * Data object holding the feature flag key for creating ES384 (P-384) passkeys through the
+     * SDK.
+     */
+    data object P384Passkeys : FlagKey<Boolean>() {
+        override val keyName: String = "p384-passkeys"
         override val defaultValue: Boolean = false
     }
 
