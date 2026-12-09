@@ -11,12 +11,11 @@ import com.bitwarden.ui.util.asText
 import com.x8bit.bitwarden.data.auth.repository.AuthRepository
 import com.x8bit.bitwarden.data.billing.manager.PremiumStateManager
 import com.x8bit.bitwarden.data.billing.manager.UPGRADED_TO_PREMIUM_LEARN_MORE_URL
-import com.x8bit.bitwarden.data.billing.model.PremiumUpgradeDestination
-import com.x8bit.bitwarden.data.billing.util.getPremiumUpgradeDestination
 import com.x8bit.bitwarden.data.platform.manager.FirstTimeActionManager
 import com.x8bit.bitwarden.data.platform.manager.SpecialCircumstanceManager
 import com.x8bit.bitwarden.data.platform.manager.model.SpecialCircumstance
 import com.x8bit.bitwarden.data.platform.repository.EnvironmentRepository
+import com.x8bit.bitwarden.ui.platform.util.webVaultUpgradeToPremiumUrl
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -188,16 +187,16 @@ class SettingsViewModel @AssistedInject constructor(
             sendEvent(SettingsEvent.NavigatePlan)
             return
         }
-        val destination = premiumStateManager.getPremiumUpgradeDestination(
-            environment = environmentRepository.environment,
-        )
-        when (destination) {
-            PremiumUpgradeDestination.PlanScreen -> sendEvent(SettingsEvent.NavigatePlan)
-            is PremiumUpgradeDestination.WebVault -> {
-                // The Plan screen normally clears the badge, but it won't be shown in this case.
-                premiumStateManager.dismissPlanBadge()
-                sendEvent(SettingsEvent.NavigateToUrl(url = destination.url))
-            }
+        if (premiumStateManager.isInAppUpgradeAvailable()) {
+            sendEvent(SettingsEvent.NavigatePlan)
+        } else {
+            // The Plan screen normally clears the badge, but it won't be shown in this case.
+            premiumStateManager.dismissPlanBadge()
+            sendEvent(
+                SettingsEvent.NavigateToUrl(
+                    url = environmentRepository.environment.webVaultUpgradeToPremiumUrl,
+                ),
+            )
         }
     }
 

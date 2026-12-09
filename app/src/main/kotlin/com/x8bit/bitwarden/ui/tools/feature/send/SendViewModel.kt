@@ -19,8 +19,6 @@ import com.x8bit.bitwarden.data.auth.repository.AuthRepository
 import com.x8bit.bitwarden.data.auth.repository.model.UserState
 import com.x8bit.bitwarden.data.billing.manager.PremiumStateManager
 import com.x8bit.bitwarden.data.billing.manager.UPGRADED_TO_PREMIUM_LEARN_MORE_URL
-import com.x8bit.bitwarden.data.billing.model.PremiumUpgradeDestination
-import com.x8bit.bitwarden.data.billing.util.getPremiumUpgradeDestination
 import com.x8bit.bitwarden.data.platform.manager.PolicyManager
 import com.x8bit.bitwarden.data.platform.manager.clipboard.BitwardenClipboardManager
 import com.x8bit.bitwarden.data.platform.manager.model.EffectiveSendPolicy
@@ -32,6 +30,7 @@ import com.x8bit.bitwarden.data.vault.repository.model.DeleteSendResult
 import com.x8bit.bitwarden.data.vault.repository.model.RemovePasswordSendResult
 import com.x8bit.bitwarden.data.vault.repository.model.SendData
 import com.x8bit.bitwarden.ui.platform.model.SnackbarRelay
+import com.x8bit.bitwarden.ui.platform.util.webVaultUpgradeToPremiumUrl
 import com.x8bit.bitwarden.ui.tools.feature.send.model.SendItemType
 import com.x8bit.bitwarden.ui.tools.feature.send.util.toSendItemType
 import com.x8bit.bitwarden.ui.tools.feature.send.util.toViewState
@@ -465,14 +464,14 @@ class SendViewModel @Inject constructor(
 
     private fun handleUpgradeToPremiumClick() {
         mutableStateFlow.update { it.copy(dialogState = null) }
-        val destination = premiumStateManager.getPremiumUpgradeDestination(
-            environment = environmentRepo.environment,
-        )
-        when (destination) {
-            PremiumUpgradeDestination.PlanScreen -> sendEvent(SendEvent.NavigateToPlanModal)
-            is PremiumUpgradeDestination.WebVault -> {
-                sendEvent(SendEvent.NavigateToUrl(url = destination.url))
-            }
+        if (premiumStateManager.isInAppUpgradeAvailable()) {
+            sendEvent(SendEvent.NavigateToPlanModal)
+        } else {
+            sendEvent(
+                SendEvent.NavigateToUrl(
+                    url = environmentRepo.environment.webVaultUpgradeToPremiumUrl,
+                ),
+            )
         }
     }
 

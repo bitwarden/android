@@ -38,4 +38,22 @@ class EnvironmentExtensionsTest {
             Environment.Type.SELF_HOSTED.displayLabel,
         )
     }
+
+    @Test
+    fun `webVaultUpgradeToPremiumUrl for US should return the US web vault URL`() {
+        assertEquals(
+            "https://vault.bitwarden.com/#/settings/subscription/premium" +
+                "?callToAction=upgradeToPremium",
+            Environment.Prod.Us.webVaultUpgradeToPremiumUrl,
+        )
+    }
+
+    @Test
+    fun `webVaultUpgradeToPremiumUrl for EU should return the EU web vault URL`() {
+        assertEquals(
+            "https://vault.bitwarden.eu/#/settings/subscription/premium" +
+                "?callToAction=upgradeToPremium",
+            Environment.Prod.Eu.webVaultUpgradeToPremiumUrl,
+        )
+    }
 }
