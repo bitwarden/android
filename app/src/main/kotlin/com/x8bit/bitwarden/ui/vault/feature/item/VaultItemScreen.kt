@@ -185,10 +185,7 @@ fun VaultItemScreen(
                             modifier = Modifier.testTag("RestoreButton"),
                         )
                     }
-                    // Unlike dialog rows, the overflow menu's rows carry the label without the
-                    // diamond.
                     val premiumTrialSupportingLabel = premiumTrialSupportingLabelData()
-                        .copy(iconRes = null)
                         .takeIf { state.isPremiumTrialActive }
                     BitwardenOverflowActionItem(
                         menuItemDataList = persistentListOfNotNull(

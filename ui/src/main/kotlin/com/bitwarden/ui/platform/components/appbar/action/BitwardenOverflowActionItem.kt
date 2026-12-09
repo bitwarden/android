@@ -4,11 +4,9 @@ import androidx.annotation.DrawableRes
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -38,7 +36,6 @@ import com.bitwarden.ui.platform.components.appbar.model.OverflowMenuItemData
 import com.bitwarden.ui.platform.components.badge.premiumTrialSupportingLabelData
 import com.bitwarden.ui.platform.components.button.BitwardenStandardIconButton
 import com.bitwarden.ui.platform.components.model.SupportingLabelData
-import com.bitwarden.ui.platform.components.util.rememberVectorPainter
 import com.bitwarden.ui.platform.resource.BitwardenDrawable
 import com.bitwarden.ui.platform.resource.BitwardenString
 import com.bitwarden.ui.platform.theme.BitwardenTheme
@@ -150,20 +147,6 @@ private fun BitwardenDropdownMenuItem(
                 supportingLabel = data.supportingLabel,
             )
         },
-        trailingIcon = data.supportingLabel?.let { supportingLabel ->
-            supportingLabel.iconRes?.let { iconRes ->
-                {
-                    Icon(
-                        painter = rememberVectorPainter(id = iconRes),
-                        contentDescription = null,
-                        tint = supportingLabel.color,
-                        modifier = Modifier
-                            .size(size = 16.dp)
-                            .testTag(tag = "SupportingLabelIcon"),
-                    )
-                }
-            }
-        },
         onClick = {
             onHideOverflowMenu()
             data.onClick()
@@ -207,7 +190,7 @@ private fun BitwardenOverflowActionItem_preview() {
                 OverflowMenuItemData(
                     text = "Test with label",
                     onClick = {},
-                    supportingLabel = premiumTrialSupportingLabelData().copy(iconRes = null),
+                    supportingLabel = premiumTrialSupportingLabelData(),
                 ),
             ),
         )

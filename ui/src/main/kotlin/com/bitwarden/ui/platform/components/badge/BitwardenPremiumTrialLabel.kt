@@ -52,15 +52,14 @@ fun BitwardenPremiumTrialLabel(
 
 /**
  * Creates the [SupportingLabelData] that marks a menu or dialog row as a Premium feature included
- * in the user's Premium trial: "Included in your trial" beneath the row's text and a decorative
- * diamond at the end of the row, both in the accent color.
+ * in the user's Premium trial: "Included in your trial" beneath the row's text, in the accent
+ * color.
  */
 @Composable
 fun premiumTrialSupportingLabelData(): SupportingLabelData =
     SupportingLabelData(
         text = stringResource(id = BitwardenString.included_in_your_trial),
         color = BitwardenTheme.colorScheme.accent.foregroundPrimaryStrong,
-        iconRes = BitwardenDrawable.ic_diamond_small,
     )
 
 @OmitFromCoverage
