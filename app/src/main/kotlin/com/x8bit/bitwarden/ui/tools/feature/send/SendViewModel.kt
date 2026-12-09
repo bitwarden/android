@@ -30,7 +30,6 @@ import com.x8bit.bitwarden.data.vault.repository.model.DeleteSendResult
 import com.x8bit.bitwarden.data.vault.repository.model.RemovePasswordSendResult
 import com.x8bit.bitwarden.data.vault.repository.model.SendData
 import com.x8bit.bitwarden.ui.platform.model.SnackbarRelay
-import com.x8bit.bitwarden.ui.platform.util.webVaultUpgradeToPremiumUrl
 import com.x8bit.bitwarden.ui.tools.feature.send.model.SendItemType
 import com.x8bit.bitwarden.ui.tools.feature.send.util.toSendItemType
 import com.x8bit.bitwarden.ui.tools.feature.send.util.toViewState
@@ -468,9 +467,7 @@ class SendViewModel @Inject constructor(
             sendEvent(SendEvent.NavigateToPlanModal)
         } else {
             sendEvent(
-                SendEvent.NavigateToUrl(
-                    url = environmentRepo.environment.webVaultUpgradeToPremiumUrl,
-                ),
+                SendEvent.NavigateToUrl(url = premiumStateManager.webVaultUpgradeToPremiumUrl),
             )
         }
     }

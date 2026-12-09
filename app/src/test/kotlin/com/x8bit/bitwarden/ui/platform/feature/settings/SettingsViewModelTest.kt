@@ -1,7 +1,6 @@
 package com.x8bit.bitwarden.ui.platform.feature.settings
 
 import app.cash.turbine.test
-import com.bitwarden.data.repository.model.Environment
 import com.bitwarden.ui.platform.base.BaseViewModelTest
 import com.x8bit.bitwarden.data.auth.repository.AuthRepository
 import com.x8bit.bitwarden.data.auth.repository.model.UserState
@@ -11,7 +10,6 @@ import com.x8bit.bitwarden.data.billing.repository.model.SubscriptionStatusState
 import com.x8bit.bitwarden.data.platform.manager.FirstTimeActionManager
 import com.x8bit.bitwarden.data.platform.manager.SpecialCircumstanceManager
 import com.x8bit.bitwarden.data.platform.manager.model.SpecialCircumstance
-import com.x8bit.bitwarden.data.platform.repository.EnvironmentRepository
 import io.mockk.every
 import io.mockk.just
 import io.mockk.mockk
@@ -53,9 +51,6 @@ class SettingsViewModelTest : BaseViewModelTest() {
     private val authRepository: AuthRepository = mockk {
         every { userStateFlow } returns mutableUserStateFlow
     }
-    private val environmentRepository: EnvironmentRepository = mockk {
-        every { environment } returns Environment.Prod.Us
-    }
     private val premiumStateManager: PremiumStateManager = mockk(relaxed = true) {
         every { isPlanRowEligibleFlow } returns mutablePlanRowEligibleFlow
         every {
@@ -64,6 +59,7 @@ class SettingsViewModelTest : BaseViewModelTest() {
         every { isSelfHostedFlow } returns mutableIsSelfHostedFlow
         every { shouldShowPlanBadgeFlow } returns mutableShouldShowPlanBadgeFlow
         every { subscriptionStatusStateFlow } returns mutableSubscriptionStatusStateFlow
+        every { webVaultUpgradeToPremiumUrl } returns WEB_VAULT_UPGRADE_URL
     }
 
     @Test
@@ -167,8 +163,7 @@ class SettingsViewModelTest : BaseViewModelTest() {
                 viewModel.trySendAction(SettingsAction.SettingsClick(Settings.PLAN))
                 assertEquals(
                     SettingsEvent.NavigateToUrl(
-                        url = "https://vault.bitwarden.com/#/settings/subscription/premium" +
-                            "?callToAction=upgradeToPremium",
+                        url = WEB_VAULT_UPGRADE_URL,
                     ),
                     awaitItem(),
                 )
@@ -196,8 +191,7 @@ class SettingsViewModelTest : BaseViewModelTest() {
                 viewModel.trySendAction(SettingsAction.SettingsClick(Settings.PLAN))
                 assertEquals(
                     SettingsEvent.NavigateToUrl(
-                        url = "https://vault.bitwarden.com/#/settings/subscription/premium" +
-                            "?callToAction=upgradeToPremium",
+                        url = WEB_VAULT_UPGRADE_URL,
                     ),
                     awaitItem(),
                 )
@@ -481,7 +475,6 @@ class SettingsViewModelTest : BaseViewModelTest() {
         firstTimeActionManager = firstTimeManager,
         specialCircumstanceManager = specialCircumstanceManager,
         authRepository = authRepository,
-        environmentRepository = environmentRepository,
         premiumStateManager = premiumStateManager,
     )
 }
@@ -498,3 +491,6 @@ private val DEFAULT_STATE = SettingsState(
     showPlanBadge = false,
     isPlanRowEligible = false,
 )
+
+private const val WEB_VAULT_UPGRADE_URL: String =
+    "https://vault.bitwarden.com/#/settings/subscription/premium?callToAction=upgradeToPremium"

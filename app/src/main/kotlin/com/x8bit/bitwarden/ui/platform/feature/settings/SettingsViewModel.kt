@@ -15,8 +15,6 @@ import com.x8bit.bitwarden.data.billing.repository.util.isPremiumViewEligible
 import com.x8bit.bitwarden.data.platform.manager.FirstTimeActionManager
 import com.x8bit.bitwarden.data.platform.manager.SpecialCircumstanceManager
 import com.x8bit.bitwarden.data.platform.manager.model.SpecialCircumstance
-import com.x8bit.bitwarden.data.platform.repository.EnvironmentRepository
-import com.x8bit.bitwarden.ui.platform.util.webVaultUpgradeToPremiumUrl
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -38,7 +36,6 @@ class SettingsViewModel @AssistedInject constructor(
     specialCircumstanceManager: SpecialCircumstanceManager,
     firstTimeActionManager: FirstTimeActionManager,
     private val authRepository: AuthRepository,
-    private val environmentRepository: EnvironmentRepository,
     private val premiumStateManager: PremiumStateManager,
 ) : BaseViewModel<SettingsState, SettingsEvent, SettingsAction>(
     initialState = SettingsState(
@@ -195,9 +192,7 @@ class SettingsViewModel @AssistedInject constructor(
         // The Plan screen normally clears the badge, but it won't be shown in this case.
         premiumStateManager.dismissPlanBadge()
         sendEvent(
-            SettingsEvent.NavigateToUrl(
-                url = environmentRepository.environment.webVaultUpgradeToPremiumUrl,
-            ),
+            SettingsEvent.NavigateToUrl(url = premiumStateManager.webVaultUpgradeToPremiumUrl),
         )
     }
 
