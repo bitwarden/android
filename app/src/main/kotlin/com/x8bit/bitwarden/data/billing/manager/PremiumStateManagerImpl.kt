@@ -167,7 +167,6 @@ class PremiumStateManagerImpl(
         ) { trialState, lifecycle ->
             trialState.toPremiumTrialRowState(lifecycle = lifecycle)
         }
-            .distinctUntilChanged()
             .stateIn(
                 scope = unconfinedScope,
                 started = SharingStarted.Eagerly,
