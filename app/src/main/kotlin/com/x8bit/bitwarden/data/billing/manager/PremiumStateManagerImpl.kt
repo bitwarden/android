@@ -197,7 +197,6 @@ class PremiumStateManagerImpl(
                     ?.let { premiumTrialStateChangesFlow(trialEndDate = it) }
                     ?: flowOf(PremiumTrialState.None)
             }
-            .distinctUntilChanged()
             .stateIn(
                 scope = unconfinedScope,
                 started = SharingStarted.Eagerly,
