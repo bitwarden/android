@@ -43,6 +43,8 @@ fun GetTokenResponseJson.Success.toUserState(
             kdfParallelism = this.kdfParallelism,
             userDecryptionOptions = this.userDecryptionOptions,
             creationDate = null,
+            // The token response does not carry the trial; the first sync fills it in.
+            premiumTrialEndDate = null,
         ),
         settings = AccountJson.Settings(
             environmentUrlData = environmentUrlData,

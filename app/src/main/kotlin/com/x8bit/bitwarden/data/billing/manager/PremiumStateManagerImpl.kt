@@ -145,7 +145,6 @@ class PremiumStateManagerImpl(
                     ?.let { premiumTrialStateChangesFlow(trialEndDate = it) }
                     ?: flowOf(PremiumTrialState.None)
             }
-            .distinctUntilChanged()
             .stateIn(
                 scope = unconfinedScope,
                 started = SharingStarted.Eagerly,
@@ -171,7 +170,6 @@ class PremiumStateManagerImpl(
                     }
                     ?: flowOf(false)
             }
-            .distinctUntilChanged()
             .stateIn(
                 scope = unconfinedScope,
                 started = SharingStarted.Eagerly,
@@ -201,7 +199,6 @@ class PremiumStateManagerImpl(
         }
             .distinctUntilChanged()
             .flatMapLatest { premiumTrialRowStateChangesFlow(inputs = it) }
-            .distinctUntilChanged()
             .stateIn(
                 scope = unconfinedScope,
                 started = SharingStarted.Eagerly,
@@ -298,7 +295,6 @@ class PremiumStateManagerImpl(
                     }
                     ?: flowOf(false)
             }
-            .distinctUntilChanged()
             .stateIn(
                 scope = unconfinedScope,
                 started = SharingStarted.Eagerly,
@@ -323,7 +319,6 @@ class PremiumStateManagerImpl(
                 trialState.daysRemaining > PREMIUM_TRIAL_WELCOME_MINIMUM_DAYS_REMAINING &&
                 !isWelcomeShown
         }
-            .distinctUntilChanged()
             .stateIn(
                 scope = unconfinedScope,
                 started = SharingStarted.Eagerly,
@@ -354,7 +349,6 @@ class PremiumStateManagerImpl(
                 daysRemaining == PREMIUM_TRIAL_LAST_DAY &&
                 !isDialogShown
         }
-            .distinctUntilChanged()
             .stateIn(
                 scope = unconfinedScope,
                 started = SharingStarted.Eagerly,

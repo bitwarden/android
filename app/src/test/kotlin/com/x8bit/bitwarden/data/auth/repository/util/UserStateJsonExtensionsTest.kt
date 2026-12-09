@@ -97,6 +97,7 @@ class UserStateJsonExtensionsTest {
             userDecryptionOptions = null,
             isTwoFactorEnabled = false,
             creationDate = Instant.parse("2024-09-13T01:00:00.00Z"),
+            premiumTrialEndDate = null,
         )
         val originalAccount = AccountJson(
             profile = originalProfile,
@@ -161,6 +162,7 @@ class UserStateJsonExtensionsTest {
             ),
             isTwoFactorEnabled = false,
             creationDate = Instant.parse("2024-09-13T01:00:00.00Z"),
+            premiumTrialEndDate = null,
         )
         val originalAccount = AccountJson(
             profile = originalProfile,
@@ -269,6 +271,7 @@ class UserStateJsonExtensionsTest {
             userDecryptionOptions = null,
             isTwoFactorEnabled = false,
             creationDate = Instant.parse("2024-09-13T01:00:00.00Z"),
+            premiumTrialEndDate = null,
         )
         val inactiveProfile = AccountJson.Profile(
             userId = "inactiveUserId",
@@ -288,6 +291,7 @@ class UserStateJsonExtensionsTest {
             userDecryptionOptions = null,
             isTwoFactorEnabled = false,
             creationDate = Instant.parse("2024-08-13T01:00:00.00Z"),
+            premiumTrialEndDate = null,
         )
         val activeAccount = AccountJson(
             profile = activeProfile,
@@ -372,6 +376,7 @@ class UserStateJsonExtensionsTest {
             userDecryptionOptions = null,
             isTwoFactorEnabled = false,
             creationDate = null,
+            premiumTrialEndDate = null,
         )
         val originalAccount = AccountJson(
             profile = originalProfile,
@@ -441,6 +446,7 @@ class UserStateJsonExtensionsTest {
             userDecryptionOptions = null,
             isTwoFactorEnabled = false,
             creationDate = null,
+            premiumTrialEndDate = null,
         )
 
         fun stateWith(hasPremiumPersonally: Boolean?, hasPremiumFromOrg: Boolean?): UserStateJson =
@@ -692,6 +698,7 @@ class UserStateJsonExtensionsTest {
             userDecryptionOptions = null,
             isTwoFactorEnabled = false,
             creationDate = Instant.parse("2024-09-13T01:00:00.00Z"),
+            premiumTrialEndDate = null,
         )
         val originalAccount = AccountJson(
             profile = originalProfile,
@@ -759,6 +766,7 @@ class UserStateJsonExtensionsTest {
             userDecryptionOptions = null,
             isTwoFactorEnabled = false,
             creationDate = Instant.parse("2024-09-13T01:00:00.00Z"),
+            premiumTrialEndDate = null,
         )
         val originalAccount = AccountJson(
             profile = originalProfile,
@@ -2321,6 +2329,7 @@ class UserStateJsonExtensionsTest {
             userDecryptionOptions = null,
             isTwoFactorEnabled = false,
             creationDate = Instant.parse("2024-09-13T01:00:00.00Z"),
+            premiumTrialEndDate = null,
         )
         val originalAccount = AccountJson(
             profile = originalProfile,
@@ -2413,6 +2422,7 @@ class UserStateJsonExtensionsTest {
             ),
             isTwoFactorEnabled = false,
             creationDate = Instant.parse("2024-09-13T01:00:00.00Z"),
+            premiumTrialEndDate = null,
         )
         val originalAccount = AccountJson(
             profile = originalProfile,
@@ -2499,6 +2509,7 @@ class UserStateJsonExtensionsTest {
             ),
             isTwoFactorEnabled = false,
             creationDate = Instant.parse("2024-09-13T01:00:00.00Z"),
+            premiumTrialEndDate = null,
         )
         val originalAccount = AccountJson(
             profile = originalProfile,
@@ -2572,6 +2583,7 @@ class UserStateJsonExtensionsTest {
             userDecryptionOptions = null,
             isTwoFactorEnabled = false,
             creationDate = Instant.parse("2024-09-13T01:00:00.00Z"),
+            premiumTrialEndDate = null,
         )
         val originalAccount = AccountJson(
             profile = originalProfile,
@@ -2823,6 +2835,7 @@ class UserStateJsonExtensionsTest {
             userDecryptionOptions = null,
             isTwoFactorEnabled = false,
             creationDate = Instant.parse("2024-09-13T01:00:00.00Z"),
+            premiumTrialEndDate = null,
         )
         val originalAccount = AccountJson(
             profile = originalProfile,
@@ -2881,6 +2894,7 @@ class UserStateJsonExtensionsTest {
             userDecryptionOptions = userDecryptionOptions,
             isTwoFactorEnabled = true,
             creationDate = Instant.parse("2024-01-01T00:00:00.00Z"),
+            premiumTrialEndDate = null,
         )
         val originalAccount = AccountJson(
             profile = originalProfile,
@@ -2934,6 +2948,7 @@ class UserStateJsonExtensionsTest {
             userDecryptionOptions = null,
             isTwoFactorEnabled = false,
             creationDate = Instant.parse("2024-09-13T01:00:00.00Z"),
+            premiumTrialEndDate = null,
         )
         val inactiveProfile = AccountJson.Profile(
             userId = "inactiveUserId",
@@ -2953,6 +2968,7 @@ class UserStateJsonExtensionsTest {
             userDecryptionOptions = null,
             isTwoFactorEnabled = false,
             creationDate = Instant.parse("2024-08-13T01:00:00.00Z"),
+            premiumTrialEndDate = null,
         )
         val activeAccount = AccountJson(
             profile = activeProfile,
@@ -3057,6 +3073,7 @@ private fun createUserStateWithDecryptionOptions(
                     userDecryptionOptions = userDecryptionOptions,
                     isTwoFactorEnabled = false,
                     creationDate = Instant.parse("2024-09-13T01:00:00.00Z"),
+                    premiumTrialEndDate = null,
                 ),
                 tokens = null,
                 settings = AccountJson.Settings(environmentUrlData = null),

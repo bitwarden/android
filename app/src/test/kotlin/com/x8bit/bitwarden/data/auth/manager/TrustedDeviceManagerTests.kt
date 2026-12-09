@@ -302,6 +302,7 @@ private val DEFAULT_ACCOUNT = AccountJson(
         userDecryptionOptions = DEFAULT_USER_DECRYPTION_OPTIONS,
         isTwoFactorEnabled = false,
         creationDate = Instant.parse("2024-09-13T01:00:00.00Z"),
+        premiumTrialEndDate = null,
     ),
     settings = AccountJson.Settings(
         environmentUrlData = EnvironmentUrlDataJson.DEFAULT_US,
@@ -327,6 +328,7 @@ private val UPDATED_ACCOUNT = AccountJson(
         userDecryptionOptions = UPDATED_USER_DECRYPTION_OPTIONS,
         isTwoFactorEnabled = false,
         creationDate = Instant.parse("2024-09-13T01:00:00.00Z"),
+        premiumTrialEndDate = null,
     ),
     settings = AccountJson.Settings(
         environmentUrlData = EnvironmentUrlDataJson.DEFAULT_US,
