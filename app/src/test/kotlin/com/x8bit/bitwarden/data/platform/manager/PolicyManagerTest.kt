@@ -851,9 +851,8 @@ class PolicyManagerTest {
         )
     }
 
-    @Suppress("MaxLineLength")
     @Test
-    fun `getEffectiveSendPolicy should use a single org's allowedSendTypes when only one org restricts them`() {
+    fun `getEffectiveSendPolicy should use the only org restricting allowedSendTypes`() {
         mutableSendControlsFlagFlow.value = true
         setUpSendPolicies(
             sendControlsPolicies = listOf(
@@ -884,9 +883,8 @@ class PolicyManagerTest {
         )
     }
 
-    @Suppress("MaxLineLength")
     @Test
-    fun `getEffectiveSendPolicy should intersect allowedSendTypes across orgs regardless of revision date`() {
+    fun `getEffectiveSendPolicy should intersect allowedSendTypes regardless of revision date`() {
         mutableSendControlsFlagFlow.value = true
         setUpSendPolicies(
             sendControlsPolicies = listOf(
@@ -917,7 +915,6 @@ class PolicyManagerTest {
         )
     }
 
-    @Suppress("MaxLineLength")
     @Test
     fun `getEffectiveSendPolicy should disable Send when orgs' allowedSendTypes do not overlap`() {
         mutableSendControlsFlagFlow.value = true
@@ -941,9 +938,8 @@ class PolicyManagerTest {
         )
     }
 
-    @Suppress("MaxLineLength")
     @Test
-    fun `getEffectiveSendPolicy should disable Send when an org only allows Send types unknown to this client`() {
+    fun `getEffectiveSendPolicy should disable Send when an org allows only unknown Send types`() {
         mutableSendControlsFlagFlow.value = true
         setUpSendPolicies(
             sendControlsPolicies = listOf(
