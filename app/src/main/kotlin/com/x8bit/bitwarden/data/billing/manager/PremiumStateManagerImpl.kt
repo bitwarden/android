@@ -226,7 +226,6 @@ class PremiumStateManagerImpl(
                 trialState.daysRemaining > PREMIUM_TRIAL_WELCOME_MINIMUM_DAYS_REMAINING &&
                 !isWelcomeShown
         }
-            .distinctUntilChanged()
             .stateIn(
                 scope = unconfinedScope,
                 started = SharingStarted.Eagerly,
