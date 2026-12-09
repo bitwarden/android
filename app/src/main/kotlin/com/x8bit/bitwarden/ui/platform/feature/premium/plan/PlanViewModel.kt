@@ -16,6 +16,7 @@ import com.bitwarden.ui.util.asText
 import com.x8bit.bitwarden.data.auth.repository.AuthRepository
 import com.x8bit.bitwarden.data.auth.repository.model.UserState
 import com.x8bit.bitwarden.data.billing.manager.PremiumStateManager
+import com.x8bit.bitwarden.data.billing.manager.PremiumTrialManager
 import com.x8bit.bitwarden.data.billing.repository.BillingRepository
 import com.x8bit.bitwarden.data.billing.repository.model.CheckoutSessionResult
 import com.x8bit.bitwarden.data.billing.repository.model.CustomerPortalResult
@@ -76,6 +77,7 @@ class PlanViewModel @AssistedInject constructor(
     private val billingRepository: BillingRepository,
     private val authRepository: AuthRepository,
     private val premiumStateManager: PremiumStateManager,
+    private val premiumTrialManager: PremiumTrialManager,
     private val environmentRepository: EnvironmentRepository,
     private val specialCircumstanceManager: SpecialCircumstanceManager,
     private val vaultRepository: VaultRepository,
@@ -88,7 +90,7 @@ class PlanViewModel @AssistedInject constructor(
             premiumStateManager.subscriptionStatusStateFlow.value.isPremiumViewEligible()
         val isSelfHosted = premiumStateManager.isSelfHosted
         // There are no trials on self-hosted servers.
-        val premiumTrial = premiumStateManager
+        val premiumTrial = premiumTrialManager
             .premiumTrialStateFlow
             .value
             .toPremiumTrialDetails(trialStartDate = activeAccount?.creationDate, clock = clock)
@@ -156,7 +158,7 @@ class PlanViewModel @AssistedInject constructor(
             premiumStateManager
                 .upgradeLifecycleStateFlow
                 .map { PlanAction.Internal.UpgradeLifecycleStateReceive(it) },
-            premiumStateManager
+            premiumTrialManager
                 .premiumTrialStateFlow
                 .map { PlanAction.Internal.PremiumTrialStateReceive(it) },
         )

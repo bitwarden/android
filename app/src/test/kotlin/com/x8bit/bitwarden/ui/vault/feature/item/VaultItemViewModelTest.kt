@@ -30,6 +30,7 @@ import com.x8bit.bitwarden.data.auth.repository.model.BreachCountResult
 import com.x8bit.bitwarden.data.auth.repository.model.UserState
 import com.x8bit.bitwarden.data.auth.repository.model.createMockOrganization
 import com.x8bit.bitwarden.data.billing.manager.PremiumStateManager
+import com.x8bit.bitwarden.data.billing.manager.PremiumTrialManager
 import com.x8bit.bitwarden.data.billing.repository.model.PremiumTrialState
 import com.x8bit.bitwarden.data.platform.manager.FeatureFlagManager
 import com.x8bit.bitwarden.data.platform.manager.clipboard.BitwardenClipboardManager
@@ -140,6 +141,8 @@ class VaultItemViewModelTest : BaseViewModelTest() {
         MutableStateFlow<PremiumTrialState>(PremiumTrialState.None)
     private val premiumStateManager: PremiumStateManager = mockk {
         every { isInAppUpgradeAvailable() } returns false
+    }
+    private val premiumTrialManager: PremiumTrialManager = mockk {
         every { premiumTrialStateFlow } returns mutablePremiumTrialStateFlow
     }
     private val mutableVfo1FoundationFlagFlow = MutableStateFlow(true)
@@ -264,6 +267,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                 settingsRepository = mockSettingsRepository,
                 snackbarRelayManager = snackbarRelayManager,
                 premiumStateManager = premiumStateManager,
+                premiumTrialManager = premiumTrialManager,
                 featureFlagManager = featureFlagManager,
             )
 
@@ -4072,6 +4076,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
         settingsRepository = settingsRepository,
         snackbarRelayManager = snackbarRelayManager,
         premiumStateManager = premiumStateManager,
+        premiumTrialManager = premiumTrialManager,
         featureFlagManager = featureFlagManager,
     )
 

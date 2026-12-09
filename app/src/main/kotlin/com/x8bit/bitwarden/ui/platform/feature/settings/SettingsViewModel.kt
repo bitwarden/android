@@ -11,6 +11,7 @@ import com.bitwarden.ui.util.Text
 import com.bitwarden.ui.util.asPluralsText
 import com.bitwarden.ui.util.asText
 import com.x8bit.bitwarden.data.billing.manager.PremiumStateManager
+import com.x8bit.bitwarden.data.billing.manager.PremiumTrialManager
 import com.x8bit.bitwarden.data.billing.manager.UPGRADED_TO_PREMIUM_LEARN_MORE_URL
 import com.x8bit.bitwarden.data.billing.repository.model.PremiumTrialState
 import com.x8bit.bitwarden.data.platform.manager.FirstTimeActionManager
@@ -37,6 +38,7 @@ class SettingsViewModel @AssistedInject constructor(
     specialCircumstanceManager: SpecialCircumstanceManager,
     firstTimeActionManager: FirstTimeActionManager,
     private val premiumStateManager: PremiumStateManager,
+    private val premiumTrialManager: PremiumTrialManager,
 ) : BaseViewModel<SettingsState, SettingsEvent, SettingsAction>(
     initialState = SettingsState(
         isPreAuth = isPreAuth,
@@ -49,7 +51,7 @@ class SettingsViewModel @AssistedInject constructor(
         isUpgradedToPremiumCardEligible = premiumStateManager
             .isUpgradedToPremiumCardEligibleFlow
             .value,
-        premiumTrialDaysRemaining = premiumStateManager
+        premiumTrialDaysRemaining = premiumTrialManager
             .premiumTrialStateFlow
             .value
             .daysRemainingOrNull(),
@@ -105,7 +107,7 @@ class SettingsViewModel @AssistedInject constructor(
             .launchIn(viewModelScope)
 
         combine(
-            premiumStateManager.premiumTrialStateFlow,
+            premiumTrialManager.premiumTrialStateFlow,
             premiumStateManager.isInAppUpgradeAvailableFlow,
         ) { premiumTrialState, isInAppUpgradeAvailable ->
             SettingsAction.Internal.PremiumTrialUpdateReceive(

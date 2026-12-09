@@ -7,6 +7,7 @@ import com.bitwarden.ui.platform.resource.BitwardenString
 import com.bitwarden.ui.util.asPluralsText
 import com.bitwarden.ui.util.asText
 import com.x8bit.bitwarden.data.billing.manager.PremiumStateManager
+import com.x8bit.bitwarden.data.billing.manager.PremiumTrialManager
 import com.x8bit.bitwarden.data.billing.repository.model.PremiumTrialState
 import com.x8bit.bitwarden.data.platform.manager.FirstTimeActionManager
 import com.x8bit.bitwarden.data.platform.manager.SpecialCircumstanceManager
@@ -55,8 +56,10 @@ class SettingsViewModelTest : BaseViewModelTest() {
         } returns mutableUpgradedToPremiumCardEligibleFlow
         every { isSelfHostedFlow } returns mutableIsSelfHostedFlow
         every { shouldShowPlanBadgeFlow } returns mutableShouldShowPlanBadgeFlow
-        every { premiumTrialStateFlow } returns mutablePremiumTrialStateFlow
         every { isInAppUpgradeAvailableFlow } returns mutableIsInAppUpgradeAvailableFlow
+    }
+    private val premiumTrialManager: PremiumTrialManager = mockk {
+        every { premiumTrialStateFlow } returns mutablePremiumTrialStateFlow
     }
 
     @Test
@@ -496,6 +499,7 @@ class SettingsViewModelTest : BaseViewModelTest() {
         firstTimeActionManager = firstTimeManager,
         specialCircumstanceManager = specialCircumstanceManager,
         premiumStateManager = premiumStateManager,
+        premiumTrialManager = premiumTrialManager,
     )
 }
 

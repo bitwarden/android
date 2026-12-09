@@ -36,6 +36,7 @@ import com.x8bit.bitwarden.data.autofill.manager.browser.BrowserAutofillDialogMa
 import com.x8bit.bitwarden.data.autofill.model.AutofillPromptStatus
 import com.x8bit.bitwarden.data.autofill.model.browser.BrowserPackage
 import com.x8bit.bitwarden.data.billing.manager.PremiumStateManager
+import com.x8bit.bitwarden.data.billing.manager.PremiumTrialManager
 import com.x8bit.bitwarden.data.billing.model.PremiumCard
 import com.x8bit.bitwarden.data.billing.model.PremiumTrialRowState
 import com.x8bit.bitwarden.data.billing.repository.model.PremiumTrialState
@@ -112,6 +113,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -294,6 +296,8 @@ class VaultViewModelTest : BaseViewModelTest() {
         every { isInAppUpgradeAvailable() } returns false
         every { dismissPremiumUpgradeBanner() } just runs
         every { dismissUpgradedToPremiumCard() } just runs
+    }
+    private val premiumTrialManager: PremiumTrialManager = mockk {
         every { premiumTrialStateFlow } returns mutablePremiumTrialStateFlow
         every {
             shouldShowPremiumTrialWelcomeFlow
@@ -706,6 +710,31 @@ class VaultViewModelTest : BaseViewModelTest() {
         assertEquals(
             VaultState.ActionCardState.UpgradePremium,
             state.actionCard,
+        )
+    }
+
+    @Test
+    fun `actionCard should not return UpgradePremium while the Premium trial row is shown`() {
+        val trialRow = VaultState.PremiumTrialRow(
+            title = BitwardenString.premium_trial.asText(),
+            subtitle = BitwardenPlurals.x_days_left.asPluralsText(quantity = 30, 30),
+        )
+        val contentState = createMockVaultState(viewState = DEFAULT_CONTENT_VIEW_STATE).copy(
+            premiumCard = PremiumCard.UPGRADE,
+            premiumTrialRow = trialRow,
+        )
+        assertNotEquals(VaultState.ActionCardState.UpgradePremium, contentState.actionCard)
+
+        val noItemsState = createMockVaultState(viewState = VaultState.ViewState.NoItems).copy(
+            premiumCard = PremiumCard.UPGRADE,
+            premiumTrialRow = trialRow,
+        )
+        assertNotEquals(VaultState.ActionCardState.UpgradePremium, noItemsState.actionCard)
+
+        // Once the row is gone, the upgrade card is offered again.
+        assertEquals(
+            VaultState.ActionCardState.UpgradePremium,
+            contentState.copy(premiumTrialRow = null).actionCard,
         )
     }
 
@@ -4684,7 +4713,7 @@ class VaultViewModelTest : BaseViewModelTest() {
 
         viewModel.trySendAction(VaultAction.PremiumTrialWelcomeDismiss)
 
-        verify(exactly = 1) { premiumStateManager.markPremiumTrialWelcomeShown() }
+        verify(exactly = 1) { premiumTrialManager.markPremiumTrialWelcomeShown() }
         assertEquals(DEFAULT_STATE, viewModel.stateFlow.value)
     }
 
@@ -5338,6 +5367,7 @@ class VaultViewModelTest : BaseViewModelTest() {
             clipboardManager = clipboardManager,
             policyManager = policyManager,
             premiumStateManager = premiumStateManager,
+            premiumTrialManager = premiumTrialManager,
             clock = clock,
             settingsRepository = settingsRepository,
             vaultRepository = vaultRepository,

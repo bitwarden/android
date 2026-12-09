@@ -12,6 +12,7 @@ import com.bitwarden.ui.util.asText
 import com.x8bit.bitwarden.data.auth.repository.AuthRepository
 import com.x8bit.bitwarden.data.auth.repository.model.UserState
 import com.x8bit.bitwarden.data.billing.manager.PremiumStateManager
+import com.x8bit.bitwarden.data.billing.manager.PremiumTrialManager
 import com.x8bit.bitwarden.data.billing.repository.BillingRepository
 import com.x8bit.bitwarden.data.billing.repository.model.CheckoutSessionResult
 import com.x8bit.bitwarden.data.billing.repository.model.CustomerPortalResult
@@ -79,8 +80,10 @@ class PlanViewModelTest : BaseViewModelTest() {
         every { upgradeLifecycleStateFlow } returns mutableLifecycleStateFlow
         every { isSelfHosted } answers { mockIsSelfHosted }
         every { dismissPlanBadge() } just runs
-        every { premiumTrialStateFlow } returns mutablePremiumTrialStateFlow
         every { isInAppUpgradeAvailable() } answers { mockIsInAppUpgradeAvailable }
+    }
+    private val mockPremiumTrialManager: PremiumTrialManager = mockk(relaxed = true) {
+        every { premiumTrialStateFlow } returns mutablePremiumTrialStateFlow
     }
     private val mutableEnvironmentFlow = MutableStateFlow<Environment>(Environment.Prod.Us)
     private val mockEnvironmentRepository: EnvironmentRepository = mockk {
@@ -2106,6 +2109,7 @@ class PlanViewModelTest : BaseViewModelTest() {
             authRepository = mockAuthRepository,
             billingRepository = mockBillingRepository,
             premiumStateManager = mockPremiumStateManager,
+            premiumTrialManager = mockPremiumTrialManager,
             specialCircumstanceManager = mockSpecialCircumstanceManager,
             vaultRepository = mockVaultRepository,
             environmentRepository = mockEnvironmentRepository,
