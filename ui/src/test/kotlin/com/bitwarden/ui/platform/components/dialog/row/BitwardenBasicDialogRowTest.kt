@@ -7,7 +7,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.bitwarden.ui.platform.base.BaseComposeTest
 import com.bitwarden.ui.platform.components.model.SupportingLabelData
-import com.bitwarden.ui.platform.resource.BitwardenDrawable
 import com.bitwarden.ui.platform.theme.BitwardenTheme
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -34,7 +33,6 @@ class BitwardenBasicDialogRowTest : BaseComposeTest() {
                     supportingLabel = SupportingLabelData(
                         text = "Included in your trial",
                         color = Color.Unspecified,
-                        iconRes = BitwardenDrawable.ic_diamond_small,
                     ),
                 )
             }
