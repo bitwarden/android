@@ -21,8 +21,10 @@ import com.bitwarden.ui.platform.components.icon.model.IconData
 import com.bitwarden.ui.platform.components.snackbar.model.BitwardenSnackbarData
 import com.bitwarden.ui.platform.manager.snackbar.SnackbarRelayManager
 import com.bitwarden.ui.platform.resource.BitwardenDrawable
+import com.bitwarden.ui.platform.resource.BitwardenPlurals
 import com.bitwarden.ui.platform.resource.BitwardenString
 import com.bitwarden.ui.util.Text
+import com.bitwarden.ui.util.asPluralsText
 import com.bitwarden.ui.util.asText
 import com.bitwarden.vault.CipherView
 import com.bitwarden.vault.DecryptCipherListResult
@@ -39,6 +41,7 @@ import com.x8bit.bitwarden.data.autofill.model.browser.BrowserPackage
 import com.x8bit.bitwarden.data.billing.manager.PremiumStateManager
 import com.x8bit.bitwarden.data.billing.manager.UPGRADED_TO_PREMIUM_LEARN_MORE_URL
 import com.x8bit.bitwarden.data.billing.model.PremiumCard
+import com.x8bit.bitwarden.data.billing.model.PremiumTrialRowState
 import com.x8bit.bitwarden.data.billing.repository.BillingRepository
 import com.x8bit.bitwarden.data.billing.repository.model.PremiumPlanPricingResult
 import com.x8bit.bitwarden.data.billing.repository.model.PremiumTrialState
@@ -348,6 +351,12 @@ class VaultViewModel @Inject constructor(
             .launchIn(viewModelScope)
 
         premiumStateManager
+            .premiumTrialRowStateFlow
+            .map { VaultAction.Internal.PremiumTrialRowStateReceive(rowState = it) }
+            .onEach(::sendAction)
+            .launchIn(viewModelScope)
+
+        premiumStateManager
             .isInAppUpgradeAvailableFlow
             .map { VaultAction.Internal.InAppUpgradeAvailabilityReceive(isAvailable = it) }
             .onEach(::sendAction)
@@ -486,6 +495,8 @@ class VaultViewModel @Inject constructor(
             VaultAction.PremiumTrialLastDayDialogKeepPremiumClick -> {
                 handlePremiumTrialLastDayDialogKeepPremiumClick()
             }
+
+            VaultAction.PremiumTrialRowClick -> handlePremiumTrialRowClick()
         }
     }
 
@@ -502,6 +513,10 @@ class VaultViewModel @Inject constructor(
     private fun handlePremiumTrialLastDayDialogKeepPremiumClick() {
         handlePremiumTrialLastDayDialogDismiss()
         handleUpgradeToPremiumClick()
+    }
+
+    private fun handlePremiumTrialRowClick() {
+        sendEvent(VaultEvent.NavigateToPremiumTrial)
     }
 
     private fun handleSectionHeaderClick(action: VaultAction.SectionHeaderClick) {
@@ -568,10 +583,6 @@ class VaultViewModel @Inject constructor(
                 premiumStateManager.dismissPremiumUpgradeBanner()
             }
 
-            is VaultState.ActionCardState.PremiumTrial -> {
-                premiumStateManager.dismissPremiumTrialCard()
-            }
-
             is VaultState.ActionCardState.PremiumTrialEndingSoon -> {
                 premiumStateManager.dismissPremiumTrialEndingSoonCard()
             }
@@ -619,16 +630,6 @@ class VaultViewModel @Inject constructor(
 
             VaultState.ActionCardState.UpgradePremium -> {
                 sendEvent(VaultEvent.NavigateToUpgradePremium)
-            }
-
-            is VaultState.ActionCardState.PremiumTrial -> {
-                // Outside the US the trial details are only on the Premium trial page, so take the
-                // user straight there.
-                if (actionCard.isInAppUpgradeAvailable) {
-                    sendEvent(VaultEvent.NavigateToSettings)
-                } else {
-                    sendEvent(VaultEvent.NavigateToPremiumTrial)
-                }
             }
 
             is VaultState.ActionCardState.PremiumTrialEndingSoon -> {
@@ -1387,6 +1388,10 @@ class VaultViewModel @Inject constructor(
                 handlePremiumTrialStateReceive(action)
             }
 
+            is VaultAction.Internal.PremiumTrialRowStateReceive -> {
+                handlePremiumTrialRowStateReceive(action)
+            }
+
             is VaultAction.Internal.InAppUpgradeAvailabilityReceive -> {
                 handleInAppUpgradeAvailabilityReceive(action)
             }
@@ -1623,6 +1628,12 @@ class VaultViewModel @Inject constructor(
                 premiumTrialDaysRemaining = activeTrial?.daysRemaining,
             )
         }
+    }
+
+    private fun handlePremiumTrialRowStateReceive(
+        action: VaultAction.Internal.PremiumTrialRowStateReceive,
+    ) {
+        mutableStateFlow.update { it.copy(premiumTrialRow = action.rowState.toPremiumTrialRow()) }
     }
 
     private fun handleInAppUpgradeAvailabilityReceive(
@@ -2205,6 +2216,7 @@ data class VaultState(
     val premiumCard: PremiumCard = PremiumCard.NONE,
     val isUpgradedToPremiumCardEligible: Boolean = false,
     val isPremiumTrialActive: Boolean = false,
+    val premiumTrialRow: PremiumTrialRow? = null,
     val premiumTrialDaysRemaining: Int? = null,
     val isInAppUpgradeAvailable: Boolean = false,
     val shouldShowPremiumTrialWelcome: Boolean = false,
@@ -2277,15 +2289,6 @@ data class VaultState(
      */
     private val premiumTrialActionCard: ActionCardState?
         get() = when (premiumCard) {
-            PremiumCard.PREMIUM_TRIAL -> {
-                premiumTrialDaysRemaining?.let {
-                    ActionCardState.PremiumTrial(
-                        daysRemaining = it,
-                        isInAppUpgradeAvailable = isInAppUpgradeAvailable,
-                    )
-                }
-            }
-
             PremiumCard.PREMIUM_TRIAL_ENDING_SOON -> {
                 premiumTrialDaysRemaining?.let {
                     ActionCardState.PremiumTrialEndingSoon(
@@ -2743,19 +2746,6 @@ data class VaultState(
         data object UpgradePremium : ActionCardState()
 
         /**
-         * Indicates that the user is in a reverse Premium trial and should be told how many days
-         * they have left.
-         *
-         * @property daysRemaining The number of days left in the trial.
-         * @property isInAppUpgradeAvailable Whether the user can upgrade from the app, which
-         * changes the card's copy and where its button leads.
-         */
-        data class PremiumTrial(
-            val daysRemaining: Int,
-            val isInAppUpgradeAvailable: Boolean,
-        ) : ActionCardState()
-
-        /**
          * Indicates that the user is in the last days of a reverse Premium trial and should be
          * reminded that it ends soon.
          *
@@ -2918,7 +2908,38 @@ data class VaultState(
         val message: Text,
         val buttonText: Text?,
     ) : Parcelable
+
+    /**
+     * The row at the top of the vault that tells the user about their reverse Premium trial.
+     *
+     * @property title The title of the row.
+     * @property subtitle The text beneath the title, or `null` when there is none.
+     */
+    @Parcelize
+    data class PremiumTrialRow(
+        val title: Text,
+        val subtitle: Text?,
+    ) : Parcelable
 }
+
+/**
+ * Returns the [VaultState.PremiumTrialRow] to display for this [PremiumTrialRowState], or `null`
+ * when the row is not shown.
+ */
+private fun PremiumTrialRowState.toPremiumTrialRow(): VaultState.PremiumTrialRow? =
+    when (this) {
+        is PremiumTrialRowState.Active -> {
+            VaultState.PremiumTrialRow(
+                title = BitwardenString.premium_trial.asText(),
+                subtitle = BitwardenPlurals.x_days_left.asPluralsText(
+                    quantity = daysRemaining,
+                    daysRemaining,
+                ),
+            )
+        }
+
+        PremiumTrialRowState.None -> null
+    }
 
 /**
  * Models effects for the [VaultScreen].
@@ -3038,12 +3059,7 @@ sealed class VaultEvent {
     data object NavigateToUpgradePremium : VaultEvent()
 
     /**
-     * Navigate to the Settings tab.
-     */
-    data object NavigateToSettings : VaultEvent()
-
-    /**
-     * Navigate to the Premium trial page in the Settings tab.
+     * Navigate to the Plan page in the Settings tab, which shows the Premium trial.
      */
     data object NavigateToPremiumTrial : VaultEvent()
 }
@@ -3322,6 +3338,11 @@ sealed class VaultAction {
     data object PremiumTrialLastDayDialogKeepPremiumClick : VaultAction()
 
     /**
+     * User clicked the reverse Premium trial row.
+     */
+    data object PremiumTrialRowClick : VaultAction()
+
+    /**
      * Models actions that the [VaultViewModel] itself might send.
      */
     sealed class Internal : VaultAction() {
@@ -3509,6 +3530,13 @@ sealed class VaultAction {
          */
         data class PremiumTrialStateReceive(
             val premiumTrialState: PremiumTrialState,
+        ) : Internal()
+
+        /**
+         * Indicates that the reverse Premium trial row state has been updated.
+         */
+        data class PremiumTrialRowStateReceive(
+            val rowState: PremiumTrialRowState,
         ) : Internal()
 
         /**

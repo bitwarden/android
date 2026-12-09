@@ -474,7 +474,7 @@ private fun PremiumTrialContent(
             // view does.
             if (!isPremiumUpgradePending) {
                 BitwardenFilledButton(
-                    label = stringResource(id = BitwardenString.upgrade_to_premium),
+                    label = stringResource(id = BitwardenString.keep_premium),
                     onClick = handlers.onUpgradeNowClick,
                     icon = rememberVectorPainter(id = BitwardenDrawable.ic_external_link),
                     modifier = Modifier

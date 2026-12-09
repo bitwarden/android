@@ -5,10 +5,12 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.filterToOne
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -1353,6 +1355,8 @@ class PlanScreenTest : BitwardenComposeTest() {
             .onNodeWithTag("PremiumTrialUpgradeButton")
             .performScrollTo()
             .assertIsDisplayed()
+            .assert(hasText("Keep Premium"))
+        composeTestRule.onNodeWithText("Upgrade to Premium").assertDoesNotExist()
         composeTestRule
             .onNodeWithText("See what’s included")
             .performScrollTo()
@@ -1381,7 +1385,7 @@ class PlanScreenTest : BitwardenComposeTest() {
     }
 
     @Test
-    fun `US trial Upgrade to Premium click should send UpgradeNowClick`() {
+    fun `US trial Keep Premium click should send UpgradeNowClick`() {
         mutableStateFlow.value = US_TRIAL_STATE
 
         composeTestRule
@@ -1393,7 +1397,7 @@ class PlanScreenTest : BitwardenComposeTest() {
     }
 
     @Test
-    fun `US trial Upgrade to Premium should be hidden while an upgrade is pending`() {
+    fun `US trial Keep Premium should be hidden while an upgrade is pending`() {
         mutableStateFlow.value = US_TRIAL_STATE.copy(
             viewState = US_TRIAL_STATE.viewState.let {
                 (it as PlanState.ViewState.Content.Free.Cloud).copy(isPremiumUpgradePending = true)
@@ -1455,7 +1459,7 @@ class PlanScreenTest : BitwardenComposeTest() {
         composeTestRule.onNodeWithText("Trial started").assertIsDisplayed()
         composeTestRule.onNodeWithText("After the trial").assertIsDisplayed()
         composeTestRule.onNodeWithText("Premium price").assertDoesNotExist()
-        composeTestRule.onNodeWithText("Upgrade to Premium").assertDoesNotExist()
+        composeTestRule.onNodeWithText("Keep Premium").assertDoesNotExist()
         composeTestRule.onNodeWithText("See what’s included").assertDoesNotExist()
     }
 

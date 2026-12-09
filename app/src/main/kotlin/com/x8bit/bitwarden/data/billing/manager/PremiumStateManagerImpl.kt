@@ -8,6 +8,7 @@ import com.x8bit.bitwarden.data.auth.datasource.disk.AuthDiskSource
 import com.x8bit.bitwarden.data.auth.datasource.disk.model.UserStateJson
 import com.x8bit.bitwarden.data.auth.repository.util.activeUserIdChangesFlow
 import com.x8bit.bitwarden.data.billing.model.PremiumCard
+import com.x8bit.bitwarden.data.billing.model.PremiumTrialRowState
 import com.x8bit.bitwarden.data.billing.repository.BillingRepository
 import com.x8bit.bitwarden.data.billing.repository.model.PremiumSubscriptionStatus
 import com.x8bit.bitwarden.data.billing.repository.model.PremiumTrialState
@@ -126,7 +127,7 @@ class PremiumStateManagerImpl(
                 ),
             )
 
-    // Declared before premiumCardStateFlow, which reads it while being initialized.
+    // Declared before premiumTrialRowStateFlow, which reads it while being initialized.
     @OptIn(ExperimentalCoroutinesApi::class)
     override val premiumTrialStateFlow: StateFlow<PremiumTrialState> =
         authDiskSource
@@ -149,14 +150,32 @@ class PremiumStateManagerImpl(
                     ?: PremiumTrialState.None,
             )
 
+    // Declared before premiumCardStateFlow, which reads it while being initialized.
+    /**
+     * Only Free users are shown the row, so that it is gone while a purchase is being confirmed.
+     */
+    override val premiumTrialRowStateFlow: StateFlow<PremiumTrialRowState> =
+        combine(
+            premiumTrialStateFlow,
+            upgradeLifecycleStateFlow,
+        ) { trialState, lifecycle ->
+            trialState.toPremiumTrialRowState(lifecycle = lifecycle)
+        }
+            .distinctUntilChanged()
+            .stateIn(
+                scope = unconfinedScope,
+                started = SharingStarted.Eagerly,
+                initialValue = premiumTrialStateFlow
+                    .value
+                    .toPremiumTrialRowState(lifecycle = upgradeLifecycleStateFlow.value),
+            )
+
     /**
      * A Free user with a reverse Premium trial is offered the trial cards instead of the upgrade
      * card:
-     * * While more than [PREMIUM_TRIAL_REMINDER_DAYS] days are left, the trial card. Unlike the
-     *   upgrade card, it does not wait for the account to age and is shown whether or not in-app
-     *   billing is supported.
-     * * In the last [PREMIUM_TRIAL_REMINDER_DAYS] days, the ending soon card, which has its own
-     *   dismissal so that a user who dismissed the trial card is still reminded.
+     * * While more than [PREMIUM_TRIAL_REMINDER_DAYS] days are left, none, as the trial row is
+     *   shown instead.
+     * * In the last [PREMIUM_TRIAL_REMINDER_DAYS] days, the ending soon card.
      * * Once the trial has ended, the ended card. When it has been dismissed, the upgrade card
      *   follows its usual rules.
      *
@@ -197,7 +216,6 @@ class PremiumStateManagerImpl(
             when (lifecycle) {
                 UpgradeLifecycleState.Free -> {
                     trialState.toFreeUserPremiumCard(
-                        itemCount = itemCount,
                         dismissals = dismissals,
                         upgradeCard = upgradeCard,
                     )
@@ -477,14 +495,6 @@ class PremiumStateManagerImpl(
         )
     }
 
-    override fun dismissPremiumTrialCard() {
-        val activeUserId = authDiskSource.userState?.activeUserId ?: return
-        settingsDiskSource.storePremiumTrialCardDismissed(
-            userId = activeUserId,
-            isDismissed = true,
-        )
-    }
-
     override fun dismissPremiumTrialEndingSoonCard() {
         val activeUserId = authDiskSource.userState?.activeUserId ?: return
         settingsDiskSource.storePremiumTrialEndingSoonCardDismissed(
@@ -579,9 +589,6 @@ class PremiumStateManagerImpl(
                     combine(
                         settingsDiskSource
                             .getPremiumUpgradeBannerDismissedFlow(id)
-                            .map { it ?: false },
-                        settingsDiskSource
-                            .getPremiumTrialCardDismissedFlow(id)
                             .map { it ?: false },
                         settingsDiskSource
                             .getPremiumTrialEndingSoonCardDismissedFlow(id)
@@ -729,29 +736,21 @@ private val SubscriptionStatusState.hasSubscription: Boolean
     }
 
 /**
- * Returns the [PremiumCard] for a Free user with this [PremiumTrialState], given the number of
- * active vault items, the cards the user has dismissed and the [upgradeCard] the user would see
- * without a trial.
+ * Returns the [PremiumCard] for a Free user with this [PremiumTrialState], given the cards the
+ * user has dismissed and the [upgradeCard] the user would see without a trial.
  */
 private fun PremiumTrialState.toFreeUserPremiumCard(
-    itemCount: Int,
     dismissals: PremiumCardDismissals,
     upgradeCard: PremiumCard,
 ): PremiumCard =
     when (this) {
         PremiumTrialState.None -> upgradeCard
         is PremiumTrialState.Active -> {
-            val card = if (daysRemaining <= PREMIUM_TRIAL_REMINDER_DAYS) {
-                PremiumCard.PREMIUM_TRIAL_ENDING_SOON.takeUnless {
-                    dismissals.isPremiumTrialEndingSoonCardDismissed
-                }
-            } else {
-                PremiumCard.PREMIUM_TRIAL.takeIf {
-                    itemCount >= PREMIUM_UPGRADE_MINIMUM_VAULT_ITEMS &&
-                        !dismissals.isPremiumTrialCardDismissed
-                }
-            }
-            card ?: PremiumCard.NONE
+            // Before the last days, the trial row tells the user about the trial.
+            PremiumCard.PREMIUM_TRIAL_ENDING_SOON
+                .takeIf { daysRemaining <= PREMIUM_TRIAL_REMINDER_DAYS }
+                ?.takeUnless { dismissals.isPremiumTrialEndingSoonCardDismissed }
+                ?: PremiumCard.NONE
         }
 
         is PremiumTrialState.Ended -> {
@@ -768,10 +767,25 @@ private fun PremiumTrialState.toFreeUserPremiumCard(
  */
 private data class PremiumCardDismissals(
     val isUpgradeCardDismissed: Boolean = false,
-    val isPremiumTrialCardDismissed: Boolean = false,
     val isPremiumTrialEndingSoonCardDismissed: Boolean = false,
     val isPremiumTrialEndedCardDismissed: Boolean = false,
 )
+
+/**
+ * Returns the [PremiumTrialRowState] for a user with this [PremiumTrialState] in the given
+ * [lifecycle].
+ */
+private fun PremiumTrialState.toPremiumTrialRowState(
+    lifecycle: UpgradeLifecycleState,
+): PremiumTrialRowState {
+    if (lifecycle != UpgradeLifecycleState.Free) return PremiumTrialRowState.None
+    return when (this) {
+        is PremiumTrialState.Active -> PremiumTrialRowState.Active(daysRemaining = daysRemaining)
+        is PremiumTrialState.Ended,
+        PremiumTrialState.None,
+            -> PremiumTrialRowState.None
+    }
+}
 
 /**
  * The number of days left in a reverse Premium trial from which the user is reminded that it

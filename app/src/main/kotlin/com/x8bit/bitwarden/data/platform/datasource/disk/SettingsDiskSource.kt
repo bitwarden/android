@@ -215,25 +215,6 @@ interface SettingsDiskSource : FlightRecorderDiskSource {
     fun getPremiumTrialWelcomeShownFlow(userId: String): Flow<Boolean?>
 
     /**
-     * Retrieves the stored value of whether the reverse Premium trial action card has been
-     * dismissed.
-     */
-    fun getPremiumTrialCardDismissed(userId: String): Boolean?
-
-    /**
-     * Stores whether the reverse Premium trial action card has been dismissed.
-     */
-    fun storePremiumTrialCardDismissed(
-        userId: String,
-        isDismissed: Boolean?,
-    )
-
-    /**
-     * Emits updates that track [getPremiumTrialCardDismissed] for the given [userId].
-     */
-    fun getPremiumTrialCardDismissedFlow(userId: String): Flow<Boolean?>
-
-    /**
      * Retrieves the stored value of whether the action card reminding the user that their
      * reverse Premium trial ends soon has been dismissed.
      */

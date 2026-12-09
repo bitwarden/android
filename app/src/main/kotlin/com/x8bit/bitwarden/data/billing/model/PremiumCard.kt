@@ -8,11 +8,6 @@ enum class PremiumCard {
     NEEDS_ATTENTION,
 
     /**
-     * The card that tells a user in a reverse Premium trial how many days they have left.
-     */
-    PREMIUM_TRIAL,
-
-    /**
      * The card that reminds a user in the last days of a reverse Premium trial that it ends soon.
      */
     PREMIUM_TRIAL_ENDING_SOON,
