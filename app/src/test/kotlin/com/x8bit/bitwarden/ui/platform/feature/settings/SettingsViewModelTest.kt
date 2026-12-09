@@ -6,6 +6,8 @@ import com.bitwarden.ui.platform.base.BaseViewModelTest
 import com.x8bit.bitwarden.data.auth.repository.AuthRepository
 import com.x8bit.bitwarden.data.auth.repository.model.UserState
 import com.x8bit.bitwarden.data.billing.manager.PremiumStateManager
+import com.x8bit.bitwarden.data.billing.repository.model.PremiumSubscriptionStatus
+import com.x8bit.bitwarden.data.billing.repository.model.SubscriptionStatusState
 import com.x8bit.bitwarden.data.platform.manager.FirstTimeActionManager
 import com.x8bit.bitwarden.data.platform.manager.SpecialCircumstanceManager
 import com.x8bit.bitwarden.data.platform.manager.model.SpecialCircumstance
@@ -42,6 +44,9 @@ class SettingsViewModelTest : BaseViewModelTest() {
     private val mutableUpgradedToPremiumCardEligibleFlow = MutableStateFlow(false)
     private val mutableIsSelfHostedFlow = MutableStateFlow(false)
     private val mutableShouldShowPlanBadgeFlow = MutableStateFlow(false)
+    private val mutableSubscriptionStatusStateFlow = MutableStateFlow<SubscriptionStatusState>(
+        SubscriptionStatusState.NoSubscription,
+    )
     private val mutableUserStateFlow = MutableStateFlow<UserState?>(
         createUserState(isPremium = false),
     )
@@ -58,6 +63,7 @@ class SettingsViewModelTest : BaseViewModelTest() {
         } returns mutableUpgradedToPremiumCardEligibleFlow
         every { isSelfHostedFlow } returns mutableIsSelfHostedFlow
         every { shouldShowPlanBadgeFlow } returns mutableShouldShowPlanBadgeFlow
+        every { subscriptionStatusStateFlow } returns mutableSubscriptionStatusStateFlow
     }
 
     @Test
@@ -134,6 +140,40 @@ class SettingsViewModelTest : BaseViewModelTest() {
         }
         verify(exactly = 0) { premiumStateManager.dismissPlanBadge() }
     }
+
+    @Test
+    fun `on SettingsClick with PLAN for lapsed subscriber should emit NavigatePlan`() = runTest {
+        mutableSubscriptionStatusStateFlow.value = SubscriptionStatusState.Available(
+            status = PremiumSubscriptionStatus.EXPIRED,
+        )
+        every { premiumStateManager.isInAppUpgradeAvailable() } returns false
+        val viewModel = createViewModel()
+        viewModel.eventFlow.test {
+            viewModel.trySendAction(SettingsAction.SettingsClick(Settings.PLAN))
+            assertEquals(SettingsEvent.NavigatePlan, awaitItem())
+        }
+        verify(exactly = 0) { premiumStateManager.dismissPlanBadge() }
+    }
+
+    @Test
+    fun `on SettingsClick with PLAN for non-Premium ACTIVE subscriber should emit NavigateToUrl`() =
+        runTest {
+            mutableSubscriptionStatusStateFlow.value = SubscriptionStatusState.Available(
+                status = PremiumSubscriptionStatus.ACTIVE,
+            )
+            every { premiumStateManager.isInAppUpgradeAvailable() } returns false
+            val viewModel = createViewModel()
+            viewModel.eventFlow.test {
+                viewModel.trySendAction(SettingsAction.SettingsClick(Settings.PLAN))
+                assertEquals(
+                    SettingsEvent.NavigateToUrl(
+                        url = "https://vault.bitwarden.com/#/settings/subscription/premium" +
+                            "?callToAction=upgradeToPremium",
+                    ),
+                    awaitItem(),
+                )
+            }
+        }
 
     @Test
     fun `on SettingsClick with PLAN with in-app upgrade available should emit NavigatePlan`() =
