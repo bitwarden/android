@@ -105,6 +105,7 @@ private val ACCOUNT_1: AccountJson = AccountJson(
         kdfParallelism = 4,
         isTwoFactorEnabled = false,
         creationDate = Instant.parse("2024-09-13T01:00:00.00Z"),
+        premiumTrialEndDate = null,
         userDecryptionOptions = UserDecryptionOptionsJson(
             hasMasterPassword = true,
             trustedDeviceUserDecryptionOptions = null,
@@ -144,6 +145,7 @@ private val ACCOUNT_2 = AccountJson(
         userDecryptionOptions = null,
         isTwoFactorEnabled = true,
         creationDate = Instant.parse("2024-09-13T01:00:00.00Z"),
+        premiumTrialEndDate = null,
     ),
     settings = AccountJson.Settings(
         environmentUrlData = EnvironmentUrlDataJson.DEFAULT_EU,

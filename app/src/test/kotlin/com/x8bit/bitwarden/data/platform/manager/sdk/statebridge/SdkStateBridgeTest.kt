@@ -603,6 +603,7 @@ private val ACCOUNT: AccountJson = AccountJson(
         userDecryptionOptions = null,
         isTwoFactorEnabled = false,
         creationDate = Instant.parse("2024-09-13T01:00:00.00Z"),
+        premiumTrialEndDate = null,
     ),
     tokens = mockk(),
     settings = mockk(),

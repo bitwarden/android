@@ -116,7 +116,7 @@ data class AccountJson(
 
         @SerialName("premiumTrialEndDate")
         @Contextual
-        val premiumTrialEndDate: Instant? = null,
+        val premiumTrialEndDate: Instant?,
     )
 
     /**
