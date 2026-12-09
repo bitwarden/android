@@ -18,4 +18,18 @@ sealed class PremiumTrialRowState {
     data class Active(
         val daysRemaining: Int,
     ) : PremiumTrialRowState()
+
+    /**
+     * The trial is in its last days.
+     *
+     * @property daysRemaining The number of days left in the trial.
+     */
+    data class EndingSoon(
+        val daysRemaining: Int,
+    ) : PremiumTrialRowState()
+
+    /**
+     * The trial has ended recently and the user has not acknowledged it.
+     */
+    data object Ended : PremiumTrialRowState()
 }

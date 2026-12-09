@@ -362,6 +362,14 @@ class VaultViewModel @Inject constructor(
             .onEach(::sendAction)
             .launchIn(viewModelScope)
 
+        premiumStateManager
+            .shouldShowPremiumTrialFreePlanDialogFlow
+            .map {
+                VaultAction.Internal.PremiumTrialFreePlanDialogEligibilityReceive(shouldShow = it)
+            }
+            .onEach(::sendAction)
+            .launchIn(viewModelScope)
+
         policyManager
             .getActivePoliciesFlow(type = PolicyType.RESTRICTED_ITEM_TYPES)
             .map { policies -> policies.map { it.organizationId } }
@@ -497,6 +505,9 @@ class VaultViewModel @Inject constructor(
             }
 
             VaultAction.PremiumTrialRowClick -> handlePremiumTrialRowClick()
+            VaultAction.PremiumTrialFreePlanDialogDismiss -> {
+                handlePremiumTrialFreePlanDialogDismiss()
+            }
         }
     }
 
@@ -517,6 +528,11 @@ class VaultViewModel @Inject constructor(
 
     private fun handlePremiumTrialRowClick() {
         sendEvent(VaultEvent.NavigateToPremiumTrial)
+    }
+
+    private fun handlePremiumTrialFreePlanDialogDismiss() {
+        premiumStateManager.markPremiumTrialFreePlanDialogShown()
+        mutableStateFlow.update { it.copy(shouldShowPremiumTrialFreePlanDialog = false) }
     }
 
     private fun handleSectionHeaderClick(action: VaultAction.SectionHeaderClick) {
@@ -583,14 +599,6 @@ class VaultViewModel @Inject constructor(
                 premiumStateManager.dismissPremiumUpgradeBanner()
             }
 
-            is VaultState.ActionCardState.PremiumTrialEndingSoon -> {
-                premiumStateManager.dismissPremiumTrialEndingSoonCard()
-            }
-
-            is VaultState.ActionCardState.PremiumTrialEnded -> {
-                premiumStateManager.dismissPremiumTrialEndedCard()
-            }
-
             VaultState.ActionCardState.PremiumNeedsAttention -> {
                 // No-op: The user must address the issue
             }
@@ -630,24 +638,6 @@ class VaultViewModel @Inject constructor(
 
             VaultState.ActionCardState.UpgradePremium -> {
                 sendEvent(VaultEvent.NavigateToUpgradePremium)
-            }
-
-            is VaultState.ActionCardState.PremiumTrialEndingSoon -> {
-                // Outside the US the button only acknowledges the reminder.
-                if (actionCard.isInAppUpgradeAvailable) {
-                    handleUpgradeToPremiumClick()
-                } else {
-                    premiumStateManager.dismissPremiumTrialEndingSoonCard()
-                }
-            }
-
-            is VaultState.ActionCardState.PremiumTrialEnded -> {
-                // Outside the US the button only acknowledges the notice.
-                if (actionCard.isInAppUpgradeAvailable) {
-                    handleUpgradeToPremiumClick()
-                } else {
-                    premiumStateManager.dismissPremiumTrialEndedCard()
-                }
             }
 
             VaultState.ActionCardState.PremiumNeedsAttention -> {
@@ -1404,6 +1394,10 @@ class VaultViewModel @Inject constructor(
                 handlePremiumTrialLastDayDialogEligibilityReceive(action)
             }
 
+            is VaultAction.Internal.PremiumTrialFreePlanDialogEligibilityReceive -> {
+                handlePremiumTrialFreePlanDialogEligibilityReceive(action)
+            }
+
             is VaultAction.Internal.PremiumPricingResultReceive -> {
                 handlePremiumPricingResultReceive(action)
             }
@@ -1607,7 +1601,6 @@ class VaultViewModel @Inject constructor(
         mutableStateFlow.update {
             it.copy(premiumCard = action.premiumCard)
         }
-        fetchPremiumPricingIfNeeded()
     }
 
     private fun handleUpgradedToPremiumCardEligibilityReceive(
@@ -1649,6 +1642,14 @@ class VaultViewModel @Inject constructor(
         mutableStateFlow.update { it.copy(shouldShowPremiumTrialWelcome = action.shouldShow) }
     }
 
+    private fun handlePremiumTrialFreePlanDialogEligibilityReceive(
+        action: VaultAction.Internal.PremiumTrialFreePlanDialogEligibilityReceive,
+    ) {
+        mutableStateFlow.update {
+            it.copy(shouldShowPremiumTrialFreePlanDialog = action.shouldShow)
+        }
+    }
+
     private fun handlePremiumTrialLastDayDialogEligibilityReceive(
         action: VaultAction.Internal.PremiumTrialLastDayDialogEligibilityReceive,
     ) {
@@ -1673,20 +1674,19 @@ class VaultViewModel @Inject constructor(
             }
 
             is PremiumPlanPricingResult.Error -> {
-                // The reminders leave out the price until it can be fetched.
+                // The reminder leaves out the price until it can be fetched.
             }
         }
     }
 
     /**
-     * Fetches the Premium price when a reverse Premium trial reminder that shows it can be
-     * displayed and the price is not yet known. A failed fetch is tried again the next time a
-     * reminder becomes displayable.
+     * Fetches the Premium price when the last day reminder, which shows it, can be displayed and
+     * the price is not yet known. A failed fetch is tried again the next time the reminder
+     * becomes displayable.
      */
     private fun fetchPremiumPricingIfNeeded() {
         val isPriceShown = state.isInAppUpgradeAvailable &&
-            (state.premiumCard == PremiumCard.PREMIUM_TRIAL_ENDING_SOON ||
-                state.shouldShowPremiumTrialLastDayDialog)
+            state.shouldShowPremiumTrialLastDayDialog
         if (!isPriceShown || state.premiumMonthlyPriceText != null || premiumPricingJob.isActive) {
             return
         }
@@ -2221,6 +2221,7 @@ data class VaultState(
     val isInAppUpgradeAvailable: Boolean = false,
     val shouldShowPremiumTrialWelcome: Boolean = false,
     val shouldShowPremiumTrialLastDayDialog: Boolean = false,
+    val shouldShowPremiumTrialFreePlanDialog: Boolean = false,
     val premiumMonthlyPriceText: String? = null,
     val isAwaitingKdfSync: Boolean = false,
     val validTotpIds: ImmutableSet<String>,
@@ -2248,7 +2249,6 @@ data class VaultState(
                     ?: autofillActionCard
                     ?: ActionCardState.UpgradedToPremium
                         .takeIf { isUpgradedToPremiumCardEligible }
-                    ?: premiumTrialActionCard
                     ?: ActionCardState.UpgradePremium.takeIf { premiumCard == PremiumCard.UPGRADE }
                     ?: ActionCardState.PremiumNeedsAttention.takeIf {
                         premiumCard == PremiumCard.NEEDS_ATTENTION
@@ -2269,7 +2269,6 @@ data class VaultState(
                         )
                     }
                     ?: autofillActionCard
-                    ?: premiumTrialActionCard
                     ?: ActionCardState.UpgradePremium.takeIf { premiumCard == PremiumCard.UPGRADE }
                     ?: ActionCardState.PremiumNeedsAttention.takeIf {
                         premiumCard == PremiumCard.NEEDS_ATTENTION
@@ -2281,33 +2280,6 @@ data class VaultState(
 
             is ViewState.Error,
             ViewState.Loading,
-                -> null
-        }
-
-    /**
-     * The reverse Premium trial action card to display, or null if it should not be shown.
-     */
-    private val premiumTrialActionCard: ActionCardState?
-        get() = when (premiumCard) {
-            PremiumCard.PREMIUM_TRIAL_ENDING_SOON -> {
-                premiumTrialDaysRemaining?.let {
-                    ActionCardState.PremiumTrialEndingSoon(
-                        daysRemaining = it,
-                        isInAppUpgradeAvailable = isInAppUpgradeAvailable,
-                        monthlyPriceText = premiumMonthlyPriceText,
-                    )
-                }
-            }
-
-            PremiumCard.PREMIUM_TRIAL_ENDED -> {
-                ActionCardState.PremiumTrialEnded(
-                    isInAppUpgradeAvailable = isInAppUpgradeAvailable,
-                )
-            }
-
-            PremiumCard.UPGRADE,
-            PremiumCard.NEEDS_ATTENTION,
-            PremiumCard.NONE,
                 -> null
         }
 
@@ -2343,6 +2315,13 @@ data class VaultState(
             premiumTrialDaysRemaining != null &&
             !shouldShowPremiumTrialWelcome &&
             dialog == null
+
+    /**
+     * Whether the dialog telling the user that they are on the Free plan after their reverse
+     * Premium trial should be displayed. It waits for any other dialog to be dismissed.
+     */
+    val isPremiumTrialFreePlanDialogVisible: Boolean
+        get() = shouldShowPremiumTrialFreePlanDialog && dialog == null
 
     /**
      * The [Color] of the avatar.
@@ -2746,33 +2725,6 @@ data class VaultState(
         data object UpgradePremium : ActionCardState()
 
         /**
-         * Indicates that the user is in the last days of a reverse Premium trial and should be
-         * reminded that it ends soon.
-         *
-         * @property daysRemaining The number of days left in the trial.
-         * @property isInAppUpgradeAvailable Whether the user can upgrade from the app, which
-         * changes the card's copy and button.
-         * @property monthlyPriceText The formatted monthly price of Premium, or `null` when it is
-         * not known.
-         */
-        data class PremiumTrialEndingSoon(
-            val daysRemaining: Int,
-            val isInAppUpgradeAvailable: Boolean,
-            val monthlyPriceText: String?,
-        ) : ActionCardState()
-
-        /**
-         * Indicates that the user's reverse Premium trial has ended and they have not bought
-         * Premium.
-         *
-         * @property isInAppUpgradeAvailable Whether the user can upgrade from the app, which
-         * changes the card's copy and button.
-         */
-        data class PremiumTrialEnded(
-            val isInAppUpgradeAvailable: Boolean,
-        ) : ActionCardState()
-
-        /**
          * Indicates that the user needs to address an issue with their Premium account.
          */
         data object PremiumNeedsAttention : ActionCardState()
@@ -2935,6 +2887,23 @@ private fun PremiumTrialRowState.toPremiumTrialRow(): VaultState.PremiumTrialRow
                     quantity = daysRemaining,
                     daysRemaining,
                 ),
+            )
+        }
+
+        is PremiumTrialRowState.EndingSoon -> {
+            VaultState.PremiumTrialRow(
+                title = BitwardenString.premium_trial_ends_soon.asText(),
+                subtitle = BitwardenPlurals.x_days_left.asPluralsText(
+                    quantity = daysRemaining,
+                    daysRemaining,
+                ),
+            )
+        }
+
+        PremiumTrialRowState.Ended -> {
+            VaultState.PremiumTrialRow(
+                title = BitwardenString.premium_trial_has_ended.asText(),
+                subtitle = null,
             )
         }
 
@@ -3343,6 +3312,12 @@ sealed class VaultAction {
     data object PremiumTrialRowClick : VaultAction()
 
     /**
+     * User dismissed the dialog telling them that they are on the Free plan after their reverse
+     * Premium trial.
+     */
+    data object PremiumTrialFreePlanDialogDismiss : VaultAction()
+
+    /**
      * Models actions that the [VaultViewModel] itself might send.
      */
     sealed class Internal : VaultAction() {
@@ -3558,6 +3533,14 @@ sealed class VaultAction {
          * shown has been updated.
          */
         data class PremiumTrialLastDayDialogEligibilityReceive(
+            val shouldShow: Boolean,
+        ) : Internal()
+
+        /**
+         * Indicates whether the dialog telling the user that they are on the Free plan after their
+         * reverse Premium trial should be shown has been updated.
+         */
+        data class PremiumTrialFreePlanDialogEligibilityReceive(
             val shouldShow: Boolean,
         ) : Internal()
 

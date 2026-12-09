@@ -59,10 +59,24 @@ interface PremiumStateManager {
 
     /**
      * Emits the [PremiumTrialRowState] of the row that tells a Free user about their reverse
-     * Premium trial on the vault. It changes on its own as the trial counts down. While the row
-     * is shown, [premiumCardStateFlow] does not offer the upgrade card.
+     * Premium trial on the vault: while it runs, then for 7 days after it ends until the user
+     * acknowledges the end with [acknowledgePremiumTrialEnd]. It changes on its own as the trial
+     * counts down and when those 7 days are over. While the row is shown,
+     * [premiumCardStateFlow] does not offer the upgrade card.
      */
     val premiumTrialRowStateFlow: StateFlow<PremiumTrialRowState>
+
+    /**
+     * Emits whether the active user has acknowledged the end of their reverse Premium trial with
+     * [acknowledgePremiumTrialEnd].
+     */
+    val isPremiumTrialEndAcknowledgedFlow: StateFlow<Boolean>
+
+    /**
+     * Emits `true` once the active user has acknowledged the end of their reverse Premium trial
+     * until they have been told that they are on the Free plan, and `false` otherwise.
+     */
+    val shouldShowPremiumTrialFreePlanDialogFlow: StateFlow<Boolean>
 
     /**
      * Emits `true` while the active user is in a reverse Premium trial with more than 5 days
@@ -118,22 +132,22 @@ interface PremiumStateManager {
     fun markPremiumTrialWelcomeShown()
 
     /**
-     * Marks the action card reminding the user that their reverse Premium trial ends soon as
-     * dismissed for the current user, so that it is not shown again.
-     */
-    fun dismissPremiumTrialEndingSoonCard()
-
-    /**
      * Marks the reminder shown on the last day of the reverse Premium trial as shown for the
      * current user, so that it is not shown again.
      */
     fun markPremiumTrialLastDayDialogShown()
 
     /**
-     * Marks the action card telling the user that their reverse Premium trial has ended as
-     * dismissed for the current user, so that it is not shown again.
+     * Records that the current user has acknowledged the end of their reverse Premium trial and
+     * continues on the Free plan. This only changes what this device shows.
      */
-    fun dismissPremiumTrialEndedCard()
+    fun acknowledgePremiumTrialEnd()
+
+    /**
+     * Marks the dialog telling the current user that they are on the Free plan after their
+     * reverse Premium trial as shown, so that it is not shown again.
+     */
+    fun markPremiumTrialFreePlanDialogShown()
 
     /**
      * Marks the plan badge as dismissed for the current user so it is no longer shown.

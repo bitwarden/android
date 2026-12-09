@@ -2042,6 +2042,23 @@ class VaultScreenTest : BitwardenComposeTest() {
     }
 
     @Test
+    fun `Premium trial row should display only its title when it has no subtitle`() {
+        mutableStateFlow.value = DEFAULT_STATE.copy(
+            premiumTrialRow = VaultState.PremiumTrialRow(
+                title = "Premium trial has ended".asText(),
+                subtitle = null,
+            ),
+            viewState = DEFAULT_CONTENT_VIEW_STATE,
+        )
+
+        composeTestRule
+            .onNodeWithTag(testTag = "PremiumTrialRow")
+            .assertIsDisplayed()
+            .assert(hasText("Premium trial has ended"))
+            .assert(!hasText("left", substring = true))
+    }
+
+    @Test
     fun `Premium trial row should not be displayed when there is none`() {
         mutableStateFlow.value = DEFAULT_STATE.copy(
             premiumTrialRow = null,
@@ -3060,190 +3077,81 @@ class VaultScreenTest : BitwardenComposeTest() {
 
     @Suppress("MaxLineLength")
     @Test
-    fun `US PremiumTrialEndingSoon action card should display the days left, the copy and the price`() {
-        mutableStateFlow.value = DEFAULT_STATE.copy(
-            premiumCard = PremiumCard.PREMIUM_TRIAL_ENDING_SOON,
-            premiumTrialDaysRemaining = 5,
-            isInAppUpgradeAvailable = true,
-            premiumMonthlyPriceText = "$1.65",
-            viewState = DEFAULT_CONTENT_VIEW_STATE,
-        )
+    fun `US Free plan dialog should show based on state with where to upgrade`() {
+        val title = "You’re on a Free plan now"
+        composeTestRule.onNodeWithText(title).assertDoesNotExist()
+
+        mutableStateFlow.update {
+            it.copy(
+                isInAppUpgradeAvailable = true,
+                shouldShowPremiumTrialFreePlanDialog = true,
+            )
+        }
 
         composeTestRule
-            .onNodeWithText(text = "Premium trial: 5 days left")
+            .onNodeWithText(title)
+            .assert(hasAnyAncestor(isDialog()))
             .assertIsDisplayed()
         composeTestRule
             .onNodeWithText(
-                text = "Keep using archive, verification codes, and more after your trial " +
-                    "ends. $1.65 / month, cancel anytime.",
+                "Nothing was deleted. Your Premium data is just paused. Upgrade anytime to " +
+                    "pick up where you left off.\n\nTo upgrade, go to Settings and select Plan.",
             )
+            .assert(hasAnyAncestor(isDialog()))
             .assertIsDisplayed()
-        composeTestRule
-            .onNodeWithText(text = "Keep Premium")
-            .assertIsDisplayed()
-        composeTestRule
-            .onNodeWithText(text = "Premium trial • 5 days left")
-            .assertDoesNotExist()
-    }
 
-    @Suppress("MaxLineLength")
-    @Test
-    fun `US PremiumTrialEndingSoon action card should leave out the price when it is not known`() {
-        mutableStateFlow.value = DEFAULT_STATE.copy(
-            premiumCard = PremiumCard.PREMIUM_TRIAL_ENDING_SOON,
-            premiumTrialDaysRemaining = 1,
-            isInAppUpgradeAvailable = true,
-            premiumMonthlyPriceText = null,
-            viewState = DEFAULT_CONTENT_VIEW_STATE,
-        )
+        mutableStateFlow.update { it.copy(shouldShowPremiumTrialFreePlanDialog = false) }
 
-        composeTestRule
-            .onNodeWithText(text = "Premium trial: 1 day left")
-            .assertIsDisplayed()
-        composeTestRule
-            .onNodeWithText(
-                text = "Keep using archive, verification codes, and more after your trial ends.",
-            )
-            .assertIsDisplayed()
+        composeTestRule.onNodeWithText(title).assertDoesNotExist()
     }
 
     @Test
-    fun `Non-US PremiumTrialEndingSoon action card should display the Non-US copy`() {
-        mutableStateFlow.value = DEFAULT_STATE.copy(
-            premiumCard = PremiumCard.PREMIUM_TRIAL_ENDING_SOON,
-            premiumTrialDaysRemaining = 2,
-            isInAppUpgradeAvailable = false,
-            viewState = DEFAULT_CONTENT_VIEW_STATE,
-        )
+    fun `Non-US Free plan dialog should leave out where to upgrade`() {
+        mutableStateFlow.update {
+            it.copy(
+                isInAppUpgradeAvailable = false,
+                shouldShowPremiumTrialFreePlanDialog = true,
+            )
+        }
 
-        composeTestRule
-            .onNodeWithText(text = "Premium trial • 2 days left")
-            .assertIsDisplayed()
         composeTestRule
             .onNodeWithText(
-                text = "Your trial ends in 2 days. Then you’ll switch to the Free plan. You can " +
-                    "upgrade now by going to the Bitwarden web app.",
+                "Nothing was deleted. Your Premium data is just paused. Upgrade anytime to " +
+                    "pick up where you left off.",
             )
-            .assertIsDisplayed()
-        composeTestRule
-            .onNodeWithText(text = "Got it")
-            .assertIsDisplayed()
-        composeTestRule
-            .onNodeWithText(text = "Keep Premium")
-            .assertDoesNotExist()
-    }
-
-    @Test
-    fun `Non-US PremiumTrialEndingSoon action card should use the singular for one day left`() {
-        mutableStateFlow.value = DEFAULT_STATE.copy(
-            premiumCard = PremiumCard.PREMIUM_TRIAL_ENDING_SOON,
-            premiumTrialDaysRemaining = 1,
-            isInAppUpgradeAvailable = false,
-            viewState = DEFAULT_CONTENT_VIEW_STATE,
-        )
-
-        composeTestRule
-            .onNodeWithText(text = "Premium trial • 1 day left")
-            .assertIsDisplayed()
-        composeTestRule
-            .onNodeWithText(
-                text = "Your trial ends in 1 day. Then you’ll switch to the Free plan. You can " +
-                    "upgrade now by going to the Bitwarden web app.",
-            )
+            .assert(hasAnyAncestor(isDialog()))
             .assertIsDisplayed()
     }
 
     @Test
-    fun `PremiumTrialEndingSoon action card button and dismiss clicks should send actions`() {
-        mutableStateFlow.value = DEFAULT_STATE.copy(
-            premiumCard = PremiumCard.PREMIUM_TRIAL_ENDING_SOON,
-            premiumTrialDaysRemaining = 5,
-            isInAppUpgradeAvailable = true,
-            premiumMonthlyPriceText = "$1.65",
-            viewState = DEFAULT_CONTENT_VIEW_STATE,
-        )
-        val actionCard = VaultState.ActionCardState.PremiumTrialEndingSoon(
-            daysRemaining = 5,
-            isInAppUpgradeAvailable = true,
-            monthlyPriceText = "$1.65",
-        )
+    fun `Free plan dialog Got it click should send PremiumTrialFreePlanDialogDismiss`() {
+        mutableStateFlow.update {
+            it.copy(
+                isInAppUpgradeAvailable = true,
+                shouldShowPremiumTrialFreePlanDialog = true,
+            )
+        }
 
         composeTestRule
-            .onNodeWithText(text = "Keep Premium")
-            .performClick()
-        composeTestRule
-            .onNodeWithContentDescription(label = "Close")
+            .onNodeWithText("Got it")
+            .assert(hasAnyAncestor(isDialog()))
             .performClick()
 
         verify(exactly = 1) {
-            viewModel.trySendAction(VaultAction.ActionCardClick(actionCard = actionCard))
-            viewModel.trySendAction(VaultAction.DismissActionCardClick(actionCard = actionCard))
+            viewModel.trySendAction(VaultAction.PremiumTrialFreePlanDialogDismiss)
         }
     }
 
     @Test
-    fun `US PremiumTrialEnded action card should display the US copy and send actions`() {
-        mutableStateFlow.value = DEFAULT_STATE.copy(
-            premiumCard = PremiumCard.PREMIUM_TRIAL_ENDED,
-            isInAppUpgradeAvailable = true,
-            viewState = DEFAULT_CONTENT_VIEW_STATE,
-        )
-        val actionCard = VaultState.ActionCardState.PremiumTrialEnded(
-            isInAppUpgradeAvailable = true,
-        )
-
-        composeTestRule
-            .onNodeWithText(text = "Your Premium trial has ended")
-            .assertIsDisplayed()
-        composeTestRule
-            .onNodeWithText(
-                text = "You’re now on the Free plan. You can upgrade to keep using the Premium " +
-                    "features you love.",
+    fun `Free plan dialog should not show while another dialog is showing`() {
+        mutableStateFlow.update {
+            it.copy(
+                shouldShowPremiumTrialFreePlanDialog = true,
+                dialog = VaultState.DialogState.Syncing,
             )
-            .assertIsDisplayed()
-        composeTestRule
-            .onNodeWithText(text = "Upgrade to Premium")
-            .performClick()
-        composeTestRule
-            .onNodeWithContentDescription(label = "Close")
-            .performClick()
-
-        verify(exactly = 1) {
-            viewModel.trySendAction(VaultAction.ActionCardClick(actionCard = actionCard))
-            viewModel.trySendAction(VaultAction.DismissActionCardClick(actionCard = actionCard))
         }
-    }
 
-    @Test
-    fun `Non-US PremiumTrialEnded action card should display the Non-US copy and send actions`() {
-        mutableStateFlow.value = DEFAULT_STATE.copy(
-            premiumCard = PremiumCard.PREMIUM_TRIAL_ENDED,
-            isInAppUpgradeAvailable = false,
-            viewState = VaultState.ViewState.NoItems,
-        )
-        val actionCard = VaultState.ActionCardState.PremiumTrialEnded(
-            isInAppUpgradeAvailable = false,
-        )
-
-        composeTestRule
-            .onNodeWithText(text = "Your Premium trial has ended")
-            .assertIsDisplayed()
-        composeTestRule
-            .onNodeWithText(
-                text = "You’re now on the Free plan. You can upgrade in the Bitwarden web app " +
-                    "to keep using the Premium features you love.",
-            )
-            .assertIsDisplayed()
-        composeTestRule
-            .onNodeWithText(text = "Upgrade to Premium")
-            .assertDoesNotExist()
-        composeTestRule
-            .onNodeWithText(text = "Got it")
-            .performClick()
-
-        verify(exactly = 1) {
-            viewModel.trySendAction(VaultAction.ActionCardClick(actionCard = actionCard))
-        }
+        composeTestRule.onNodeWithText("You’re on a Free plan now").assertDoesNotExist()
     }
 
     @Test

@@ -61,6 +61,7 @@ data class VaultHandlers(
     val premiumTrialLastDayDialogDismiss: () -> Unit,
     val premiumTrialLastDayDialogKeepPremiumClick: () -> Unit,
     val premiumTrialRowClick: () -> Unit,
+    val premiumTrialFreePlanDialogDismiss: () -> Unit,
 ) {
     @Suppress("UndocumentedPublicClass")
     companion object {
@@ -181,6 +182,9 @@ data class VaultHandlers(
                 },
                 premiumTrialRowClick = {
                     viewModel.trySendAction(VaultAction.PremiumTrialRowClick)
+                },
+                premiumTrialFreePlanDialogDismiss = {
+                    viewModel.trySendAction(VaultAction.PremiumTrialFreePlanDialogDismiss)
                 },
             )
     }

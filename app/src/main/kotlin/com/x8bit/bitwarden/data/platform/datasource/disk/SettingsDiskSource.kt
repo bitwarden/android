@@ -215,24 +215,24 @@ interface SettingsDiskSource : FlightRecorderDiskSource {
     fun getPremiumTrialWelcomeShownFlow(userId: String): Flow<Boolean?>
 
     /**
-     * Retrieves the stored value of whether the action card reminding the user that their
-     * reverse Premium trial ends soon has been dismissed.
+     * Retrieves the stored value of whether the dialog telling the user that they are on the
+     * Free plan after their reverse Premium trial has been shown.
      */
-    fun getPremiumTrialEndingSoonCardDismissed(userId: String): Boolean?
+    fun getPremiumTrialFreePlanDialogShown(userId: String): Boolean?
 
     /**
-     * Stores whether the action card reminding the user that their reverse Premium trial ends
-     * soon has been dismissed.
+     * Stores whether the dialog telling the user that they are on the Free plan after their
+     * reverse Premium trial has been shown.
      */
-    fun storePremiumTrialEndingSoonCardDismissed(
+    fun storePremiumTrialFreePlanDialogShown(
         userId: String,
-        isDismissed: Boolean?,
+        isShown: Boolean?,
     )
 
     /**
-     * Emits updates that track [getPremiumTrialEndingSoonCardDismissed] for the given [userId].
+     * Emits updates that track [getPremiumTrialFreePlanDialogShown] for the given [userId].
      */
-    fun getPremiumTrialEndingSoonCardDismissedFlow(userId: String): Flow<Boolean?>
+    fun getPremiumTrialFreePlanDialogShownFlow(userId: String): Flow<Boolean?>
 
     /**
      * Retrieves the stored value of whether the dialog shown on the last day of the reverse
@@ -255,24 +255,23 @@ interface SettingsDiskSource : FlightRecorderDiskSource {
     fun getPremiumTrialLastDayDialogShownFlow(userId: String): Flow<Boolean?>
 
     /**
-     * Retrieves the stored value of whether the action card telling the user that their reverse
-     * Premium trial has ended has been dismissed.
+     * Retrieves the stored value of whether the user has acknowledged that their reverse Premium
+     * trial has ended.
      */
-    fun getPremiumTrialEndedCardDismissed(userId: String): Boolean?
+    fun getPremiumTrialEndAcknowledged(userId: String): Boolean?
 
     /**
-     * Stores whether the action card telling the user that their reverse Premium trial has ended
-     * has been dismissed.
+     * Stores whether the user has acknowledged that their reverse Premium trial has ended.
      */
-    fun storePremiumTrialEndedCardDismissed(
+    fun storePremiumTrialEndAcknowledged(
         userId: String,
-        isDismissed: Boolean?,
+        isAcknowledged: Boolean?,
     )
 
     /**
-     * Emits updates that track [getPremiumTrialEndedCardDismissed] for the given [userId].
+     * Emits updates that track [getPremiumTrialEndAcknowledged] for the given [userId].
      */
-    fun getPremiumTrialEndedCardDismissedFlow(userId: String): Flow<Boolean?>
+    fun getPremiumTrialEndAcknowledgedFlow(userId: String): Flow<Boolean?>
 
     /**
      * Retrieves the stored value of whether the vault policy banner has been dismissed.

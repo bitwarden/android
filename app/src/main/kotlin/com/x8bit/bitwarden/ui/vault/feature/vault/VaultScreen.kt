@@ -247,6 +247,12 @@ private fun VaultScreenScaffold(
                 onDismiss = vaultHandlers.premiumTrialLastDayDialogDismiss,
             )
         }
+    if (state.isPremiumTrialFreePlanDialogVisible) {
+        VaultPremiumTrialFreePlanDialog(
+            isInAppUpgradeAvailable = state.isInAppUpgradeAvailable,
+            onDismiss = vaultHandlers.premiumTrialFreePlanDialogDismiss,
+        )
+    }
     BitwardenScaffold(
         topBar = {
             BitwardenMediumTopAppBar(

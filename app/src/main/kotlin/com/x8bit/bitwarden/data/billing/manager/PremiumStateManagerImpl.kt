@@ -150,90 +150,152 @@ class PremiumStateManagerImpl(
                     ?: PremiumTrialState.None,
             )
 
-    // Declared before premiumCardStateFlow, which reads it while being initialized.
-    /**
-     * Only Free users are shown the row, so that it is gone while a purchase is being confirmed.
-     */
-    override val premiumTrialRowStateFlow: StateFlow<PremiumTrialRowState> =
-        combine(
-            premiumTrialStateFlow,
-            upgradeLifecycleStateFlow,
-        ) { trialState, lifecycle ->
-            trialState.toPremiumTrialRowState(lifecycle = lifecycle)
-        }
+    // Declared before premiumTrialRowStateFlow, which reads it while being initialized.
+    @OptIn(ExperimentalCoroutinesApi::class)
+    override val isPremiumTrialEndAcknowledgedFlow: StateFlow<Boolean> =
+        authDiskSource
+            .activeUserIdChangesFlow
+            .flatMapLatest { userId ->
+                userId
+                    ?.let { id ->
+                        settingsDiskSource
+                            .getPremiumTrialEndAcknowledgedFlow(userId = id)
+                            .map { it ?: false }
+                    }
+                    ?: flowOf(false)
+            }
             .distinctUntilChanged()
             .stateIn(
                 scope = unconfinedScope,
                 started = SharingStarted.Eagerly,
-                initialValue = premiumTrialStateFlow
-                    .value
-                    .toPremiumTrialRowState(lifecycle = upgradeLifecycleStateFlow.value),
+                initialValue = authDiskSource
+                    .userState
+                    ?.activeUserId
+                    ?.let { settingsDiskSource.getPremiumTrialEndAcknowledged(userId = it) }
+                    ?: false,
+            )
+
+    // Declared before premiumCardStateFlow, which reads it while being initialized.
+    /**
+     * Only Free users are shown the row, so that it is gone while a purchase is being confirmed.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    override val premiumTrialRowStateFlow: StateFlow<PremiumTrialRowState> =
+        combine(
+            premiumTrialStateFlow,
+            upgradeLifecycleStateFlow,
+            isPremiumTrialEndAcknowledgedFlow,
+        ) { trialState, lifecycle, isEndAcknowledged ->
+            PremiumTrialRowInputs(
+                trialState = trialState,
+                lifecycle = lifecycle,
+                isEndAcknowledged = isEndAcknowledged,
+            )
+        }
+            .distinctUntilChanged()
+            .flatMapLatest { premiumTrialRowStateChangesFlow(inputs = it) }
+            .distinctUntilChanged()
+            .stateIn(
+                scope = unconfinedScope,
+                started = SharingStarted.Eagerly,
+                initialValue = PremiumTrialRowInputs(
+                    trialState = premiumTrialStateFlow.value,
+                    lifecycle = upgradeLifecycleStateFlow.value,
+                    isEndAcknowledged = isPremiumTrialEndAcknowledgedFlow.value,
+                )
+                    .toPremiumTrialRowState(clock = clock),
             )
 
     /**
-     * A Free user with a reverse Premium trial is offered the trial cards instead of the upgrade
-     * card:
-     * * While more than [PREMIUM_TRIAL_REMINDER_DAYS] days are left, none, as the trial row is
-     *   shown instead.
-     * * In the last [PREMIUM_TRIAL_REMINDER_DAYS] days, the ending soon card.
-     * * Once the trial has ended, the ended card. When it has been dismissed, the upgrade card
-     *   follows its usual rules.
-     *
-     * The ending soon and ended cards are time-critical, so they do not wait for the vault to
-     * have a minimum number of items.
+     * A Free user who is shown the Premium trial row is not also offered the upgrade card.
      */
+    @OptIn(ExperimentalCoroutinesApi::class)
     override val premiumCardStateFlow: StateFlow<PremiumCard> =
         combine(
             authDiskSource.userStateFlow.map { it?.activeAccount },
             billingRepository.isInAppBillingSupportedFlow,
             upgradeLifecycleStateFlow,
-            premiumCardDismissalsFlow(),
+            authDiskSource.activeUserIdChangesFlow.flatMapLatest { userId ->
+                userId
+                    ?.let { id ->
+                        settingsDiskSource
+                            .getPremiumUpgradeBannerDismissedFlow(id)
+                            .map { it ?: false }
+                    }
+                    ?: flowOf(false)
+            },
             combine(
-                vaultRepository.vaultDataStateFlow.map { it.activeVaultItemCount() },
-                premiumTrialStateFlow,
+                vaultRepository.vaultDataStateFlow,
+                premiumTrialRowStateFlow,
                 ::Pair,
             ),
         ) {
                 account,
                 isInAppBillingSupported,
                 lifecycle,
-                dismissals,
-                (itemCount, trialState),
+                isUpgradeCardDismissed,
+                (vaultDataState, trialRowState),
             ->
             val profile = account?.profile ?: return@combine PremiumCard.NONE
-            val isAccountOldEnough = profile.creationDate.isOlderThanDays(
-                days = PREMIUM_UPGRADE_MINIMUM_ACCOUNT_AGE_DAYS,
-                clock = clock,
-            )
-            val upgradeCard = PremiumCard.UPGRADE
-                .takeIf {
-                    isInAppBillingSupported &&
-                        isAccountOldEnough &&
-                        itemCount >= PREMIUM_UPGRADE_MINIMUM_VAULT_ITEMS &&
-                        !dismissals.isUpgradeCardDismissed
-                }
-                ?: PremiumCard.NONE
-            when (lifecycle) {
+            val initialCard = when (lifecycle) {
                 UpgradeLifecycleState.Free -> {
-                    trialState.toFreeUserPremiumCard(
-                        dismissals = dismissals,
-                        upgradeCard = upgradeCard,
-                    )
+                    PremiumCard.UPGRADE.takeIf { trialRowState == PremiumTrialRowState.None }
+                        ?: PremiumCard.NONE
                 }
 
                 UpgradeLifecycleState.UpgradePending -> PremiumCard.NONE
-                is UpgradeLifecycleState.Premium -> {
-                    when (val card = lifecycle.subscriptionStatus.premiumCardState()) {
-                        PremiumCard.UPGRADE -> upgradeCard
-                        else -> card
-                    }
+                is UpgradeLifecycleState.Premium -> lifecycle.subscriptionStatus.premiumCardState()
+            }
+            when (initialCard) {
+                PremiumCard.UPGRADE -> {
+                    val isAccountOldEnough = profile.creationDate.isOlderThanDays(
+                        days = PREMIUM_UPGRADE_MINIMUM_ACCOUNT_AGE_DAYS,
+                        clock = clock,
+                    )
+                    val itemCount = vaultDataState.activeVaultItemCount()
+                    val showCard = isInAppBillingSupported &&
+                        isAccountOldEnough &&
+                        itemCount >= PREMIUM_UPGRADE_MINIMUM_VAULT_ITEMS &&
+                        !isUpgradeCardDismissed
+                    initialCard.takeIf { showCard } ?: PremiumCard.NONE
                 }
+
+                PremiumCard.NEEDS_ATTENTION,
+                PremiumCard.NONE,
+                    -> initialCard
             }
         }
             .stateIn(
                 scope = unconfinedScope,
                 started = SharingStarted.Eagerly,
                 initialValue = PremiumCard.NONE,
+            )
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    override val shouldShowPremiumTrialFreePlanDialogFlow: StateFlow<Boolean> =
+        authDiskSource
+            .activeUserIdChangesFlow
+            .flatMapLatest { userId ->
+                userId
+                    ?.let { id ->
+                        combine(
+                            settingsDiskSource
+                                .getPremiumTrialEndAcknowledgedFlow(userId = id)
+                                .map { it ?: false },
+                            settingsDiskSource
+                                .getPremiumTrialFreePlanDialogShownFlow(userId = id)
+                                .map { it ?: false },
+                        ) { isEndAcknowledged, isDialogShown ->
+                            isEndAcknowledged && !isDialogShown
+                        }
+                    }
+                    ?: flowOf(false)
+            }
+            .distinctUntilChanged()
+            .stateIn(
+                scope = unconfinedScope,
+                started = SharingStarted.Eagerly,
+                initialValue = false,
             )
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -495,14 +557,6 @@ class PremiumStateManagerImpl(
         )
     }
 
-    override fun dismissPremiumTrialEndingSoonCard() {
-        val activeUserId = authDiskSource.userState?.activeUserId ?: return
-        settingsDiskSource.storePremiumTrialEndingSoonCardDismissed(
-            userId = activeUserId,
-            isDismissed = true,
-        )
-    }
-
     override fun markPremiumTrialLastDayDialogShown() {
         val activeUserId = authDiskSource.userState?.activeUserId ?: return
         settingsDiskSource.storePremiumTrialLastDayDialogShown(
@@ -511,11 +565,19 @@ class PremiumStateManagerImpl(
         )
     }
 
-    override fun dismissPremiumTrialEndedCard() {
+    override fun acknowledgePremiumTrialEnd() {
         val activeUserId = authDiskSource.userState?.activeUserId ?: return
-        settingsDiskSource.storePremiumTrialEndedCardDismissed(
+        settingsDiskSource.storePremiumTrialEndAcknowledged(
             userId = activeUserId,
-            isDismissed = true,
+            isAcknowledged = true,
+        )
+    }
+
+    override fun markPremiumTrialFreePlanDialogShown() {
+        val activeUserId = authDiskSource.userState?.activeUserId ?: return
+        settingsDiskSource.storePremiumTrialFreePlanDialogShown(
+            userId = activeUserId,
+            isShown = true,
         )
     }
 
@@ -579,28 +641,23 @@ class PremiumStateManagerImpl(
     }
 
     /**
-     * Emits which of the Premium action cards the active user has dismissed.
+     * Emits the [PremiumTrialRowState] for the given [inputs]. When that is
+     * [PremiumTrialRowState.Ended], emits again once the row's 7 days are over, so that it goes
+     * away without waiting for anything else to change.
      */
-    @OptIn(ExperimentalCoroutinesApi::class)
-    private fun premiumCardDismissalsFlow(): Flow<PremiumCardDismissals> =
-        authDiskSource.activeUserIdChangesFlow.flatMapLatest { userId ->
-            userId
-                ?.let { id ->
-                    combine(
-                        settingsDiskSource
-                            .getPremiumUpgradeBannerDismissedFlow(id)
-                            .map { it ?: false },
-                        settingsDiskSource
-                            .getPremiumTrialEndingSoonCardDismissedFlow(id)
-                            .map { it ?: false },
-                        settingsDiskSource
-                            .getPremiumTrialEndedCardDismissedFlow(id)
-                            .map { it ?: false },
-                        ::PremiumCardDismissals,
-                    )
-                }
-                ?: flowOf(PremiumCardDismissals())
-        }
+    private fun premiumTrialRowStateChangesFlow(
+        inputs: PremiumTrialRowInputs,
+    ): Flow<PremiumTrialRowState> = flow {
+        val rowState = inputs.toPremiumTrialRowState(clock = clock)
+        emit(rowState)
+        if (rowState != PremiumTrialRowState.Ended) return@flow
+        val endedRowEndDate = (inputs.trialState as? PremiumTrialState.Ended)
+            ?.endedRowEndDate
+            ?: return@flow
+        val millisUntilRowEnds = Duration.between(clock.instant(), endedRowEndDate).toMillis()
+        delay(timeMillis = millisUntilRowEnds.coerceAtLeast(0L) + 1L)
+        emit(inputs.toPremiumTrialRowState(clock = clock))
+    }
 
     private fun markUpgradedToPremiumCardPending(userId: String) {
         // Don't re-arm the card if the user has already consumed it for this account.
@@ -736,62 +793,54 @@ private val SubscriptionStatusState.hasSubscription: Boolean
     }
 
 /**
- * Returns the [PremiumCard] for a Free user with this [PremiumTrialState], given the cards the
- * user has dismissed and the [upgradeCard] the user would see without a trial.
+ * What the Premium trial row depends on.
  */
-private fun PremiumTrialState.toFreeUserPremiumCard(
-    dismissals: PremiumCardDismissals,
-    upgradeCard: PremiumCard,
-): PremiumCard =
-    when (this) {
-        PremiumTrialState.None -> upgradeCard
-        is PremiumTrialState.Active -> {
-            // Before the last days, the trial row tells the user about the trial.
-            PremiumCard.PREMIUM_TRIAL_ENDING_SOON
-                .takeIf { daysRemaining <= PREMIUM_TRIAL_REMINDER_DAYS }
-                ?.takeUnless { dismissals.isPremiumTrialEndingSoonCardDismissed }
-                ?: PremiumCard.NONE
-        }
-
-        is PremiumTrialState.Ended -> {
-            if (dismissals.isPremiumTrialEndedCardDismissed) {
-                upgradeCard
-            } else {
-                PremiumCard.PREMIUM_TRIAL_ENDED
-            }
-        }
-    }
-
-/**
- * Which of the Premium action cards the active user has dismissed.
- */
-private data class PremiumCardDismissals(
-    val isUpgradeCardDismissed: Boolean = false,
-    val isPremiumTrialEndingSoonCardDismissed: Boolean = false,
-    val isPremiumTrialEndedCardDismissed: Boolean = false,
+private data class PremiumTrialRowInputs(
+    val trialState: PremiumTrialState,
+    val lifecycle: UpgradeLifecycleState,
+    val isEndAcknowledged: Boolean,
 )
 
 /**
- * Returns the [PremiumTrialRowState] for a user with this [PremiumTrialState] in the given
- * [lifecycle].
+ * When the row telling the user that this trial has ended stops being shown.
  */
-private fun PremiumTrialState.toPremiumTrialRowState(
-    lifecycle: UpgradeLifecycleState,
-): PremiumTrialRowState {
+private val PremiumTrialState.Ended.endedRowEndDate: Instant
+    get() = endDate.plus(Duration.ofDays(PREMIUM_TRIAL_ENDED_ROW_DAYS))
+
+/**
+ * Returns the [PremiumTrialRowState] for these inputs at the [clock]'s current time.
+ */
+private fun PremiumTrialRowInputs.toPremiumTrialRowState(clock: Clock): PremiumTrialRowState {
     if (lifecycle != UpgradeLifecycleState.Free) return PremiumTrialRowState.None
-    return when (this) {
-        is PremiumTrialState.Active -> PremiumTrialRowState.Active(daysRemaining = daysRemaining)
-        is PremiumTrialState.Ended,
-        PremiumTrialState.None,
-            -> PremiumTrialRowState.None
+    return when (val trialState = trialState) {
+        is PremiumTrialState.Active -> {
+            if (trialState.daysRemaining <= PREMIUM_TRIAL_ENDING_SOON_DAYS) {
+                PremiumTrialRowState.EndingSoon(daysRemaining = trialState.daysRemaining)
+            } else {
+                PremiumTrialRowState.Active(daysRemaining = trialState.daysRemaining)
+            }
+        }
+
+        is PremiumTrialState.Ended -> {
+            PremiumTrialRowState.Ended.takeIf {
+                !isEndAcknowledged && clock.instant().isBefore(trialState.endedRowEndDate)
+            }
+                ?: PremiumTrialRowState.None
+        }
+
+        PremiumTrialState.None -> PremiumTrialRowState.None
     }
 }
 
 /**
- * The number of days left in a reverse Premium trial from which the user is reminded that it
- * ends soon.
+ * The number of days left in a reverse Premium trial from which the row says that it ends soon.
  */
-private const val PREMIUM_TRIAL_REMINDER_DAYS: Int = 5
+private const val PREMIUM_TRIAL_ENDING_SOON_DAYS: Int = 5
+
+/**
+ * The number of days after a reverse Premium trial ends for which the row says that it has ended.
+ */
+private const val PREMIUM_TRIAL_ENDED_ROW_DAYS: Long = 7L
 
 /**
  * The number of days remaining on the last day of a reverse Premium trial.

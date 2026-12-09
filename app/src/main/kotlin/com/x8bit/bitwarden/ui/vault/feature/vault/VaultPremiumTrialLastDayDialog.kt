@@ -60,3 +60,18 @@ fun VaultPremiumTrialLastDayDialog(
         )
     }
 }
+
+/**
+ * Returns the [text] of the reminder followed by the monthly price of Premium, or the [text]
+ * alone when the [monthlyPriceText] is not known.
+ */
+@Composable
+private fun withMonthlyPrice(
+    text: String,
+    monthlyPriceText: String?,
+): String =
+    monthlyPriceText
+        ?.let {
+            "$text ${stringResource(id = BitwardenString.x_per_month_cancel_anytime, it)}"
+        }
+        ?: text

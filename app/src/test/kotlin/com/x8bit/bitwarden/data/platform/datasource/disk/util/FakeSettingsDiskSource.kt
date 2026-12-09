@@ -79,9 +79,9 @@ class FakeSettingsDiskSource(
     private var storedCollapsedVaultSections = mutableMapOf<String, Set<VaultSection>?>()
     private var storedPremiumUpgradeBannerDismissed = mutableMapOf<String, Boolean?>()
     private var storedPremiumTrialWelcomeShown = mutableMapOf<String, Boolean?>()
-    private val storedPremiumTrialEndingSoonCardDismissed = mutableMapOf<String, Boolean?>()
+    private val storedPremiumTrialFreePlanDialogShown = mutableMapOf<String, Boolean?>()
     private val storedPremiumTrialLastDayDialogShown = mutableMapOf<String, Boolean?>()
-    private val storedPremiumTrialEndedCardDismissed = mutableMapOf<String, Boolean?>()
+    private val storedPremiumTrialEndAcknowledged = mutableMapOf<String, Boolean?>()
     private val storedVaultPolicyBannerDismissedDate = mutableMapOf<String, Instant?>()
     private val storedUpgradedToPremiumCardConsumed = mutableMapOf<String, Boolean?>()
     private val storedUpgradedToPremiumCardPending = mutableMapOf<String, Boolean?>()
@@ -148,13 +148,13 @@ class FakeSettingsDiskSource(
     private val mutablePremiumTrialWelcomeShownFlow =
         mutableMapOf<String, MutableSharedFlow<Boolean?>>()
 
-    private val mutablePremiumTrialEndingSoonCardDismissedFlow =
+    private val mutablePremiumTrialFreePlanDialogShownFlow =
         mutableMapOf<String, MutableSharedFlow<Boolean?>>()
 
     private val mutablePremiumTrialLastDayDialogShownFlow =
         mutableMapOf<String, MutableSharedFlow<Boolean?>>()
 
-    private val mutablePremiumTrialEndedCardDismissedFlow =
+    private val mutablePremiumTrialEndAcknowledgedFlow =
         mutableMapOf<String, MutableSharedFlow<Boolean?>>()
 
     private val mutableVaultPolicyBannerDismissedFlow =
@@ -479,16 +479,16 @@ class FakeSettingsDiskSource(
         getMutablePremiumTrialWelcomeShownFlow(userId = userId).tryEmit(isShown)
     }
 
-    override fun getPremiumTrialEndingSoonCardDismissed(userId: String): Boolean? =
-        storedPremiumTrialEndingSoonCardDismissed[userId]
+    override fun getPremiumTrialFreePlanDialogShown(userId: String): Boolean? =
+        storedPremiumTrialFreePlanDialogShown[userId]
 
-    override fun getPremiumTrialEndingSoonCardDismissedFlow(userId: String): Flow<Boolean?> =
-        getMutablePremiumTrialEndingSoonCardDismissedFlow(userId = userId)
-            .onSubscription { emit(getPremiumTrialEndingSoonCardDismissed(userId = userId)) }
+    override fun getPremiumTrialFreePlanDialogShownFlow(userId: String): Flow<Boolean?> =
+        getMutablePremiumTrialFreePlanDialogShownFlow(userId = userId)
+            .onSubscription { emit(getPremiumTrialFreePlanDialogShown(userId = userId)) }
 
-    override fun storePremiumTrialEndingSoonCardDismissed(userId: String, isDismissed: Boolean?) {
-        storedPremiumTrialEndingSoonCardDismissed[userId] = isDismissed
-        getMutablePremiumTrialEndingSoonCardDismissedFlow(userId = userId).tryEmit(isDismissed)
+    override fun storePremiumTrialFreePlanDialogShown(userId: String, isShown: Boolean?) {
+        storedPremiumTrialFreePlanDialogShown[userId] = isShown
+        getMutablePremiumTrialFreePlanDialogShownFlow(userId = userId).tryEmit(isShown)
     }
 
     override fun getPremiumTrialLastDayDialogShown(userId: String): Boolean? =
@@ -503,16 +503,16 @@ class FakeSettingsDiskSource(
         getMutablePremiumTrialLastDayDialogShownFlow(userId = userId).tryEmit(isShown)
     }
 
-    override fun getPremiumTrialEndedCardDismissed(userId: String): Boolean? =
-        storedPremiumTrialEndedCardDismissed[userId]
+    override fun getPremiumTrialEndAcknowledged(userId: String): Boolean? =
+        storedPremiumTrialEndAcknowledged[userId]
 
-    override fun getPremiumTrialEndedCardDismissedFlow(userId: String): Flow<Boolean?> =
-        getMutablePremiumTrialEndedCardDismissedFlow(userId = userId)
-            .onSubscription { emit(getPremiumTrialEndedCardDismissed(userId = userId)) }
+    override fun getPremiumTrialEndAcknowledgedFlow(userId: String): Flow<Boolean?> =
+        getMutablePremiumTrialEndAcknowledgedFlow(userId = userId)
+            .onSubscription { emit(getPremiumTrialEndAcknowledged(userId = userId)) }
 
-    override fun storePremiumTrialEndedCardDismissed(userId: String, isDismissed: Boolean?) {
-        storedPremiumTrialEndedCardDismissed[userId] = isDismissed
-        getMutablePremiumTrialEndedCardDismissedFlow(userId = userId).tryEmit(isDismissed)
+    override fun storePremiumTrialEndAcknowledged(userId: String, isAcknowledged: Boolean?) {
+        storedPremiumTrialEndAcknowledged[userId] = isAcknowledged
+        getMutablePremiumTrialEndAcknowledgedFlow(userId = userId).tryEmit(isAcknowledged)
     }
 
     override fun getVaultPolicyBannerDismissedDate(
@@ -778,11 +778,10 @@ class FakeSettingsDiskSource(
     }
 
     /**
-     * Asserts that the stored Premium trial ending soon action card dismissed matches the
-     * [expected] one.
+     * Asserts that the stored Premium trial free plan dialog shown matches the [expected] one.
      */
-    fun assertPremiumTrialEndingSoonCardDismissed(userId: String, expected: Boolean?) {
-        assertEquals(expected, storedPremiumTrialEndingSoonCardDismissed[userId])
+    fun assertPremiumTrialFreePlanDialogShown(userId: String, expected: Boolean?) {
+        assertEquals(expected, storedPremiumTrialFreePlanDialogShown[userId])
     }
 
     /**
@@ -793,11 +792,10 @@ class FakeSettingsDiskSource(
     }
 
     /**
-     * Asserts that the stored Premium trial ended action card dismissed matches the [expected]
-     * one.
+     * Asserts that the stored Premium trial end acknowledged matches the [expected] one.
      */
-    fun assertPremiumTrialEndedCardDismissed(userId: String, expected: Boolean?) {
-        assertEquals(expected, storedPremiumTrialEndedCardDismissed[userId])
+    fun assertPremiumTrialEndAcknowledged(userId: String, expected: Boolean?) {
+        assertEquals(expected, storedPremiumTrialEndAcknowledged[userId])
     }
 
     /**
@@ -934,10 +932,10 @@ class FakeSettingsDiskSource(
             bufferedMutableSharedFlow(replay = 1)
         }
 
-    private fun getMutablePremiumTrialEndingSoonCardDismissedFlow(
+    private fun getMutablePremiumTrialFreePlanDialogShownFlow(
         userId: String,
     ): MutableSharedFlow<Boolean?> =
-        mutablePremiumTrialEndingSoonCardDismissedFlow.getOrPut(userId) {
+        mutablePremiumTrialFreePlanDialogShownFlow.getOrPut(userId) {
             bufferedMutableSharedFlow(replay = 1)
         }
 
@@ -948,10 +946,10 @@ class FakeSettingsDiskSource(
             bufferedMutableSharedFlow(replay = 1)
         }
 
-    private fun getMutablePremiumTrialEndedCardDismissedFlow(
+    private fun getMutablePremiumTrialEndAcknowledgedFlow(
         userId: String,
     ): MutableSharedFlow<Boolean?> =
-        mutablePremiumTrialEndedCardDismissedFlow.getOrPut(userId) {
+        mutablePremiumTrialEndAcknowledgedFlow.getOrPut(userId) {
             bufferedMutableSharedFlow(replay = 1)
         }
 
