@@ -3,6 +3,7 @@ package com.x8bit.bitwarden.data.auth.manager
 import app.cash.turbine.test
 import com.bitwarden.core.data.manager.dispatcher.DispatcherManager
 import com.bitwarden.core.data.manager.dispatcher.FakeDispatcherManager
+import com.bitwarden.core.data.manager.model.FlagKey
 import com.bitwarden.data.datasource.disk.model.EnvironmentUrlDataJson
 import com.bitwarden.network.model.GetTokenResponseJson
 import com.bitwarden.network.model.KdfTypeJson
@@ -16,6 +17,7 @@ import com.x8bit.bitwarden.data.auth.repository.model.UserOrganizations
 import com.x8bit.bitwarden.data.auth.repository.model.VaultUnlockType
 import com.x8bit.bitwarden.data.auth.repository.util.toOrganizations
 import com.x8bit.bitwarden.data.auth.repository.util.toUserState
+import com.x8bit.bitwarden.data.platform.manager.FeatureFlagManager
 import com.x8bit.bitwarden.data.platform.manager.FirstTimeActionManager
 import com.x8bit.bitwarden.data.platform.manager.PolicyManager
 import com.x8bit.bitwarden.data.platform.manager.model.FirstTimeState
@@ -58,6 +60,15 @@ class UserStateManagerTest {
     private val policyManager: PolicyManager = mockk {
         every { getUserPolicies(any(), any()) } returns emptyList()
     }
+    private val mutableReversePremiumTrialFlagFlow = MutableStateFlow(true)
+    private val featureFlagManager: FeatureFlagManager = mockk {
+        every {
+            getFeatureFlagFlow(FlagKey.ReversePremiumTrial)
+        } returns mutableReversePremiumTrialFlagFlow
+        every {
+            getFeatureFlag(FlagKey.ReversePremiumTrial)
+        } answers { mutableReversePremiumTrialFlagFlow.value }
+    }
 
     private val userStateManager: UserStateManager = UserStateManagerImpl(
         authDiskSource = fakeAuthDiskSource,
@@ -65,6 +76,7 @@ class UserStateManagerTest {
         vaultLockManager = vaultLockManager,
         dispatcherManager = dispatcherManager,
         policyManager = policyManager,
+        featureFlagManager = featureFlagManager,
         clock = FIXED_CLOCK,
     )
 
@@ -100,6 +112,7 @@ class UserStateManagerTest {
                         isDeviceTrustedProvider = { false },
                         firstTimeState = FIRST_TIME_STATE,
                         getUserPolicies = { _, _ -> emptyList() },
+                        isReversePremiumTrialEnabled = true,
                         clock = FIXED_CLOCK,
                     ),
                     awaitItem(),
@@ -129,6 +142,7 @@ class UserStateManagerTest {
                         onboardingStatus = null,
                         firstTimeState = FIRST_TIME_STATE,
                         getUserPolicies = { _, _ -> emptyList() },
+                        isReversePremiumTrialEnabled = true,
                         clock = FIXED_CLOCK,
                     ),
                     awaitItem(),
@@ -149,6 +163,7 @@ class UserStateManagerTest {
                         onboardingStatus = null,
                         firstTimeState = FIRST_TIME_STATE,
                         getUserPolicies = { _, _ -> emptyList() },
+                        isReversePremiumTrialEnabled = true,
                         clock = FIXED_CLOCK,
                     ),
                     awaitItem(),
@@ -181,6 +196,7 @@ class UserStateManagerTest {
                         onboardingStatus = null,
                         firstTimeState = FIRST_TIME_STATE,
                         getUserPolicies = { _, _ -> emptyList() },
+                        isReversePremiumTrialEnabled = true,
                         clock = FIXED_CLOCK,
                     ),
                     awaitItem(),
@@ -202,6 +218,7 @@ class UserStateManagerTest {
             onboardingStatus = null,
             firstTimeState = FIRST_TIME_STATE,
             getUserPolicies = { _, _ -> emptyList() },
+            isReversePremiumTrialEnabled = true,
             clock = FIXED_CLOCK,
         )
         val finalUserState = SINGLE_USER_STATE_2.toUserState(
@@ -216,6 +233,7 @@ class UserStateManagerTest {
             onboardingStatus = null,
             firstTimeState = FIRST_TIME_STATE,
             getUserPolicies = { _, _ -> emptyList() },
+            isReversePremiumTrialEnabled = true,
             clock = FIXED_CLOCK,
         )
         fakeAuthDiskSource.userState = SINGLE_USER_STATE_1
@@ -292,6 +310,7 @@ class UserStateManagerTest {
                 onboardingStatus = null,
                 firstTimeState = FIRST_TIME_STATE,
                 getUserPolicies = { _, _ -> listOf(policy) },
+                isReversePremiumTrialEnabled = true,
                 clock = FIXED_CLOCK,
             )
 
@@ -326,6 +345,7 @@ class UserStateManagerTest {
                     unconfined = UnconfinedTestDispatcher(testScheduler),
                 ),
                 policyManager = policyManager,
+                featureFlagManager = featureFlagManager,
                 clock = movingClock,
             )
 
@@ -342,6 +362,48 @@ class UserStateManagerTest {
             assertEquals(false, endedAccount?.isPremiumTrialActive)
             assertEquals(trialEndDate, endedAccount?.premiumTrialEndDate)
         }
+
+    @Test
+    fun `userStateFlow should follow the reverse Premium trial feature flag`() = runTest {
+        val trialEndDate = FIXED_CLOCK.instant().plusSeconds(60)
+        mutableReversePremiumTrialFlagFlow.value = false
+        fakeAuthDiskSource.userState = SINGLE_USER_STATE_1.copy(
+            accounts = mapOf(
+                USER_ID_1 to ACCOUNT_1.copy(
+                    profile = PROFILE_1.copy(premiumTrialEndDate = trialEndDate),
+                ),
+            ),
+        )
+        val manager = UserStateManagerImpl(
+            authDiskSource = fakeAuthDiskSource,
+            firstTimeActionManager = firstTimeActionManager,
+            vaultLockManager = vaultLockManager,
+            dispatcherManager = dispatcherManager,
+            policyManager = policyManager,
+            featureFlagManager = featureFlagManager,
+            clock = FIXED_CLOCK,
+        )
+
+        // Off from the start: the stored end date is ignored.
+        val flagOffAccount = manager.userStateFlow.value?.activeAccount
+        assertEquals(false, flagOffAccount?.isPremium)
+        assertEquals(false, flagOffAccount?.isPremiumTrialActive)
+        assertNull(flagOffAccount?.premiumTrialEndDate)
+
+        // Turning it on takes effect without a sync, since the stored date was kept.
+        mutableReversePremiumTrialFlagFlow.value = true
+        val flagOnAccount = manager.userStateFlow.value?.activeAccount
+        assertEquals(true, flagOnAccount?.isPremium)
+        assertEquals(true, flagOnAccount?.isPremiumTrialActive)
+        assertEquals(trialEndDate, flagOnAccount?.premiumTrialEndDate)
+
+        // Turning it off again takes the trial and its Premium away.
+        mutableReversePremiumTrialFlagFlow.value = false
+        val flagOffAgainAccount = manager.userStateFlow.value?.activeAccount
+        assertEquals(false, flagOffAgainAccount?.isPremium)
+        assertEquals(false, flagOffAgainAccount?.isPremiumTrialActive)
+        assertNull(flagOffAgainAccount?.premiumTrialEndDate)
+    }
 }
 
 private val FIXED_CLOCK: Clock = Clock.fixed(

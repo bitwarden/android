@@ -230,6 +230,7 @@ object AuthManagerModule {
         firstTimeActionManager: FirstTimeActionManager,
         vaultLockManager: VaultLockManager,
         policyManager: PolicyManager,
+        featureFlagManager: FeatureFlagManager,
         clock: Clock,
         dispatcherManager: DispatcherManager,
     ): UserStateManager = UserStateManagerImpl(
@@ -237,6 +238,7 @@ object AuthManagerModule {
         firstTimeActionManager = firstTimeActionManager,
         vaultLockManager = vaultLockManager,
         policyManager = policyManager,
+        featureFlagManager = featureFlagManager,
         clock = clock,
         dispatcherManager = dispatcherManager,
     )
