@@ -207,7 +207,7 @@ private fun SetupBrowserAutofillDialogs(
                     id = BitwardenString.turn_on_browser_autofill_integration_later,
                 ),
                 message = stringResource(
-                    id = BitwardenString.we_were_unable_to_automatically_open_the_autofill_settings,
+                    id = BitwardenString.return_to_complete_this_step_anytime_in_settings,
                 ),
                 confirmButtonText = stringResource(id = BitwardenString.confirm),
                 dismissButtonText = stringResource(id = BitwardenString.cancel),
