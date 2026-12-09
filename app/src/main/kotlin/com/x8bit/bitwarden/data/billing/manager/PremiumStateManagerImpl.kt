@@ -182,9 +182,15 @@ class PremiumStateManagerImpl(
 
     @OptIn(ExperimentalCoroutinesApi::class)
     override val premiumTrialStateFlow: StateFlow<PremiumTrialState> =
-        authDiskSource
-            .userStateFlow
-            .map { it.activePremiumTrialEndDate() }
+        combine(
+            authDiskSource.userStateFlow,
+            featureFlagManager.getFeatureFlagFlow(FlagKey.ReversePremiumTrial),
+        ) { userStateJson, isReversePremiumTrialEnabled ->
+            // While the reverse Premium trial is turned off, the stored end date is ignored.
+            userStateJson
+                .activePremiumTrialEndDate()
+                .takeIf { isReversePremiumTrialEnabled }
+        }
             .distinctUntilChanged()
             .flatMapLatest { trialEndDate ->
                 trialEndDate
@@ -198,6 +204,7 @@ class PremiumStateManagerImpl(
                 initialValue = authDiskSource
                     .userState
                     .activePremiumTrialEndDate()
+                    ?.takeIf { featureFlagManager.getFeatureFlag(FlagKey.ReversePremiumTrial) }
                     ?.toPremiumTrialState(clock = clock)
                     ?: PremiumTrialState.None,
             )
