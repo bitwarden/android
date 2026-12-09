@@ -38,5 +38,4 @@ class EnvironmentExtensionsTest {
             Environment.Type.SELF_HOSTED.displayLabel,
         )
     }
-
 }
