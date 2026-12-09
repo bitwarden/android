@@ -631,8 +631,7 @@ private fun LazyListScope.hiddenItemsSection(
     )
     if (VaultSection.HIDDEN_ITEMS in collapsedSections) return
     item(key = "archive_group") {
-        // During an active Premium trial, the row shows that Archive is included in the trial in
-        // place of its count.
+        // During an active Premium trial, the row also shows that Archive is included in the trial.
         BitwardenGroupItem(
             startIcon = IconData.Local(iconRes = BitwardenDrawable.ic_archive),
             endIcon = state
@@ -652,7 +651,6 @@ private fun LazyListScope.hiddenItemsSection(
             },
             supportingLabel = state
                 .archivedItemsCount
-                ?.takeUnless { isPremiumTrialActive }
                 ?.toString()
                 .orEmpty(),
             onClick = vaultHandlers.archiveClick,
