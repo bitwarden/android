@@ -466,8 +466,9 @@ class VaultSdkSourceImpl(
                 } catch (exception: BitwardenException.EditCipher) {
                     // The server returns no cipher when the user no longer has access to it.
                     when (exception.v1) {
-                        is EditCipherException.MissingField ->
+                        is EditCipherException.MissingField -> {
                             UpdateCipherCollectionsResult.NoLongerAccessible
+                        }
 
                         is EditCipherException.Api,
                         is EditCipherException.Crypto,
@@ -478,8 +479,7 @@ class VaultSdkSourceImpl(
                         is EditCipherException.Repository,
                         is EditCipherException.Uuid,
                         is EditCipherException.VaultParse,
-                            ->
-                            throw exception
+                            -> throw exception
                     }
                 }
             }
