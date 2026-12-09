@@ -20,8 +20,8 @@ import com.bitwarden.fido.Fido2CredentialAutofillView
 import com.bitwarden.fido.Origin
 import com.bitwarden.fido.UnverifiedAssetLink
 import com.bitwarden.sdk.Fido2CredentialStore
+import com.bitwarden.ui.platform.base.util.isValidUri
 import com.bitwarden.ui.platform.base.util.prefixHttpsIfNecessary
-import com.bitwarden.ui.platform.base.util.prefixHttpsIfNecessaryOrNull
 import com.bitwarden.ui.platform.base.util.toAndroidAppUriString
 import com.bitwarden.vault.CipherListView
 import com.bitwarden.vault.CipherView
@@ -434,7 +434,7 @@ class BitwardenCredentialManagerImpl(
     private fun getRelyingPartyIdFromAssertionOptionsOrNull(requestJson: String): String? =
         getPasskeyAssertionOptionsOrNull(requestJson)
             ?.relyingPartyId
-            ?.takeIf { it.prefixHttpsIfNecessaryOrNull() != null }
+            ?.takeIf { it.isNotBlank() && it.isValidUri() }
 
     /**
      * Returns the relying party ID as-is (without a scheme), since the SDK compares the asset
@@ -444,7 +444,7 @@ class BitwardenCredentialManagerImpl(
         getPasskeyAttestationOptionsOrNull(requestJson)
             ?.relyingParty
             ?.id
-            ?.takeIf { it.prefixHttpsIfNecessaryOrNull() != null }
+            ?.takeIf { it.isNotBlank() && it.isValidUri() }
 
     /**
      * Builds the Digital Asset Links URL for a relying party ID.
