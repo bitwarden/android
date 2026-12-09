@@ -1,0 +1,117 @@
+package com.x8bit.bitwarden.data.billing.manager
+
+import com.bitwarden.core.data.manager.dispatcher.DispatcherManager
+import com.bitwarden.core.data.manager.model.FlagKey
+import com.x8bit.bitwarden.data.auth.datasource.disk.AuthDiskSource
+import com.x8bit.bitwarden.data.auth.datasource.disk.model.UserStateJson
+import com.x8bit.bitwarden.data.billing.repository.model.PremiumTrialState
+import com.x8bit.bitwarden.data.platform.manager.FeatureFlagManager
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.stateIn
+import java.time.Clock
+import java.time.Duration
+import java.time.Instant
+
+/**
+ * Default implementation of [PremiumTrialManager].
+ */
+class PremiumTrialManagerImpl(
+    private val authDiskSource: AuthDiskSource,
+    private val featureFlagManager: FeatureFlagManager,
+    private val clock: Clock,
+    dispatcherManager: DispatcherManager,
+) : PremiumTrialManager {
+
+    private val unconfinedScope = CoroutineScope(dispatcherManager.unconfined)
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    override val premiumTrialStateFlow: StateFlow<PremiumTrialState> =
+        combine(
+            authDiskSource.userStateFlow,
+            featureFlagManager.getFeatureFlagFlow(FlagKey.ReversePremiumTrial),
+        ) { userStateJson, isReversePremiumTrialEnabled ->
+            // While the reverse Premium trial is turned off, the stored end date is ignored.
+            userStateJson
+                .activePremiumTrialEndDate()
+                .takeIf { isReversePremiumTrialEnabled }
+        }
+            .distinctUntilChanged()
+            .flatMapLatest { trialEndDate ->
+                trialEndDate
+                    ?.let { premiumTrialStateChangesFlow(trialEndDate = it) }
+                    ?: flowOf(PremiumTrialState.None)
+            }
+            .stateIn(
+                scope = unconfinedScope,
+                started = SharingStarted.Eagerly,
+                initialValue = authDiskSource
+                    .userState
+                    .activePremiumTrialEndDate()
+                    ?.takeIf { featureFlagManager.getFeatureFlag(FlagKey.ReversePremiumTrial) }
+                    ?.toPremiumTrialState(clock = clock)
+                    ?: PremiumTrialState.None,
+            )
+
+    /**
+     * Emits the [PremiumTrialState] for a trial ending at [trialEndDate], then again each time the
+     * number of days remaining drops and once more when the trial ends.
+     */
+    private fun premiumTrialStateChangesFlow(
+        trialEndDate: Instant,
+    ): Flow<PremiumTrialState> = flow {
+        var trialState = trialEndDate.toPremiumTrialState(clock = clock)
+        emit(trialState)
+        // One wait per day remaining. The count is bounded so that a clock which does not
+        // advance cannot keep this looping.
+        var waitsLeft = (trialState as? PremiumTrialState.Active)?.daysRemaining ?: 0
+        while (waitsLeft > 0) {
+            val activeState = trialState as? PremiumTrialState.Active ?: break
+            val millisRemaining = Duration.between(clock.instant(), trialEndDate).toMillis()
+            val millisUntilNextChange = millisRemaining -
+                (activeState.daysRemaining - 1) * MILLIS_PER_DAY
+            delay(timeMillis = millisUntilNextChange.coerceAtLeast(0L) + 1L)
+            trialState = trialEndDate.toPremiumTrialState(clock = clock)
+            emit(trialState)
+            waitsLeft--
+        }
+    }
+}
+
+/**
+ * Returns the end date of the active user's reverse Premium trial, or `null` when there is no
+ * active user, the user has no trial, or the user has bought Premium.
+ */
+private fun UserStateJson?.activePremiumTrialEndDate(): Instant? =
+    this
+        ?.activeAccount
+        ?.profile
+        ?.takeUnless { it.hasPremiumPersonally == true }
+        ?.premiumTrialEndDate
+
+/**
+ * Returns the [PremiumTrialState] of a trial that ends at this [Instant], based on the provided
+ * [clock]. The days remaining are rounded up, as the other Bitwarden clients do.
+ */
+private fun Instant.toPremiumTrialState(clock: Clock): PremiumTrialState {
+    val millisRemaining = Duration.between(clock.instant(), this).toMillis()
+    return if (millisRemaining <= 0L) {
+        PremiumTrialState.Ended(endDate = this)
+    } else {
+        PremiumTrialState.Active(
+            endDate = this,
+            daysRemaining = ((millisRemaining + MILLIS_PER_DAY - 1L) / MILLIS_PER_DAY).toInt(),
+        )
+    }
+}
+
+private const val MILLIS_PER_DAY: Long = 24L * 60L * 60L * 1000L

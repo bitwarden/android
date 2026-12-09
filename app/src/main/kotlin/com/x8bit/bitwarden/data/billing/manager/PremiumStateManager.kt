@@ -1,7 +1,6 @@
 package com.x8bit.bitwarden.data.billing.manager
 
 import com.x8bit.bitwarden.data.billing.model.PremiumCard
-import com.x8bit.bitwarden.data.billing.repository.model.PremiumTrialState
 import com.x8bit.bitwarden.data.billing.repository.model.SubscriptionStatusState
 import com.x8bit.bitwarden.data.billing.repository.model.UpgradeLifecycleState
 import kotlinx.coroutines.flow.StateFlow
@@ -49,12 +48,6 @@ interface PremiumStateManager {
      * Emits the active user's current [UpgradeLifecycleState].
      */
     val upgradeLifecycleStateFlow: StateFlow<UpgradeLifecycleState>
-
-    /**
-     * Emits the active user's current [PremiumTrialState]. It changes on its own as the days
-     * remaining count down and when the trial ends.
-     */
-    val premiumTrialStateFlow: StateFlow<PremiumTrialState>
 
     /**
      * Emits whether the current state should be treated as self-hosted for premium upgrade
