@@ -32,6 +32,7 @@ import com.x8bit.bitwarden.data.autofill.manager.AutofillSelectionManager
 import com.x8bit.bitwarden.data.autofill.model.AutofillSelectionData
 import com.x8bit.bitwarden.data.autofill.util.login
 import com.x8bit.bitwarden.data.billing.manager.PremiumStateManager
+import com.x8bit.bitwarden.data.billing.manager.PremiumTrialManager
 import com.x8bit.bitwarden.data.billing.repository.model.PremiumTrialState
 import com.x8bit.bitwarden.data.platform.manager.FeatureFlagManager
 import com.x8bit.bitwarden.data.platform.manager.PolicyManager
@@ -107,6 +108,7 @@ class SearchViewModel @AssistedInject constructor(
     private val authRepo: AuthRepository,
     private val environmentRepo: EnvironmentRepository,
     private val premiumStateManager: PremiumStateManager,
+    private val premiumTrialManager: PremiumTrialManager,
     private val featureFlagManager: FeatureFlagManager,
     settingsRepo: SettingsRepository,
     snackbarRelayManager: SnackbarRelayManager<SnackbarRelay>,
@@ -193,7 +195,7 @@ class SearchViewModel @AssistedInject constructor(
             .onEach(::sendAction)
             .launchIn(viewModelScope)
 
-        premiumStateManager
+        premiumTrialManager
             .premiumTrialStateFlow
             .map { SearchAction.Internal.PremiumTrialStateReceive(it) }
             .onEach(::sendAction)

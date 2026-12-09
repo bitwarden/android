@@ -16,6 +16,7 @@ import com.bitwarden.ui.util.asText
 import com.x8bit.bitwarden.data.auth.repository.AuthRepository
 import com.x8bit.bitwarden.data.auth.repository.model.UserState
 import com.x8bit.bitwarden.data.billing.manager.PremiumStateManager
+import com.x8bit.bitwarden.data.billing.manager.PremiumTrialManager
 import com.x8bit.bitwarden.data.billing.repository.BillingRepository
 import com.x8bit.bitwarden.data.billing.repository.model.CheckoutSessionResult
 import com.x8bit.bitwarden.data.billing.repository.model.CustomerPortalResult
@@ -76,6 +77,7 @@ class PlanViewModel @AssistedInject constructor(
     private val billingRepository: BillingRepository,
     private val authRepository: AuthRepository,
     private val premiumStateManager: PremiumStateManager,
+    private val premiumTrialManager: PremiumTrialManager,
     private val environmentRepository: EnvironmentRepository,
     private val specialCircumstanceManager: SpecialCircumstanceManager,
     private val vaultRepository: VaultRepository,
@@ -89,13 +91,13 @@ class PlanViewModel @AssistedInject constructor(
         val isSelfHosted = premiumStateManager.isSelfHosted
         // There are no trials on self-hosted servers.
         val isTrialShown = !showsPremiumView && !isSelfHosted
-        val premiumTrialState = premiumStateManager.premiumTrialStateFlow.value
+        val premiumTrialState = premiumTrialManager.premiumTrialStateFlow.value
         val premiumTrial = premiumTrialState
             .toPremiumTrialDetails(trialStartDate = activeAccount?.creationDate, clock = clock)
             .takeIf { isTrialShown }
         val premiumTrialEnded = premiumTrialState
             .toPremiumTrialEndedDetails(
-                isEndAcknowledged = premiumStateManager.isPremiumTrialEndAcknowledgedFlow.value,
+                isEndAcknowledged = premiumTrialManager.isPremiumTrialEndAcknowledgedFlow.value,
                 clock = clock,
             )
             .takeIf { isTrialShown }
@@ -164,7 +166,7 @@ class PlanViewModel @AssistedInject constructor(
             premiumStateManager
                 .upgradeLifecycleStateFlow
                 .map { PlanAction.Internal.UpgradeLifecycleStateReceive(it) },
-            premiumStateManager
+            premiumTrialManager
                 .premiumTrialStateFlow
                 .map { PlanAction.Internal.PremiumTrialStateReceive(it) },
         )
@@ -273,7 +275,7 @@ class PlanViewModel @AssistedInject constructor(
 
     private fun handleContinueWithFreePlanClick() {
         // The trial has already ended on the server, so this only acknowledges it on this device.
-        premiumStateManager.acknowledgePremiumTrialEnd()
+        premiumTrialManager.acknowledgePremiumTrialEnd()
         mutableStateFlow.update { it.copy(premiumTrialEnded = null) }
         sendEvent(PlanEvent.NavigateToVault)
     }
@@ -298,7 +300,7 @@ class PlanViewModel @AssistedInject constructor(
         }
         val premiumTrialEnded = action.state
             .toPremiumTrialEndedDetails(
-                isEndAcknowledged = premiumStateManager.isPremiumTrialEndAcknowledgedFlow.value,
+                isEndAcknowledged = premiumTrialManager.isPremiumTrialEndAcknowledgedFlow.value,
                 clock = clock,
             )
             ?.copy(

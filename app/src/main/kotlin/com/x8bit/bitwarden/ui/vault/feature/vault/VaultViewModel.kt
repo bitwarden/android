@@ -39,6 +39,7 @@ import com.x8bit.bitwarden.data.autofill.manager.browser.BrowserAutofillDialogMa
 import com.x8bit.bitwarden.data.autofill.model.AutofillPromptStatus
 import com.x8bit.bitwarden.data.autofill.model.browser.BrowserPackage
 import com.x8bit.bitwarden.data.billing.manager.PremiumStateManager
+import com.x8bit.bitwarden.data.billing.manager.PremiumTrialManager
 import com.x8bit.bitwarden.data.billing.manager.UPGRADED_TO_PREMIUM_LEARN_MORE_URL
 import com.x8bit.bitwarden.data.billing.model.PremiumCard
 import com.x8bit.bitwarden.data.billing.model.PremiumTrialRowState
@@ -129,6 +130,7 @@ class VaultViewModel @Inject constructor(
     private val clock: Clock,
     private val policyManager: PolicyManager,
     private val premiumStateManager: PremiumStateManager,
+    private val premiumTrialManager: PremiumTrialManager,
     private val billingRepository: BillingRepository,
     private val settingsRepository: SettingsRepository,
     private val vaultRepository: VaultRepository,
@@ -344,13 +346,13 @@ class VaultViewModel @Inject constructor(
             .onEach(::sendAction)
             .launchIn(viewModelScope)
 
-        premiumStateManager
+        premiumTrialManager
             .premiumTrialStateFlow
             .map { VaultAction.Internal.PremiumTrialStateReceive(premiumTrialState = it) }
             .onEach(::sendAction)
             .launchIn(viewModelScope)
 
-        premiumStateManager
+        premiumTrialManager
             .premiumTrialRowStateFlow
             .map { VaultAction.Internal.PremiumTrialRowStateReceive(rowState = it) }
             .onEach(::sendAction)
@@ -362,7 +364,7 @@ class VaultViewModel @Inject constructor(
             .onEach(::sendAction)
             .launchIn(viewModelScope)
 
-        premiumStateManager
+        premiumTrialManager
             .shouldShowPremiumTrialFreePlanDialogFlow
             .map {
                 VaultAction.Internal.PremiumTrialFreePlanDialogEligibilityReceive(shouldShow = it)
@@ -411,8 +413,8 @@ class VaultViewModel @Inject constructor(
             // things shown. They are received together so that the welcome is always known before
             // the reminder, which waits for it.
             combine(
-                premiumStateManager.shouldShowPremiumTrialWelcomeFlow,
-                premiumStateManager.shouldShowPremiumTrialLastDayDialogFlow,
+                premiumTrialManager.shouldShowPremiumTrialWelcomeFlow,
+                premiumTrialManager.shouldShowPremiumTrialLastDayDialogFlow,
                 ::Pair,
             )
                 .collect { (shouldShowWelcome, shouldShowLastDayDialog) ->
@@ -512,12 +514,12 @@ class VaultViewModel @Inject constructor(
     }
 
     private fun handlePremiumTrialWelcomeDismiss() {
-        premiumStateManager.markPremiumTrialWelcomeShown()
+        premiumTrialManager.markPremiumTrialWelcomeShown()
         mutableStateFlow.update { it.copy(shouldShowPremiumTrialWelcome = false) }
     }
 
     private fun handlePremiumTrialLastDayDialogDismiss() {
-        premiumStateManager.markPremiumTrialLastDayDialogShown()
+        premiumTrialManager.markPremiumTrialLastDayDialogShown()
         mutableStateFlow.update { it.copy(shouldShowPremiumTrialLastDayDialog = false) }
     }
 
@@ -531,7 +533,7 @@ class VaultViewModel @Inject constructor(
     }
 
     private fun handlePremiumTrialFreePlanDialogDismiss() {
-        premiumStateManager.markPremiumTrialFreePlanDialogShown()
+        premiumTrialManager.markPremiumTrialFreePlanDialogShown()
         mutableStateFlow.update { it.copy(shouldShowPremiumTrialFreePlanDialog = false) }
     }
 
@@ -2232,6 +2234,12 @@ data class VaultState(
 ) : Parcelable {
 
     /**
+     * A user who is shown the Premium trial row is not also offered the upgrade card.
+     */
+    private val shouldShowUpgradePremiumCard: Boolean
+        get() = premiumCard == PremiumCard.UPGRADE && premiumTrialRow == null
+
+    /**
      * Indicates what action card to display.
      */
     val actionCard: ActionCardState?
@@ -2249,7 +2257,7 @@ data class VaultState(
                     ?: autofillActionCard
                     ?: ActionCardState.UpgradedToPremium
                         .takeIf { isUpgradedToPremiumCardEligible }
-                    ?: ActionCardState.UpgradePremium.takeIf { premiumCard == PremiumCard.UPGRADE }
+                    ?: ActionCardState.UpgradePremium.takeIf { shouldShowUpgradePremiumCard }
                     ?: ActionCardState.PremiumNeedsAttention.takeIf {
                         premiumCard == PremiumCard.NEEDS_ATTENTION
                     }
@@ -2269,7 +2277,7 @@ data class VaultState(
                         )
                     }
                     ?: autofillActionCard
-                    ?: ActionCardState.UpgradePremium.takeIf { premiumCard == PremiumCard.UPGRADE }
+                    ?: ActionCardState.UpgradePremium.takeIf { shouldShowUpgradePremiumCard }
                     ?: ActionCardState.PremiumNeedsAttention.takeIf {
                         premiumCard == PremiumCard.NEEDS_ATTENTION
                     }

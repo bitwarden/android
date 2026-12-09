@@ -12,6 +12,7 @@ import com.bitwarden.ui.util.asText
 import com.x8bit.bitwarden.data.auth.repository.AuthRepository
 import com.x8bit.bitwarden.data.auth.repository.model.UserState
 import com.x8bit.bitwarden.data.billing.manager.PremiumStateManager
+import com.x8bit.bitwarden.data.billing.manager.PremiumTrialManager
 import com.x8bit.bitwarden.data.billing.repository.BillingRepository
 import com.x8bit.bitwarden.data.billing.repository.model.CheckoutSessionResult
 import com.x8bit.bitwarden.data.billing.repository.model.CustomerPortalResult
@@ -81,8 +82,10 @@ class PlanViewModelTest : BaseViewModelTest() {
         every { upgradeLifecycleStateFlow } returns mutableLifecycleStateFlow
         every { isSelfHosted } answers { mockIsSelfHosted }
         every { dismissPlanBadge() } just runs
-        every { premiumTrialStateFlow } returns mutablePremiumTrialStateFlow
         every { isInAppUpgradeAvailable() } answers { mockIsInAppUpgradeAvailable }
+    }
+    private val mockPremiumTrialManager: PremiumTrialManager = mockk(relaxed = true) {
+        every { premiumTrialStateFlow } returns mutablePremiumTrialStateFlow
         every {
             isPremiumTrialEndAcknowledgedFlow
         } returns mutableIsPremiumTrialEndAcknowledgedFlow
@@ -1924,7 +1927,7 @@ class PlanViewModelTest : BaseViewModelTest() {
                 viewModel.trySendAction(PlanAction.ContinueWithFreePlanClick)
                 assertEquals(PlanEvent.NavigateToVault, awaitItem())
             }
-            verify(exactly = 1) { mockPremiumStateManager.acknowledgePremiumTrialEnd() }
+            verify(exactly = 1) { mockPremiumTrialManager.acknowledgePremiumTrialEnd() }
             assertEquals(
                 DEFAULT_US_TRIAL_ENDED_STATE.copy(premiumTrialEnded = null),
                 viewModel.stateFlow.value,
@@ -2191,6 +2194,7 @@ class PlanViewModelTest : BaseViewModelTest() {
             authRepository = mockAuthRepository,
             billingRepository = mockBillingRepository,
             premiumStateManager = mockPremiumStateManager,
+            premiumTrialManager = mockPremiumTrialManager,
             specialCircumstanceManager = mockSpecialCircumstanceManager,
             vaultRepository = mockVaultRepository,
             environmentRepository = mockEnvironmentRepository,
