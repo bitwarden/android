@@ -80,6 +80,7 @@ class PremiumStateManagerTest {
     }
 
     private val mutableDebugDisableSelfHostPremiumCheckFlagFlow = MutableStateFlow(false)
+    private val mutableReversePremiumTrialFlagFlow = MutableStateFlow(true)
     private val featureFlagManager: FeatureFlagManager = mockk {
         every {
             getFeatureFlag(FlagKey.DebugDisableSelfHostPremiumCheck)
@@ -87,6 +88,12 @@ class PremiumStateManagerTest {
         every {
             getFeatureFlagFlow(FlagKey.DebugDisableSelfHostPremiumCheck)
         } returns mutableDebugDisableSelfHostPremiumCheckFlagFlow
+        every {
+            getFeatureFlag(FlagKey.ReversePremiumTrial)
+        } answers { mutableReversePremiumTrialFlagFlow.value }
+        every {
+            getFeatureFlagFlow(FlagKey.ReversePremiumTrial)
+        } returns mutableReversePremiumTrialFlagFlow
     }
 
     private val fakeEnvironmentRepository = FakeEnvironmentRepository()
@@ -1484,6 +1491,31 @@ class PremiumStateManagerTest {
     fun `premiumTrialStateFlow should emit None when the user has no trial`() = runTest {
         val manager = createManager()
         manager.premiumTrialStateFlow.test {
+            assertEquals(PremiumTrialState.None, awaitItem())
+        }
+    }
+
+    @Test
+    fun `premiumTrialStateFlow should follow the reverse Premium trial feature flag`() = runTest {
+        val trialEndDate = fixedClock.instant().plus(Duration.ofDays(10))
+        mutableReversePremiumTrialFlagFlow.value = false
+        fakeAuthDiskSource.userState = userStateJsonWith(
+            account = createAccountJson(premiumTrialEndDate = trialEndDate),
+        )
+        val manager = createManager()
+        manager.premiumTrialStateFlow.test {
+            // Off from the start: the stored end date is ignored.
+            assertEquals(PremiumTrialState.None, awaitItem())
+
+            // Turning it on takes effect without a sync, since the stored date was kept.
+            mutableReversePremiumTrialFlagFlow.value = true
+            assertEquals(
+                PremiumTrialState.Active(endDate = trialEndDate, daysRemaining = 10),
+                awaitItem(),
+            )
+
+            // Turning it off again takes the trial away.
+            mutableReversePremiumTrialFlagFlow.value = false
             assertEquals(PremiumTrialState.None, awaitItem())
         }
     }
