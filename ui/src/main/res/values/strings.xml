@@ -1495,4 +1495,5 @@ Do you want to switch to this account?</string>
     <string name="youre_on_a_free_plan_now">You’re on a Free plan now</string>
     <string name="nothing_was_deleted_your_premium_data_is_just_paused_upgrade_anytime_to_pick_up_where_you_left_off">Nothing was deleted. Your Premium data is just paused. Upgrade anytime to pick up where you left off.</string>
     <string name="to_upgrade_go_to_settings_and_select_plan">To upgrade, go to Settings and select Plan.</string>
+    <string name="nothing_was_deleted_your_premium_data_is_just_paused_upgrade_anytime_in_the_bitwarden_web_app_to_pick_up_where_you_left_off">Nothing was deleted. Your Premium data is just paused. Upgrade anytime in the Bitwarden web app to pick up where you left off.</string>
 </resources>

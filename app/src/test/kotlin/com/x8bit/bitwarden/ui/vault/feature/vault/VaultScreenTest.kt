@@ -3106,7 +3106,7 @@ class VaultScreenTest : BitwardenComposeTest() {
     }
 
     @Test
-    fun `Non-US Free plan dialog should leave out where to upgrade`() {
+    fun `Non-US Free plan dialog should say to upgrade in the Bitwarden web app`() {
         mutableStateFlow.update {
             it.copy(
                 isInAppUpgradeAvailable = false,
@@ -3116,8 +3116,8 @@ class VaultScreenTest : BitwardenComposeTest() {
 
         composeTestRule
             .onNodeWithText(
-                "Nothing was deleted. Your Premium data is just paused. Upgrade anytime to " +
-                    "pick up where you left off.",
+                "Nothing was deleted. Your Premium data is just paused. Upgrade anytime in " +
+                    "the Bitwarden web app to pick up where you left off.",
             )
             .assert(hasAnyAncestor(isDialog()))
             .assertIsDisplayed()
