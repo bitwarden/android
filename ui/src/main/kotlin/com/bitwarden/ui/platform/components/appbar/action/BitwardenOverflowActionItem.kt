@@ -150,25 +150,32 @@ private fun BitwardenDropdownMenuItem(
                 supportingLabel = data.supportingLabel,
             )
         },
-        trailingIcon = data.supportingLabel?.let { supportingLabel ->
-            supportingLabel.iconRes?.let { iconRes ->
-                {
-                    Icon(
-                        painter = rememberVectorPainter(id = iconRes),
-                        contentDescription = null,
-                        tint = supportingLabel.color,
-                        modifier = Modifier
-                            .size(size = 16.dp)
-                            .testTag(tag = "SupportingLabelIcon"),
-                    )
-                }
-            }
-        },
+        trailingIcon = supportingLabelIcon(supportingLabel = data.supportingLabel),
         onClick = {
             onHideOverflowMenu()
             data.onClick()
         },
     )
+}
+
+/**
+ * Returns the trailing icon for the [supportingLabel], or `null` when it has no icon. The icon is
+ * decorative, so it has no content description.
+ */
+private fun supportingLabelIcon(
+    supportingLabel: SupportingLabelData?,
+): (@Composable () -> Unit)? {
+    val iconRes = supportingLabel?.iconRes ?: return null
+    return {
+        Icon(
+            painter = rememberVectorPainter(id = iconRes),
+            contentDescription = null,
+            tint = supportingLabel.color,
+            modifier = Modifier
+                .size(size = 16.dp)
+                .testTag(tag = "SupportingLabelIcon"),
+        )
+    }
 }
 
 @Composable
