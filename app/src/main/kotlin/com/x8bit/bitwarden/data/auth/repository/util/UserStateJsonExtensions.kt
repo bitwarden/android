@@ -211,6 +211,9 @@ fun UserStateJson.toUserStateJsonKdfUpdatedMinimums(userId: String): UserStateJs
 
 /**
  * Converts the given [UserStateJson] to a [UserState] using the given [vaultState].
+ *
+ * When [isReversePremiumTrialEnabled] is `false`, the stored reverse Premium trial end date is
+ * ignored, so no account is reported as being in a trial or as Premium because of one.
  */
 @Suppress("LongParameterList", "LongMethod")
 fun UserStateJson.toUserState(
@@ -225,6 +228,7 @@ fun UserStateJson.toUserState(
     vaultUnlockTypeProvider: (userId: String) -> VaultUnlockType,
     isDeviceTrustedProvider: (userId: String) -> Boolean,
     getUserPolicies: (userId: String, policy: PolicyType) -> List<Policy>,
+    isReversePremiumTrialEnabled: Boolean,
     clock: Clock,
 ): UserState =
     UserState(
@@ -270,7 +274,13 @@ fun UserStateJson.toUserState(
                 val needsMasterPassword = decryptionOptions?.hasMasterPassword == false &&
                     userNeedsMasterPassword
 
-                val isPremiumTrialActive = profile.isPremiumTrialActive(clock = clock)
+                // The single gate for the reverse Premium trial: everything else reads the trial
+                // from the account built here, never from the stored profile.
+                val premiumTrialEndDate = profile
+                    .premiumTrialEndDate
+                    .takeIf { isReversePremiumTrialEnabled }
+                val isPremiumTrialActive = premiumTrialEndDate != null &&
+                    profile.isPremiumTrialActive(clock = clock)
 
                 val hasPersonalOwnershipRestrictedOrg = getUserPolicies(
                     userId,
@@ -319,7 +329,7 @@ fun UserStateJson.toUserState(
                         !hasPersonalVaultExportRestrictedOrg,
                     creationDate = profile.creationDate,
                     isPremiumTrialActive = isPremiumTrialActive,
-                    premiumTrialEndDate = profile.premiumTrialEndDate,
+                    premiumTrialEndDate = premiumTrialEndDate,
                 )
             },
         hasPendingAccountAddition = hasPendingAccountAddition,
