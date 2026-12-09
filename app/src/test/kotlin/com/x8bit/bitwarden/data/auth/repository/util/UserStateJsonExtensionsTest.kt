@@ -471,6 +471,7 @@ class UserStateJsonExtensionsTest {
                 vaultUnlockTypeProvider = { VaultUnlockType.MASTER_PASSWORD },
                 isDeviceTrustedProvider = { false },
                 getUserPolicies = { _, _ -> emptyList() },
+                isReversePremiumTrialEnabled = true,
                 clock = FIXED_CLOCK,
             )
             .accounts
@@ -539,6 +540,7 @@ class UserStateJsonExtensionsTest {
         fun toAccount(
             premiumTrialEndDate: Instant?,
             hasPremiumPersonally: Boolean = false,
+            isReversePremiumTrialEnabled: Boolean = true,
         ): UserState.Account {
             val state = createUserStateWithDecryptionOptions(userDecryptionOptions = null)
             val account = state.accounts.getValue("activeUserId")
@@ -565,6 +567,7 @@ class UserStateJsonExtensionsTest {
                     vaultUnlockTypeProvider = { VaultUnlockType.MASTER_PASSWORD },
                     isDeviceTrustedProvider = { false },
                     getUserPolicies = { _, _ -> emptyList() },
+                    isReversePremiumTrialEnabled = isReversePremiumTrialEnabled,
                     clock = FIXED_CLOCK,
                 )
                 .accounts
@@ -598,6 +601,75 @@ class UserStateJsonExtensionsTest {
         assertTrue(upgradedAccount.isPremium)
         assertFalse(upgradedAccount.isPremiumTrialActive)
         assertTrue(upgradedAccount.hasPremiumBeyondTrial)
+    }
+
+    @Test
+    fun `toUserState should ignore the reverse Premium trial while its feature flag is off`() {
+        val activeTrialEndDate = FIXED_CLOCK.instant().plusSeconds(1)
+
+        fun toAccount(
+            hasPremiumPersonally: Boolean,
+            isReversePremiumTrialEnabled: Boolean,
+        ): UserState.Account {
+            val state = createUserStateWithDecryptionOptions(userDecryptionOptions = null)
+            val account = state.accounts.getValue("activeUserId")
+            return state
+                .copy(
+                    accounts = mapOf(
+                        "activeUserId" to account.copy(
+                            profile = account.profile.copy(
+                                hasPremiumPersonally = hasPremiumPersonally,
+                                premiumTrialEndDate = activeTrialEndDate,
+                            ),
+                        ),
+                    ),
+                )
+                .toUserState(
+                    vaultState = emptyList(),
+                    userAccountTokens = emptyList(),
+                    userOrganizationsList = emptyList(),
+                    userIsUsingKeyConnectorList = emptyList(),
+                    hasPendingAccountAddition = false,
+                    onboardingStatus = OnboardingStatus.COMPLETE,
+                    firstTimeState = FirstTimeState(),
+                    isBiometricsEnabledProvider = { false },
+                    vaultUnlockTypeProvider = { VaultUnlockType.MASTER_PASSWORD },
+                    isDeviceTrustedProvider = { false },
+                    getUserPolicies = { _, _ -> emptyList() },
+                    isReversePremiumTrialEnabled = isReversePremiumTrialEnabled,
+                    clock = FIXED_CLOCK,
+                )
+                .accounts
+                .first()
+        }
+
+        // With the flag on, the stored end date puts the user in a trial.
+        val flagOnAccount = toAccount(
+            hasPremiumPersonally = false,
+            isReversePremiumTrialEnabled = true,
+        )
+        assertTrue(flagOnAccount.isPremium)
+        assertTrue(flagOnAccount.isPremiumTrialActive)
+        assertEquals(activeTrialEndDate, flagOnAccount.premiumTrialEndDate)
+
+        // With the flag off, the same stored end date is ignored: no trial and no Premium.
+        val flagOffAccount = toAccount(
+            hasPremiumPersonally = false,
+            isReversePremiumTrialEnabled = false,
+        )
+        assertFalse(flagOffAccount.isPremium)
+        assertFalse(flagOffAccount.isPremiumTrialActive)
+        assertNull(flagOffAccount.premiumTrialEndDate)
+
+        // The flag takes away only what the trial gave: bought Premium is untouched.
+        val flagOffPaidAccount = toAccount(
+            hasPremiumPersonally = true,
+            isReversePremiumTrialEnabled = false,
+        )
+        assertTrue(flagOffPaidAccount.isPremium)
+        assertTrue(flagOffPaidAccount.isPremiumFromSelf)
+        assertFalse(flagOffPaidAccount.isPremiumTrialActive)
+        assertNull(flagOffPaidAccount.premiumTrialEndDate)
     }
 
     @Test
@@ -844,6 +916,7 @@ class UserStateJsonExtensionsTest {
                     onboardingStatus = OnboardingStatus.ACCOUNT_LOCK_SETUP,
                     firstTimeState = FirstTimeState(showImportLoginsCard = true),
                     getUserPolicies = { _, _ -> emptyList() },
+                    isReversePremiumTrialEnabled = true,
                     clock = FIXED_CLOCK,
                 ),
         )
@@ -955,6 +1028,7 @@ class UserStateJsonExtensionsTest {
                     onboardingStatus = OnboardingStatus.ACCOUNT_LOCK_SETUP,
                     firstTimeState = FirstTimeState(showImportLoginsCard = true),
                     getUserPolicies = { _, _ -> emptyList() },
+                    isReversePremiumTrialEnabled = true,
                     clock = FIXED_CLOCK,
                 ),
         )
@@ -1075,6 +1149,7 @@ class UserStateJsonExtensionsTest {
                     onboardingStatus = null,
                     firstTimeState = FirstTimeState(showImportLoginsCard = true),
                     getUserPolicies = { _, _ -> emptyList() },
+                    isReversePremiumTrialEnabled = true,
                     clock = FIXED_CLOCK,
                 ),
         )
@@ -1195,6 +1270,7 @@ class UserStateJsonExtensionsTest {
                     onboardingStatus = OnboardingStatus.AUTOFILL_SETUP,
                     firstTimeState = FirstTimeState(showImportLoginsCard = true),
                     getUserPolicies = { _, _ -> emptyList() },
+                    isReversePremiumTrialEnabled = true,
                     clock = FIXED_CLOCK,
                 ),
         )
@@ -1316,6 +1392,7 @@ class UserStateJsonExtensionsTest {
                     onboardingStatus = null,
                     firstTimeState = FirstTimeState(showImportLoginsCard = true),
                     getUserPolicies = { _, _ -> emptyList() },
+                    isReversePremiumTrialEnabled = true,
                     clock = FIXED_CLOCK,
                 ),
         )
@@ -1444,6 +1521,7 @@ class UserStateJsonExtensionsTest {
                     onboardingStatus = null,
                     firstTimeState = FirstTimeState(showImportLoginsCard = true),
                     getUserPolicies = { _, _ -> emptyList() },
+                    isReversePremiumTrialEnabled = true,
                     clock = FIXED_CLOCK,
                 ),
         )
@@ -1531,6 +1609,7 @@ class UserStateJsonExtensionsTest {
                     onboardingStatus = null,
                     firstTimeState = FirstTimeState(showImportLoginsCard = true),
                     getUserPolicies = { _, _ -> emptyList() },
+                    isReversePremiumTrialEnabled = true,
                     clock = FIXED_CLOCK,
                 ),
         )
@@ -1628,6 +1707,7 @@ class UserStateJsonExtensionsTest {
                     onboardingStatus = null,
                     firstTimeState = FirstTimeState(showImportLoginsCard = true),
                     getUserPolicies = { _, _ -> emptyList() },
+                    isReversePremiumTrialEnabled = true,
                     clock = FIXED_CLOCK,
                 ),
         )
@@ -1717,6 +1797,7 @@ class UserStateJsonExtensionsTest {
                     onboardingStatus = null,
                     firstTimeState = FirstTimeState(showImportLoginsCard = true),
                     getUserPolicies = { _, _ -> emptyList() },
+                    isReversePremiumTrialEnabled = true,
                     clock = FIXED_CLOCK,
                 ),
         )
@@ -1840,6 +1921,7 @@ class UserStateJsonExtensionsTest {
                     onboardingStatus = null,
                     firstTimeState = FirstTimeState(showImportLoginsCard = true),
                     getUserPolicies = { _, _ -> emptyList() },
+                    isReversePremiumTrialEnabled = true,
                     clock = FIXED_CLOCK,
                 ),
         )
@@ -1964,6 +2046,7 @@ class UserStateJsonExtensionsTest {
                         showImportLoginsCard = false,
                     ),
                     getUserPolicies = { _, _ -> emptyList() },
+                    isReversePremiumTrialEnabled = true,
                     clock = FIXED_CLOCK,
                 ),
         )
@@ -2087,6 +2170,7 @@ class UserStateJsonExtensionsTest {
                             ),
                         )
                     },
+                    isReversePremiumTrialEnabled = true,
                     clock = FIXED_CLOCK,
                 ),
         )
@@ -2210,6 +2294,7 @@ class UserStateJsonExtensionsTest {
                             ),
                         )
                     },
+                    isReversePremiumTrialEnabled = true,
                     clock = FIXED_CLOCK,
                 ),
         )
