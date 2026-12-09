@@ -19,6 +19,8 @@ import com.x8bit.bitwarden.data.auth.repository.AuthRepository
 import com.x8bit.bitwarden.data.auth.repository.model.UserState
 import com.x8bit.bitwarden.data.billing.manager.PremiumStateManager
 import com.x8bit.bitwarden.data.billing.manager.UPGRADED_TO_PREMIUM_LEARN_MORE_URL
+import com.x8bit.bitwarden.data.billing.model.PremiumUpgradeDestination
+import com.x8bit.bitwarden.data.billing.util.getPremiumUpgradeDestination
 import com.x8bit.bitwarden.data.platform.manager.PolicyManager
 import com.x8bit.bitwarden.data.platform.manager.clipboard.BitwardenClipboardManager
 import com.x8bit.bitwarden.data.platform.manager.model.EffectiveSendPolicy
@@ -463,7 +465,15 @@ class SendViewModel @Inject constructor(
 
     private fun handleUpgradeToPremiumClick() {
         mutableStateFlow.update { it.copy(dialogState = null) }
-        sendEvent(SendEvent.NavigateToPlanModal)
+        val destination = premiumStateManager.getPremiumUpgradeDestination(
+            environment = environmentRepo.environment,
+        )
+        when (destination) {
+            PremiumUpgradeDestination.PlanScreen -> sendEvent(SendEvent.NavigateToPlanModal)
+            is PremiumUpgradeDestination.WebVault -> {
+                sendEvent(SendEvent.NavigateToUrl(url = destination.url))
+            }
+        }
     }
 
     private fun handleTextTypeClick() {
