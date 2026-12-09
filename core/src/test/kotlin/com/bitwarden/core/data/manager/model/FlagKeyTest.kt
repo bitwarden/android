@@ -84,6 +84,14 @@ class FlagKeyTest {
             FlagKey.AutofillOffBanner.keyName,
             "pm-42672-autofill-off-banner",
         )
+        assertEquals(
+            FlagKey.P384Passkeys.keyName,
+            "p384-passkeys",
+        )
+        assertEquals(
+            FlagKey.DesktopAutoType.keyName,
+            "windows-desktop-autotype-ga",
+        )
     }
 
     @Test
@@ -109,6 +117,8 @@ class FlagKeyTest {
                 FlagKey.SdkCipherOperations,
                 FlagKey.UpdatedOnboardingFlow,
                 FlagKey.AutofillOffBanner,
+                FlagKey.P384Passkeys,
+                FlagKey.DesktopAutoType,
             ).all {
                 !it.defaultValue
             },

@@ -9,7 +9,10 @@ live in `kotlin/com/x8bit/bitwarden/e2e/`:
 - `flows/`: shared journeys across several screens, grouped by area (e.g. `LoginFlows`).
 - `seeder/`: a minimal SeederApi client and the data it seeds.
 - `util/`: Compose test helpers shared by the robots.
-- `BaseE2eTest`: launches the app, seeds data, and deletes it after each test.
+- `SeededE2eTest`: seeds data and deletes it after each test.
+- `BaseE2eTest`: adds the Compose rule that launches the app, for in-app tests.
+- `UiAutomatorE2eTest`: adds a UiAutomator device and restorable device settings, for cross-app
+  tests.
 
 These are a proof of concept (QA-1407). Test method names carry the Testmo case ID.
 
@@ -28,11 +31,22 @@ for that tag (up to the 30-second network timeout), so a test fails with a clear
 expected screen when the app isn't on it, and the robot only matches nodes inside that screen. A
 new screen needs a `ScreenTags` entry and the tag on its root before a robot can use it.
 
+## Cross-app tests
+
+`CredentialManagerTest` drives flows that leave Bitwarden: the `:testharness` app asks for a
+password or passkey, the system picker offers Bitwarden, and the harness shows what it received.
+These tests drive Bitwarden with UiAutomator (`UiAutomatorE2eTest`) rather than `BaseE2eTest`: a
+Compose test rule in Bitwarden's process stops the app's other activities from drawing, so the
+credential flow never renders. They set Bitwarden as the credential provider and restore the
+device's setting afterwards.
+
 ## Requirements
 
 - JDK 21 and a `user.properties` with `gitHubToken` (see the root README).
 - An emulator or device running the **standard** flavor's debug build. The F-Droid flavor skips
   the accessibility disclosure these tests expect.
+- The `:testharness` app for cross-app tests (`./gradlew :testharness:installDebug`; the run
+  script and CI install it).
 - A self-hosted server reachable over https, with a SeederApi writing to the same database.
   Servers on a local network also trigger Android's local network access screen, which the tests
   don't handle.

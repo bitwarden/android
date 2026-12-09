@@ -15,6 +15,17 @@ class DebugMenuFeatureFlagManagerImpl(
     private val debugMenuRepository: DebugMenuRepository,
 ) : FeatureFlagManager by defaultFeatureFlagManager {
 
+    override val sdkFeatureFlags: Map<String, Boolean>
+        get() = defaultFeatureFlagManager
+            .sdkFeatureFlags
+            .mapValues { (keyName, defaultValue) ->
+                FlagKey
+                    .activePasswordManagerFlags
+                    .firstOrNull { it.keyName == keyName }
+                    ?.let { debugMenuRepository.getFeatureFlag(it) as? Boolean }
+                    ?: defaultValue
+            }
+
     override fun <T : Any> getFeatureFlagFlow(key: FlagKey<T>): Flow<T> {
         return debugMenuRepository.featureFlagOverridesUpdatedFlow.map { _ ->
             debugMenuRepository

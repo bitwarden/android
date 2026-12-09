@@ -51,6 +51,8 @@ sealed class FlagKey<out T : Any> {
                 SdkCipherOperations,
                 UpdatedOnboardingFlow,
                 AutofillOffBanner,
+                DesktopAutoType,
+                P384Passkeys,
             )
         }
     }
@@ -237,6 +239,23 @@ sealed class FlagKey<out T : Any> {
      */
     data object AutofillOffBanner : FlagKey<Boolean>() {
         override val keyName: String = "pm-42672-autofill-off-banner"
+        override val defaultValue: Boolean = false
+    }
+
+    /**
+     * Data object holding the feature flag key for creating ES384 (P-384) passkeys through the
+     * SDK.
+     */
+    data object P384Passkeys : FlagKey<Boolean>() {
+        override val keyName: String = "p384-passkeys"
+        override val defaultValue: Boolean = false
+    }
+
+    /**
+     * Data object holding the feature flag key for the Desktop Auto-Type feature.
+     */
+    data object DesktopAutoType : FlagKey<Boolean>() {
+        override val keyName: String = "windows-desktop-autotype-ga"
         override val defaultValue: Boolean = false
     }
 
