@@ -44,7 +44,7 @@ fun BitwardenPremiumTrialLabel(
         )
         Text(
             text = stringResource(id = BitwardenString.included_in_your_trial),
-            style = BitwardenTheme.typography.labelMedium,
+            style = BitwardenTheme.typography.labelSmall,
             color = BitwardenTheme.colorScheme.accent.foregroundPrimaryStrong,
         )
     }

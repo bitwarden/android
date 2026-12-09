@@ -157,7 +157,9 @@ private fun BitwardenDropdownMenuItem(
                         painter = rememberVectorPainter(id = iconRes),
                         contentDescription = null,
                         tint = supportingLabel.color,
-                        modifier = Modifier.size(size = 16.dp),
+                        modifier = Modifier
+                            .size(size = 16.dp)
+                            .testTag(tag = "SupportingLabelIcon"),
                     )
                 }
             }
@@ -205,7 +207,7 @@ private fun BitwardenOverflowActionItem_preview() {
                 OverflowMenuItemData(
                     text = "Test with label",
                     onClick = {},
-                    supportingLabel = premiumTrialSupportingLabelData(),
+                    supportingLabel = premiumTrialSupportingLabelData().copy(iconRes = null),
                 ),
             ),
         )

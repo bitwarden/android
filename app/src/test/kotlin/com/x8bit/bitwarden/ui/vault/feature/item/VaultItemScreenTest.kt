@@ -17,6 +17,7 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onChildren
 import androidx.compose.ui.test.onLast
@@ -380,6 +381,10 @@ class VaultItemScreenTest : BitwardenComposeTest() {
             .onNodeWithContentDescription(label = "Archive, Included in your trial")
             .assert(hasAnyAncestor(isPopup()))
             .assertIsDisplayed()
+        // The overflow menu marks the options with text only, without the diamond.
+        composeTestRule
+            .onAllNodesWithTag(testTag = "SupportingLabelIcon", useUnmergedTree = true)
+            .assertCountEquals(0)
     }
 
     @Suppress("MaxLineLength")
