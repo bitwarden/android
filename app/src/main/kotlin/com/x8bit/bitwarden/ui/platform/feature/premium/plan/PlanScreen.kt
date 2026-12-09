@@ -603,6 +603,8 @@ private fun PremiumTrialHeader(
             color = BitwardenTheme.colorScheme.text.secondary,
         )
         if (!isInAppUpgradeAvailable) {
+            // The two paragraphs are set apart by an empty line.
+            Spacer(modifier = Modifier.height(height = 16.dp))
             Text(
                 text = stringResource(
                     id = BitwardenString
