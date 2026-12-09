@@ -17,6 +17,7 @@ import com.x8bit.bitwarden.data.auth.datasource.disk.model.OnboardingStatus
 import com.x8bit.bitwarden.data.auth.repository.AuthRepository
 import com.x8bit.bitwarden.data.auth.repository.model.UserState
 import com.x8bit.bitwarden.data.billing.manager.PremiumStateManager
+import com.x8bit.bitwarden.data.billing.manager.PremiumTrialManager
 import com.x8bit.bitwarden.data.billing.repository.model.PremiumTrialState
 import com.x8bit.bitwarden.data.platform.manager.PolicyManager
 import com.x8bit.bitwarden.data.platform.manager.clipboard.BitwardenClipboardManager
@@ -97,6 +98,8 @@ class SendViewModelTest : BaseViewModelTest() {
         every {
             isUpgradedToPremiumCardEligibleFlow
         } returns mutableUpgradedToPremiumCardEligibleFlow
+    }
+    private val premiumTrialManager: PremiumTrialManager = mockk {
         every { premiumTrialStateFlow } returns mutablePremiumTrialStateFlow
     }
 
@@ -959,6 +962,7 @@ class SendViewModelTest : BaseViewModelTest() {
         networkConnectionManager = networkConnectionManager,
         snackbarRelayManager = snackbarRelayManager,
         premiumStateManager = premiumStateManager,
+        premiumTrialManager = premiumTrialManager,
     )
 }
 

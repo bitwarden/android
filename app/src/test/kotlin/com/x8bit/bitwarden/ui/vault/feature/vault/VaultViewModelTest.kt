@@ -34,6 +34,7 @@ import com.x8bit.bitwarden.data.autofill.manager.browser.BrowserAutofillDialogMa
 import com.x8bit.bitwarden.data.autofill.model.AutofillPromptStatus
 import com.x8bit.bitwarden.data.autofill.model.browser.BrowserPackage
 import com.x8bit.bitwarden.data.billing.manager.PremiumStateManager
+import com.x8bit.bitwarden.data.billing.manager.PremiumTrialManager
 import com.x8bit.bitwarden.data.billing.model.PremiumCard
 import com.x8bit.bitwarden.data.billing.repository.model.PremiumTrialState
 import com.x8bit.bitwarden.data.platform.manager.CredentialExchangeRegistryManager
@@ -289,6 +290,8 @@ class VaultViewModelTest : BaseViewModelTest() {
         every { isInAppUpgradeAvailable() } returns false
         every { dismissPremiumUpgradeBanner() } just runs
         every { dismissUpgradedToPremiumCard() } just runs
+    }
+    private val premiumTrialManager: PremiumTrialManager = mockk {
         every { premiumTrialStateFlow } returns mutablePremiumTrialStateFlow
         every {
             shouldShowPremiumTrialWelcomeFlow
@@ -4642,7 +4645,7 @@ class VaultViewModelTest : BaseViewModelTest() {
 
         viewModel.trySendAction(VaultAction.PremiumTrialWelcomeDismiss)
 
-        verify(exactly = 1) { premiumStateManager.markPremiumTrialWelcomeShown() }
+        verify(exactly = 1) { premiumTrialManager.markPremiumTrialWelcomeShown() }
         assertEquals(DEFAULT_STATE, viewModel.stateFlow.value)
     }
 
@@ -5296,6 +5299,7 @@ class VaultViewModelTest : BaseViewModelTest() {
             clipboardManager = clipboardManager,
             policyManager = policyManager,
             premiumStateManager = premiumStateManager,
+            premiumTrialManager = premiumTrialManager,
             clock = clock,
             settingsRepository = settingsRepository,
             vaultRepository = vaultRepository,

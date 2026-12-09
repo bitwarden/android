@@ -57,6 +57,7 @@ import com.x8bit.bitwarden.data.autofill.manager.AutofillSelectionManagerImpl
 import com.x8bit.bitwarden.data.autofill.model.AutofillSaveItem
 import com.x8bit.bitwarden.data.autofill.model.AutofillSelectionData
 import com.x8bit.bitwarden.data.billing.manager.PremiumStateManager
+import com.x8bit.bitwarden.data.billing.manager.PremiumTrialManager
 import com.x8bit.bitwarden.data.billing.repository.model.PremiumTrialState
 import com.x8bit.bitwarden.data.credentials.manager.BitwardenCredentialManager
 import com.x8bit.bitwarden.data.credentials.manager.OriginManager
@@ -305,6 +306,8 @@ class VaultItemListingViewModelTest : BaseViewModelTest() {
         MutableStateFlow<PremiumTrialState>(PremiumTrialState.None)
     private val premiumStateManager: PremiumStateManager = mockk {
         every { isInAppUpgradeAvailable() } returns false
+    }
+    private val premiumTrialManager: PremiumTrialManager = mockk {
         every { premiumTrialStateFlow } returns mutablePremiumTrialStateFlow
     }
     private val mutableNewItemTypesFlow = MutableStateFlow(false)
@@ -6822,6 +6825,7 @@ class VaultItemListingViewModelTest : BaseViewModelTest() {
             snackbarRelayManager = snackbarRelayManager,
             toastManager = toastManager,
             premiumStateManager = premiumStateManager,
+            premiumTrialManager = premiumTrialManager,
             relyingPartyParser = relyingPartyParser,
             featureFlagManager = featureFlagManager,
         )

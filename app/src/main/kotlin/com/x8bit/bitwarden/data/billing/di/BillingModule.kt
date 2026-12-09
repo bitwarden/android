@@ -8,6 +8,8 @@ import com.x8bit.bitwarden.data.billing.manager.PlayBillingManager
 import com.x8bit.bitwarden.data.billing.manager.PlayBillingManagerImpl
 import com.x8bit.bitwarden.data.billing.manager.PremiumStateManager
 import com.x8bit.bitwarden.data.billing.manager.PremiumStateManagerImpl
+import com.x8bit.bitwarden.data.billing.manager.PremiumTrialManager
+import com.x8bit.bitwarden.data.billing.manager.PremiumTrialManagerImpl
 import com.x8bit.bitwarden.data.billing.repository.BillingRepository
 import com.x8bit.bitwarden.data.billing.repository.BillingRepositoryImpl
 import com.x8bit.bitwarden.data.platform.datasource.disk.SettingsDiskSource
@@ -70,6 +72,22 @@ object BillingModule {
         featureFlagManager = featureFlagManager,
         environmentRepository = environmentRepository,
         pushManager = pushManager,
+        clock = clock,
+        dispatcherManager = dispatcherManager,
+    )
+
+    @Provides
+    @Singleton
+    fun providePremiumTrialManager(
+        authDiskSource: AuthDiskSource,
+        settingsDiskSource: SettingsDiskSource,
+        featureFlagManager: FeatureFlagManager,
+        clock: Clock,
+        dispatcherManager: DispatcherManager,
+    ): PremiumTrialManager = PremiumTrialManagerImpl(
+        authDiskSource = authDiskSource,
+        settingsDiskSource = settingsDiskSource,
+        featureFlagManager = featureFlagManager,
         clock = clock,
         dispatcherManager = dispatcherManager,
     )

@@ -18,6 +18,7 @@ import com.bitwarden.ui.util.asText
 import com.x8bit.bitwarden.data.auth.repository.AuthRepository
 import com.x8bit.bitwarden.data.auth.repository.model.UserState
 import com.x8bit.bitwarden.data.billing.manager.PremiumStateManager
+import com.x8bit.bitwarden.data.billing.manager.PremiumTrialManager
 import com.x8bit.bitwarden.data.billing.manager.UPGRADED_TO_PREMIUM_LEARN_MORE_URL
 import com.x8bit.bitwarden.data.billing.repository.model.PremiumTrialState
 import com.x8bit.bitwarden.data.platform.manager.PolicyManager
@@ -66,6 +67,7 @@ class SendViewModel @Inject constructor(
     private val vaultRepo: VaultRepository,
     private val networkConnectionManager: NetworkConnectionManager,
     private val premiumStateManager: PremiumStateManager,
+    private val premiumTrialManager: PremiumTrialManager,
 ) : BaseViewModel<SendState, SendEvent, SendAction>(
     // We load the state from the savedStateHandle for testing purposes.
     initialState = savedStateHandle[KEY_STATE]
@@ -115,7 +117,7 @@ class SendViewModel @Inject constructor(
             .map { SendAction.Internal.UpgradedToPremiumCardEligibilityReceive(isEligible = it) }
             .onEach(::sendAction)
             .launchIn(viewModelScope)
-        premiumStateManager
+        premiumTrialManager
             .premiumTrialStateFlow
             .map { SendAction.Internal.PremiumTrialStateReceive(premiumTrialState = it) }
             .onEach(::sendAction)

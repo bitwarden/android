@@ -37,6 +37,7 @@ import com.x8bit.bitwarden.data.autofill.manager.browser.BrowserAutofillDialogMa
 import com.x8bit.bitwarden.data.autofill.model.AutofillPromptStatus
 import com.x8bit.bitwarden.data.autofill.model.browser.BrowserPackage
 import com.x8bit.bitwarden.data.billing.manager.PremiumStateManager
+import com.x8bit.bitwarden.data.billing.manager.PremiumTrialManager
 import com.x8bit.bitwarden.data.billing.manager.UPGRADED_TO_PREMIUM_LEARN_MORE_URL
 import com.x8bit.bitwarden.data.billing.model.PremiumCard
 import com.x8bit.bitwarden.data.billing.repository.model.PremiumTrialState
@@ -120,6 +121,7 @@ class VaultViewModel @Inject constructor(
     private val clock: Clock,
     private val policyManager: PolicyManager,
     private val premiumStateManager: PremiumStateManager,
+    private val premiumTrialManager: PremiumTrialManager,
     private val settingsRepository: SettingsRepository,
     private val vaultRepository: VaultRepository,
     private val firstTimeActionManager: FirstTimeActionManager,
@@ -330,7 +332,7 @@ class VaultViewModel @Inject constructor(
             .onEach(::sendAction)
             .launchIn(viewModelScope)
 
-        premiumStateManager
+        premiumTrialManager
             .premiumTrialStateFlow
             .map { VaultAction.Internal.PremiumTrialStateReceive(premiumTrialState = it) }
             .onEach(::sendAction)
@@ -374,7 +376,7 @@ class VaultViewModel @Inject constructor(
             }
             // Start listening for the trial welcome only after the browser autofill dialog has
             // had its chance to show, so that the welcome is always the last thing shown.
-            premiumStateManager
+            premiumTrialManager
                 .shouldShowPremiumTrialWelcomeFlow
                 .map { VaultAction.Internal.PremiumTrialWelcomeEligibilityReceive(shouldShow = it) }
                 .collect { sendAction(it) }
@@ -451,7 +453,7 @@ class VaultViewModel @Inject constructor(
     }
 
     private fun handlePremiumTrialWelcomeDismiss() {
-        premiumStateManager.markPremiumTrialWelcomeShown()
+        premiumTrialManager.markPremiumTrialWelcomeShown()
         mutableStateFlow.update { it.copy(shouldShowPremiumTrialWelcome = false) }
     }
 
