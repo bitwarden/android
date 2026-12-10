@@ -274,8 +274,7 @@ fun UserStateJson.toUserState(
                 val needsMasterPassword = decryptionOptions?.hasMasterPassword == false &&
                     userNeedsMasterPassword
 
-                // The single gate for the reverse Premium trial: everything else reads the trial
-                // from the account built here, never from the stored profile.
+                // The trial is ignored while the reverse Premium trial feature flag is off.
                 val premiumTrialEndDate = profile
                     .premiumTrialEndDate
                     .takeIf { isReversePremiumTrialEnabled }
