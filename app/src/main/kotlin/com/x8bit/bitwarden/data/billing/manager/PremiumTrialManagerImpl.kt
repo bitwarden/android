@@ -5,6 +5,7 @@ import com.bitwarden.core.data.manager.model.FlagKey
 import com.x8bit.bitwarden.data.auth.datasource.disk.AuthDiskSource
 import com.x8bit.bitwarden.data.auth.datasource.disk.model.UserStateJson
 import com.x8bit.bitwarden.data.auth.repository.util.activeUserIdChangesFlow
+import com.x8bit.bitwarden.data.billing.repository.model.DEFAULT_PREMIUM_TRIAL_LENGTH_DAYS
 import com.x8bit.bitwarden.data.billing.repository.model.PremiumTrialState
 import com.x8bit.bitwarden.data.platform.datasource.disk.SettingsDiskSource
 import com.x8bit.bitwarden.data.platform.manager.FeatureFlagManager
@@ -64,6 +65,16 @@ class PremiumTrialManagerImpl(
                     ?.takeIf { featureFlagManager.getFeatureFlag(FlagKey.ReversePremiumTrial) }
                     ?.toPremiumTrialState(clock = clock)
                     ?: PremiumTrialState.None,
+            )
+
+    override val premiumTrialLengthDaysFlow: StateFlow<Int> =
+        authDiskSource
+            .userStateFlow
+            .map { it.activePremiumTrialLengthDays() }
+            .stateIn(
+                scope = unconfinedScope,
+                started = SharingStarted.Eagerly,
+                initialValue = authDiskSource.userState.activePremiumTrialLengthDays(),
             )
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -133,6 +144,24 @@ private fun UserStateJson?.activePremiumTrialEndDate(): Instant? =
         ?.profile
         ?.takeUnless { it.hasPremiumPersonally == true }
         ?.premiumTrialEndDate
+
+/**
+ * Returns the length in days of the active user's reverse Premium trial, from the account's
+ * creation date to the trial's end date, rounded to the nearest day. Falls back to
+ * [DEFAULT_PREMIUM_TRIAL_LENGTH_DAYS] when either date is missing or the trial would be shorter
+ * than a day.
+ */
+private fun UserStateJson?.activePremiumTrialLengthDays(): Int {
+    val profile = this?.activeAccount?.profile
+    val creationDate = profile?.creationDate
+    val trialEndDate = profile?.premiumTrialEndDate
+    if (creationDate == null || trialEndDate == null) return DEFAULT_PREMIUM_TRIAL_LENGTH_DAYS
+    val lengthMillis = Duration.between(creationDate, trialEndDate).toMillis()
+    return ((lengthMillis + MILLIS_PER_DAY / 2) / MILLIS_PER_DAY)
+        .takeIf { it >= 1L }
+        ?.toInt()
+        ?: DEFAULT_PREMIUM_TRIAL_LENGTH_DAYS
+}
 
 /**
  * Returns the [PremiumTrialState] of a trial that ends at this [Instant], based on the provided
