@@ -2,6 +2,7 @@ package com.x8bit.bitwarden.data.autofill.di
 
 import android.content.Context
 import android.view.autofill.AutofillManager
+import com.bitwarden.core.data.manager.BuildInfoManager
 import com.bitwarden.core.data.manager.dispatcher.DispatcherManager
 import com.bitwarden.data.manager.appstate.AppStateManager
 import com.x8bit.bitwarden.data.auth.repository.AuthRepository
@@ -11,6 +12,8 @@ import com.x8bit.bitwarden.data.autofill.builder.FilledDataBuilder
 import com.x8bit.bitwarden.data.autofill.builder.FilledDataBuilderImpl
 import com.x8bit.bitwarden.data.autofill.builder.SaveInfoBuilder
 import com.x8bit.bitwarden.data.autofill.builder.SaveInfoBuilderImpl
+import com.x8bit.bitwarden.data.autofill.capture.manager.AutofillCaptureManager
+import com.x8bit.bitwarden.data.autofill.capture.manager.AutofillCaptureManagerImpl
 import com.x8bit.bitwarden.data.autofill.manager.AutofillCompletionManager
 import com.x8bit.bitwarden.data.autofill.manager.AutofillCompletionManagerImpl
 import com.x8bit.bitwarden.data.autofill.manager.AutofillEnabledManager
@@ -44,6 +47,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import kotlinx.serialization.json.Json
 import java.time.Clock
 import javax.inject.Singleton
 
@@ -166,7 +170,30 @@ object AutofillModule {
 
     @Singleton
     @Provides
+    fun providesAutofillCaptureManager(
+        @ApplicationContext context: Context,
+        buildInfoManager: BuildInfoManager,
+        featureFlagManager: FeatureFlagManager,
+        settingsRepository: SettingsRepository,
+        fillAssistManager: FillAssistManager,
+        clock: Clock,
+        json: Json,
+        dispatcherManager: DispatcherManager,
+    ): AutofillCaptureManager = AutofillCaptureManagerImpl(
+        context = context,
+        buildInfoManager = buildInfoManager,
+        featureFlagManager = featureFlagManager,
+        settingsRepository = settingsRepository,
+        fillAssistManager = fillAssistManager,
+        clock = clock,
+        json = json,
+        dispatcherManager = dispatcherManager,
+    )
+
+    @Singleton
+    @Provides
     fun providesAutofillProcessor(
+        autofillCaptureManager: AutofillCaptureManager,
         dispatcherManager: DispatcherManager,
         filledDataBuilder: FilledDataBuilder,
         fillResponseBuilder: FillResponseBuilder,
@@ -176,6 +203,7 @@ object AutofillModule {
         settingsRepository: SettingsRepository,
     ): AutofillProcessor =
         AutofillProcessorImpl(
+            autofillCaptureManager = autofillCaptureManager,
             dispatcherManager = dispatcherManager,
             filledDataBuilder = filledDataBuilder,
             fillResponseBuilder = fillResponseBuilder,
