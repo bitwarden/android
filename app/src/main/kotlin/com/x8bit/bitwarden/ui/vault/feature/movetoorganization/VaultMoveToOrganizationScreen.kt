@@ -1,7 +1,6 @@
 package com.x8bit.bitwarden.ui.vault.feature.movetoorganization
 
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
@@ -52,7 +51,6 @@ fun VaultMoveToOrganizationScreen(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Suppress("LongMethod")
 @Composable
 private fun VaultMoveToOrganizationScaffold(

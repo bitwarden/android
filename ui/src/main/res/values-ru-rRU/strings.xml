@@ -4,7 +4,6 @@
     <string name="add_folder">Добавить папку</string>
     <string name="add_item">Добавить элемент</string>
     <string name="an_error_has_occurred">Произошла ошибка</string>
-    <string name="apply">Применить</string>
     <string name="back">Назад</string>
     <string name="cancel">Отмена</string>
     <string name="copy">Скопировать</string>
@@ -49,6 +48,7 @@
     <string name="my_vault">Хранилище</string>
     <string name="name">Название</string>
     <string name="item_name_required">Название элемента (обязательно)</string>
+    <string name="send_name">Название Send</string>
     <string name="send_name_required">Название Send (требуется)</string>
     <string name="no">Нет</string>
     <string name="notes">Заметки</string>
@@ -210,7 +210,6 @@
     <string name="copy_totp">Скопировать TOTP</string>
     <string name="copy_totp_automatically_description">Если к вашему логину прикреплен ключ аутентификации, то код подтверждения TOTP будет скопирован при автозаполнении логина.</string>
     <string name="copy_totp_automatically">Скопировать TOTP автоматически</string>
-    <string name="premium_required">Для использования этой функции требуется Премиум.</string>
     <string name="attachment_deleted">Вложение удалено</string>
     <string name="attachments_are_a_premium_feature">Вложения являются Премиум функцией. Она не входит в ваш текущий тарифный план.</string>
     <string name="choose_file">Выбрать файл</string>
@@ -301,7 +300,7 @@
     <string name="no_items_trash">В корзине нет элементов.</string>
     <string name="autofill_accessibility_summary">Помощь в заполнении имени пользователя и пароля в других приложениях и в интернете.</string>
     <string name="autofill_service_description">Служба автозаполнения Bitwarden использует фреймворк автозаполнения Android для заполнения логинов, номеров карт и личной информации в других приложениях на устройстве.</string>
-    <string name="bitwarden_autofill_go_to_settings">Не удалось автоматически открыть меню настроек автозаполнения Android. Вы можете перейти в меню настроек автозаполнения вручную из настроек Android &gt; Система &gt; Языки и ввод &gt; Дополнительно &gt; Служба автозаполнения.</string>
+    <string name="we_were_unable_to_automatically_open_the_autofill_settings">Не удалось автоматически открыть меню настроек автозаполнения Android. Вы можете перейти в меню настроек автозаполнения вручную из настроек Android.</string>
     <string name="custom_field_name">Название пользовательского поля</string>
     <string name="field_type_boolean">Логическое</string>
     <string name="field_type_hidden">Скрытое</string>
@@ -475,7 +474,6 @@
     <string name="hide_text_by_default">При доступе к Send скрывать текст по умолчанию</string>
     <string name="type_file">Файл</string>
     <string name="deletion_date">Дата удаления</string>
-    <string name="deletion_time">Время удаления</string>
     <string name="deletion_date_info">Эта Send будет окончательно удалена в указанные дату и время.</string>
     <string name="this_date_is_enforced_by_your_organization">Эта дата устанавливается вашей организацией</string>
     <string name="who_can_view">Кто может просматривать</string>
@@ -613,7 +611,6 @@
     <string name="are_you_sure_you_want_to_enable_screen_capture">Вы уверены, что хотите разрешить скриншоты?</string>
     <string name="access_requested">Доступ запрошен</string>
     <string name="account_access_requested">Запрошен доступ к аккаунту</string>
-    <string name="are_you_trying_to_log_in">Вы пытаетесь войти?</string>
     <string name="are_you_trying_to_access_your_account">Вы пытаетесь получить доступ к своему аккаунту?</string>
     <string name="access_attempt_by_x_on_y">Попытка доступа %1$s на %2$s</string>
     <string name="device_type">Тип устройства</string>
@@ -674,7 +671,6 @@
     <string name="no_pending_requests">Нет ожидающих запросов</string>
     <string name="enable_camer_permission_to_use_the_scanner">Для использования сканера необходимо предоставить разрешение на доступ к камере</string>
     <string name="language">Язык</string>
-    <string name="language_change_x_description">Язык был изменен на %1$s. Перезапустите приложение, чтобы увидеть изменения</string>
     <string name="default_system">По умолчанию (системный)</string>
     <string name="weak_master_password">Слабый мастер-пароль</string>
     <string name="weak_password_identified_use_a_strong_password_to_protect_your_account">Обнаружен слабый пароль. Для защиты аккаунта следует установить надежный пароль. Вы уверены, что хотите использовать слабый пароль?</string>
@@ -754,7 +750,7 @@
     <string name="launch_duo">Запустить Duo</string>
     <string name="your_passkey_will_be_saved_to_your_bitwarden_vault_for_x">Ваш passkey будет сохранен в вашем хранилище Bitwarden для %1$s</string>
     <string name="your_password_will_be_saved_to_your_bitwarden_vault_for_x">Ваш пароль будет сохранен в вашем хранилище Bitwarden для %1$s</string>
-    <string name="passkeys_not_supported_for_this_app">Ваш ключ доступа будет сохранен в вашем хранилище Bitwarden</string>
+    <string name="passkeys_not_supported_for_this_app">Passkey не поддерживается для этого приложения</string>
     <string name="passkey_operation_failed_because_browser_is_not_privileged">Операция с Passkey не удалась, поскольку браузер не имеет привилегий</string>
     <string name="passkey_operation_failed_because_browser_signature_does_not_match">Операция с Passkey не удалась, поскольку подпись браузера не совпадает</string>
     <string name="passkey_operation_failed_because_of_missing_asset_links">Операция с Passkey не удалась из-за отсутствия ссылок на ресурсы</string>
@@ -799,6 +795,7 @@
     <string name="you_can_return_to_complete_this_step_anytime_from_account_security_in_settings">Вы можете вернуться к выполнению этого шага в любое время из раздела Безопасность аккаунта в Настройках.</string>
     <string name="confirm">Подтвердить</string>
     <string name="set_up_biometrics_or_choose_a_pin_code_to_quickly_access_your_vault_and_autofill_your_logins">Настройте биометрию или задайте PIN-код для быстрого доступа к хранилищу и автозаполнения логинов.</string>
+    <string name="set_up_biometrics_to_quickly_access_your_vault">Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.</string>
     <string name="never_lose_access_to_your_vault">Никогда не теряйте доступ к своему хранилищу</string>
     <string name="the_best_way_to_make_sure_you_can_always_access_your_vault">Лучший способ убедиться, что вы всегда сможете получить доступ к своему хранилищу, — это настроить меры безопасности с самого начала.</string>
     <string name="one_of_the_best_ways_to_create_a_secure_and_memorable_password">Один из лучших способов создать надежный и запоминающийся пароль - использовать ключевую фразу. \nВот как:</string>
@@ -835,11 +832,13 @@
     <string name="there_was_an_issue_validating_the_registration_token">Возникла проблема при проверке токена регистрации.</string>
     <string name="turn_on_autofill">Включить автозаполнение</string>
     <string name="autofill_setup">Настройка автозаполнения</string>
+    <string name="choose_autofill_using_another_service_in_your_browser">Выберите в браузере \'Автозаполнение с помощью другого сервиса\'</string>
+    <string name="choose_autofill_using_another_service_in_your_browsers">Выберите в браузерах \'Автозаполнение с помощью другого сервиса\'</string>
     <string name="turn_on_browser_autofill_integration">Включить интеграцию с автозаполнением браузера</string>
     <string name="browser_requires_special_permissions_for_bitwarden_singular">Вы используете браузер, который требует специальных разрешений для Bitwarden для автоматического заполнения ваших паролей.</string>
     <string name="browser_requires_special_permissions_for_bitwarden_plural">Вы используете браузеры, которые требуют специальных разрешений для Bitwarden для автоматического заполнения ваших паролей.</string>
     <string name="youre_using_a_browser_that_requires_special_permissions_singular">Для автоматического заполнения паролей вы используете браузер, для которого Bitwarden необходимы специальные разрешения. Включите интеграцию с автозаполнением ниже.</string>
-    <string name="youre_using_a_browser_that_requires_special_permissions_plural">Для автоматического заполнения паролей вы используете браузер, для которого Bitwarden необходимы специальные разделения. Для продолжения работы включите автозаполнение для всех установленных вами браузеров.</string>
+    <string name="youre_using_browsers_that_require_special_permissions_plural">Для автоматического заполнения паролей вы используете браузеры, для которых Bitwarden необходимы специальные разрешения. Включите интеграцию с автозаполнением ниже.</string>
     <string name="use_autofill_to_log_into_your_accounts">Используйте автозаполнение для авторизации в ваших аккаунтах одним нажатием.</string>
     <string name="turn_on_later">Включить позже</string>
     <string name="turn_on_autofill_later">Включить автозаполнение позже?</string>
@@ -990,7 +989,6 @@
     <string name="passkey_operation_failed_because_the_request_is_unsupported">Операция с Passkey не удалась, поскольку запрос не поддерживается.</string>
     <string name="password_operation_failed_because_the_selected_item_does_not_exist">Операция с паролем не удалась, поскольку выбранный элемент не существует.</string>
     <string name="password_operation_failed_because_the_selected_item_does_not_have_a_valid_password">Операция с паролем не удалась, поскольку у выбранного элемента нет действительного пароля.</string>
-    <string name="password_operation_failed_because_no_item_was_selected">Операция с паролем не удалась, поскольку не был выбран ни один элемент.</string>
     <string name="credential_operation_failed_because_the_request_is_invalid">Операция с учетными данными не удалась, поскольку запрос некорректен.</string>
     <string name="credential_operation_failed_because_the_request_is_unsupported">Операция с учетными данными не удалась, поскольку запрос не поддерживается.</string>
     <string name="credential_operation_failed_because_user_verification_attempts_exceeded">Операция с учетными данными не удалась, поскольку превышено количество попыток верификации пользователя.</string>
@@ -1071,7 +1069,6 @@
     <string name="learn_more_about_privileged_apps">Подробнее о привилегированных приложениях</string>
     <string name="privileged_apps">Привилегированные приложения</string>
     <string name="unrecognized_browser">Неизвестный браузер</string>
-    <string name="learn_more_about_using_passkeys_with_bitwarden">Узнайте больше об использовании passkey в Bitwarden.</string>
     <string name="all_trusted_apps">Все доверенные приложения</string>
     <string name="are_you_sure_you_want_to_stop_trusting_x">Вы уверены, что хотите прекратить доверять %s?</string>
     <string name="installed_apps">Установленные приложения</string>
@@ -1088,8 +1085,6 @@
     <string name="verification_code_added">Код подтверждения добавлен</string>
     <string name="refresh_period">Период обновления</string>
     <string name="algorithm">Алгоритм</string>
-    <string name="advanced">Дополнительно</string>
-    <string name="collapse_advanced_options">Свернуть дополнительные параметры</string>
     <string name="number_of_digits">Количество цифр</string>
     <plurals name="refresh_period_seconds">
         <item quantity="one">%d сек.</item>
@@ -1176,7 +1171,6 @@
     <string name="select_a_card_for_x">Выберите карту для %s</string>
     <string name="choose_an_identity">Выберите личную информацию</string>
     <string name="advanced_options">Расширенные настройки</string>
-    <string name="more_about_match_detection"><annotation link="moreAboutMatchDetection">Подробнее об обнаружении совпадений</annotation></string>
     <string name="keep_your_credential_secure">Храните свои учетные данные в безопасности</string>
     <string name="learn_more_about_how_to_keep_credentirals_secure">Узнайте больше о том, как обеспечить безопасность учетных данных при использовании “%1$s”.</string>
     <string name="are_you_sure_you_want_to_use">Вы уверены, что хотите использовать “%1$s”?</string>
@@ -1221,7 +1215,6 @@
     <string name="import_passwords_passkeys_and_other_item_types_from_your_vault">Импортируйте пароли, passkeys и другие типы элементов из вашего хранилища Bitwarden.</string>
     <string name="items_to_import">Элементы для импорта</string>
     <string name="exporting_items">Экспорт элементов…</string>
-    <string name="export_failed">Не удалось экспортировать</string>
     <string name="passwords">Пароли</string>
     <string name="passkeys">Passkeys</string>
     <string name="why_is_this_step_required">Почему необходим этот шаг?</string>
@@ -1241,7 +1234,6 @@
     <string name="transfer_items_to_org">Переместить элементы в %1$s</string>
     <string name="transfer_items_description"><annotation arg="0">%1$s</annotation> требует, чтобы все элементы принадлежали организации для обеспечения безопасности и соответствия требованиям. Нажмите Принять, чтобы передать собственность на ваши элементы. <annotation link="learnMore">Подробнее</annotation></string>
     <string name="decline_and_leave">Отклонить и покинуть</string>
-    <string name="why_am_i_seeing_this">Почему я это вижу?</string>
     <string name="migrating_items_to_x">Перенос элементов в %s</string>
     <string name="failed_to_migrate_items_to_x">Не удалось перенести элементы в %s</string>
     <string name="search_archive">Поиск в архиве</string>
@@ -1259,6 +1251,7 @@
     <string name="archiving_items_is_a_premium_feature">Архивирование элементов является Премиум функцией. Она не входит в ваш текущий тарифный план.</string>
     <string name="totp_is_a_premium_feature">Аутентификатор ключей (TOTP) - это функция, доступная только в плане Премиум. Она не входит в ваш текущий тарифный план.</string>
     <string name="upgrade_to_premium">Обновить до Премиум</string>
+    <string name="explore_premium">Познакомиться с Премиум</string>
     <string name="plan">План</string>
     <string name="to_manage_your_premium_subscription_youll_need_to_login_to_your_web_vault_on_a_computer">Чтобы управлять подпиской Премиум, вам необходимо войти в свое веб-хранилище на компьютере.</string>
     <string name="unlock_advanced_security_features">Разблокировать дополнительные возможности безопасности</string>
@@ -1340,7 +1333,6 @@
     <string name="archive_item">Архивировать элемент</string>
     <string name="once_archived_this_item_will_be_excluded">После архивации этот элемент будет исключен из результатов поиска и предложений по автозаполнению.</string>
     <string name="pricing_unavailable">Цены недоступны</string>
-    <string name="current_plan">Текущий план</string>
     <string name="premium_plan_name">Премиум</string>
     <string name="billing_amount">Сумма счета</string>
     <string name="storage_cost">Стоимость хранилища</string>
@@ -1418,8 +1410,6 @@
     <string name="issuing_country">Страна выдачи</string>
     <string name="issuing_state">Республика / область выдачи</string>
     <string name="license_class">Категории водительского удостоверения</string>
-    <string name="surname">Фамилия</string>
-    <string name="given_name">Имя</string>
     <string name="date_of_birth">Дата рождения</string>
     <string name="nationality">Гражданство</string>
     <string name="passport_type">Тип паспорта</string>
@@ -1470,4 +1460,12 @@
     <string name="turn_off">Отключить</string>
     <string name="turn_off_biometric_question">Отключить биометрию?</string>
     <string name="unlocking_will_require_your_master_password">Для разблокировки потребуется ваш мастер-пароль. Вы можете снова включить биометрию в настройках.</string>
+    <string name="set_up_autofill">Настроить автозаполнение</string>
+    <string name="bitwarden_can_suggest_your_passwords_and_other_credentials">Bitwarden может предлагать ваши пароли и другие учетные данные при авторизации в приложениях и на сайтах.</string>
+    <string name="dont_remind_me_again">Больше не напоминать</string>
+    <string name="turn_on_autofill_in_x">Включить автозаполнение в %1$s</string>
+    <string name="x_needs_one_more_setting_before_bitwarden_can_fill_your_passwords">%1$s требуется еще одна настройка, прежде чем Bitwarden сможет автоматически заполнять ваши пароли.</string>
+    <string name="turn_on_in_x">Включить в %1$s</string>
+    <string name="having_trouble_get_help">Проблемы? Получить помощь</string>
+    <string name="text_to_share_required">Текст для обмена (обязательно)</string>
 </resources>

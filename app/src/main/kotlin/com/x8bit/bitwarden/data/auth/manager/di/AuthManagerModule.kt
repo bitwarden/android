@@ -1,8 +1,10 @@
 package com.x8bit.bitwarden.data.auth.manager.di
 
 import android.content.Context
+import com.bitwarden.core.data.manager.biometrics.BiometricsSupportManager
 import com.bitwarden.core.data.manager.dispatcher.DispatcherManager
 import com.bitwarden.core.data.manager.toast.ToastManager
+import com.bitwarden.data.manager.appstate.AppStateManager
 import com.bitwarden.network.service.AccountsService
 import com.bitwarden.network.service.AuthRequestsService
 import com.bitwarden.network.service.DevicesService
@@ -32,14 +34,19 @@ import com.x8bit.bitwarden.data.auth.manager.UserLogoutManager
 import com.x8bit.bitwarden.data.auth.manager.UserLogoutManagerImpl
 import com.x8bit.bitwarden.data.auth.manager.UserStateManager
 import com.x8bit.bitwarden.data.auth.manager.UserStateManagerImpl
+import com.x8bit.bitwarden.data.auth.manager.onboarding.OnboardingManager
+import com.x8bit.bitwarden.data.auth.manager.onboarding.OnboardingManagerImpl
+import com.x8bit.bitwarden.data.autofill.manager.browser.BrowserThirdPartyAutofillEnabledManager
 import com.x8bit.bitwarden.data.platform.datasource.disk.PushDiskSource
 import com.x8bit.bitwarden.data.platform.datasource.disk.SettingsDiskSource
+import com.x8bit.bitwarden.data.platform.manager.BiometricsEncryptionManager
 import com.x8bit.bitwarden.data.platform.manager.CredentialExchangeRegistryManager
 import com.x8bit.bitwarden.data.platform.manager.FeatureFlagManager
 import com.x8bit.bitwarden.data.platform.manager.FirstTimeActionManager
 import com.x8bit.bitwarden.data.platform.manager.PolicyManager
 import com.x8bit.bitwarden.data.platform.manager.PushManager
 import com.x8bit.bitwarden.data.platform.manager.policy.UserNotificationPolicyManager
+import com.x8bit.bitwarden.data.platform.repository.SettingsRepository
 import com.x8bit.bitwarden.data.tools.generator.datasource.disk.GeneratorDiskSource
 import com.x8bit.bitwarden.data.tools.generator.datasource.disk.PasswordHistoryDiskSource
 import com.x8bit.bitwarden.data.vault.datasource.disk.VaultDiskSource
@@ -59,6 +66,22 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 object AuthManagerModule {
+
+    @Provides
+    @Singleton
+    fun provideOnboardingManager(
+        authDiskSource: AuthDiskSource,
+        biometricsSupportManager: BiometricsSupportManager,
+        browserThirdPartyAutofillEnabledManager: BrowserThirdPartyAutofillEnabledManager,
+        settingsRepository: SettingsRepository,
+        featureFlagManager: FeatureFlagManager,
+    ): OnboardingManager = OnboardingManagerImpl(
+        authDiskSource = authDiskSource,
+        biometricsSupportManager = biometricsSupportManager,
+        browserThirdPartyAutofillEnabledManager = browserThirdPartyAutofillEnabledManager,
+        settingsRepository = settingsRepository,
+        featureFlagManager = featureFlagManager,
+    )
 
     @Provides
     @Singleton
@@ -85,6 +108,7 @@ object AuthManagerModule {
         vaultSdkSource: VaultSdkSource,
         authDiskSource: AuthDiskSource,
         pushManager: PushManager,
+        appStateManager: AppStateManager,
     ): AuthRequestManager =
         AuthRequestManagerImpl(
             clock = clock,
@@ -94,6 +118,7 @@ object AuthManagerModule {
             vaultSdkSource = vaultSdkSource,
             authDiskSource = authDiskSource,
             pushManager = pushManager,
+            appStateManager = appStateManager,
         )
 
     @Provides
@@ -147,6 +172,7 @@ object AuthManagerModule {
         vaultSdkSource: VaultSdkSource,
         dispatcherManager: DispatcherManager,
         credentialExchangeRegistryManager: CredentialExchangeRegistryManager,
+        biometricsEncryptionManager: BiometricsEncryptionManager,
         userNotificationPolicyManager: UserNotificationPolicyManager,
     ): UserLogoutManager =
         UserLogoutManagerImpl(
@@ -159,6 +185,7 @@ object AuthManagerModule {
             vaultDiskSource = vaultDiskSource,
             vaultSdkSource = vaultSdkSource,
             dispatcherManager = dispatcherManager,
+            biometricsEncryptionManager = biometricsEncryptionManager,
             credentialExchangeRegistryManager = credentialExchangeRegistryManager,
             userNotificationPolicyManager = userNotificationPolicyManager,
         )

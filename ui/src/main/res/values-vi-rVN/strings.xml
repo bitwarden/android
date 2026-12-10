@@ -4,7 +4,6 @@
     <string name="add_folder">Thêm thư mục</string>
     <string name="add_item">Thêm mục</string>
     <string name="an_error_has_occurred">Đã xảy ra lỗi</string>
-    <string name="apply">Áp dụng</string>
     <string name="back">Quay lại</string>
     <string name="cancel">Hủy bỏ</string>
     <string name="copy">Sao chép</string>
@@ -49,6 +48,7 @@
     <string name="my_vault">Kho lưu trữ</string>
     <string name="name">Tên</string>
     <string name="item_name_required">Tên mục (bắt buộc)</string>
+    <string name="send_name">Send name</string>
     <string name="send_name_required">Tên Send (bắt buộc)</string>
     <string name="no">Không</string>
     <string name="notes">Ghi chú</string>
@@ -208,7 +208,6 @@ Quá trình quét sẽ diễn ra tự động.</string>
     <string name="copy_totp">Sao chép TOTP</string>
     <string name="copy_totp_automatically_description">Nếu tài khoản đăng nhập có khóa xác thực, mã xác minh TOTP sẽ được sao chép vào bảng nhớ tạm khi bạn tự động điền thông tin đăng nhập.</string>
     <string name="copy_totp_automatically">Tự động sao chép mã TOTP</string>
-    <string name="premium_required">Cần là thành viên Cao cấp để sử dụng tính năng này.</string>
     <string name="attachment_deleted">Đã xóa tệp đính kèm</string>
     <string name="attachments_are_a_premium_feature">Tệp đính kèm là một tính năng Cao cấp. Gói hiện tại của bạn không bao gồm quyền truy cập tính năng này.</string>
     <string name="choose_file">Chọn tệp</string>
@@ -299,7 +298,7 @@ Quá trình quét sẽ diễn ra tự động.</string>
     <string name="no_items_trash">Không có gì trong thùng rác.</string>
     <string name="autofill_accessibility_summary">Hỗ trợ điền tên đăng nhập và mật khẩu vào các trường tương ứng trong các ứng dụng khác và trên trang web.</string>
     <string name="autofill_service_description">Dịch vụ tự động điền của Bitwarden sử dụng Khung Tự động điền của Android để hỗ trợ điền thông tin đăng nhập, thẻ tín dụng và thông tin danh tính vào các ứng dụng khác trên thiết bị của bạn.</string>
-    <string name="bitwarden_autofill_go_to_settings">Chúng tôi không thể mở cài đặt tự động điền cho bạn. Bạn có thể đi đến cài đặt tự động điền theo cách thủ công bằng cách vào Cài đặt &gt; Hệ thống &gt; Ngôn ngữ và nhập liệu &gt; Nâng cao &gt; Dịch vụ tự động điền.</string>
+    <string name="we_were_unable_to_automatically_open_the_autofill_settings">We were unable to automatically open the Android autofill settings menu for you. You can navigate to the autofill settings menu manually from Android Settings.</string>
     <string name="custom_field_name">Tên trường tùy chỉnh</string>
     <string name="field_type_boolean">Đúng/Sai</string>
     <string name="field_type_hidden">Bí ẩn</string>
@@ -470,7 +469,6 @@ Quá trình quét sẽ diễn ra tự động.</string>
     <string name="hide_text_by_default">Khi truy cập vào Send, văn bản sẽ được ẩn theo mặc định</string>
     <string name="type_file">Tập tin</string>
     <string name="deletion_date">Ngày xóa</string>
-    <string name="deletion_time">Thời gian xóa</string>
     <string name="deletion_date_info">Send sẽ được xóa vĩnh viễn vào ngày và giờ chỉ định.</string>
     <string name="this_date_is_enforced_by_your_organization">Ngày này do tổ chức của bạn quy định</string>
     <string name="who_can_view">Ai có thể xem</string>
@@ -602,7 +600,6 @@ chọn Thêm TOTP để lưu khóa an toàn</string>
     <string name="are_you_sure_you_want_to_enable_screen_capture">Bạn có chắc chắn muốn cho phép chụp màn hình?</string>
     <string name="access_requested">Access requested</string>
     <string name="account_access_requested">Account access requested</string>
-    <string name="are_you_trying_to_log_in">Bạn đang cố gắng đăng nhập?</string>
     <string name="are_you_trying_to_access_your_account">Are you trying to access your account?</string>
     <string name="access_attempt_by_x_on_y">Access attempt by %1$s on %2$s</string>
     <string name="device_type">Loại thiết bị</string>
@@ -663,7 +660,6 @@ Do you want to switch to this account?</string>
     <string name="no_pending_requests">Không có yêu cầu đang chờ phê duyệt</string>
     <string name="enable_camer_permission_to_use_the_scanner">Cấp quyền truy cập máy ảnh để quét</string>
     <string name="language">Ngôn ngữ</string>
-    <string name="language_change_x_description">Ngôn ngữ đã được đổi thành %1$s. Khởi động lại ứng dụng để áp dụng</string>
     <string name="default_system">Giống như hệ thống</string>
     <string name="weak_master_password">Mật khẩu chính Yếu</string>
     <string name="weak_password_identified_use_a_strong_password_to_protect_your_account">Mật khẩu này khá yếu. Hãy sử dụng mật khẩu mạnh để bảo vệ tài khoản của bạn. Bạn có chắc chắn muốn sử dụng mật khẩu yếu này không?</string>
@@ -788,6 +784,7 @@ Do you want to switch to this account?</string>
     <string name="you_can_return_to_complete_this_step_anytime_from_account_security_in_settings">Bạn có thể hoàn tất bước này sau trong mục Bảo mật tài khoản của phần Cài đặt.</string>
     <string name="confirm">Xác nhận</string>
     <string name="set_up_biometrics_or_choose_a_pin_code_to_quickly_access_your_vault_and_autofill_your_logins">Thiết lập sinh trắc học hoặc mã PIN để mở kho nhanh chóng và Tự động điền thông tin đăng nhập của bạn.</string>
+    <string name="set_up_biometrics_to_quickly_access_your_vault">Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.</string>
     <string name="never_lose_access_to_your_vault">Không lo mất quyền truy cập kho</string>
     <string name="the_best_way_to_make_sure_you_can_always_access_your_vault">Cách tốt nhất để đảm bảo bạn luôn có thể truy cập vào kho lưu trữ của mình là thiết lập biện pháp bảo vệ ngay từ đầu.</string>
     <string name="one_of_the_best_ways_to_create_a_secure_and_memorable_password">Một trong những cách tốt nhất để tạo mật khẩu an toàn và dễ nhớ là sử dụng cụm mật khẩu. \nĐây là cách:</string>
@@ -821,11 +818,13 @@ Do you want to switch to this account?</string>
     <string name="there_was_an_issue_validating_the_registration_token">Có vấn đề trong quá trình xác thực token đăng ký.</string>
     <string name="turn_on_autofill">Bật tự động điền</string>
     <string name="autofill_setup">Thiết lập Tự động điền</string>
+    <string name="choose_autofill_using_another_service_in_your_browser">Choose ‘Autofill using another service’ in your browser</string>
+    <string name="choose_autofill_using_another_service_in_your_browsers">Choose ‘Autofill using another service’ in your browsers</string>
     <string name="turn_on_browser_autofill_integration">Bật tích hợp tự động điền trình duyệt</string>
     <string name="browser_requires_special_permissions_for_bitwarden_singular">Bạn đang sử dụng trình duyệt yêu cầu quyền đặc biệt để Bitwarden có thể tự động điền mật khẩu của bạn.</string>
     <string name="browser_requires_special_permissions_for_bitwarden_plural">Bạn đang sử dụng các trình duyệt yêu cầu quyền đặc biệt để Bitwarden tự động điền mật khẩu của bạn.</string>
     <string name="youre_using_a_browser_that_requires_special_permissions_singular">Bạn đang sử dụng trình duyệt yêu cầu quyền đặc biệt để Bitwarden có thể tự động điền mật khẩu của bạn. Hãy bật phương thức tự động điền bạn muốn sử dụng bên dưới.</string>
-    <string name="youre_using_a_browser_that_requires_special_permissions_plural">Bạn đang sử dụng các trình duyệt yêu cầu quyền đặc biệt để Bitwarden tự động điền mật khẩu của bạn. Bật tự động điền cho tất cả trình duyệt đã cài đặt của bạn để tiếp tục.</string>
+    <string name="youre_using_browsers_that_require_special_permissions_plural">You’re using browsers that require special permissions for Bitwarden to autofill your passwords. Enable your preferred autofill integration below.</string>
     <string name="use_autofill_to_log_into_your_accounts">Dùng tính năng tự động điền để đăng nhập vào tài khoản của bạn chỉ bằng một lần chạm.</string>
     <string name="turn_on_later">Bật sau</string>
     <string name="turn_on_autofill_later">Bật tự động điền sau?</string>
@@ -973,7 +972,6 @@ Do you want to switch to this account?</string>
     <string name="passkey_operation_failed_because_the_request_is_unsupported">Vận hành mã khóa không thành công vì yêu cầu không được hỗ trợ.</string>
     <string name="password_operation_failed_because_the_selected_item_does_not_exist">Thay đổi mật khẩu thất bại vì mục đã chọn không tồn tại.</string>
     <string name="password_operation_failed_because_the_selected_item_does_not_have_a_valid_password">Không thể thực hiện thao tác với mật khẩu vì mục đã chọn không có mật khẩu hợp lệ.</string>
-    <string name="password_operation_failed_because_no_item_was_selected">Nhập mật khẩu thất bại vì không có mục nào được chọn.</string>
     <string name="credential_operation_failed_because_the_request_is_invalid">Thao tác thông tin đăng nhập thất bại vì yêu cầu không hợp lệ.</string>
     <string name="credential_operation_failed_because_the_request_is_unsupported">Thao tác thông tin đăng nhập thất bại vì yêu cầu không được hỗ trợ.</string>
     <string name="credential_operation_failed_because_user_verification_attempts_exceeded">Xác thực thông tin đăng nhập thất bại vì số lần xác thực người dùng đã vượt quá giới hạn cho phép.</string>
@@ -1056,7 +1054,6 @@ các vấn đề.</string>
     <string name="learn_more_about_privileged_apps">Tìm hiểu thêm về các ứng dụng có đặc quyền</string>
     <string name="privileged_apps">Ứng dụng có đặc quyền</string>
     <string name="unrecognized_browser">Trình duyệt không được nhận diện</string>
-    <string name="learn_more_about_using_passkeys_with_bitwarden">Tìm hiểu thêm về cách sử dụng mã khóa với Bitwarden.</string>
     <string name="all_trusted_apps">Tất cả các ứng dụng đáng tin cậy</string>
     <string name="are_you_sure_you_want_to_stop_trusting_x">Bạn có chắc chắn muốn ngừng tin tưởng %s không?</string>
     <string name="installed_apps">Ứng dụng đã cài đặt</string>
@@ -1073,8 +1070,6 @@ các vấn đề.</string>
     <string name="verification_code_added">Đã thêm mã xác minh</string>
     <string name="refresh_period">Chu kỳ làm mới</string>
     <string name="algorithm">Thuật toán</string>
-    <string name="advanced">Nâng cao</string>
-    <string name="collapse_advanced_options">Thu gọn các tuỳ chọn nâng cao</string>
     <string name="number_of_digits">Số lượng chữ số</string>
     <plurals name="refresh_period_seconds">
         <item quantity="other">%d giây</item>
@@ -1155,7 +1150,6 @@ các vấn đề.</string>
     <string name="select_a_card_for_x">Chọn một thẻ cho %s</string>
     <string name="choose_an_identity">Choose an identity</string>
     <string name="advanced_options">Tùy chọn nâng cao</string>
-    <string name="more_about_match_detection"><annotation link="moreAboutMatchDetection">Tìm hiểu thêm về phát hiện khớp</annotation></string>
     <string name="keep_your_credential_secure">Giữ thông tin xác thực của bạn an toàn</string>
     <string name="learn_more_about_how_to_keep_credentirals_secure">Tìm hiểu thêm về cách giữ thông tin xác thực an toàn khi sử dụng “%1$s”.</string>
     <string name="are_you_sure_you_want_to_use">Are you sure you want to use “%1$s”?</string>
@@ -1199,7 +1193,6 @@ các vấn đề.</string>
     <string name="import_passwords_passkeys_and_other_item_types_from_your_vault">Nhập mật khẩu, mã khóa và các loại mục khác từ kho Bitwarden của bạn.</string>
     <string name="items_to_import">Các mục cần nhập</string>
     <string name="exporting_items">Đang xuất các mục…</string>
-    <string name="export_failed">Xuất thất bại</string>
     <string name="passwords">Mật khẩu</string>
     <string name="passkeys">Các mã khóa</string>
     <string name="why_is_this_step_required">Tại sao bước này là bắt buộc?</string>
@@ -1219,7 +1212,6 @@ các vấn đề.</string>
     <string name="transfer_items_to_org">Chuyển các mục đến %1$s</string>
     <string name="transfer_items_description"><annotation arg="0">%1$s</annotation> yêu cầu mọi mục phải thuộc quyền sở hữu của tổ chức nhằm đáp ứng các yêu cầu về bảo mật và tuân thủ. Nhấp vào Chấp nhận để chuyển quyền sở hữu các mục của bạn. <annotation link="learnMore">Tìm hiểu thêm</annotation></string>
     <string name="decline_and_leave">Từ chối và rời đi</string>
-    <string name="why_am_i_seeing_this">Tại sao tôi thấy điều này?</string>
     <string name="migrating_items_to_x">Đang di chuyển các mục đến %s</string>
     <string name="failed_to_migrate_items_to_x">Di chuyển các mục đến %s thất bại</string>
     <string name="search_archive">Tìm kiếm lưu trữ</string>
@@ -1237,6 +1229,7 @@ các vấn đề.</string>
     <string name="archiving_items_is_a_premium_feature">Lưu trữ mục là một tính năng Cao cấp. Gói hiện tại của bạn không bao gồm quyền truy cập tính năng này.</string>
     <string name="totp_is_a_premium_feature">Khóa xác thực (TOTP) là một tính năng Cao cấp. Gói hiện tại của bạn không bao gồm quyền truy cập tính năng này.</string>
     <string name="upgrade_to_premium">Nâng cấp lên gói Cao cấp</string>
+    <string name="explore_premium">Explore Premium</string>
     <string name="plan">Gói</string>
     <string name="to_manage_your_premium_subscription_youll_need_to_login_to_your_web_vault_on_a_computer">Để quản lý gói đăng ký Cao cấp của bạn, bạn cần đăng nhập vào kho lưu trữ web trên máy tính.</string>
     <string name="unlock_advanced_security_features">Mở khóa các tính năng bảo mật nâng cao</string>
@@ -1318,7 +1311,6 @@ các vấn đề.</string>
     <string name="archive_item">Lưu trữ mục</string>
     <string name="once_archived_this_item_will_be_excluded">Khi đã lưu trữ, mục này sẽ bị loại khỏi kết quả tìm kiếm và gợi ý tự động điền.</string>
     <string name="pricing_unavailable">Không có thông tin giá cả</string>
-    <string name="current_plan">Gói hiện tại</string>
     <string name="premium_plan_name">Cao cấp</string>
     <string name="billing_amount">Số tiền thanh toán</string>
     <string name="storage_cost">Chi phí dung lượng lưu trữ</string>
@@ -1393,8 +1385,6 @@ các vấn đề.</string>
     <string name="issuing_country">Quốc gia cấp</string>
     <string name="issuing_state">Tiểu bang / tỉnh cấp</string>
     <string name="license_class">Hạng giấy phép</string>
-    <string name="surname">Họ</string>
-    <string name="given_name">Tên</string>
     <string name="date_of_birth">Ngày sinh</string>
     <string name="nationality">Quốc tịch</string>
     <string name="passport_type">Loại hộ chiếu</string>
@@ -1445,4 +1435,12 @@ các vấn đề.</string>
     <string name="turn_off">Turn off</string>
     <string name="turn_off_biometric_question">Turn off biometrics?</string>
     <string name="unlocking_will_require_your_master_password">Unlocking will require your master password. You can turn biometrics back on in Settings.</string>
+    <string name="set_up_autofill">Thiết lập tự động điền</string>
+    <string name="bitwarden_can_suggest_your_passwords_and_other_credentials">Bitwarden có thể gợi ý mật khẩu và thông tin đăng nhập khác của bạn khi bạn đăng nhập vào các ứng dụng và trang web.</string>
+    <string name="dont_remind_me_again">Don’t remind me again</string>
+    <string name="turn_on_autofill_in_x">Turn on autofill in %1$s</string>
+    <string name="x_needs_one_more_setting_before_bitwarden_can_fill_your_passwords">%1$s needs one more setting before Bitwarden can fill your passwords.</string>
+    <string name="turn_on_in_x">Turn on in %1$s</string>
+    <string name="having_trouble_get_help">Having trouble? Get help</string>
+    <string name="text_to_share_required">Text to share (required)</string>
 </resources>

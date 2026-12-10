@@ -54,6 +54,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -81,18 +82,7 @@ class SettingsRepositoryTest {
         every { isFdroid } returns false
     }
 
-    private val settingsRepository = SettingsRepositoryImpl(
-        autofillManager = autofillManager,
-        autofillEnabledManager = autofillEnabledManager,
-        authDiskSource = fakeAuthDiskSource,
-        settingsDiskSource = fakeSettingsDiskSource,
-        vaultSdkSource = vaultSdkSource,
-        accessibilityEnabledManager = fakeAccessibilityEnabledManager,
-        dispatcherManager = FakeDispatcherManager(),
-        policyManager = policyManager,
-        flightRecorderManager = flightRecorderManager,
-        buildInfoManager = buildInfoManager,
-    )
+    private val settingsRepository = createSettingsRepository()
 
     @BeforeEach
     fun setup() {
@@ -106,6 +96,19 @@ class SettingsRepositoryTest {
     fun tearDown() {
         unmockkConstructor(NoActiveUserException::class)
     }
+
+    private fun createSettingsRepository(): SettingsRepositoryImpl = SettingsRepositoryImpl(
+        autofillManager = autofillManager,
+        autofillEnabledManager = autofillEnabledManager,
+        authDiskSource = fakeAuthDiskSource,
+        settingsDiskSource = fakeSettingsDiskSource,
+        vaultSdkSource = vaultSdkSource,
+        accessibilityEnabledManager = fakeAccessibilityEnabledManager,
+        dispatcherManager = FakeDispatcherManager(),
+        policyManager = policyManager,
+        flightRecorderManager = flightRecorderManager,
+        buildInfoManager = buildInfoManager,
+    )
 
     @Test
     fun `setDefaultsIfNecessary should set LOCK default values for the given user if necessary`() {
@@ -330,6 +333,79 @@ class SettingsRepositoryTest {
                 )
                 assertEquals(instant, awaitItem())
             }
+    }
+
+    @Test
+    fun `vaultLastSyncStateFlow should follow the active user when it changes`() = runTest {
+        val secondUserId = "secondUserId"
+        val firstInstant = Instant.ofEpochMilli(1_698_408_000_000L)
+        val secondInstant = Instant.ofEpochMilli(1_698_494_400_000L)
+        fakeSettingsDiskSource.storeLastSyncTime(userId = USER_ID, lastSyncTime = firstInstant)
+        fakeSettingsDiskSource.storeLastSyncTime(
+            userId = secondUserId,
+            lastSyncTime = secondInstant,
+        )
+        fakeAuthDiskSource.userState = MOCK_USER_STATE
+
+        settingsRepository
+            .vaultLastSyncStateFlow
+            .test {
+                assertEquals(firstInstant, expectMostRecentItem())
+
+                // Switch the active user without re-reading the property.
+                fakeAuthDiskSource.userState = MOCK_USER_STATE.copy(
+                    activeUserId = secondUserId,
+                    accounts = MOCK_USER_STATE.accounts + (secondUserId to MOCK_ACCOUNT),
+                )
+                assertEquals(secondInstant, awaitItem())
+
+                // Updates for the previous user no longer affect the flow.
+                fakeSettingsDiskSource.storeLastSyncTime(
+                    userId = USER_ID,
+                    lastSyncTime = firstInstant.plusSeconds(60),
+                )
+                expectNoEvents()
+            }
+    }
+
+    @Test
+    fun `shared flow properties should return the same instance on every access`() {
+        assertSame(
+            settingsRepository.appLanguageStateFlow,
+            settingsRepository.appLanguageStateFlow,
+        )
+        assertSame(
+            settingsRepository.appThemeStateFlow,
+            settingsRepository.appThemeStateFlow,
+        )
+        assertSame(
+            settingsRepository.isDynamicColorsEnabledFlow,
+            settingsRepository.isDynamicColorsEnabledFlow,
+        )
+        assertSame(
+            settingsRepository.vaultLastSyncStateFlow,
+            settingsRepository.vaultLastSyncStateFlow,
+        )
+        assertSame(
+            settingsRepository.isIconLoadingDisabledFlow,
+            settingsRepository.isIconLoadingDisabledFlow,
+        )
+        assertSame(
+            settingsRepository.isCrashLoggingEnabledFlow,
+            settingsRepository.isCrashLoggingEnabledFlow,
+        )
+        assertSame(
+            settingsRepository.hasUserLoggedInOrCreatedAccountFlow,
+            settingsRepository.hasUserLoggedInOrCreatedAccountFlow,
+        )
+        assertSame(
+            settingsRepository.isScreenCaptureAllowedStateFlow,
+            settingsRepository.isScreenCaptureAllowedStateFlow,
+        )
+        assertSame(
+            settingsRepository.hasShownAccessibilityDisclaimerFlow,
+            settingsRepository.hasShownAccessibilityDisclaimerFlow,
+        )
     }
 
     @Test
@@ -814,10 +890,14 @@ class SettingsRepositoryTest {
             settingsRepository.isAccessibilityEnabledStateFlow.test {
                 assertFalse(awaitItem())
 
-                fakeAccessibilityEnabledManager.isAccessibilityEnabled = true
+                fakeAccessibilityEnabledManager.setAccessibilityServiceConnected(
+                    isConnected = true,
+                )
                 assertTrue(awaitItem())
 
-                fakeAccessibilityEnabledManager.isAccessibilityEnabled = false
+                fakeAccessibilityEnabledManager.setAccessibilityServiceConnected(
+                    isConnected = false,
+                )
                 assertFalse(awaitItem())
             }
         }
@@ -1212,6 +1292,7 @@ class SettingsRepositoryTest {
                 userId = USER_ID,
                 pinProtectedUserKeyEnvelope = "pinProtectedUserKeyEnvelope",
             )
+            storePinLength(userId = USER_ID, pinLength = 4)
         }
 
         settingsRepository.clearUnlockPin()
@@ -1229,6 +1310,7 @@ class SettingsRepositoryTest {
                 userId = USER_ID,
                 pinProtectedUserKeyEnvelope = null,
             )
+            assertPinLength(userId = USER_ID, pinLength = null)
         }
     }
 
@@ -1273,7 +1355,8 @@ class SettingsRepositoryTest {
         runTest {
             every { buildInfoManager.isFdroid } returns true
             fakeSettingsDiskSource.hasShownAccessibilityDisclaimer = null
-            settingsRepository.hasShownAccessibilityDisclaimerFlow.test {
+            val fdroidSettingsRepository = createSettingsRepository()
+            fdroidSettingsRepository.hasShownAccessibilityDisclaimerFlow.test {
                 assertTrue(awaitItem())
 
                 fakeSettingsDiskSource.hasShownAccessibilityDisclaimer = true
@@ -1456,6 +1539,62 @@ class SettingsRepositoryTest {
             )
             assertFalse(awaitItem())
         }
+    }
+
+    @Test
+    fun `shouldOfferBiometricsRestoreFlow should be false when there is no active user`() =
+        runTest {
+            fakeAuthDiskSource.userState = null
+            settingsRepository.shouldOfferBiometricsRestoreFlow.test {
+                assertFalse(awaitItem())
+            }
+        }
+
+    @Test
+    fun `shouldOfferBiometricsRestoreFlow should react to changes for the active user`() =
+        runTest {
+            fakeAuthDiskSource.userState = MOCK_USER_STATE
+            settingsRepository.shouldOfferBiometricsRestoreFlow.test {
+                assertFalse(awaitItem())
+                fakeSettingsDiskSource.storeShouldOfferBiometricsRestore(
+                    userId = USER_ID,
+                    shouldOffer = true,
+                )
+                assertTrue(awaitItem())
+                fakeSettingsDiskSource.storeShouldOfferBiometricsRestore(
+                    userId = USER_ID,
+                    shouldOffer = null,
+                )
+                assertFalse(awaitItem())
+            }
+        }
+
+    @Test
+    fun `clearShouldOfferBiometricsRestore should clear the offer for the active user`() {
+        fakeAuthDiskSource.userState = MOCK_USER_STATE
+        fakeSettingsDiskSource.storeShouldOfferBiometricsRestore(
+            userId = USER_ID,
+            shouldOffer = true,
+        )
+
+        settingsRepository.clearShouldOfferBiometricsRestore()
+
+        assertNull(fakeSettingsDiskSource.getShouldOfferBiometricsRestore(userId = USER_ID))
+    }
+
+    @Test
+    fun `clearShouldOfferBiometricsRestore should do nothing when there is no active user`() {
+        fakeAuthDiskSource.userState = null
+        fakeSettingsDiskSource.storeShouldOfferBiometricsRestore(
+            userId = USER_ID,
+            shouldOffer = true,
+        )
+
+        settingsRepository.clearShouldOfferBiometricsRestore()
+
+        assertTrue(
+            fakeSettingsDiskSource.getShouldOfferBiometricsRestore(userId = USER_ID) ?: false,
+        )
     }
 
     @Test

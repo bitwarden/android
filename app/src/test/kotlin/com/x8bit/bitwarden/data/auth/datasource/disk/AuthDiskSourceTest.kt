@@ -312,12 +312,17 @@ class AuthDiskSourceTest {
         authDiskSource.storeIsTdeLoginComplete(userId = userId, isTdeLoginComplete = true)
         val deviceKey = "deviceKey"
         authDiskSource.storeDeviceKey(userId = userId, deviceKey = deviceKey)
-        authDiskSource.storeUserBiometricInitVector(userId = userId, iv = byteArrayOf())
+
+        val biometricIv = byteArrayOf(1, 2, 3)
+        val biometricKey = "1234-9678-0192"
+        authDiskSource.storeUserBiometricInitVector(userId = userId, iv = biometricIv)
         authDiskSource.storeUserBiometricUnlockKey(
             userId = userId,
-            biometricsKey = "1234-9876-0192",
+            biometricsKey = biometricKey,
         )
+
         authDiskSource.storeEncryptedPin(userId = userId, encryptedPin = "encryptedPin")
+        authDiskSource.storePinLength(userId = userId, pinLength = 4)
         authDiskSource.storePinProtectedUserKey(
             userId = userId,
             pinProtectedUserKey = "pinProtectedUserKey",
@@ -399,9 +404,14 @@ class AuthDiskSourceTest {
             authDiskSource.getV2EncryptedMigrationsGracePeriodStart(userId = userId),
         )
 
+        assertEquals(biometricKey, authDiskSource.getUserBiometricUnlockKey(userId = userId))
+        assertTrue(
+            biometricIv.contentEquals(
+                authDiskSource.getUserBiometricInitVector(userId = userId),
+            ),
+        )
+
         // These should be cleared
-        assertNull(authDiskSource.getUserBiometricInitVector(userId = userId))
-        assertNull(authDiskSource.getUserBiometricUnlockKey(userId = userId))
         assertNull(authDiskSource.getInvalidUnlockAttempts(userId = userId))
         assertNull(authDiskSource.getUserAutoUnlockKey(userId = userId))
         assertNull(authDiskSource.getAccountCryptographicState(userId = userId))
@@ -415,6 +425,7 @@ class AuthDiskSourceTest {
         assertNull(authDiskSource.getAuthenticatorSyncUnlockKey(userId = userId))
         assertNull(authDiskSource.getShowImportLogins(userId = userId))
         assertNull(authDiskSource.getEncryptedPin(userId = userId))
+        assertNull(authDiskSource.getPinLength(userId = userId))
         assertNull(authDiskSource.getPinProtectedUserKey(userId = userId))
         assertNull(authDiskSource.getPinProtectedUserKeyEnvelope(userId = userId))
         assertNull(authDiskSource.getEphemeralPinProtectedUserKeyEnvelope(userId = userId))
@@ -1067,6 +1078,45 @@ class AuthDiskSourceTest {
             )
         assertEquals(
             mockEncryptedPin,
+            actual,
+        )
+    }
+
+    @Test
+    fun `getPinLength should pull from SharedPreferences`() {
+        val pinLengthBaseKey = "bwPreferencesStorage:pinLength"
+        val mockUserId = "mockUserId"
+        val mockPinLength = 4
+        fakeSharedPreferences
+            .edit {
+                putInt(
+                    "${pinLengthBaseKey}_$mockUserId",
+                    mockPinLength,
+                )
+            }
+        val actual = authDiskSource.getPinLength(userId = mockUserId)
+        assertEquals(
+            mockPinLength,
+            actual,
+        )
+    }
+
+    @Test
+    fun `storePinLength should update SharedPreferences`() {
+        val pinLengthBaseKey = "bwPreferencesStorage:pinLength"
+        val mockUserId = "mockUserId"
+        val mockPinLength = 6
+        authDiskSource.storePinLength(
+            userId = mockUserId,
+            pinLength = mockPinLength,
+        )
+        val actual = fakeSharedPreferences
+            .getInt(
+                "${pinLengthBaseKey}_$mockUserId",
+                0,
+            )
+        assertEquals(
+            mockPinLength,
             actual,
         )
     }

@@ -4,7 +4,6 @@
     <string name="add_folder">ଫୋଲ୍ଡର ଯୋଡନ୍ତୁ</string>
     <string name="add_item">ଆଇଟମ୍ ଯୋଡନ୍ତୁ</string>
     <string name="an_error_has_occurred">ଏକ ତ୍ରୁଟି ଘଟିଛି</string>
-    <string name="apply">ପ୍ରୟୋଗ</string>
     <string name="back">ପଛକୁ</string>
     <string name="cancel">ବାତିଲ</string>
     <string name="copy">କପି</string>
@@ -49,6 +48,7 @@
     <string name="my_vault">ମୋ ତିଜୋରି</string>
     <string name="name">ନାମ</string>
     <string name="item_name_required">ଆଇଟମ୍ ନାମ (ଆବଶ୍ୟକ)</string>
+    <string name="send_name">Send name</string>
     <string name="send_name_required">ପଠାଣ ନାମ (ଆବଶ୍ୟକ)</string>
     <string name="no">ନାଁ</string>
     <string name="notes">ଟିପ୍ପଣୀ</string>
@@ -208,7 +208,6 @@
     <string name="copy_totp">TOTP କପି</string>
     <string name="copy_totp_automatically_description">ଯଦି ଏକ ପ୍ରବେଶରେ ପ୍ରାମାଣିକ କୀ ଅଛି, ତେବେ ଆପଣ ପ୍ରବେଶ ଅଟୋଫିଲ୍ କଲାବେଳେ TOTP ଯାଞ୍ଚ କୋଡ୍ ଆପଣଙ୍କ କ୍ଲିପବୋର୍ଡ୍‌ରେ କପି କରନ୍ତୁ।</string>
     <string name="copy_totp_automatically">TOTP ସ୍ୱୟଂଚାଳିତ କପି</string>
-    <string name="premium_required">ଏହି ବୈଶିଷ୍ଟ୍ୟ ବ୍ୟବହାର କରିବାକୁ Premium ସଦସ୍ୟତା ଆବଶ୍ୟକ।</string>
     <string name="attachment_deleted">ସଂଲଗ୍ନ ଲିଭାଗଲା</string>
     <string name="attachments_are_a_premium_feature">ସଂଲଗ୍ନ ଏକ Premium ବୈଶିଷ୍ଟ୍ୟ। ଆପଣଙ୍କ ବର୍ତ୍ତମାନ ଯୋଜନାରେ ଏହି ବୈଶିଷ୍ଟ୍ୟର ପ୍ରବେଶ ଅନ୍ତର୍ଭୁକ୍ତ ନୁହେଁ।</string>
     <string name="choose_file">ଫାଇଲ୍ ବାଛନ୍ତୁ</string>
@@ -299,7 +298,7 @@
     <string name="no_items_trash">ଆବର୍ଜନାରେ କୌଣସି ଆଇଟମ୍ ନାହିଁ।</string>
     <string name="autofill_accessibility_summary">ଅନ୍ୟ ଆପ୍ ଏବଂ ୱେବରେ ବ୍ୟବହାରକାରୀ ନାମ ଏବଂ ପାସୱାର୍ଡ କ୍ଷେତ୍ର ପୂରଣ କରିବାରେ ସାହାଯ୍ୟ।</string>
     <string name="autofill_service_description">Bitwarden ଅଟୋଫିଲ୍ ସେବା Android Autofill Framework ବ୍ୟବହାର କରି ଆପଣଙ୍କ ଡିଭାଇସର ଅନ୍ୟ ଆପ୍‌ଗୁଡ଼ିକରେ ପ୍ରବେଶ ସୂଚନା ପୂରଣ କରିବାରେ ସାହାଯ୍ୟ କରେ।</string>
-    <string name="bitwarden_autofill_go_to_settings">ଆମେ ଆପଣଙ୍କ ପାଇଁ Android ଅଟୋଫିଲ୍ ସେଟିଂ ମେନୁ ସ୍ୱୟଂଚାଳିତ ଭାବରେ ଖୋଲିପାରିଲୁ ନାହିଁ। ଆପଣ Android Settings &gt; System &gt; Languages and input &gt; Advanced &gt; Autofill service ରୁ ମାନୁଆଲ୍ ଭାବରେ ଅଟୋଫିଲ୍ ସେଟିଂ ମେନୁକୁ ଯାଇପାରିବେ।</string>
+    <string name="we_were_unable_to_automatically_open_the_autofill_settings">We were unable to automatically open the Android autofill settings menu for you. You can navigate to the autofill settings menu manually from Android Settings.</string>
     <string name="custom_field_name">କଷ୍ଟମ୍ କ୍ଷେତ୍ର ନାମ</string>
     <string name="field_type_boolean">ବୁଲିଆନ୍</string>
     <string name="field_type_hidden">ଲୁକ୍କାୟିତ</string>
@@ -471,7 +470,6 @@
     <string name="hide_text_by_default">ପଠାଣକୁ ପ୍ରବେଶ କଲାବେଳେ ଡିଫଲ୍ଟ ଭାବରେ ପାଠ ଲୁଚାନ୍ତୁ</string>
     <string name="type_file">ଫାଇଲ୍</string>
     <string name="deletion_date">ଲିଭାଇବା ତାରିଖ</string>
-    <string name="deletion_time">ଲିଭାଇବା ସମୟ</string>
     <string name="deletion_date_info">ନିର୍ଦ୍ଦିଷ୍ଟ ତାରିଖ ଏବଂ ସମୟରେ ପଠାଣ ସ୍ଥାୟୀ ଭାବରେ ଲିଭାଯିବ।</string>
     <string name="this_date_is_enforced_by_your_organization">This date is enforced by your organization</string>
     <string name="who_can_view">କିଏ ଦେଖିପାରିବ</string>
@@ -605,7 +603,6 @@
     <string name="are_you_sure_you_want_to_enable_screen_capture">ଆପଣ ନିଶ୍ଚିତ ଭାବରେ ସ୍କ୍ରିନ୍ କ୍ୟାପଚର୍ ଚାଲୁ କରିବାକୁ ଚାହୁଁଛନ୍ତି କି?</string>
     <string name="access_requested">Access requested</string>
     <string name="account_access_requested">Account access requested</string>
-    <string name="are_you_trying_to_log_in">ଆପଣ ପ୍ରବେଶ କରିବାକୁ ଚେଷ୍ଟା କରୁଛନ୍ତି?</string>
     <string name="are_you_trying_to_access_your_account">Are you trying to access your account?</string>
     <string name="access_attempt_by_x_on_y">Access attempt by %1$s on %2$s</string>
     <string name="device_type">ଡିଭାଇସ୍ ପ୍ରକାର</string>
@@ -666,7 +663,6 @@ Do you want to switch to this account?</string>
     <string name="no_pending_requests">କୌଣସି ବିଚାରାଧୀନ ଅନୁରୋଧ ନାହିଁ</string>
     <string name="enable_camer_permission_to_use_the_scanner">ସ୍କାନର୍ ବ୍ୟବହାର କରିବାକୁ କ୍ୟାମେରା ଅନୁମତି ସକ୍ରିୟ</string>
     <string name="language">ଭାଷା</string>
-    <string name="language_change_x_description">ଭାଷା %1$s କୁ ବଦଳାଗଲା। ପରିବର୍ତ୍ତନ ଦେଖିବାକୁ ଆପ୍‌କୁ ପୁନଃଆରମ୍ଭ କରନ୍ତୁ</string>
     <string name="default_system">ଡିଫଲ୍ଟ (ସିଷ୍ଟମ୍)</string>
     <string name="weak_master_password">ଦୁର୍ବଳ ମାଷ୍ଟର ପାସୱାର୍ଡ</string>
     <string name="weak_password_identified_use_a_strong_password_to_protect_your_account">ଦୁର୍ବଳ ପାସୱାର୍ଡ ଚିହ୍ନଟ। ଆପଣଙ୍କ ଖାତାକୁ ସୁରକ୍ଷିତ ରଖିବାକୁ ଏକ ଶକ୍ତ ପାସୱାର୍ଡ ବ୍ୟବହାର। ଆପଣ ନିଶ୍ଚିତ ଭାବରେ ଏକ ଦୁର୍ବଳ ପାସୱାର୍ଡ ବ୍ୟବହାର କରିବାକୁ ଚାହୁଁଛନ୍ତି କି?</string>
@@ -791,6 +787,7 @@ Do you want to switch to this account?</string>
     <string name="you_can_return_to_complete_this_step_anytime_from_account_security_in_settings">Settings ରେ Account Security ଠାରୁ ଆପଣ ଯେ କୌଣସି ସମୟରେ ଏହି ପଦକ୍ଷେପ ସମାପ୍ତ କରିବାକୁ ଫେରିପାରିବେ।</string>
     <string name="confirm">ନିଶ୍ଚିତ</string>
     <string name="set_up_biometrics_or_choose_a_pin_code_to_quickly_access_your_vault_and_autofill_your_logins">ଆପଣଙ୍କ ତିଜୋରି ଶୀଘ୍ର ପ୍ରବେଶ କରିବାକୁ ଏବଂ ଆପଣଙ୍କ ପ୍ରବେଶଗୁଡ଼ିକୁ ଅଟୋଫିଲ୍ କରିବାକୁ ବାୟୋମେଟ୍ରିକ୍ ବ୍ୟବସ୍ଥା କରନ୍ତୁ କିମ୍ବା PIN କୋଡ୍ ବାଛନ୍ତୁ।</string>
+    <string name="set_up_biometrics_to_quickly_access_your_vault">Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.</string>
     <string name="never_lose_access_to_your_vault">ଆପଣଙ୍କ ତିଜୋରିର ପ୍ରବେଶ କେବେ ହରାନ୍ତୁ ନାହିଁ</string>
     <string name="the_best_way_to_make_sure_you_can_always_access_your_vault">ଆପଣ ସବୁବେଳେ ଆପଣଙ୍କ ତିଜୋରି ପ୍ରବେଶ କରିପାରିବେ ବୋଲି ନିଶ୍ଚିତ କରିବାର ସର୍ବୋତ୍ତମ ଉପାୟ ହେଉଛି ଆରମ୍ଭରୁ ସୁରକ୍ଷା ବ୍ୟବସ୍ଥା କରିବା।</string>
     <string name="one_of_the_best_ways_to_create_a_secure_and_memorable_password">ଏକ ସୁରକ୍ଷିତ ଏବଂ ମନେରଖିବା ପାସୱାର୍ଡ ସୃଷ୍ଟି କରିବାର ସର୍ବୋତ୍ତମ ଉପାୟ ହେଉଛି ଏକ ପାସଫ୍ରେଜ୍ ବ୍ୟବହାର। \nଏଠାରେ କିପରି:</string>
@@ -825,11 +822,13 @@ Do you want to switch to this account?</string>
     <string name="there_was_an_issue_validating_the_registration_token">ପଞ୍ଜୀକରଣ ଟୋକେନ୍ ଯାଞ୍ଚ କରିବାରେ ଏକ ସମସ୍ୟା ଥିଲା।</string>
     <string name="turn_on_autofill">ଅଟୋଫିଲ୍ ଚାଲୁ</string>
     <string name="autofill_setup">ଅଟୋଫିଲ୍ ବ୍ୟବସ୍ଥା</string>
+    <string name="choose_autofill_using_another_service_in_your_browser">Choose ‘Autofill using another service’ in your browser</string>
+    <string name="choose_autofill_using_another_service_in_your_browsers">Choose ‘Autofill using another service’ in your browsers</string>
     <string name="turn_on_browser_autofill_integration">ବ୍ରାଉଜର ଅଟୋଫିଲ୍ ସମନ୍ୱୟ ଚାଲୁ</string>
     <string name="browser_requires_special_permissions_for_bitwarden_singular">ଆପଣ Bitwarden କୁ ଆପଣଙ୍କ ପାସୱାର୍ଡ ଅଟୋଫିଲ୍ କରିବା ପାଇଁ ବିଶେଷ ଅନୁମତି ଆବଶ୍ୟକ କରୁଥିବା ବ୍ରାଉଜର ବ୍ୟବହାର କରୁଛନ୍ତି।</string>
     <string name="browser_requires_special_permissions_for_bitwarden_plural">ଆପଣ Bitwarden କୁ ଆପଣଙ୍କ ପାସୱାର୍ଡ ଅଟୋଫିଲ୍ କରିବା ପାଇଁ ବିଶେଷ ଅନୁମତି ଆବଶ୍ୟକ କରୁଥିବା ବ୍ରାଉଜର ବ୍ୟବହାର କରୁଛନ୍ତି।</string>
     <string name="youre_using_a_browser_that_requires_special_permissions_singular">ଆପଣ Bitwarden କୁ ଆପଣଙ୍କ ପାସୱାର୍ଡ ଅଟୋଫିଲ୍ କରିବା ପାଇଁ ବିଶେଷ ଅନୁମତି ଆବଶ୍ୟକ କରୁଥିବା ବ୍ରାଉଜର ବ୍ୟବହାର କରୁଛନ୍ତି। ତଳେ ଆପଣଙ୍କ ପସନ୍ଦର ଅଟୋଫିଲ୍ ସମନ୍ୱୟ ସକ୍ରିୟ କରନ୍ତୁ।</string>
-    <string name="youre_using_a_browser_that_requires_special_permissions_plural">ଆପଣ Bitwarden କୁ ଆପଣଙ୍କ ପାସୱାର୍ଡ ଅଟୋଫିଲ୍ କରିବା ପାଇଁ ବିଶେଷ ଅନୁମତି ଆବଶ୍ୟକ କରୁଥିବା ବ୍ରାଉଜର ବ୍ୟବହାର କରୁଛନ୍ତି। ଜାରି ରଖିବାକୁ ଆପଣଙ୍କ ସମସ୍ତ ଇନଷ୍ଟଲ୍ ହୋଇଥିବା ବ୍ରାଉଜର ପାଇଁ ଅଟୋଫିଲ୍ ସକ୍ରିୟ କରନ୍ତୁ।</string>
+    <string name="youre_using_browsers_that_require_special_permissions_plural">You’re using browsers that require special permissions for Bitwarden to autofill your passwords. Enable your preferred autofill integration below.</string>
     <string name="use_autofill_to_log_into_your_accounts">ଗୋଟିଏ ଟ୍ୟାପ୍ ରେ ଆପଣଙ୍କ ଖାତାଗୁଡ଼ିକରେ ପ୍ରବେଶ କରିବାକୁ ଅଟୋଫିଲ୍ ବ୍ୟବହାର।</string>
     <string name="turn_on_later">ପରେ ଚାଲୁ</string>
     <string name="turn_on_autofill_later">ପରେ ଅଟୋଫିଲ୍ ଚାଲୁ?</string>
@@ -978,7 +977,6 @@ Do you want to switch to this account?</string>
     <string name="passkey_operation_failed_because_the_request_is_unsupported">ଅନୁରୋଧ ଅସମର୍ଥିତ ଥିବାରୁ ପାସକୀ କାର୍ଯ୍ୟ ବିଫଳ।</string>
     <string name="password_operation_failed_because_the_selected_item_does_not_exist">ବାଛାଯାଇଥିବା ଆଇଟମ୍ ବିଦ୍ୟମାନ ନ ଥିବାରୁ ପାସୱାର୍ଡ କାର୍ଯ୍ୟ ବିଫଳ।</string>
     <string name="password_operation_failed_because_the_selected_item_does_not_have_a_valid_password">ବାଛାଯାଇଥିବା ଆଇଟମ୍‌ରେ ଏକ ବୈଧ ପାସୱାର୍ଡ ନ ଥିବାରୁ ପାସୱାର୍ଡ କାର୍ଯ୍ୟ ବିଫଳ।</string>
-    <string name="password_operation_failed_because_no_item_was_selected">କୌଣସି ଆଇଟମ୍ ବାଛାଯାଇ ନ ଥିବାରୁ ପାସୱାର୍ଡ କାର୍ଯ୍ୟ ବିଫଳ।</string>
     <string name="credential_operation_failed_because_the_request_is_invalid">ଅନୁରୋଧ ଅବୈଧ ଥିବାରୁ ପ୍ରମାଣପତ୍ର କାର୍ଯ୍ୟ ବିଫଳ।</string>
     <string name="credential_operation_failed_because_the_request_is_unsupported">ଅନୁରୋଧ ଅସମର୍ଥିତ ଥିବାରୁ ପ୍ରମାଣପତ୍ର କାର୍ଯ୍ୟ ବିଫଳ।</string>
     <string name="credential_operation_failed_because_user_verification_attempts_exceeded">ବ୍ୟବହାରକାରୀ ଯାଞ୍ଚ ପ୍ରୟାସ ସୀମା ଅତିକ୍ରମ କରିଥିବାରୁ ପ୍ରମାଣପତ୍ର କାର୍ଯ୍ୟ ବିଫଳ।</string>
@@ -1059,7 +1057,6 @@ Do you want to switch to this account?</string>
     <string name="learn_more_about_privileged_apps">ବିଶେଷାଧିକାର ଆପ୍ ବିଷୟରେ ଅଧିକ ଜାଣନ୍ତୁ</string>
     <string name="privileged_apps">ବିଶେଷାଧିକାର ଆପ୍</string>
     <string name="unrecognized_browser">ଅଚିହ୍ନା ବ୍ରାଉଜର</string>
-    <string name="learn_more_about_using_passkeys_with_bitwarden">Bitwarden ସହ ପାସକୀ ବ୍ୟବହାର ବିଷୟରେ ଅଧିକ ଜାଣନ୍ତୁ।</string>
     <string name="all_trusted_apps">ସମସ୍ତ ଭରସାଯୋଗ୍ୟ ଆପ୍</string>
     <string name="are_you_sure_you_want_to_stop_trusting_x">ଆପଣ ନିଶ୍ଚିତ ଭାବରେ %s କୁ ଭରସା କରିବା ବନ୍ଦ କରିବାକୁ ଚାହୁଁଛନ୍ତି କି?</string>
     <string name="installed_apps">ଇନଷ୍ଟଲ୍ ହୋଇଥିବା ଆପ୍</string>
@@ -1076,8 +1073,6 @@ Do you want to switch to this account?</string>
     <string name="verification_code_added">ଯାଞ୍ଚ କୋଡ୍ ଯୋଡ଼ାଗଲା</string>
     <string name="refresh_period">ପୁନଃସତେଜ ଅବଧି</string>
     <string name="algorithm">ଆଲଗୋରିଦମ୍</string>
-    <string name="advanced">ଉନ୍ନତ</string>
-    <string name="collapse_advanced_options">ଉନ୍ନତ ବିକଳ୍ପ ସଙ୍କୁଚିତ</string>
     <string name="number_of_digits">ଅଙ୍କ ସଂଖ୍ୟା</string>
     <plurals name="refresh_period_seconds">
         <item quantity="one">%d ସେକେଣ୍ଡ୍</item>
@@ -1160,7 +1155,6 @@ Do you want to switch to this account?</string>
     <string name="select_a_card_for_x">%s ପାଇଁ ଏକ କାର୍ଡ ବାଛନ୍ତୁ</string>
     <string name="choose_an_identity">Choose an identity</string>
     <string name="advanced_options">ଉନ୍ନତ ବିକଳ୍ପ</string>
-    <string name="more_about_match_detection"><annotation link="moreAboutMatchDetection">ମେଳ ଚିହ୍ନଟ ବିଷୟରେ ଅଧିକ</annotation></string>
     <string name="keep_your_credential_secure">ଆପଣଙ୍କ ପ୍ରମାଣପତ୍ରଗୁଡ଼ିକୁ ସୁରକ୍ଷିତ ରଖନ୍ତୁ</string>
     <string name="learn_more_about_how_to_keep_credentirals_secure">“%1$s” ବ୍ୟବହାର କଲାବେଳେ ପ୍ରମାଣପତ୍ରଗୁଡ଼ିକୁ କିପରି ସୁରକ୍ଷିତ ରଖିବେ ତାହା ବିଷୟରେ ଅଧିକ ଜାଣନ୍ତୁ।</string>
     <string name="are_you_sure_you_want_to_use">ଆପଣ ନିଶ୍ଚିତ ଭାବରେ “%1$s” ବ୍ୟବହାର କରିବାକୁ ଚାହୁଁଛନ୍ତି?</string>
@@ -1203,7 +1197,6 @@ Do you want to switch to this account?</string>
     <string name="import_passwords_passkeys_and_other_item_types_from_your_vault">ଆପଣଙ୍କ Bitwarden ତିଜୋରିରୁ ପାସୱାର୍ଡ, ପାସକୀ, ଏବଂ ଅନ୍ୟ ଆଇଟମ୍ ପ୍ରକାର ଆମଦାନୀ।</string>
     <string name="items_to_import">ଆମଦାନୀ କରିବାକୁ ଆଇଟମ୍</string>
     <string name="exporting_items">ଆଇଟମ୍‌ଗୁଡ଼ିକ ରପ୍ତାନୀ ହେଉଛି…</string>
-    <string name="export_failed">ରପ୍ତାନୀ ବିଫଳ</string>
     <string name="passwords">ପାସୱାର୍ଡ</string>
     <string name="passkeys">ପାସକୀ</string>
     <string name="why_is_this_step_required">ଏହି ପଦକ୍ଷେପ କାହିଁକି ଆବଶ୍ୟକ?</string>
@@ -1223,7 +1216,6 @@ Do you want to switch to this account?</string>
     <string name="transfer_items_to_org">%1$s କୁ ଆଇଟମ୍ ସ୍ଥାନାନ୍ତର</string>
     <string name="transfer_items_description"><annotation arg="0">%1$s</annotation> ସୁରକ୍ଷା ଏବଂ ଅନୁପାଳନ ପାଇଁ ସମସ୍ତ ଆଇଟମ୍ ସଂଗଠନ ଦ୍ୱାରା ମାଲିକାନା ହେବା ଆବଶ୍ୟକ। ଆପଣଙ୍କ ଆଇଟମ୍‌ର ମାଲିକାନା ସ୍ଥାନାନ୍ତର କରିବାକୁ accept କ୍ଲିକ୍। <annotation link="learnMore">ଅଧିକ ଜାଣନ୍ତୁ</annotation></string>
     <string name="decline_and_leave">ଅସ୍ୱୀକାର ଏବଂ ଛାଡ଼ନ୍ତୁ</string>
-    <string name="why_am_i_seeing_this">ମୁଁ ଏହା କାହିଁକି ଦେଖୁଛି?</string>
     <string name="migrating_items_to_x">%s କୁ ଆଇଟମ୍ ସ୍ଥାନାନ୍ତର</string>
     <string name="failed_to_migrate_items_to_x">%s କୁ ଆଇଟମ୍ ସ୍ଥାନାନ୍ତର ବିଫଳ</string>
     <string name="search_archive">Archive ଖୋଜନ୍ତୁ</string>
@@ -1241,6 +1233,7 @@ Do you want to switch to this account?</string>
     <string name="archiving_items_is_a_premium_feature">ଆଇଟମ୍ archive କରିବା ଏକ Premium ବୈଶିଷ୍ଟ୍ୟ। ଆପଣଙ୍କ ବର୍ତ୍ତମାନ ଯୋଜନାରେ ଏହି ବୈଶିଷ୍ଟ୍ୟର ପ୍ରବେଶ ଅନ୍ତର୍ଭୁକ୍ତ ନୁହେଁ।</string>
     <string name="totp_is_a_premium_feature">ପ୍ରାମାଣିକ କୀ (TOTP) ଏକ Premium ବୈଶିଷ୍ଟ୍ୟ। ଆପଣଙ୍କ ବର୍ତ୍ତମାନ ଯୋଜନାରେ ଏହି ବୈଶିଷ୍ଟ୍ୟର ପ୍ରବେଶ ଅନ୍ତର୍ଭୁକ୍ତ ନୁହେଁ।</string>
     <string name="upgrade_to_premium">Premium କୁ ଅପଗ୍ରେଡ୍</string>
+    <string name="explore_premium">Explore Premium</string>
     <string name="plan">ଯୋଜନା</string>
     <string name="to_manage_your_premium_subscription_youll_need_to_login_to_your_web_vault_on_a_computer">ଆପଣଙ୍କ Premium ସବସ୍କ୍ରିପସନ୍ ପରିଚାଳନା କରିବାକୁ, ଆପଣଙ୍କୁ ଏକ କମ୍ପ୍ୟୁଟରରେ ଆପଣଙ୍କ ୱେବ ତିଜୋରିରେ ପ୍ରବେଶ କରିବାକୁ ପଡ଼ିବ।</string>
     <string name="unlock_advanced_security_features">ଉନ୍ନତ ସୁରକ୍ଷା ବୈଶିଷ୍ଟ୍ୟଗୁଡ଼ିକ ଖୋଲନ୍ତୁ</string>
@@ -1322,7 +1315,6 @@ Do you want to switch to this account?</string>
     <string name="archive_item">Archive ଆଇଟମ୍</string>
     <string name="once_archived_this_item_will_be_excluded">Archive ହେବା ପରେ, ଏହି ଆଇଟମ୍ ଖୋଜ ଫଳାଫଳ ଏବଂ ଅଟୋଫିଲ୍ ସୁଝାବରୁ ବାଦ ପଡ଼ିବ।</string>
     <string name="pricing_unavailable">ମୂଲ୍ୟ ଉପଲବ୍ଧ ନାହିଁ</string>
-    <string name="current_plan">ବର୍ତ୍ତମାନ ଯୋଜନା</string>
     <string name="premium_plan_name">Premium</string>
     <string name="billing_amount">ବିଲ୍ ପରିମାଣ</string>
     <string name="storage_cost">ଷ୍ଟୋରେଜ୍ ମୂଲ୍ୟ</string>
@@ -1398,8 +1390,6 @@ Do you want to switch to this account?</string>
     <string name="issuing_country">ଜାରି ଦେଶ</string>
     <string name="issuing_state">ଜାରି ରାଜ୍ୟ / ପ୍ରଦେଶ</string>
     <string name="license_class">ଲାଇସେନ୍ସ ଶ୍ରେଣୀ</string>
-    <string name="surname">ବଂଶୋପାଧି</string>
-    <string name="given_name">ପ୍ରଦତ୍ତ ନାମ</string>
     <string name="date_of_birth">ଜନ୍ମ ତାରିଖ</string>
     <string name="nationality">ଜାତୀୟତା</string>
     <string name="passport_type">ପାସପୋର୍ଟ ପ୍ରକାର</string>
@@ -1450,4 +1440,12 @@ Do you want to switch to this account?</string>
     <string name="turn_off">Turn off</string>
     <string name="turn_off_biometric_question">Turn off biometrics?</string>
     <string name="unlocking_will_require_your_master_password">Unlocking will require your master password. You can turn biometrics back on in Settings.</string>
+    <string name="set_up_autofill">ଅଟୋଫିଲ୍ ବ୍ୟବସ୍ଥା</string>
+    <string name="bitwarden_can_suggest_your_passwords_and_other_credentials">ଆପଣ ଆପ୍ଲ ଏବଂ ୱେବସାଇଟରେ ସାଇନ୍ ଇନ୍ କଲାବେଳେ Bitwarden ଆପଣଙ୍କ ପାସୱାର୍ଡ ଏବଂ ଅନ୍ୟ ପ୍ରମାଣପତ୍ର ସୁଝାଇପାରିବ।</string>
+    <string name="dont_remind_me_again">Don’t remind me again</string>
+    <string name="turn_on_autofill_in_x">Turn on autofill in %1$s</string>
+    <string name="x_needs_one_more_setting_before_bitwarden_can_fill_your_passwords">%1$s needs one more setting before Bitwarden can fill your passwords.</string>
+    <string name="turn_on_in_x">Turn on in %1$s</string>
+    <string name="having_trouble_get_help">Having trouble? Get help</string>
+    <string name="text_to_share_required">Text to share (required)</string>
 </resources>

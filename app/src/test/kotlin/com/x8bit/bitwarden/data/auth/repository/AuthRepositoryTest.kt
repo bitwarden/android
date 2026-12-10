@@ -78,7 +78,6 @@ import com.bitwarden.ui.platform.resource.BitwardenString
 import com.x8bit.bitwarden.data.auth.datasource.disk.model.AccountJson
 import com.x8bit.bitwarden.data.auth.datasource.disk.model.AccountTokensJson
 import com.x8bit.bitwarden.data.auth.datasource.disk.model.ForcePasswordResetReason
-import com.x8bit.bitwarden.data.auth.datasource.disk.model.OnboardingStatus
 import com.x8bit.bitwarden.data.auth.datasource.disk.model.PendingAuthRequestJson
 import com.x8bit.bitwarden.data.auth.datasource.disk.model.UserStateJson
 import com.x8bit.bitwarden.data.auth.datasource.disk.util.FakeAuthDiskSource
@@ -96,6 +95,7 @@ import com.x8bit.bitwarden.data.auth.manager.UserStateManager
 import com.x8bit.bitwarden.data.auth.manager.model.AuthRequest
 import com.x8bit.bitwarden.data.auth.manager.model.MigrateExistingUserToKeyConnectorResult
 import com.x8bit.bitwarden.data.auth.manager.model.MigrateNewUserToKeyConnectorResult
+import com.x8bit.bitwarden.data.auth.manager.onboarding.OnboardingManager
 import com.x8bit.bitwarden.data.auth.repository.model.BreachCountResult
 import com.x8bit.bitwarden.data.auth.repository.model.DeleteAccountResult
 import com.x8bit.bitwarden.data.auth.repository.model.DeviceInfo
@@ -290,6 +290,9 @@ class AuthRepositoryTest {
     }
     private val authStateManager: AuthStateManager = mockk()
     private val organizationManager: OrganizationManager = mockk()
+    private val onboardingManager: OnboardingManager = mockk {
+        every { initializeOnboardingFlow(userId = any()) } just runs
+    }
 
     private val repository: AuthRepository = AuthRepositoryImpl(
         clock = FIXED_CLOCK,
@@ -320,6 +323,7 @@ class AuthRepositoryTest {
         toastManager = toastManager,
         featureFlagManager = featureFlagManager,
         organizationManager = organizationManager,
+        onboardingManager = onboardingManager,
         authStateManager = authStateManager,
     )
 
@@ -1564,6 +1568,9 @@ class AuthRepositoryTest {
                 settingsRepository.storeUserHasLoggedInValue(userId = USER_ID_1)
             }
             assertEquals(LoginResult.Success, result)
+            verify(exactly = 1) {
+                onboardingManager.initializeOnboardingFlow(userId = USER_ID_1)
+            }
         }
 
     @Suppress("MaxLineLength")
@@ -2058,6 +2065,19 @@ class AuthRepositoryTest {
             verify(exactly = 1) {
                 userStateManager.hasPendingAccountAddition = false
                 settingsRepository.setDefaultsIfNecessary(userId = USER_ID_1)
+            }
+        }
+
+    @Test
+    fun `login success should initialize the onboarding flow for the user`() =
+        runTest {
+            setupPasswordLoginSuccess()
+
+            val result = repository.login(email = EMAIL, password = PASSWORD)
+
+            assertEquals(LoginResult.Success, result)
+            verify(exactly = 1) {
+                onboardingManager.initializeOnboardingFlow(userId = USER_ID_1)
             }
         }
 
@@ -3275,95 +3295,6 @@ class AuthRepositoryTest {
 
     @Test
     @Suppress("MaxLineLength")
-    fun `login with device get token succeeds should return Success, update AuthState, update stored keys, and sync with MasteryKey`() =
-        runTest {
-            val successResponse = GET_TOKEN_WITH_ACCOUNT_KEYS_RESPONSE_SUCCESS
-            coEvery {
-                identityService.getToken(
-                    email = EMAIL,
-                    authModel = IdentityTokenAuthModel.AuthRequest(
-                        username = EMAIL,
-                        authRequestId = DEVICE_REQUEST_ID,
-                        accessCode = DEVICE_ACCESS_CODE,
-                    ),
-                    uniqueAppId = UNIQUE_APP_ID,
-                    deeplinkScheme = DEEPLINK_SCHEME,
-                )
-            } returns successResponse.asSuccess()
-            coEvery { vaultRepository.syncIfNecessary() } just runs
-            every {
-                GET_TOKEN_WITH_ACCOUNT_KEYS_RESPONSE_SUCCESS.toUserState(
-                    previousUserState = null,
-                    environmentUrlData = EnvironmentUrlDataJson.DEFAULT_US,
-                    passwordPassesPolicy = true,
-                )
-            } returns SINGLE_USER_STATE_1
-            coEvery {
-                vaultRepository.unlockVault(
-                    accountCryptographicState = ACCOUNT_CRYPTOGRAPHIC_STATE_V2,
-                    userId = USER_ID_1,
-                    email = EMAIL,
-                    kdf = ACCOUNT_1.profile.toSdkParams(),
-                    initUserCryptoMethod = InitUserCryptoMethod.AuthRequest(
-                        requestPrivateKey = DEVICE_REQUEST_PRIVATE_KEY,
-                        method = AuthRequestMethod.MasterKey(
-                            authRequestKey = successResponse.key!!,
-                            protectedMasterKey = DEVICE_ASYMMETRICAL_KEY,
-                        ),
-                    ),
-                    organizationKeys = null,
-                )
-            } returns VaultUnlockResult.Success
-            val result = repository.login(
-                email = EMAIL,
-                requestId = DEVICE_REQUEST_ID,
-                accessCode = DEVICE_ACCESS_CODE,
-                asymmetricalKey = DEVICE_ASYMMETRICAL_KEY,
-                requestPrivateKey = DEVICE_REQUEST_PRIVATE_KEY,
-                masterPasswordHash = PASSWORD_HASH,
-            )
-            assertEquals(LoginResult.Success, result)
-            fakeAuthDiskSource.assertAccountCryptographicState(
-                userId = USER_ID_1,
-                accountCryptographicState = ACCOUNT_CRYPTOGRAPHIC_STATE_V2,
-            )
-            coVerify {
-                identityService.getToken(
-                    email = EMAIL,
-                    authModel = IdentityTokenAuthModel.AuthRequest(
-                        username = EMAIL,
-                        authRequestId = DEVICE_REQUEST_ID,
-                        accessCode = DEVICE_ACCESS_CODE,
-                    ),
-                    uniqueAppId = UNIQUE_APP_ID,
-                    deeplinkScheme = DEEPLINK_SCHEME,
-                )
-                vaultRepository.syncIfNecessary()
-                vaultRepository.unlockVault(
-                    accountCryptographicState = ACCOUNT_CRYPTOGRAPHIC_STATE_V2,
-                    userId = USER_ID_1,
-                    email = EMAIL,
-                    kdf = ACCOUNT_1.profile.toSdkParams(),
-                    initUserCryptoMethod = InitUserCryptoMethod.AuthRequest(
-                        requestPrivateKey = DEVICE_REQUEST_PRIVATE_KEY,
-                        method = AuthRequestMethod.MasterKey(
-                            authRequestKey = successResponse.key!!,
-                            protectedMasterKey = DEVICE_ASYMMETRICAL_KEY,
-                        ),
-                    ),
-                    organizationKeys = null,
-                )
-                settingsRepository.setDefaultsIfNecessary(userId = USER_ID_1)
-                settingsRepository.storeUserHasLoggedInValue(userId = USER_ID_1)
-            }
-            fakeAuthDiskSource.assertUserState(userState = SINGLE_USER_STATE_1)
-            verify(exactly = 1) {
-                userStateManager.hasPendingAccountAddition = false
-            }
-        }
-
-    @Test
-    @Suppress("MaxLineLength")
     fun `login with device should return Error result when get token succeeds but unlock vault fails`() =
         runTest {
             val successResponse = GET_TOKEN_WITH_ACCOUNT_KEYS_RESPONSE_SUCCESS
@@ -3395,9 +3326,8 @@ class AuthRepositoryTest {
                     kdf = ACCOUNT_1.profile.toSdkParams(),
                     initUserCryptoMethod = InitUserCryptoMethod.AuthRequest(
                         requestPrivateKey = DEVICE_REQUEST_PRIVATE_KEY,
-                        method = AuthRequestMethod.MasterKey(
-                            authRequestKey = successResponse.key!!,
-                            protectedMasterKey = DEVICE_ASYMMETRICAL_KEY,
+                        method = AuthRequestMethod.UserKey(
+                            protectedUserKey = DEVICE_ASYMMETRICAL_KEY,
                         ),
                     ),
                     organizationKeys = null,
@@ -3435,9 +3365,8 @@ class AuthRepositoryTest {
                     kdf = ACCOUNT_1.profile.toSdkParams(),
                     initUserCryptoMethod = InitUserCryptoMethod.AuthRequest(
                         requestPrivateKey = DEVICE_REQUEST_PRIVATE_KEY,
-                        method = AuthRequestMethod.MasterKey(
-                            authRequestKey = successResponse.key!!,
-                            protectedMasterKey = DEVICE_ASYMMETRICAL_KEY,
+                        method = AuthRequestMethod.UserKey(
+                            protectedUserKey = DEVICE_ASYMMETRICAL_KEY,
                         ),
                     ),
                     organizationKeys = null,
@@ -3579,9 +3508,8 @@ class AuthRepositoryTest {
                 kdf = SINGLE_USER_STATE_1.activeAccount.profile.toSdkParams(),
                 initUserCryptoMethod = InitUserCryptoMethod.AuthRequest(
                     requestPrivateKey = DEVICE_REQUEST_PRIVATE_KEY,
-                    method = AuthRequestMethod.MasterKey(
-                        protectedMasterKey = DEVICE_ASYMMETRICAL_KEY,
-                        authRequestKey = successResponse.key!!,
+                    method = AuthRequestMethod.UserKey(
+                        protectedUserKey = DEVICE_ASYMMETRICAL_KEY,
                     ),
                 ),
                 organizationKeys = null,
@@ -5210,6 +5138,87 @@ class AuthRepositoryTest {
     }
 
     @Test
+    fun `register should send a trimmed and lowercased salt`() = runTest {
+        val email = "  Test@Bitwarden.com "
+        coEvery {
+            authSdkSource.postKeysForUserPasswordRegistration(
+                email = email,
+                salt = EMAIL,
+                masterPassword = PASSWORD,
+                masterPasswordHint = null,
+                emailVerificationToken = EMAIL_VERIFICATION_TOKEN,
+            )
+        } returns mockk<UserMasterPasswordRegistrationResponse>().asSuccess()
+
+        val result = repository.register(
+            email = email,
+            masterPassword = PASSWORD,
+            masterPasswordHint = null,
+            emailVerificationToken = EMAIL_VERIFICATION_TOKEN,
+            shouldCheckDataBreaches = false,
+            isMasterPasswordStrong = true,
+        )
+
+        assertEquals(RegisterResult.Success, result)
+        coVerify(exactly = 1) {
+            authSdkSource.postKeysForUserPasswordRegistration(
+                email = email,
+                salt = EMAIL,
+                masterPassword = PASSWORD,
+                masterPasswordHint = null,
+                emailVerificationToken = EMAIL_VERIFICATION_TOKEN,
+            )
+        }
+    }
+
+    @Test
+    fun `register should send a trimmed and lowercased salt with v1 encryption`() = runTest {
+        every { featureFlagManager.getFeatureFlag(FlagKey.V2EncryptionPassword) } returns false
+        val email = "  Test@Bitwarden.com "
+        val kdf = Kdf.Pbkdf2(DEFAULT_KDF_ITERATIONS.toUInt())
+        coEvery {
+            authSdkSource.makeRegisterKeys(email = email, password = PASSWORD, kdf = kdf)
+        } returns RegisterKeyResponse(
+            masterPasswordHash = PASSWORD_HASH,
+            encryptedUserKey = ENCRYPTED_USER_KEY,
+            keys = RsaKeyPair(public = PUBLIC_KEY, private = PRIVATE_KEY),
+        ).asSuccess()
+        val request = RegisterFinishRequestJson(
+            email = email,
+            emailVerificationToken = EMAIL_VERIFICATION_TOKEN,
+            masterPasswordHint = null,
+            userAsymmetricKeys = KeysJson(
+                publicKey = PUBLIC_KEY,
+                encryptedPrivateKey = PRIVATE_KEY,
+            ),
+            kdf = KdfJson(
+                kdfType = KdfTypeJson.PBKDF2_SHA256,
+                iterations = DEFAULT_KDF_ITERATIONS,
+                memory = null,
+                parallelism = null,
+            ),
+            salt = EMAIL,
+            masterPasswordAuthenticationHash = PASSWORD_HASH,
+            masterKeyWrappedUserKey = ENCRYPTED_USER_KEY,
+        )
+        coEvery {
+            identityService.registerFinish(body = request)
+        } returns RegisterResponseJson.Success.asSuccess()
+
+        val result = repository.register(
+            email = email,
+            masterPassword = PASSWORD,
+            masterPasswordHint = null,
+            emailVerificationToken = EMAIL_VERIFICATION_TOKEN,
+            shouldCheckDataBreaches = false,
+            isMasterPasswordStrong = true,
+        )
+
+        assertEquals(RegisterResult.Success, result)
+        coVerify(exactly = 1) { identityService.registerFinish(body = request) }
+    }
+
+    @Test
     fun `removePassword with no active account should return error`() = runTest {
         fakeAuthDiskSource.userState = null
 
@@ -6268,7 +6277,7 @@ class AuthRepositoryTest {
                 organizationIdentifier = organizationIdentifier,
                 passwordHint = passwordHint,
                 kdf = profile.toKdfRequestModel(),
-                salt = SALT,
+                salt = EMAIL,
                 masterPasswordAuthenticationHash = passwordHash,
                 masterKeyWrappedUserKey = encryptedUserKey,
                 keys = KeysJson(
@@ -7422,142 +7431,6 @@ class AuthRepositoryTest {
     }
 
     @Test
-    fun `setOnboardingStatus should save the onboarding status to disk`() {
-        fakeAuthDiskSource.userState = SINGLE_USER_STATE_1
-        repository.setOnboardingStatus(status = OnboardingStatus.NOT_STARTED)
-        assertEquals(
-            OnboardingStatus.NOT_STARTED,
-            fakeAuthDiskSource.getOnboardingStatus(USER_ID_1),
-        )
-    }
-
-    @Test
-    fun `setOnboardingStatus with no userId does not change the onboarding state`() {
-        fakeAuthDiskSource.userState = SINGLE_USER_STATE_1
-        repository.setOnboardingStatus(status = OnboardingStatus.NOT_STARTED)
-        assertEquals(
-            OnboardingStatus.NOT_STARTED,
-            fakeAuthDiskSource.getOnboardingStatus(USER_ID_1),
-        )
-
-        fakeAuthDiskSource.userState = null
-        repository.setOnboardingStatus(status = OnboardingStatus.COMPLETE)
-        val activeUserId = SINGLE_USER_STATE_1.activeUserId
-        assertFalse(
-            fakeAuthDiskSource.getOnboardingStatus(activeUserId) == OnboardingStatus.COMPLETE,
-        )
-    }
-
-    @Test
-    @Suppress("MaxLineLength")
-    fun `on successful login a new user should have onboarding status set if has not previously logged in`() =
-        runTest {
-            val successResponse = GET_TOKEN_WITH_ACCOUNT_KEYS_RESPONSE_SUCCESS
-            coEvery {
-                authSdkSource.preLogin(email = EMAIL)
-            } returns PRE_LOGIN_SDK_SUCCESS.asSuccess()
-            coEvery {
-                identityService.getToken(
-                    email = EMAIL,
-                    authModel = IdentityTokenAuthModel.MasterPassword(
-                        username = EMAIL,
-                        password = PASSWORD_HASH,
-                    ),
-                    uniqueAppId = UNIQUE_APP_ID,
-                    deeplinkScheme = DEEPLINK_SCHEME,
-                )
-            } returns successResponse.asSuccess()
-            coEvery {
-                vaultRepository.unlockVault(
-                    accountCryptographicState = ACCOUNT_CRYPTOGRAPHIC_STATE_V2,
-                    userId = USER_ID_1,
-                    email = EMAIL,
-                    kdf = ACCOUNT_1.profile.toSdkParams(),
-                    initUserCryptoMethod = InitUserCryptoMethod.MasterPasswordUnlock(
-                        password = PASSWORD,
-                        masterPasswordUnlock = MOCK_MASTER_PASSWORD_UNLOCK,
-                    ),
-                    organizationKeys = null,
-                )
-            } returns VaultUnlockResult.Success
-            coEvery { vaultRepository.syncIfNecessary() } just runs
-            every {
-                GET_TOKEN_WITH_ACCOUNT_KEYS_RESPONSE_SUCCESS.toUserState(
-                    previousUserState = null,
-                    environmentUrlData = EnvironmentUrlDataJson.DEFAULT_US,
-                    passwordPassesPolicy = true,
-                )
-            } returns SINGLE_USER_STATE_1
-            every { settingsRepository.getUserHasLoggedInValue(USER_ID_1) } returns false
-            val result = repository.login(email = EMAIL, password = PASSWORD)
-            assertEquals(LoginResult.Success, result)
-            coVerify(exactly = 1) { authSdkSource.preLogin(email = EMAIL) }
-            fakeAuthDiskSource.assertAccountCryptographicState(
-                userId = USER_ID_1,
-                accountCryptographicState = ACCOUNT_CRYPTOGRAPHIC_STATE_V2,
-            )
-            // This should only be set after they complete a registration and not based on login.
-            assertNull(fakeAuthDiskSource.getOnboardingStatus(USER_ID_1))
-            verify(exactly = 1) {
-                userStateManager.hasPendingAccountAddition = false
-            }
-        }
-
-    @Test
-    fun `on successful login does not set onboarding status if user has previously logged in`() =
-        runTest {
-            val successResponse = GET_TOKEN_WITH_ACCOUNT_KEYS_RESPONSE_SUCCESS
-            coEvery {
-                authSdkSource.preLogin(email = EMAIL)
-            } returns PRE_LOGIN_SDK_SUCCESS.asSuccess()
-            coEvery {
-                identityService.getToken(
-                    email = EMAIL,
-                    authModel = IdentityTokenAuthModel.MasterPassword(
-                        username = EMAIL,
-                        password = PASSWORD_HASH,
-                    ),
-                    uniqueAppId = UNIQUE_APP_ID,
-                    deeplinkScheme = DEEPLINK_SCHEME,
-                )
-            } returns successResponse.asSuccess()
-            coEvery {
-                vaultRepository.unlockVault(
-                    accountCryptographicState = ACCOUNT_CRYPTOGRAPHIC_STATE_V2,
-                    userId = USER_ID_1,
-                    email = EMAIL,
-                    kdf = ACCOUNT_1.profile.toSdkParams(),
-                    initUserCryptoMethod = InitUserCryptoMethod.MasterPasswordUnlock(
-                        password = PASSWORD,
-                        masterPasswordUnlock = MOCK_MASTER_PASSWORD_UNLOCK,
-                    ),
-                    organizationKeys = null,
-                )
-            } returns VaultUnlockResult.Success
-            coEvery { vaultRepository.syncIfNecessary() } just runs
-            every {
-                GET_TOKEN_WITH_ACCOUNT_KEYS_RESPONSE_SUCCESS.toUserState(
-                    previousUserState = null,
-                    environmentUrlData = EnvironmentUrlDataJson.DEFAULT_US,
-                    passwordPassesPolicy = true,
-                )
-            } returns SINGLE_USER_STATE_1
-            every { settingsRepository.getUserHasLoggedInValue(USER_ID_1) } returns true
-            val result = repository.login(email = EMAIL, password = PASSWORD)
-            assertEquals(LoginResult.Success, result)
-            coVerify(exactly = 1) { authSdkSource.preLogin(email = EMAIL) }
-            fakeAuthDiskSource.assertAccountCryptographicState(
-                userId = USER_ID_1,
-                accountCryptographicState = ACCOUNT_CRYPTOGRAPHIC_STATE_V2,
-            )
-            verify(exactly = 1) {
-                userStateManager.hasPendingAccountAddition = false
-                settingsRepository.setDefaultsIfNecessary(userId = USER_ID_1)
-            }
-            assertNull(fakeAuthDiskSource.getOnboardingStatus(USER_ID_1))
-        }
-
-    @Test
     fun `cancelKeyConnectorLogin should clear keyConnectorResponse`() =
         runTest {
             assertDoesNotThrow { repository.cancelKeyConnectorLogin() }
@@ -7575,6 +7448,41 @@ class AuthRepositoryTest {
                 continueResult,
             )
         }
+
+    private fun setupPasswordLoginSuccess() {
+        coEvery {
+            identityService.getToken(
+                email = EMAIL,
+                authModel = IdentityTokenAuthModel.MasterPassword(
+                    username = EMAIL,
+                    password = PASSWORD_HASH,
+                ),
+                uniqueAppId = UNIQUE_APP_ID,
+                deeplinkScheme = DEEPLINK_SCHEME,
+            )
+        } returns GET_TOKEN_WITH_ACCOUNT_KEYS_RESPONSE_SUCCESS.asSuccess()
+        coEvery {
+            vaultRepository.unlockVault(
+                accountCryptographicState = ACCOUNT_CRYPTOGRAPHIC_STATE_V2,
+                userId = USER_ID_1,
+                email = EMAIL,
+                kdf = ACCOUNT_1.profile.toSdkParams(),
+                initUserCryptoMethod = InitUserCryptoMethod.MasterPasswordUnlock(
+                    password = PASSWORD,
+                    masterPasswordUnlock = MOCK_MASTER_PASSWORD_UNLOCK,
+                ),
+                organizationKeys = null,
+            )
+        } returns VaultUnlockResult.Success
+        coEvery { vaultRepository.syncIfNecessary() } just runs
+        every {
+            GET_TOKEN_WITH_ACCOUNT_KEYS_RESPONSE_SUCCESS.toUserState(
+                previousUserState = null,
+                environmentUrlData = EnvironmentUrlDataJson.DEFAULT_US,
+                passwordPassesPolicy = true,
+            )
+        } returns SINGLE_USER_STATE_1
+    }
 }
 
 private val FIXED_CLOCK: Clock = Clock.fixed(

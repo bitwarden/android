@@ -4,7 +4,6 @@
     <string name="add_folder">新增資料夾</string>
     <string name="add_item">新增項目</string>
     <string name="an_error_has_occurred">發生錯誤</string>
-    <string name="apply">套用</string>
     <string name="back">返回</string>
     <string name="cancel">取消</string>
     <string name="copy">複製</string>
@@ -49,6 +48,7 @@
     <string name="my_vault">我的密碼庫</string>
     <string name="name">名稱</string>
     <string name="item_name_required">項目名稱（必填）</string>
+    <string name="send_name">Send name</string>
     <string name="send_name_required">Send 名稱（必填）</string>
     <string name="no">否</string>
     <string name="notes">備註</string>
@@ -207,7 +207,6 @@
     <string name="copy_totp">複製 TOTP</string>
     <string name="copy_totp_automatically_description">若登入資料已包含驗證器金鑰，在自動填入此登入資料時，TOTP 驗證碼將複製至您的剪貼簿。</string>
     <string name="copy_totp_automatically">自動複製 TOTP</string>
-    <string name="premium_required">進階會員才可使用此功能。</string>
     <string name="attachment_deleted">已刪除附件</string>
     <string name="attachments_are_a_premium_feature">附件是進階版功能。您目前的方案不包含此功能的存取權限。</string>
     <string name="choose_file">選擇檔案</string>
@@ -298,7 +297,7 @@
     <string name="no_items_trash">垃圾桶中沒有項目。</string>
     <string name="autofill_accessibility_summary">在其它應用程式及網頁上協助自動填寫使用者名稱和密碼。</string>
     <string name="autofill_service_description">Bitwarden 自動填入服務使用 Android 自動填入框架來協助您將登入資訊填入至您裝置上的其他應用程式中。</string>
-    <string name="bitwarden_autofill_go_to_settings">我們無法為您自動開啟 Android 自動填入設定選單。您可以從 Android 設定 &gt; 系統 &gt; 語言與輸入設定 &gt; 進階 &gt; 自動填入服務，手動到達自動填入設定選單。</string>
+    <string name="we_were_unable_to_automatically_open_the_autofill_settings">We were unable to automatically open the Android autofill settings menu for you. You can navigate to the autofill settings menu manually from Android Settings.</string>
     <string name="custom_field_name">自訂欄位名稱</string>
     <string name="field_type_boolean">布林值</string>
     <string name="field_type_hidden">隱藏型</string>
@@ -469,7 +468,6 @@
     <string name="hide_text_by_default">存取此 Send 時，將預設隱藏文字</string>
     <string name="type_file">檔案</string>
     <string name="deletion_date">刪除日期</string>
-    <string name="deletion_time">刪除時間</string>
     <string name="deletion_date_info">此 Send 將在指定的日期和時間後被永久刪除。</string>
     <string name="this_date_is_enforced_by_your_organization">此日期由您的組織強制設定</string>
     <string name="who_can_view">誰可以檢視</string>
@@ -602,7 +600,6 @@
     <string name="are_you_sure_you_want_to_enable_screen_capture">您確定要啟用螢幕擷取嗎？</string>
     <string name="access_requested">Access requested</string>
     <string name="account_access_requested">Account access requested</string>
-    <string name="are_you_trying_to_log_in">您正在嘗試登入嗎？</string>
     <string name="are_you_trying_to_access_your_account">Are you trying to access your account?</string>
     <string name="access_attempt_by_x_on_y">Access attempt by %1$s on %2$s</string>
     <string name="device_type">裝置類型</string>
@@ -663,7 +660,6 @@ Do you want to switch to this account?</string>
     <string name="no_pending_requests">無待處理的要求</string>
     <string name="enable_camer_permission_to_use_the_scanner">允許相機權限以使用掃描功能</string>
     <string name="language">語言</string>
-    <string name="language_change_x_description">語言已被變更為 %1$s。請重啓應用程式以查看變更</string>
     <string name="default_system">預設（系統）</string>
     <string name="weak_master_password">主密碼強度太弱</string>
     <string name="weak_password_identified_use_a_strong_password_to_protect_your_account">偵測到您的密碼強度不夠。我們建議您使用強密碼保護您的帳號。您確定要使用弱密碼嗎？</string>
@@ -788,6 +784,7 @@ Do you want to switch to this account?</string>
     <string name="you_can_return_to_complete_this_step_anytime_from_account_security_in_settings">您可以在設定中的帳號安全來隨時回到此步驟。</string>
     <string name="confirm">確認</string>
     <string name="set_up_biometrics_or_choose_a_pin_code_to_quickly_access_your_vault_and_autofill_your_logins">設定生物辨識解鎖或選擇一組 PIN 碼來快速存取您的密碼庫和自動填入您的登入資訊。</string>
+    <string name="set_up_biometrics_to_quickly_access_your_vault">Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.</string>
     <string name="never_lose_access_to_your_vault">永遠不要遺失對密碼庫的存取</string>
     <string name="the_best_way_to_make_sure_you_can_always_access_your_vault">確保您永遠可以存取您的密碼庫的最佳方式就是一開始設定好保護措施。</string>
     <string name="one_of_the_best_ways_to_create_a_secure_and_memorable_password">建立安全且好記密碼的最好方式之一是使用密碼短語。\n方法如下：</string>
@@ -821,11 +818,13 @@ Do you want to switch to this account?</string>
     <string name="there_was_an_issue_validating_the_registration_token">在驗證您的註冊權杖時遇到了問題。</string>
     <string name="turn_on_autofill">啟用自動填入</string>
     <string name="autofill_setup">自動填入設定</string>
+    <string name="choose_autofill_using_another_service_in_your_browser">Choose ‘Autofill using another service’ in your browser</string>
+    <string name="choose_autofill_using_another_service_in_your_browsers">Choose ‘Autofill using another service’ in your browsers</string>
     <string name="turn_on_browser_autofill_integration">開啟瀏覽器自動填入整合功能</string>
     <string name="browser_requires_special_permissions_for_bitwarden_singular">開啟瀏覽器自動填入整合功能</string>
     <string name="browser_requires_special_permissions_for_bitwarden_plural">您正在使用的瀏覽器需要授予 Bitwarden 特殊權限，才能自動填入您的密碼。</string>
     <string name="youre_using_a_browser_that_requires_special_permissions_singular">您正在使用的瀏覽器需要授予 Bitwarden 特殊權限，才能自動填入您的密碼。請在下方啟用您偏好的自動填入整合功能。</string>
-    <string name="youre_using_a_browser_that_requires_special_permissions_plural">您正在使用的瀏覽器需要授予 Bitwarden 特殊權限，才能自動填入您的密碼。請啟用所有已安裝瀏覽器的自動填入功能以繼續。</string>
+    <string name="youre_using_browsers_that_require_special_permissions_plural">You’re using browsers that require special permissions for Bitwarden to autofill your passwords. Enable your preferred autofill integration below.</string>
     <string name="use_autofill_to_log_into_your_accounts">使用自動填入來一鍵登入您的帳號。</string>
     <string name="turn_on_later">稍後再啟動</string>
     <string name="turn_on_autofill_later">稍後再啟動自動填入？</string>
@@ -973,7 +972,6 @@ Do you want to switch to this account?</string>
     <string name="passkey_operation_failed_because_the_request_is_unsupported">通行金鑰操作失敗，因為該請求不受支援。</string>
     <string name="password_operation_failed_because_the_selected_item_does_not_exist">密碼操作失敗，因為所選項目不存在。</string>
     <string name="password_operation_failed_because_the_selected_item_does_not_have_a_valid_password">密碼操作失敗，因為所選項目沒有有效的密碼。</string>
-    <string name="password_operation_failed_because_no_item_was_selected">密碼操作失敗，因為未選取任何項目。</string>
     <string name="credential_operation_failed_because_the_request_is_invalid">憑證操作失敗，因為請求無效。</string>
     <string name="credential_operation_failed_because_the_request_is_unsupported">憑證操作失敗，因為該請求不受支援。</string>
     <string name="credential_operation_failed_because_user_verification_attempts_exceeded">憑證操作失敗，因為超過使用者驗證嘗試次數。</string>
@@ -1054,7 +1052,6 @@ Do you want to switch to this account?</string>
     <string name="learn_more_about_privileged_apps">了解更多關於受信任應用程式的資訊</string>
     <string name="privileged_apps">受信任的應用程式</string>
     <string name="unrecognized_browser">無法識別的瀏覽器</string>
-    <string name="learn_more_about_using_passkeys_with_bitwarden">了解更多如何在 Bitwarden 中使用通行金鑰。</string>
     <string name="all_trusted_apps">所有信任的應用程式</string>
     <string name="are_you_sure_you_want_to_stop_trusting_x">您確定要停止信任 %s 嗎？</string>
     <string name="installed_apps">已安裝的應用程式</string>
@@ -1071,8 +1068,6 @@ Do you want to switch to this account?</string>
     <string name="verification_code_added">驗證碼已匯入</string>
     <string name="refresh_period">更新週期</string>
     <string name="algorithm">演算法</string>
-    <string name="advanced">進階</string>
-    <string name="collapse_advanced_options">收合進階選項</string>
     <string name="number_of_digits">位數</string>
     <plurals name="refresh_period_seconds">
         <item quantity="other">%d 秒</item>
@@ -1153,7 +1148,6 @@ Do you want to switch to this account?</string>
     <string name="select_a_card_for_x">選擇 %s 的付款卡</string>
     <string name="choose_an_identity">選擇身分資料</string>
     <string name="advanced_options">進階選項</string>
-    <string name="more_about_match_detection"><annotation link="moreAboutMatchDetection">深入了解匹配偵測</annotation></string>
     <string name="keep_your_credential_secure">保護您的憑證安全</string>
     <string name="learn_more_about_how_to_keep_credentirals_secure">瞭解在使用「%1$s」時如何確保憑證安全。
 </string>
@@ -1196,7 +1190,6 @@ Do you want to switch to this account?</string>
     <string name="import_passwords_passkeys_and_other_item_types_from_your_vault">從您的 Bitwarden 密碼庫匯入密碼、通行金鑰及其他項目類型。</string>
     <string name="items_to_import">要匯入的項目</string>
     <string name="exporting_items">正在匯出項目…</string>
-    <string name="export_failed">匯出失敗</string>
     <string name="passwords">密碼</string>
     <string name="passkeys">通行金鑰</string>
     <string name="why_is_this_step_required">為什麼需要這個步驟？</string>
@@ -1216,7 +1209,6 @@ Do you want to switch to this account?</string>
     <string name="transfer_items_to_org">將項目轉移至 %1$s</string>
     <string name="transfer_items_description">%1$s 為了安全性與合規性，要求所有項目皆由組織擁有。點擊接受即可轉移您項目的擁有權。</string>
     <string name="decline_and_leave">拒絕並離開</string>
-    <string name="why_am_i_seeing_this">為什麼我會看到此訊息？</string>
     <string name="migrating_items_to_x">正在將項目遷移至 %s</string>
     <string name="failed_to_migrate_items_to_x">無法將項目遷移至 %s</string>
     <string name="search_archive">搜尋封存</string>
@@ -1234,6 +1226,7 @@ Do you want to switch to this account?</string>
     <string name="archiving_items_is_a_premium_feature">封存項目為進階版功能。您目前的方案不包含此功能。</string>
     <string name="totp_is_a_premium_feature">驗證器金鑰（TOTP）為 Premium 功能。您目前的方案未包含此功能。</string>
     <string name="upgrade_to_premium">升級到 Premium</string>
+    <string name="explore_premium">Explore Premium</string>
     <string name="plan">方案</string>
     <string name="to_manage_your_premium_subscription_youll_need_to_login_to_your_web_vault_on_a_computer">若要管理您的 Premium 訂閱，您需要在電腦上登入您的網頁保管庫。</string>
     <string name="unlock_advanced_security_features">解鎖進階安全功能</string>
@@ -1315,7 +1308,6 @@ Do you want to switch to this account?</string>
     <string name="archive_item">封存項目</string>
     <string name="once_archived_this_item_will_be_excluded">封存後，此項目將不會顯示在搜尋結果與自動填入建議中。</string>
     <string name="pricing_unavailable">無法取得價格資訊</string>
-    <string name="current_plan">目前方案</string>
     <string name="premium_plan_name">進階版</string>
     <string name="billing_amount">帳單金額</string>
     <string name="storage_cost">儲存空間費用</string>
@@ -1390,8 +1382,6 @@ Do you want to switch to this account?</string>
     <string name="issuing_country">簽發國家</string>
     <string name="issuing_state">簽發州／省</string>
     <string name="license_class">駕照類別</string>
-    <string name="surname">姓氏</string>
-    <string name="given_name">名字</string>
     <string name="date_of_birth">出生日期</string>
     <string name="nationality">國籍</string>
     <string name="passport_type">護照類型</string>
@@ -1442,4 +1432,12 @@ Do you want to switch to this account?</string>
     <string name="turn_off">關閉</string>
     <string name="turn_off_biometric_question">關閉生物辨識？</string>
     <string name="unlocking_will_require_your_master_password">解鎖時將需要您的主密碼。您可以在「設定」中重新開啟生物辨識。</string>
+    <string name="set_up_autofill">設定自動填入</string>
+    <string name="bitwarden_can_suggest_your_passwords_and_other_credentials">當您登入應用程式與網站時，Bitwarden 可以建議您的密碼與其他憑證。</string>
+    <string name="dont_remind_me_again">Don’t remind me again</string>
+    <string name="turn_on_autofill_in_x">Turn on autofill in %1$s</string>
+    <string name="x_needs_one_more_setting_before_bitwarden_can_fill_your_passwords">%1$s needs one more setting before Bitwarden can fill your passwords.</string>
+    <string name="turn_on_in_x">Turn on in %1$s</string>
+    <string name="having_trouble_get_help">Having trouble? Get help</string>
+    <string name="text_to_share_required">要分享的文字（必填）</string>
 </resources>

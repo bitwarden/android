@@ -4,7 +4,6 @@
     <string name="add_folder">Dodaj folder</string>
     <string name="add_item">Dodaj stavku</string>
     <string name="an_error_has_occurred">Došlo je do greške.</string>
-    <string name="apply">Primijeni</string>
     <string name="back">Nazad</string>
     <string name="cancel">Otkaži</string>
     <string name="copy">Kopiraj</string>
@@ -49,6 +48,7 @@
     <string name="my_vault">Moj trezor</string>
     <string name="name">Ime</string>
     <string name="item_name_required">Naziv stavke (obavezno)</string>
+    <string name="send_name">Send name</string>
     <string name="send_name_required">Naziv slanja (obavezno)</string>
     <string name="no">Ne</string>
     <string name="notes">Bilješke</string>
@@ -209,7 +209,6 @@ Skeniranje će biti izvršeno automatski.</string>
     <string name="copy_totp">Iskopirajte TOTP</string>
     <string name="copy_totp_automatically_description">Ako je za Vašu prijavu priložen autentifikacioni ključ, TOTP verifikacioni kod se automatski kopira u Vašu memoriju kad god automatski popunite prijavu.</string>
     <string name="copy_totp_automatically">Kopiraj TOTP (autentifikacijski kod) automatski</string>
-    <string name="premium_required">Za korišćenje ove funkcije potrebno je premium članstvo.</string>
     <string name="attachment_deleted">Prilog izbrisan</string>
     <string name="attachments_are_a_premium_feature">Privici su Premium značajka. Vaš trenutni plan ne uključuje pristup ovoj značajki.</string>
     <string name="choose_file">Odaberite datoteku</string>
@@ -300,7 +299,7 @@ Skeniranje će biti izvršeno automatski.</string>
     <string name="no_items_trash">U smeću nema predmeta.</string>
     <string name="autofill_accessibility_summary">Pomoć pri popunjavanju polja za korisničko ime i lozinku u drugim aplikacijama i na webu.</string>
     <string name="autofill_service_description">Usluga automatskog popunjavanja Bitwarden-a koristi Android Autofill Framework za pomoć pri popunjavanju podataka o prijavi, kreditnim karticama i identitetu u druge aplikacije na uređaju.</string>
-    <string name="bitwarden_autofill_go_to_settings">Nismo mogli automatski da otvorimo meni za podešavanja Android automatskog popunjavanja. Možete ručno da odete do menija podešavanja automatskog popunjavanja iz Android podešavanja &gt; Sistem &gt; Jezici i unos &gt; Napredno &gt; Usluga automatskog popunjavanja.</string>
+    <string name="we_were_unable_to_automatically_open_the_autofill_settings">We were unable to automatically open the Android autofill settings menu for you. You can navigate to the autofill settings menu manually from Android Settings.</string>
     <string name="custom_field_name">Naziv prilagođenog polja</string>
     <string name="field_type_boolean">Logička varijabla</string>
     <string name="field_type_hidden">Skriven</string>
@@ -473,7 +472,6 @@ Skeniranje će biti izvršeno automatski.</string>
     <string name="hide_text_by_default">Zadano sakrij tekst pri pristupanju Send-u</string>
     <string name="type_file">Datoteka</string>
     <string name="deletion_date">Datum brisanja</string>
-    <string name="deletion_time">Vrijeme brisanja</string>
     <string name="deletion_date_info">Ovaj Send će biti trajno izbrisan na odabrani datum i vrijeme.</string>
     <string name="this_date_is_enforced_by_your_organization">This date is enforced by your organization</string>
     <string name="who_can_view">Ko može vidjeti</string>
@@ -608,7 +606,6 @@ Skeniranje će biti izvršeno automatski.</string>
     <string name="are_you_sure_you_want_to_enable_screen_capture">Jeste li sigurni da želite uključiti snimanje ekrana?</string>
     <string name="access_requested">Access requested</string>
     <string name="account_access_requested">Account access requested</string>
-    <string name="are_you_trying_to_log_in">Pokušavate li se prijaviti?</string>
     <string name="are_you_trying_to_access_your_account">Are you trying to access your account?</string>
     <string name="access_attempt_by_x_on_y">Access attempt by %1$s on %2$s</string>
     <string name="device_type">Tip uređaja</string>
@@ -669,7 +666,6 @@ Do you want to switch to this account?</string>
     <string name="no_pending_requests">Nema zahtjeva na čekanju</string>
     <string name="enable_camer_permission_to_use_the_scanner">Omogućite dozvolu za korištenje kamere da bi koristili skener</string>
     <string name="language">Jezik</string>
-    <string name="language_change_x_description">Jezik je promijenjen u %1$s. Ponovo pokrenite aplikaciju da biste vidjeli promjenu</string>
     <string name="default_system">Zadano (Sistem)</string>
     <string name="weak_master_password">Slaba glavna lozinka</string>
     <string name="weak_password_identified_use_a_strong_password_to_protect_your_account">Slaba lozinka prepoznata. Koristite jaku lozinku za zaštitu Vašeg računa. Da li ste sigurni da želite koristiti slabu lozinku?</string>
@@ -794,6 +790,7 @@ Do you want to switch to this account?</string>
     <string name="you_can_return_to_complete_this_step_anytime_from_account_security_in_settings">Možete se vratiti da dovršite ovaj korak bilo kada iz Sigurnosti računa u Postavkama.</string>
     <string name="confirm">Potvrdi</string>
     <string name="set_up_biometrics_or_choose_a_pin_code_to_quickly_access_your_vault_and_autofill_your_logins">Postavite biometriju ili odaberite PIN kod za brzi pristup trezoru i automatsko popunjavanje prijava.</string>
+    <string name="set_up_biometrics_to_quickly_access_your_vault">Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.</string>
     <string name="never_lose_access_to_your_vault">Nikada ne izgubite pristup svom trezoru</string>
     <string name="the_best_way_to_make_sure_you_can_always_access_your_vault">Najbolji način da budete sigurni da uvijek možete pristupiti svom trezoru je postavljanje zaštitnih mjera od samog početka.</string>
     <string name="one_of_the_best_ways_to_create_a_secure_and_memorable_password">Jedan od najboljih načina za stvaranje sigurne i pamtljive lozinke je korištenje fraze. \nEvo kako:</string>
@@ -829,11 +826,13 @@ Do you want to switch to this account?</string>
     <string name="there_was_an_issue_validating_the_registration_token">Došlo je do problema pri potvrđivanju registracijskog tokena.</string>
     <string name="turn_on_autofill">Uključi automatsko popunjavanje</string>
     <string name="autofill_setup">Postavljanje automatskog popunjavanja</string>
+    <string name="choose_autofill_using_another_service_in_your_browser">Choose ‘Autofill using another service’ in your browser</string>
+    <string name="choose_autofill_using_another_service_in_your_browsers">Choose ‘Autofill using another service’ in your browsers</string>
     <string name="turn_on_browser_autofill_integration">Uključi integraciju automatskog popunjavanja u pregledniku</string>
     <string name="browser_requires_special_permissions_for_bitwarden_singular">Koristite preglednik koji zahtijeva posebne dozvole da bi Bitwarden mogao automatski popunjavati vaše lozinke.</string>
     <string name="browser_requires_special_permissions_for_bitwarden_plural">Koristite preglednike koji zahtijevaju posebne dozvole da bi Bitwarden mogao automatski popunjavati vaše lozinke.</string>
     <string name="youre_using_a_browser_that_requires_special_permissions_singular">Koristite preglednik koji zahtijeva posebne dozvole da bi Bitwarden mogao automatski popunjavati vaše lozinke. Omogućite svoju željenu integraciju automatskog popunjavanja ispod.</string>
-    <string name="youre_using_a_browser_that_requires_special_permissions_plural">Koristite preglednike koji zahtijevaju posebne dozvole da bi Bitwarden mogao automatski popunjavati vaše lozinke. Omogućite automatsko popunjavanje za sve instalirane preglednike za nastavak.</string>
+    <string name="youre_using_browsers_that_require_special_permissions_plural">You’re using browsers that require special permissions for Bitwarden to autofill your passwords. Enable your preferred autofill integration below.</string>
     <string name="use_autofill_to_log_into_your_accounts">Koristite automatsko popunjavanje za prijavu na svoje račune jednim dodirom.</string>
     <string name="turn_on_later">Uključi kasnije</string>
     <string name="turn_on_autofill_later">Uključiti automatsko popunjavanje kasnije?</string>
@@ -983,7 +982,6 @@ Do you want to switch to this account?</string>
     <string name="passkey_operation_failed_because_the_request_is_unsupported">Operacija s pristupnim ključem nije uspjela jer zahtjev nije podržan.</string>
     <string name="password_operation_failed_because_the_selected_item_does_not_exist">Operacija s lozinkom nije uspjela jer odabrana stavka ne postoji.</string>
     <string name="password_operation_failed_because_the_selected_item_does_not_have_a_valid_password">Operacija s lozinkom nije uspjela jer odabrana stavka nema važeću lozinku.</string>
-    <string name="password_operation_failed_because_no_item_was_selected">Operacija s lozinkom nije uspjela jer nijedna stavka nije odabrana.</string>
     <string name="credential_operation_failed_because_the_request_is_invalid">Operacija s vjerodajnicama nije uspjela jer je zahtjev nevažeći.</string>
     <string name="credential_operation_failed_because_the_request_is_unsupported">Operacija s vjerodajnicama nije uspjela jer zahtjev nije podržan.</string>
     <string name="credential_operation_failed_because_user_verification_attempts_exceeded">Operacija s vjerodajnicama nije uspjela jer je prekoračen broj pokušaja verifikacije korisnika.</string>
@@ -1064,7 +1062,6 @@ Do you want to switch to this account?</string>
     <string name="learn_more_about_privileged_apps">Saznajte više o privilegiranim aplikacijama</string>
     <string name="privileged_apps">Privilegirane aplikacije</string>
     <string name="unrecognized_browser">Neprepoznati preglednik</string>
-    <string name="learn_more_about_using_passkeys_with_bitwarden">Saznajte više o korištenju pristupnih ključeva s Bitwarden.</string>
     <string name="all_trusted_apps">Sve pouzdane aplikacije</string>
     <string name="are_you_sure_you_want_to_stop_trusting_x">Jeste li sigurni da želite prestati vjerovati %s?</string>
     <string name="installed_apps">Instalirane aplikacije</string>
@@ -1081,8 +1078,6 @@ Do you want to switch to this account?</string>
     <string name="verification_code_added">Verifikacijski kod dodan</string>
     <string name="refresh_period">Period osvježavanja</string>
     <string name="algorithm">Algoritam</string>
-    <string name="advanced">Napredno</string>
-    <string name="collapse_advanced_options">Skupi napredne opcije</string>
     <string name="number_of_digits">Broj cifara</string>
     <plurals name="refresh_period_seconds">
         <item quantity="one">%d sekunda</item>
@@ -1167,7 +1162,6 @@ Do you want to switch to this account?</string>
     <string name="select_a_card_for_x">Odaberite karticu za %s</string>
     <string name="choose_an_identity">Choose an identity</string>
     <string name="advanced_options">Napredne opcije</string>
-    <string name="more_about_match_detection"><annotation link="moreAboutMatchDetection">Više o detekciji podudaranja</annotation></string>
     <string name="keep_your_credential_secure">Čuvajte svoje vjerodajnice sigurnima</string>
     <string name="learn_more_about_how_to_keep_credentirals_secure">Saznajte više o tome kako zadržati sigurnost vjerodajnica pri korištenju „%1$s”.</string>
     <string name="are_you_sure_you_want_to_use">Jeste li sigurni da želite koristiti „%1$s”?</string>
@@ -1211,7 +1205,6 @@ Do you want to switch to this account?</string>
     <string name="import_passwords_passkeys_and_other_item_types_from_your_vault">Uvezite lozinke, pristupne ključeve i druge tipove stavki iz svog Bitwarden trezora.</string>
     <string name="items_to_import">Stavke za uvoz</string>
     <string name="exporting_items">Izvoz stavki…</string>
-    <string name="export_failed">Izvoz nije uspio</string>
     <string name="passwords">Lozinke</string>
     <string name="passkeys">Pristupni ključevi</string>
     <string name="why_is_this_step_required">Zašto je ovaj korak potreban?</string>
@@ -1231,7 +1224,6 @@ Do you want to switch to this account?</string>
     <string name="transfer_items_to_org">Prenesi stavke u %1$s</string>
     <string name="transfer_items_description"><annotation arg="0">%1$s</annotation> zahtijeva da sve stavke budu u vlasništvu organizacije radi sigurnosti i usklađenosti. Kliknite Prihvati za prijenos vlasništva nad vašim stavkama. <annotation link="learnMore">Saznajte više</annotation></string>
     <string name="decline_and_leave">Odbij i napusti</string>
-    <string name="why_am_i_seeing_this">Zašto vidim ovo?</string>
     <string name="migrating_items_to_x">Migracija stavki u %s</string>
     <string name="failed_to_migrate_items_to_x">Migracija stavki u %s nije uspjela</string>
     <string name="search_archive">Pretraži arhivu</string>
@@ -1249,6 +1241,7 @@ Do you want to switch to this account?</string>
     <string name="archiving_items_is_a_premium_feature">Arhiviranje stavki je Premium značajka. Vaš trenutni plan ne uključuje pristup ovoj značajki.</string>
     <string name="totp_is_a_premium_feature">Autentifikacijski ključ (TOTP) je Premium značajka. Vaš trenutni plan ne uključuje pristup ovoj značajki.</string>
     <string name="upgrade_to_premium">Nadogradi na Premium</string>
+    <string name="explore_premium">Explore Premium</string>
     <string name="plan">Plan</string>
     <string name="to_manage_your_premium_subscription_youll_need_to_login_to_your_web_vault_on_a_computer">Za upravljanje svojom Premium pretplatom, morat ćete se prijaviti na svoj web trezor na računaru.</string>
     <string name="unlock_advanced_security_features">Otključajte napredne sigurnosne značajke</string>
@@ -1330,7 +1323,6 @@ Do you want to switch to this account?</string>
     <string name="archive_item">Arhiviraj stavku</string>
     <string name="once_archived_this_item_will_be_excluded">Nakon arhiviranja, ova stavka će biti isključena iz rezultata pretraživanja i prijedloga za automatsko popunjavanje.</string>
     <string name="pricing_unavailable">Cijene nedostupne</string>
-    <string name="current_plan">Trenutni plan</string>
     <string name="premium_plan_name">Premium</string>
     <string name="billing_amount">Iznos naplate</string>
     <string name="storage_cost">Trošak pohrane</string>
@@ -1407,8 +1399,6 @@ Do you want to switch to this account?</string>
     <string name="issuing_country">Zemlja izdavanja</string>
     <string name="issuing_state">Država / provincija izdavanja</string>
     <string name="license_class">Klasa dozvole</string>
-    <string name="surname">Prezime</string>
-    <string name="given_name">Ime</string>
     <string name="date_of_birth">Datum rođenja</string>
     <string name="nationality">Nacionalnost</string>
     <string name="passport_type">Tip pasoša</string>
@@ -1459,4 +1449,12 @@ Do you want to switch to this account?</string>
     <string name="turn_off">Turn off</string>
     <string name="turn_off_biometric_question">Turn off biometrics?</string>
     <string name="unlocking_will_require_your_master_password">Unlocking will require your master password. You can turn biometrics back on in Settings.</string>
+    <string name="set_up_autofill">Postavite automatsko popunjavanje</string>
+    <string name="bitwarden_can_suggest_your_passwords_and_other_credentials">Bitwarden može predložiti vaše lozinke i druge vjerodajnice kada se prijavljujete u aplikacije i na web stranice.</string>
+    <string name="dont_remind_me_again">Don’t remind me again</string>
+    <string name="turn_on_autofill_in_x">Turn on autofill in %1$s</string>
+    <string name="x_needs_one_more_setting_before_bitwarden_can_fill_your_passwords">%1$s needs one more setting before Bitwarden can fill your passwords.</string>
+    <string name="turn_on_in_x">Turn on in %1$s</string>
+    <string name="having_trouble_get_help">Having trouble? Get help</string>
+    <string name="text_to_share_required">Text to share (required)</string>
 </resources>

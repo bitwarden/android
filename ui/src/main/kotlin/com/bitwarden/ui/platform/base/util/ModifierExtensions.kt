@@ -9,9 +9,9 @@ import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.adaptive.WindowAdaptiveInfo
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
@@ -67,7 +67,6 @@ import com.bitwarden.ui.platform.util.getWindowSize
  * and its current scroll state.
  */
 @OmitFromCoverage
-@OptIn(ExperimentalMaterial3Api::class)
 @Stable
 @Composable
 fun Modifier.scrolledContainerBackground(
@@ -129,7 +128,6 @@ fun Modifier.simpleVerticalScrollbar(
  * state.
  */
 @OmitFromCoverage
-@OptIn(ExperimentalMaterial3Api::class)
 @Stable
 @Composable
 fun Modifier.scrolledContainerBottomDivider(
@@ -286,8 +284,9 @@ fun Modifier.interactiveBorder(
     isEnabled: Boolean = true,
 ): Modifier = if (isEnabled) {
     val isFocused by interactionSource.collectIsFocusedByKeyboardAsState()
+    val isHovered by interactionSource.collectIsHoveredAsState()
     val animatedAlpha by animateFloatAsState(
-        targetValue = if (isFocused) 1f else 0f,
+        targetValue = if (isFocused || isHovered) 1f else 0f,
         animationSpec = focusAnimationSpec(),
         label = "InteractiveBorderAlpha",
     )

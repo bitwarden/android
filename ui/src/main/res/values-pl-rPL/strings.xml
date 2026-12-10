@@ -4,7 +4,6 @@
     <string name="add_folder">Dodaj folder</string>
     <string name="add_item">Dodaj element</string>
     <string name="an_error_has_occurred">Wystąpił błąd.</string>
-    <string name="apply">Zastosuj</string>
     <string name="back">Wstecz</string>
     <string name="cancel">Anuluj</string>
     <string name="copy">Kopiuj</string>
@@ -49,6 +48,7 @@
     <string name="my_vault">Sejf</string>
     <string name="name">Nazwa</string>
     <string name="item_name_required">Nazwa elementu (wymagane)</string>
+    <string name="send_name">Nazwa wysyłki</string>
     <string name="send_name_required">Nazwa wysyłki (wymagane)</string>
     <string name="no">Nie</string>
     <string name="notes">Notatki</string>
@@ -210,7 +210,6 @@ Skanowanie nastąpi automatycznie.</string>
     <string name="copy_totp">Kopiuj kod TOTP</string>
     <string name="copy_totp_automatically_description">Automatycznie kopiuje kod TOTP do schowka podczas autouzupełniania.</string>
     <string name="copy_totp_automatically">Kopiuj kod TOTP automatycznie</string>
-    <string name="premium_required">Konto Premium jest wymagane, aby skorzystać z tej funkcji.</string>
     <string name="attachment_deleted">Załącznik został usunięty</string>
     <string name="attachments_are_a_premium_feature">Załączniki są funkcją Premium. Twój obecny plan nie zawiera tej funkcji.</string>
     <string name="choose_file">Wybierz plik</string>
@@ -301,7 +300,7 @@ Skanowanie nastąpi automatycznie.</string>
     <string name="no_items_trash">Brak elementów w koszu.</string>
     <string name="autofill_accessibility_summary">Pomoc w uzupełnianiu pól nazwy użytkownika i hasła w innych aplikacjach oraz Internecie.</string>
     <string name="autofill_service_description">Usługa autouzupełniania Bitwarden wykorzystuje system autouzupełniania Android, aby pomóc uzupełniać dane logowania w innych aplikacjach.</string>
-    <string name="bitwarden_autofill_go_to_settings">Otwarcie ustawień autouzupełniania w systemie Android nie powiodło się. Otwórz ustawienia ręczne, przechodząc przez Ustawienia &gt; System &gt; Języki i wprowadzanie danych &gt; Zaawansowane &gt; Usługa autouzupełniania.</string>
+    <string name="we_were_unable_to_automatically_open_the_autofill_settings">Otwarcie ustawień autouzupełniania w systemie Android nie powiodło się. Otwórz ustawienia ręcznie.</string>
     <string name="custom_field_name">Nazwa pola niestandardowego</string>
     <string name="field_type_boolean">Wartość logiczna</string>
     <string name="field_type_hidden">Ukryty tekst</string>
@@ -475,7 +474,6 @@ Skanowanie nastąpi automatycznie.</string>
     <string name="hide_text_by_default">Ukryj domyślnie tekst wysyłki</string>
     <string name="type_file">Plik</string>
     <string name="deletion_date">Data usunięcia</string>
-    <string name="deletion_time">Czas usunięcia</string>
     <string name="deletion_date_info">Wysyłka zostanie trwale usunięta w określonym czasie.</string>
     <string name="this_date_is_enforced_by_your_organization">Data została narzucona przez organizację</string>
     <string name="who_can_view">Kto może odczytać</string>
@@ -612,7 +610,6 @@ Skanowanie nastąpi automatycznie.</string>
     <string name="are_you_sure_you_want_to_enable_screen_capture">Czy na pewno chcesz zezwolić na wykonywanie zrzutów ekranu?</string>
     <string name="access_requested">Poproszono o dostęp</string>
     <string name="account_access_requested">Poproszono o dostęp do konta</string>
-    <string name="are_you_trying_to_log_in">Próbujesz się zalogować?</string>
     <string name="are_you_trying_to_access_your_account">Czy próbujesz zalogować się do swojego konta?</string>
     <string name="access_attempt_by_x_on_y">Próba logowania przez %1$s na %2$s</string>
     <string name="device_type">Rodzaj urządzenia</string>
@@ -673,7 +670,6 @@ Czy chcesz przełączyć się na to konto?</string>
     <string name="no_pending_requests">Brak oczekujących próśb</string>
     <string name="enable_camer_permission_to_use_the_scanner">Włącz uprawnienia aparatu do korzystania ze skanera</string>
     <string name="language">Język</string>
-    <string name="language_change_x_description">Język został zmieniony na %1$s. Uruchom ponownie aplikację, aby zobaczyć zmiany</string>
     <string name="default_system">Domyślny (systemowy)</string>
     <string name="weak_master_password">Hasło główne jest słabe</string>
     <string name="weak_password_identified_use_a_strong_password_to_protect_your_account">Hasło jest słabe. Użyj silnego hasła, aby chronić konto. Czy na pewno chcesz użyć słabego hasła?</string>
@@ -798,6 +794,7 @@ Czy chcesz przełączyć się na to konto?</string>
     <string name="you_can_return_to_complete_this_step_anytime_from_account_security_in_settings">Możesz powrócić do wykonania tego kroku w dowolnym momencie z poziomu opcji bezpieczeństwa konta w ustawieniach.</string>
     <string name="confirm">Potwierdź</string>
     <string name="set_up_biometrics_or_choose_a_pin_code_to_quickly_access_your_vault_and_autofill_your_logins">Skonfiguruj biometrię lub ustaw kod PIN, aby szybko uzyskać dostęp do sejfu i automatycznie uzupełniać dane logowania.</string>
+    <string name="set_up_biometrics_to_quickly_access_your_vault">Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.</string>
     <string name="never_lose_access_to_your_vault">Nie strać dostępu do sejfu</string>
     <string name="the_best_way_to_make_sure_you_can_always_access_your_vault">Najlepszym sposobem zapewnienia dostępu do sejfu jest konfiguracja zabezpieczeń od początku.</string>
     <string name="one_of_the_best_ways_to_create_a_secure_and_memorable_password">Jednym z najlepszych sposobów na utworzenie bezpiecznego i łatwego do zapamiętania hasła jest użycie hasła wyrazowego.\nJak to zrobić:</string>
@@ -834,11 +831,13 @@ Czy chcesz przełączyć się na to konto?</string>
     <string name="there_was_an_issue_validating_the_registration_token">Wystąpił błąd podczas sprawdzania poprawności tokenu rejestracyjnego.</string>
     <string name="turn_on_autofill">Włącz autouzupełnienie</string>
     <string name="autofill_setup">Konfiguracja autouzupełniania</string>
+    <string name="choose_autofill_using_another_service_in_your_browser">Wybierz w przeglądarce „Autouzupełnianie przy użyciu innej usługi”</string>
+    <string name="choose_autofill_using_another_service_in_your_browsers">Wybierz w przeglądarkach „Autouzupełnianie przy użyciu innej usługi”</string>
     <string name="turn_on_browser_autofill_integration">Włącz autouzupełnianie przeglądarki</string>
     <string name="browser_requires_special_permissions_for_bitwarden_singular">Używasz przeglądarki, która wymaga specjalnych uprawnień, aby Bitwarden mógł uzupełniać hasła.</string>
     <string name="browser_requires_special_permissions_for_bitwarden_plural">Używasz przeglądarek, które wymagają specjalnych uprawnień, aby Bitwarden mógł uzupełniać hasła.</string>
     <string name="youre_using_a_browser_that_requires_special_permissions_singular">Używasz przeglądarki, która wymaga specjalnych uprawnień, aby Bitwarden mógł uzupełniać hasła. Włącz autouzupełnianie poniżej.</string>
-    <string name="youre_using_a_browser_that_requires_special_permissions_plural">Używasz przeglądarek, które wymagają specjalnych uprawnień, aby Bitwarden mógł uzupełniać hasła. Włącz autouzupełnianie dla wszystkich przeglądarek poniżej.</string>
+    <string name="youre_using_browsers_that_require_special_permissions_plural">You’re using browsers that require special permissions for Bitwarden to autofill your passwords. Enable your preferred autofill integration below.</string>
     <string name="use_autofill_to_log_into_your_accounts">Użyj autouzupełniania, aby zalogować się na swoje konta jednym dotknięciem.</string>
     <string name="turn_on_later">Włącz później</string>
     <string name="turn_on_autofill_later">Włączyć autouzupełnianie później?</string>
@@ -989,7 +988,6 @@ Czy chcesz przełączyć się na to konto?</string>
     <string name="passkey_operation_failed_because_the_request_is_unsupported">Operacja klucza dostępu nie powiodła się, ponieważ żądanie nie jest obsługiwane.</string>
     <string name="password_operation_failed_because_the_selected_item_does_not_exist">Operacja hasła nie powiodła się, ponieważ element nie istnieje.</string>
     <string name="password_operation_failed_because_the_selected_item_does_not_have_a_valid_password">Operacja hasła nie powiodła się, ponieważ element nie ma prawidłowego hasła.</string>
-    <string name="password_operation_failed_because_no_item_was_selected">Operacja hasła nie powiodła się, ponieważ nie wybrano elementu.</string>
     <string name="credential_operation_failed_because_the_request_is_invalid">Operacja nie powiodła się, ponieważ żądanie jest nieprawidłowe.</string>
     <string name="credential_operation_failed_because_the_request_is_unsupported">Operacja nie powiodła się, ponieważ żądanie jest nieobsługiwane.</string>
     <string name="credential_operation_failed_because_user_verification_attempts_exceeded">Operacja danych logowania nie powiodła się, ponieważ przekroczono liczbę prób weryfikacji użytkownika.</string>
@@ -1070,7 +1068,6 @@ Czy chcesz przełączyć się na to konto?</string>
     <string name="learn_more_about_privileged_apps">Dowiedz się więcej o dozwolonych aplikacjach</string>
     <string name="privileged_apps">Dozwolone aplikacje</string>
     <string name="unrecognized_browser">Nierozpoznana przeglądarka</string>
-    <string name="learn_more_about_using_passkeys_with_bitwarden">Dowiedz się więcej o używaniu kluczy dostępu w Bitwarden.</string>
     <string name="all_trusted_apps">Wszystkie zaufane aplikacje</string>
     <string name="are_you_sure_you_want_to_stop_trusting_x">Czy na pewno chcesz przestać ufać aplikacji %s?</string>
     <string name="installed_apps">Zainstalowane aplikacje</string>
@@ -1087,8 +1084,6 @@ Czy chcesz przełączyć się na to konto?</string>
     <string name="verification_code_added">Kod weryfikacyjny został dodany</string>
     <string name="refresh_period">Okres odświeżenia</string>
     <string name="algorithm">Algorytm</string>
-    <string name="advanced">Zaawansowane</string>
-    <string name="collapse_advanced_options">Zwiń opcje zaawansowane</string>
     <string name="number_of_digits">Liczba cyfr</string>
     <plurals name="refresh_period_seconds">
         <item quantity="one">%d sekunda</item>
@@ -1175,7 +1170,6 @@ Czy chcesz przełączyć się na to konto?</string>
     <string name="select_a_card_for_x">Wybierz kartę dla %s</string>
     <string name="choose_an_identity">Wybierz tożsamość</string>
     <string name="advanced_options">Opcje zaawansowane</string>
-    <string name="more_about_match_detection"><annotation link="moreAboutMatchDetection">Dowiedz się więcej o wykrywaniu dopasowania</annotation></string>
     <string name="keep_your_credential_secure">Zabezpiecz dane logowania</string>
     <string name="learn_more_about_how_to_keep_credentirals_secure">Dowiedz się więcej o tym, jak zabezpieczyć dane logowania korzystając z wykrywania dopasowania w opcji „%1$s”.</string>
     <string name="are_you_sure_you_want_to_use">Czy na pewno chcesz użyć „%1$s”?</string>
@@ -1220,7 +1214,6 @@ Czy chcesz przełączyć się na to konto?</string>
     <string name="import_passwords_passkeys_and_other_item_types_from_your_vault">Importuj hasła, klucze dostępu i inne elementy z sejfu Bitwarden.</string>
     <string name="items_to_import">Elementy do zaimportowania</string>
     <string name="exporting_items">Eksportowanie elementów…</string>
-    <string name="export_failed">Eksportowanie nie powiodło się</string>
     <string name="passwords">Hasła</string>
     <string name="passkeys">Klucze dostępu</string>
     <string name="why_is_this_step_required">Dlaczego ten krok jest wymagany?</string>
@@ -1240,7 +1233,6 @@ Czy chcesz przełączyć się na to konto?</string>
     <string name="transfer_items_to_org">Przenieś elementy do organizacji %1$s</string>
     <string name="transfer_items_description">Organizacja <annotation arg="0">%1$s</annotation> wymaga, aby wszystkie elementy były ich własnością. Kliknij „Akceptuj”, aby przenieść własność swoich elementów. <annotation link="learnMore">Dowiedz się więcej</annotation></string>
     <string name="decline_and_leave">Odrzuć i wyjdź</string>
-    <string name="why_am_i_seeing_this">Dlaczego to widzę?</string>
     <string name="migrating_items_to_x">Przenoszenie elementów do organizacji %s</string>
     <string name="failed_to_migrate_items_to_x">Nie udało się przenieść elementów do organizacji %s</string>
     <string name="search_archive">Szukaj w archiwum</string>
@@ -1258,6 +1250,7 @@ Czy chcesz przełączyć się na to konto?</string>
     <string name="archiving_items_is_a_premium_feature">Archiwizowanie elementów jest funkcją Premium. Twój obecny plan nie zawiera tej funkcji.</string>
     <string name="totp_is_a_premium_feature">Klucz uwierzytelniający (TOTP) jest funkcją Premium. Twój obecny plan nie zawiera tej funkcji.</string>
     <string name="upgrade_to_premium">Kup konto Premium</string>
+    <string name="explore_premium">Poznaj konto Premium</string>
     <string name="plan">Plan</string>
     <string name="to_manage_your_premium_subscription_youll_need_to_login_to_your_web_vault_on_a_computer">Aby zarządzać subskrypcją Premium, zaloguj się do sejfu internetowego na komputerze.</string>
     <string name="unlock_advanced_security_features">Odblokuj zaawansowane funkcje bezpieczeństwa</string>
@@ -1339,7 +1332,6 @@ Czy chcesz przełączyć się na to konto?</string>
     <string name="archive_item">Archiwizuj element</string>
     <string name="once_archived_this_item_will_be_excluded">Zarchiwizowany element zostanie wykluczony z wyników wyszukiwania i sugestii autouzupełniania.</string>
     <string name="pricing_unavailable">Cennik jest niedostępny</string>
-    <string name="current_plan">Obecny plan</string>
     <string name="premium_plan_name">Premium</string>
     <string name="billing_amount">Kwota płatności</string>
     <string name="storage_cost">Koszt przestrzeni</string>
@@ -1417,8 +1409,6 @@ Czy chcesz przełączyć się na to konto?</string>
     <string name="issuing_country">Kraj wydający</string>
     <string name="issuing_state">Rejon wydający</string>
     <string name="license_class">Kategoria prawa jazdy</string>
-    <string name="surname">Nazwisko</string>
-    <string name="given_name">Imię</string>
     <string name="date_of_birth">Data urodzenia</string>
     <string name="nationality">Narodowość</string>
     <string name="passport_type">Rodzaj paszportu</string>
@@ -1469,4 +1459,12 @@ Czy chcesz przełączyć się na to konto?</string>
     <string name="turn_off">Wyłącz</string>
     <string name="turn_off_biometric_question">Wyłączyć biometrię?</string>
     <string name="unlocking_will_require_your_master_password">Do odblokowania będzie wymagane hasło główne. W ułatwieniach możesz ponownie włączyć dane biometryczne.</string>
+    <string name="set_up_autofill">Skonfiguruj autouzupełnianie</string>
+    <string name="bitwarden_can_suggest_your_passwords_and_other_credentials">Bitwarden może sugerować hasła i inne poświadczenia podczas logowania do aplikacji i stron internetowych.</string>
+    <string name="dont_remind_me_again">Nie przypominaj ponownie</string>
+    <string name="turn_on_autofill_in_x">Turn on autofill in %1$s</string>
+    <string name="x_needs_one_more_setting_before_bitwarden_can_fill_your_passwords">%1$s needs one more setting before Bitwarden can fill your passwords.</string>
+    <string name="turn_on_in_x">Turn on in %1$s</string>
+    <string name="having_trouble_get_help">Having trouble? Get help</string>
+    <string name="text_to_share_required">Tekst do udostępnienia (wymagane)</string>
 </resources>

@@ -10,6 +10,7 @@ import com.x8bit.bitwarden.data.auth.manager.model.LogoutEvent
 import com.x8bit.bitwarden.data.auth.repository.model.LogoutReason
 import com.x8bit.bitwarden.data.platform.datasource.disk.PushDiskSource
 import com.x8bit.bitwarden.data.platform.datasource.disk.SettingsDiskSource
+import com.x8bit.bitwarden.data.platform.manager.BiometricsEncryptionManager
 import com.x8bit.bitwarden.data.platform.manager.CredentialExchangeRegistryManager
 import com.x8bit.bitwarden.data.platform.manager.policy.UserNotificationPolicyManager
 import com.x8bit.bitwarden.data.tools.generator.datasource.disk.GeneratorDiskSource
@@ -37,6 +38,7 @@ internal class UserLogoutManagerImpl(
     private val vaultDiskSource: VaultDiskSource,
     private val vaultSdkSource: VaultSdkSource,
     private val credentialExchangeRegistryManager: CredentialExchangeRegistryManager,
+    private val biometricsEncryptionManager: BiometricsEncryptionManager,
     private val userNotificationPolicyManager: UserNotificationPolicyManager,
     dispatcherManager: DispatcherManager,
 ) : UserLogoutManager {
@@ -68,7 +70,8 @@ internal class UserLogoutManagerImpl(
             ioScope.launch { credentialExchangeRegistryManager.unregister() }
         }
 
-        clearData(userId = userId)
+        clearData(userId = userId, reason = reason)
+
         mutableLogoutEventFlow.tryEmit(LogoutEvent(loggedOutUserId = userId))
     }
 
@@ -83,6 +86,7 @@ internal class UserLogoutManagerImpl(
         val vaultTimeoutInMinutes = settingsDiskSource.getVaultTimeoutInMinutes(userId = userId)
         val vaultTimeoutAction = settingsDiskSource.getVaultTimeoutAction(userId = userId)
         val encryptedPin = authDiskSource.getEncryptedPin(userId = userId)
+        val pinLength = authDiskSource.getPinLength(userId = userId)
         val pinProtectedUserKey = authDiskSource.getPinProtectedUserKey(userId = userId)
         val ephemeralPinProtectedUserKeyEnvelope = authDiskSource
             .getEphemeralPinProtectedUserKeyEnvelope(userId = userId)
@@ -94,7 +98,7 @@ internal class UserLogoutManagerImpl(
             .getVaultPolicyBannerDismissedDate(userId = userId)
         val shouldShowPlanBadge = settingsDiskSource.getShouldShowPlanBadge(userId = userId)
 
-        clearData(userId = userId)
+        clearData(userId = userId, reason = reason)
         mutableLogoutEventFlow.tryEmit(LogoutEvent(loggedOutUserId = userId))
 
         // Restore data that is still required
@@ -115,6 +119,7 @@ internal class UserLogoutManagerImpl(
         }
         authDiskSource.apply {
             storeEncryptedPin(userId = userId, encryptedPin = encryptedPin)
+            storePinLength(userId = userId, pinLength = pinLength)
             storePinProtectedUserKey(userId = userId, pinProtectedUserKey = pinProtectedUserKey)
             storeEphemeralPinProtectedUserKeyEnvelope(
                 userId = userId,
@@ -127,7 +132,25 @@ internal class UserLogoutManagerImpl(
         }
     }
 
-    private fun clearData(userId: String) {
+    /**
+     * Clears the biometric key for the logout reasons that require it. The disk sources keep
+     * biometric data when they are cleared, so a logout removes it only here.
+     *
+     * When the key is cleared for a user who had biometrics on, that is remembered so they are
+     * asked to turn biometrics back on the next time they unlock their vault.
+     */
+    private fun clearBiometrics(userId: String, reason: LogoutReason) {
+        if (!reason.shouldClearBiometrics()) return
+        // Only a user who has biometrics on has anything to clear or to offer back.
+        if (authDiskSource.getUserBiometricUnlockKey(userId = userId) == null) return
+        biometricsEncryptionManager.clearBiometrics(userId = userId)
+        settingsDiskSource.storeShouldOfferBiometricsRestore(
+            userId = userId,
+            shouldOffer = true,
+        )
+    }
+
+    private fun clearData(userId: String, reason: LogoutReason) {
         vaultSdkSource.clearCrypto(userId = userId)
         authDiskSource.clearData(userId = userId)
         generatorDiskSource.clearData(userId = userId)
@@ -137,6 +160,8 @@ internal class UserLogoutManagerImpl(
             passwordHistoryDiskSource.clearPasswordHistories(userId = userId)
             vaultDiskSource.deleteVaultData(userId = userId)
         }
+
+        clearBiometrics(userId = userId, reason = reason)
     }
 
     private fun showToast(@StringRes message: Int) {
@@ -177,5 +202,34 @@ internal class UserLogoutManagerImpl(
         } else {
             false
         }
+    }
+}
+
+/**
+ * Whether biometric unlock data should be wiped for this logout reason.
+ *
+ * Only a timeout, a token failure or a biometric lockout keep it, so biometrics is available
+ * again after the next login without asking. Every other reason, including a manual logout,
+ * clears it.
+ */
+private fun LogoutReason.shouldClearBiometrics(): Boolean {
+    return when (this) {
+        LogoutReason.AccountDelete,
+        is LogoutReason.Click,
+        LogoutReason.Notification,
+        LogoutReason.PasswordReset,
+        LogoutReason.SecurityStamp,
+        LogoutReason.TooManyUnlockAttempts,
+        LogoutReason.LeftOrganization,
+        is LogoutReason.InvalidState,
+        LogoutReason.Biometrics.NoLongerSupported,
+            -> true
+
+        LogoutReason.Timeout,
+        LogoutReason.InvalidGrant,
+        LogoutReason.RefreshForbidden,
+        LogoutReason.RefreshUnauthorized,
+        LogoutReason.Biometrics.Lockout,
+            -> false
     }
 }

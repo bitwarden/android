@@ -4,6 +4,7 @@ import android.os.Parcelable
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.bitwarden.annotation.OmitFromCoverage
+import com.bitwarden.core.data.manager.model.FlagKey
 import com.bitwarden.core.data.repository.model.DataState
 import com.bitwarden.data.repository.util.baseIconUrl
 import com.bitwarden.data.repository.util.baseWebSendUrl
@@ -24,12 +25,14 @@ import com.bitwarden.vault.CipherType
 import com.bitwarden.vault.CipherView
 import com.bitwarden.vault.LoginUriView
 import com.x8bit.bitwarden.data.auth.repository.AuthRepository
+import com.x8bit.bitwarden.data.auth.repository.model.UserState
 import com.x8bit.bitwarden.data.auth.repository.model.ValidatePasswordResult
 import com.x8bit.bitwarden.data.autofill.accessibility.manager.AccessibilitySelectionManager
 import com.x8bit.bitwarden.data.autofill.manager.AutofillSelectionManager
 import com.x8bit.bitwarden.data.autofill.model.AutofillSelectionData
 import com.x8bit.bitwarden.data.autofill.util.login
 import com.x8bit.bitwarden.data.billing.manager.PremiumStateManager
+import com.x8bit.bitwarden.data.platform.manager.FeatureFlagManager
 import com.x8bit.bitwarden.data.platform.manager.PolicyManager
 import com.x8bit.bitwarden.data.platform.manager.SpecialCircumstanceManager
 import com.x8bit.bitwarden.data.platform.manager.clipboard.BitwardenClipboardManager
@@ -103,6 +106,7 @@ class SearchViewModel @AssistedInject constructor(
     private val authRepo: AuthRepository,
     private val environmentRepo: EnvironmentRepository,
     private val premiumStateManager: PremiumStateManager,
+    private val featureFlagManager: FeatureFlagManager,
     settingsRepo: SettingsRepository,
     snackbarRelayManager: SnackbarRelayManager<SnackbarRelay>,
     specialCircumstanceManager: SpecialCircumstanceManager,
@@ -111,7 +115,14 @@ class SearchViewModel @AssistedInject constructor(
     initialState = savedStateHandle[KEY_STATE]
         ?: run {
             val searchType = route.searchType
-            val userState = requireNotNull(authRepo.userStateFlow.value)
+            val userState = authRepo.userStateFlow.value
+            val activeAccount = userState?.activeAccount ?: run {
+                // We use this empty account to avoid a crash that can occur during a race
+                // condition. The state-based navigation brought us here but the UserState has now
+                // been set to null, we just need to wait here a short while longer and
+                // state-based navigation will get us out of here.
+                UserState.EMPTY_ACCOUNT
+            }
             val specialCircumstance = specialCircumstanceManager.specialCircumstance
             val searchTerm = (specialCircumstance as? SpecialCircumstance.SearchShortcut)
                 ?.searchTerm
@@ -127,7 +138,7 @@ class SearchViewModel @AssistedInject constructor(
                 dialogState = null,
                 vaultFilterData = when (searchType) {
                     is SearchType.Sends -> null
-                    is SearchType.Vault -> userState.activeAccount.toVaultFilterData(
+                    is SearchType.Vault -> activeAccount.toVaultFilterData(
                         isIndividualVaultDisabled = policyManager
                             .getActivePolicies(type = PolicyType.ORGANIZATION_DATA_OWNERSHIP)
                             .any(),
@@ -138,8 +149,8 @@ class SearchViewModel @AssistedInject constructor(
                 isIconLoadingDisabled = settingsRepo.isIconLoadingDisabled,
                 autofillSelectionData = specialCircumstance?.toAutofillSelectionDataOrNull(),
                 totpData = specialCircumstance?.toTotpDataOrNull(),
-                hasMasterPassword = userState.activeAccount.hasMasterPassword,
-                isPremium = userState.activeAccount.isPremium,
+                hasMasterPassword = activeAccount.hasMasterPassword,
+                isPremium = activeAccount.isPremium,
                 restrictItemTypesPolicyOrgIds = persistentListOf(),
             )
         },
@@ -172,6 +183,12 @@ class SearchViewModel @AssistedInject constructor(
             .getActivePoliciesFlow(type = PolicyType.RESTRICTED_ITEM_TYPES)
             .map { policies -> policies.map { it.organizationId } }
             .map { SearchAction.Internal.RestrictItemTypesPolicyUpdateReceive(it) }
+            .onEach(::sendAction)
+            .launchIn(viewModelScope)
+
+        featureFlagManager
+            .getFeatureFlagFlow(FlagKey.Vfo1Foundation)
+            .map { SearchAction.Internal.Vfo1FoundationFlagUpdateReceive(it) }
             .onEach(::sendAction)
             .launchIn(viewModelScope)
 
@@ -734,6 +751,10 @@ class SearchViewModel @AssistedInject constructor(
                 handleRestrictItemTypesPolicyUpdateReceive(action)
             }
 
+            is SearchAction.Internal.Vfo1FoundationFlagUpdateReceive -> {
+                handleVfo1FoundationFlagUpdateReceive(action)
+            }
+
             is SearchAction.Internal.DecryptCipherErrorReceive -> {
                 handleDecryptCipherErrorReceive(action)
             }
@@ -1001,6 +1022,13 @@ class SearchViewModel @AssistedInject constructor(
         }
     }
 
+    private fun handleVfo1FoundationFlagUpdateReceive(
+        action: SearchAction.Internal.Vfo1FoundationFlagUpdateReceive,
+    ) {
+        mutableStateFlow.update { it.copy(isVfo1FoundationEnabled = action.isEnabled) }
+        recalculateViewState()
+    }
+
     private fun vaultErrorReceive(vaultData: DataState.Error<VaultData>) {
         vaultData
             .data
@@ -1105,6 +1133,7 @@ class SearchViewModel @AssistedInject constructor(
                                 isIconLoadingDisabled = state.isIconLoadingDisabled,
                                 isAutofill = state.isAutofill,
                                 isPremiumUser = state.isPremium,
+                                isVfo1FoundationEnabled = state.isVfo1FoundationEnabled,
                             )
                     }
 
@@ -1171,6 +1200,7 @@ data class SearchState(
     val hasMasterPassword: Boolean,
     val isPremium: Boolean,
     val restrictItemTypesPolicyOrgIds: ImmutableList<String>,
+    val isVfo1FoundationEnabled: Boolean = false,
 ) : Parcelable {
 
     /**
@@ -1594,6 +1624,13 @@ sealed class SearchAction {
          */
         data class RestrictItemTypesPolicyUpdateReceive(
             val restrictItemTypesPolicyOrdIds: List<String>,
+        ) : Internal()
+
+        /**
+         * Indicates that an update for the `vfo1-foundation` feature flag has been received.
+         */
+        data class Vfo1FoundationFlagUpdateReceive(
+            val isEnabled: Boolean,
         ) : Internal()
 
         /**

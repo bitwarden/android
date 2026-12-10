@@ -4,7 +4,6 @@
     <string name="add_folder">პაპკის დამატება</string>
     <string name="add_item">ჩანაწერის დამატება</string>
     <string name="an_error_has_occurred">დაფიქსირდა შეცდომა</string>
-    <string name="apply">გამოყენება</string>
     <string name="back">უკან</string>
     <string name="cancel">გაუქმება</string>
     <string name="copy">კოპირება</string>
@@ -49,6 +48,7 @@
     <string name="my_vault">ჩემი სეიფი</string>
     <string name="name">სახელი</string>
     <string name="item_name_required">ჩანაწერის სახელი (სავალდებულო)</string>
+    <string name="send_name">Send name</string>
     <string name="send_name_required">Send-ის სახელი (სავალდებულო)</string>
     <string name="no">არა</string>
     <string name="notes">შენიშვნები</string>
@@ -208,7 +208,6 @@
     <string name="copy_totp">TOTP-ის კოპირება</string>
     <string name="copy_totp_automatically_description">თუ შესვლას აქვს ავთენტიფიკატორის გასაღები, დააკოპირეთ TOTP დადასტურების კოდი ბუფერში, როცა ავტომატურად ავსებთ შესვლას.</string>
     <string name="copy_totp_automatically">TOTP-ის ავტომატური კოპირება</string>
-    <string name="premium_required">ამ ფუნქციის გამოსაყენებლად საჭიროა Premium წევრობა.</string>
     <string name="attachment_deleted">დანართი წაიშალა</string>
     <string name="attachments_are_a_premium_feature">დანართები არის Premium ფუნქცია. თქვენი მიმდინარე გეგმა არ მოიცავს ამ ფუნქციაზე წვდომას.</string>
     <string name="choose_file">აირჩიეთ ფაილი</string>
@@ -299,7 +298,7 @@
     <string name="no_items_trash">ნაგავში ჩანაწერები არ არის.</string>
     <string name="autofill_accessibility_summary">დახმარება მომხმარებლის სახელისა და პაროლის ველების შევსებაში სხვა აპლიკაციებსა და ვებში.</string>
     <string name="autofill_service_description">Bitwarden-ის ავტოშევსების სერვისი იყენებს Android Autofill Framework-ს, რათა დაეხმაროს შესვლის ინფორმაციის შევსებაში თქვენს მოწყობილობაზე სხვა აპლიკაციებში.</string>
-    <string name="bitwarden_autofill_go_to_settings">ჩვენ ვერ გავხსენით Android-ის ავტოშევსების პარამეტრების მენიუ ავტომატურად. შეგიძლიათ ხელით გადახვიდეთ ავტოშევსების პარამეტრების მენიუში Android პარამეტრები &gt; სისტემა &gt; ენები და შეყვანა &gt; დამატებითი &gt; ავტოშევსების სერვისი.</string>
+    <string name="we_were_unable_to_automatically_open_the_autofill_settings">We were unable to automatically open the Android autofill settings menu for you. You can navigate to the autofill settings menu manually from Android Settings.</string>
     <string name="custom_field_name">მორგებული ველის სახელი</string>
     <string name="field_type_boolean">ლოგიკური</string>
     <string name="field_type_hidden">დამალული</string>
@@ -471,7 +470,6 @@
     <string name="hide_text_by_default">Send-ზე წვდომისას, ტექსტის დამალვა ნაგულისხმევად</string>
     <string name="type_file">ფაილი</string>
     <string name="deletion_date">წაშლის თარიღი</string>
-    <string name="deletion_time">წაშლის დრო</string>
     <string name="deletion_date_info">Send საბოლოოდ წაიშლება მითითებულ თარიღსა და დროს.</string>
     <string name="this_date_is_enforced_by_your_organization">This date is enforced by your organization</string>
     <string name="who_can_view">ვის შეუძლია ნახვა</string>
@@ -605,7 +603,6 @@
     <string name="are_you_sure_you_want_to_enable_screen_capture">დარწმუნებული ხართ, რომ გსურთ ეკრანის გადაღების ჩართვა?</string>
     <string name="access_requested">Access requested</string>
     <string name="account_access_requested">Account access requested</string>
-    <string name="are_you_trying_to_log_in">ცდილობთ შესვლას?</string>
     <string name="are_you_trying_to_access_your_account">Are you trying to access your account?</string>
     <string name="access_attempt_by_x_on_y">Access attempt by %1$s on %2$s</string>
     <string name="device_type">მოწყობილობის ტიპი</string>
@@ -666,7 +663,6 @@ Do you want to switch to this account?</string>
     <string name="no_pending_requests">მოლოდინში მყოფი მოთხოვნები არ არის</string>
     <string name="enable_camer_permission_to_use_the_scanner">სკანერის გამოსაყენებლად, ჩართეთ კამერის ნებართვა</string>
     <string name="language">ენა</string>
-    <string name="language_change_x_description">ენა შეიცვალა %1$s-ზე. გთხოვთ, გადატვირთოთ აპლიკაცია ცვლილების სანახავად</string>
     <string name="default_system">ნაგულისხმევი (სისტემა)</string>
     <string name="weak_master_password">სუსტი მთავარი პაროლი</string>
     <string name="weak_password_identified_use_a_strong_password_to_protect_your_account">გამოვლენილია სუსტი პაროლი. გამოიყენეთ ძლიერი პაროლი თქვენი ანგარიშის დასაცავად. დარწმუნებული ხართ, რომ გსურთ სუსტი პაროლის გამოყენება?</string>
@@ -791,6 +787,7 @@ Do you want to switch to this account?</string>
     <string name="you_can_return_to_complete_this_step_anytime_from_account_security_in_settings">თქვენ შეგიძლიათ დაბრუნდეთ ამ ნაბიჯის დასასრულებლად ნებისმიერ დროს ანგარიშის უსაფრთხოებიდან პარამეტრებში.</string>
     <string name="confirm">დადასტურება</string>
     <string name="set_up_biometrics_or_choose_a_pin_code_to_quickly_access_your_vault_and_autofill_your_logins">დააყენეთ ბიომეტრია ან აირჩიეთ PIN კოდი თქვენს სეიფზე სწრაფი წვდომისა და შესვლების ავტომატური შევსებისთვის.</string>
+    <string name="set_up_biometrics_to_quickly_access_your_vault">Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.</string>
     <string name="never_lose_access_to_your_vault">არასოდეს დაკარგოთ წვდომა თქვენს სეიფზე</string>
     <string name="the_best_way_to_make_sure_you_can_always_access_your_vault">საუკეთესო გზა იმისა, რომ ყოველთვის გქონდეთ წვდომა თქვენს სეიფზე, არის თავიდანვე დამცავი ზომების დაყენება.</string>
     <string name="one_of_the_best_ways_to_create_a_secure_and_memorable_password">უსაფრთხო და დასამახსოვრებელი პაროლის შექმნის ერთ-ერთი საუკეთესო გზაა ფრაზის გამოყენება. \nაი, როგორ:</string>
@@ -825,11 +822,13 @@ Do you want to switch to this account?</string>
     <string name="there_was_an_issue_validating_the_registration_token">რეგისტრაციის ტოკენის ვალიდაციისას წარმოიშვა პრობლემა.</string>
     <string name="turn_on_autofill">ავტოშევსების ჩართვა</string>
     <string name="autofill_setup">ავტოშევსების დაყენება</string>
+    <string name="choose_autofill_using_another_service_in_your_browser">Choose ‘Autofill using another service’ in your browser</string>
+    <string name="choose_autofill_using_another_service_in_your_browsers">Choose ‘Autofill using another service’ in your browsers</string>
     <string name="turn_on_browser_autofill_integration">ბრაუზერის ავტოშევსების ინტეგრაციის ჩართვა</string>
     <string name="browser_requires_special_permissions_for_bitwarden_singular">თქვენ იყენებთ ბრაუზერს, რომელიც საჭიროებს სპეციალურ ნებართვებს Bitwarden-ისთვის თქვენი პაროლების ავტოშევსებისთვის.</string>
     <string name="browser_requires_special_permissions_for_bitwarden_plural">თქვენ იყენებთ ბრაუზერებს, რომლებიც საჭიროებენ სპეციალურ ნებართვებს Bitwarden-ისთვის თქვენი პაროლების ავტოშევსებისთვის.</string>
     <string name="youre_using_a_browser_that_requires_special_permissions_singular">თქვენ იყენებთ ბრაუზერს, რომელიც საჭიროებს სპეციალურ ნებართვებს Bitwarden-ისთვის თქვენი პაროლების ავტოშევსებისთვის. ქვემოთ ჩართეთ თქვენი სასურველი ავტოშევსების ინტეგრაცია.</string>
-    <string name="youre_using_a_browser_that_requires_special_permissions_plural">თქვენ იყენებთ ბრაუზერებს, რომლებიც საჭიროებენ სპეციალურ ნებართვებს Bitwarden-ისთვის თქვენი პაროლების ავტოშევსებისთვის. გასაგრძელებლად, ჩართეთ ავტოშევსება ყველა თქვენთვის დაყენებული ბრაუზერისთვის.</string>
+    <string name="youre_using_browsers_that_require_special_permissions_plural">You’re using browsers that require special permissions for Bitwarden to autofill your passwords. Enable your preferred autofill integration below.</string>
     <string name="use_autofill_to_log_into_your_accounts">გამოიყენეთ ავტოშევსება თქვენს ანგარიშებში ერთი შეხებით შესასვლელად.</string>
     <string name="turn_on_later">მოგვიანებით ჩართვა</string>
     <string name="turn_on_autofill_later">ავტოშევსების მოგვიანებით ჩართვა?</string>
@@ -978,7 +977,6 @@ Do you want to switch to this account?</string>
     <string name="passkey_operation_failed_because_the_request_is_unsupported">Passkey ოპერაცია ვერ მოხერხდა, რადგან მოთხოვნა არ არის მხარდაჭერილი.</string>
     <string name="password_operation_failed_because_the_selected_item_does_not_exist">პაროლის ოპერაცია ვერ მოხერხდა, რადგან არჩეული ჩანაწერი არ არსებობს.</string>
     <string name="password_operation_failed_because_the_selected_item_does_not_have_a_valid_password">პაროლის ოპერაცია ვერ მოხერხდა, რადგან არჩეულ ჩანაწერს არ აქვს მოქმედი პაროლი.</string>
-    <string name="password_operation_failed_because_no_item_was_selected">პაროლის ოპერაცია ვერ მოხერხდა, რადგან არ არის არჩეული ჩანაწერი.</string>
     <string name="credential_operation_failed_because_the_request_is_invalid">მონაცემების ოპერაცია ვერ მოხერხდა, რადგან მოთხოვნა არასწორია.</string>
     <string name="credential_operation_failed_because_the_request_is_unsupported">მონაცემების ოპერაცია ვერ მოხერხდა, რადგან მოთხოვნა არ არის მხარდაჭერილი.</string>
     <string name="credential_operation_failed_because_user_verification_attempts_exceeded">მონაცემების ოპერაცია ვერ მოხერხდა, რადგან მომხმარებლის ვერიფიკაციის მცდელობები გადააჭარბა.</string>
@@ -1059,7 +1057,6 @@ Do you want to switch to this account?</string>
     <string name="learn_more_about_privileged_apps">გაიგეთ მეტი პრივილეგირებული აპების შესახებ</string>
     <string name="privileged_apps">პრივილეგირებული აპები</string>
     <string name="unrecognized_browser">აუცნობი ბრაუზერი</string>
-    <string name="learn_more_about_using_passkeys_with_bitwarden">გაიგეთ მეტი passkeys-ების Bitwarden-თან გამოყენების შესახებ.</string>
     <string name="all_trusted_apps">ყველა სანდო აპი</string>
     <string name="are_you_sure_you_want_to_stop_trusting_x">დარწმუნებული ხართ, რომ გსურთ შეწყვიტოთ %s-ის ნდობა?</string>
     <string name="installed_apps">დაყენებული აპები</string>
@@ -1076,8 +1073,6 @@ Do you want to switch to this account?</string>
     <string name="verification_code_added">დადასტურების კოდი დაემატა</string>
     <string name="refresh_period">განახლების პერიოდი</string>
     <string name="algorithm">ალგორითმი</string>
-    <string name="advanced">გაფართოებული</string>
-    <string name="collapse_advanced_options">გაფართოებული ვარიანტების დაკეცვა</string>
     <string name="number_of_digits">ციფრების რაოდენობა</string>
     <plurals name="refresh_period_seconds">
         <item quantity="one">%d წამი</item>
@@ -1160,7 +1155,6 @@ Do you want to switch to this account?</string>
     <string name="select_a_card_for_x">აირჩიეთ ბარათი %s-ისთვის</string>
     <string name="choose_an_identity">Choose an identity</string>
     <string name="advanced_options">გაფართოებული ვარიანტები</string>
-    <string name="more_about_match_detection"><annotation link="moreAboutMatchDetection">მეტი შესაბამისობის გამოვლენის შესახებ</annotation></string>
     <string name="keep_your_credential_secure">შეინახეთ თქვენი მონაცემები უსაფრთხოდ</string>
     <string name="learn_more_about_how_to_keep_credentirals_secure">გაიგეთ მეტი, როგორ შეინახოთ მონაცემები უსაფრთხოდ “%1$s”-ის გამოყენებისას.</string>
     <string name="are_you_sure_you_want_to_use">დარწმუნებული ხართ, რომ გსურთ “%1$s”-ის გამოყენება?</string>
@@ -1203,7 +1197,6 @@ Do you want to switch to this account?</string>
     <string name="import_passwords_passkeys_and_other_item_types_from_your_vault">შემოიტანეთ პაროლები, passkeys და სხვა ტიპის ჩანაწერები თქვენი Bitwarden სეიფიდან.</string>
     <string name="items_to_import">იმპორტისთვის განკუთვნილი ჩანაწერები</string>
     <string name="exporting_items">ჩანაწერების ექსპორტი…</string>
-    <string name="export_failed">ექსპორტი ვერ მოხერხდა</string>
     <string name="passwords">პაროლები</string>
     <string name="passkeys">Passkeys</string>
     <string name="why_is_this_step_required">რატომ არის ეს ნაბიჯი საჭირო?</string>
@@ -1223,7 +1216,6 @@ Do you want to switch to this account?</string>
     <string name="transfer_items_to_org">ჩანაწერების გადატანა %1$s-ში</string>
     <string name="transfer_items_description"><annotation arg="0">%1$s</annotation> მოითხოვს, რომ ყველა ჩანაწერი ეკუთვნოდეს ორგანიზაციას უსაფრთხოებისა და შესაბამისობისთვის. თქვენი ჩანაწერების საკუთრების გადასაცემად დააწკაპუნეთ მიღებაზე. <annotation link="learnMore">გაიგეთ მეტი</annotation></string>
     <string name="decline_and_leave">უარყოფა და გასვლა</string>
-    <string name="why_am_i_seeing_this">რატომ ვხედავ ამას?</string>
     <string name="migrating_items_to_x">ჩანაწერების მიგრაცია %s-ში</string>
     <string name="failed_to_migrate_items_to_x">ჩანაწერების მიგრაცია %s-ში ვერ მოხერხდა</string>
     <string name="search_archive">არქივის ძიება</string>
@@ -1241,6 +1233,7 @@ Do you want to switch to this account?</string>
     <string name="archiving_items_is_a_premium_feature">ჩანაწერების არქივირება არის Premium ფუნქცია. თქვენი მიმდინარე გეგმა არ მოიცავს ამ ფუნქციაზე წვდომას.</string>
     <string name="totp_is_a_premium_feature">ავთენტიფიკატორის გასაღები (TOTP) არის Premium ფუნქცია. თქვენი მიმდინარე გეგმა არ მოიცავს ამ ფუნქციაზე წვდომას.</string>
     <string name="upgrade_to_premium">Premium-ზე განახლება</string>
+    <string name="explore_premium">Explore Premium</string>
     <string name="plan">გეგმა</string>
     <string name="to_manage_your_premium_subscription_youll_need_to_login_to_your_web_vault_on_a_computer">თქვენი Premium გამოწერის მართვისთვის, დაგჭირდებათ შესვლა თქვენს ვებ-სეიფში კომპიუტერიდან.</string>
     <string name="unlock_advanced_security_features">მოწინავე უსაფრთხოების ფუნქციების განბლოკვა</string>
@@ -1322,7 +1315,6 @@ Do you want to switch to this account?</string>
     <string name="archive_item">ჩანაწერის არქივირება</string>
     <string name="once_archived_this_item_will_be_excluded">არქივირების შემდეგ, ეს ჩანაწერი გამოირიცხება ძიების შედეგებიდან და ავტოშევსების წინადადებებიდან.</string>
     <string name="pricing_unavailable">ფასები მიუწვდომელია</string>
-    <string name="current_plan">მიმდინარე გეგმა</string>
     <string name="premium_plan_name">Premium</string>
     <string name="billing_amount">გადასახდელი თანხა</string>
     <string name="storage_cost">მეხსიერების ღირებულება</string>
@@ -1398,8 +1390,6 @@ Do you want to switch to this account?</string>
     <string name="issuing_country">Issuing country</string>
     <string name="issuing_state">Issuing state / province</string>
     <string name="license_class">License class</string>
-    <string name="surname">Surname</string>
-    <string name="given_name">Given name</string>
     <string name="date_of_birth">Date of birth</string>
     <string name="nationality">Nationality</string>
     <string name="passport_type">Passport type</string>
@@ -1450,4 +1440,12 @@ Do you want to switch to this account?</string>
     <string name="turn_off">Turn off</string>
     <string name="turn_off_biometric_question">Turn off biometrics?</string>
     <string name="unlocking_will_require_your_master_password">Unlocking will require your master password. You can turn biometrics back on in Settings.</string>
+    <string name="set_up_autofill">ავტოშევსების დაყენება</string>
+    <string name="bitwarden_can_suggest_your_passwords_and_other_credentials">Bitwarden-ს შეუძლია შემოგთავაზოს თქვენი პაროლები და სხვა მონაცემები, როცა აპლიკაციებსა და ვებსაიტებზე შედიხართ.</string>
+    <string name="dont_remind_me_again">Don’t remind me again</string>
+    <string name="turn_on_autofill_in_x">Turn on autofill in %1$s</string>
+    <string name="x_needs_one_more_setting_before_bitwarden_can_fill_your_passwords">%1$s needs one more setting before Bitwarden can fill your passwords.</string>
+    <string name="turn_on_in_x">Turn on in %1$s</string>
+    <string name="having_trouble_get_help">Having trouble? Get help</string>
+    <string name="text_to_share_required">Text to share (required)</string>
 </resources>

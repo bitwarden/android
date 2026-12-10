@@ -1,6 +1,7 @@
 package com.x8bit.bitwarden.data.platform.manager
 
 import com.bitwarden.core.data.manager.dispatcher.DispatcherManager
+import com.bitwarden.core.data.manager.model.FlagKey
 import com.bitwarden.network.model.CipherTypeJson
 import com.x8bit.bitwarden.data.auth.datasource.disk.AuthDiskSource
 import com.x8bit.bitwarden.data.auth.repository.util.activeUserIdChangesFlow
@@ -27,7 +28,7 @@ import javax.inject.Inject
 /**
  * Implementation of [FirstTimeActionManager]
  */
-@Suppress("TooManyFunctions")
+@Suppress("LongParameterList", "TooManyFunctions")
 class FirstTimeActionManagerImpl @Inject constructor(
     dispatcherManager: DispatcherManager,
     private val authDiskSource: AuthDiskSource,
@@ -35,50 +36,35 @@ class FirstTimeActionManagerImpl @Inject constructor(
     private val vaultDiskSource: VaultDiskSource,
     private val autofillEnabledManager: AutofillEnabledManager,
     private val thirdPartyAutofillEnabledManager: BrowserThirdPartyAutofillEnabledManager,
+    private val featureFlagManager: FeatureFlagManager,
 ) : FirstTimeActionManager {
 
     private val unconfinedScope = CoroutineScope(dispatcherManager.unconfined)
 
-    override val allSettingsBadgeCountFlow: StateFlow<Int>
-        get() = combine(
-            listOf(
-                allSecuritySettingsBadgeCountFlow,
-                allAutofillSettingsBadgeCountFlow,
-                allVaultSettingsBadgeCountFlow,
-            ),
-        ) {
-            it.sum()
+    @OptIn(ExperimentalCoroutinesApi::class)
+    override val allSecuritySettingsBadgeCountFlow: StateFlow<Int> = authDiskSource
+        .activeUserIdChangesFlow
+        .filterNotNull()
+        .flatMapLatest {
+            // can be expanded to support multiple security settings
+            settingsDiskSource.getShowUnlockSettingBadgeFlow(userId = it)
+                .map { showUnlockBadge ->
+                    listOfNotNull(showUnlockBadge)
+                }
+                .map { list ->
+                    list.count { badgeOnValue -> badgeOnValue }
+                }
         }
-            .stateIn(
-                scope = unconfinedScope,
-                started = SharingStarted.Lazily,
-                initialValue = 0,
-            )
+        .stateIn(
+            scope = unconfinedScope,
+            started = SharingStarted.Lazily,
+            initialValue = 0,
+        )
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    override val allSecuritySettingsBadgeCountFlow: StateFlow<Int>
-        get() = authDiskSource
-            .activeUserIdChangesFlow
-            .filterNotNull()
-            .flatMapLatest {
-                // can be expanded to support multiple security settings
-                settingsDiskSource.getShowUnlockSettingBadgeFlow(userId = it)
-                    .map { showUnlockBadge ->
-                        listOfNotNull(showUnlockBadge)
-                    }
-                    .map { list ->
-                        list.count { badgeOnValue -> badgeOnValue }
-                    }
-            }
-            .stateIn(
-                scope = unconfinedScope,
-                started = SharingStarted.Lazily,
-                initialValue = 0,
-            )
-
-    @OptIn(ExperimentalCoroutinesApi::class)
-    override val allAutofillSettingsBadgeCountFlow: StateFlow<Int>
-        get() = authDiskSource
+    override val allAutofillSettingsBadgeCountFlow: StateFlow<Int> = combine(
+        featureFlagManager.getFeatureFlagFlow(FlagKey.AutofillOffBanner),
+        authDiskSource
             .activeUserIdChangesFlow
             .filterNotNull()
             .flatMapLatest {
@@ -91,28 +77,46 @@ class FirstTimeActionManagerImpl @Inject constructor(
                     .map { list ->
                         list.count { showBadge -> showBadge }
                     }
-            }
-            .stateIn(
-                scope = unconfinedScope,
-                started = SharingStarted.Lazily,
-                initialValue = 0,
-            )
+            },
+    ) { isAutofillOffBannerEnabled, badgeCount ->
+        // The autofill off banner replaces these badges, so hide them while the flag is on.
+        if (isAutofillOffBannerEnabled) 0 else badgeCount
+    }
+        .stateIn(
+            scope = unconfinedScope,
+            started = SharingStarted.Lazily,
+            initialValue = 0,
+        )
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    override val allVaultSettingsBadgeCountFlow: StateFlow<Int>
-        get() = authDiskSource
-            .activeUserIdChangesFlow
-            .filterNotNull()
-            .flatMapLatest {
-                getShowImportLoginsSettingBadgeFlowInternal(userId = it)
-                    .map { showImportLogins -> listOf(showImportLogins) }
-                    .map { list -> list.count { showImportLogins -> showImportLogins } }
-            }
-            .stateIn(
-                scope = unconfinedScope,
-                started = SharingStarted.Lazily,
-                initialValue = 0,
-            )
+    override val allVaultSettingsBadgeCountFlow: StateFlow<Int> = authDiskSource
+        .activeUserIdChangesFlow
+        .filterNotNull()
+        .flatMapLatest {
+            getShowImportLoginsSettingBadgeFlowInternal(userId = it)
+                .map { showImportLogins -> listOf(showImportLogins) }
+                .map { list -> list.count { showImportLogins -> showImportLogins } }
+        }
+        .stateIn(
+            scope = unconfinedScope,
+            started = SharingStarted.Lazily,
+            initialValue = 0,
+        )
+
+    override val allSettingsBadgeCountFlow: StateFlow<Int> = combine(
+        listOf(
+            allSecuritySettingsBadgeCountFlow,
+            allAutofillSettingsBadgeCountFlow,
+            allVaultSettingsBadgeCountFlow,
+        ),
+    ) {
+        it.sum()
+    }
+        .stateIn(
+            scope = unconfinedScope,
+            started = SharingStarted.Lazily,
+            initialValue = 0,
+        )
 
     /**
      * Returns a [Flow] that emits every time the active user's first time state is changed.

@@ -4,7 +4,6 @@
     <string name="add_folder">Pievienot mapi</string>
     <string name="add_item">Pievienot vienumu</string>
     <string name="an_error_has_occurred">Atgadījās kļūda.</string>
-    <string name="apply">Pielietot</string>
     <string name="back">Atpakaļ</string>
     <string name="cancel">Atcelt</string>
     <string name="copy">Ievietot starpliktuvē</string>
@@ -49,6 +48,7 @@
     <string name="my_vault">Mana glabātava</string>
     <string name="name">Nosaukums</string>
     <string name="item_name_required">Vienuma nosaukums (nepieciešams)</string>
+    <string name="send_name">Send name</string>
     <string name="send_name_required">Send nosaukums (nepieciešams)</string>
     <string name="no">Nē</string>
     <string name="notes">Piezīmes</string>
@@ -209,7 +209,6 @@ Nolasīšana notiks automātiski.</string>
     <string name="copy_totp">Ievietot TOTP starpliktuvē</string>
     <string name="copy_totp_automatically_description">Ja pieteikšanās vienumam ir pievienota autentificētāja atslēga, TOTP apliecinājuma kods tiks automātiski ievietots starpliktuvē, kad vien tiks automātiski aizpildīta pieteikšanās veidne.</string>
     <string name="copy_totp_automatically">Automātiski ievietot TOTP starpliktuvē</string>
-    <string name="premium_required">Ir nepieciešama Premium dalība, lai izmantotu šo iespēju.</string>
     <string name="attachment_deleted">Pielikums izdzēsts</string>
     <string name="attachments_are_a_premium_feature">Pielikumi ir Premium iespēja. Pašreizējais plāns neiekļauj piekļuvi šai iespējai.</string>
     <string name="choose_file">Izvēlies datni</string>
@@ -300,7 +299,7 @@ Nolasīšana notiks automātiski.</string>
     <string name="no_items_trash">Atkritnē nav vienumu.</string>
     <string name="autofill_accessibility_summary">Palīdzēt ar lietotājvārda un paroles lauku aizpildīšanu citās lietotnēs tīmeklī.</string>
     <string name="autofill_service_description">Bitwarden automātiskās aizpildes pakalpojums izmanto Android automātiskās aizpildes ietvaru, lai palīdzētu aizpildīt pieteikšanās, kredītkartes, un identitātes informācijas veidnes citās ierīces lietotnēs.</string>
-    <string name="bitwarden_autofill_go_to_settings">Mēs nevarējām atvērt Android automātiskās aizpildes iestatījumu izvēlni. Tai var piekļūt: Android iestatījumi &gt; Sistēma &gt; Valodas un ievade &gt; Papildu &gt; Automātiskā aizpilde.</string>
+    <string name="we_were_unable_to_automatically_open_the_autofill_settings">We were unable to automatically open the Android autofill settings menu for you. You can navigate to the autofill settings menu manually from Android Settings.</string>
     <string name="custom_field_name">Pielāgotā lauka nosaukums</string>
     <string name="field_type_boolean">Patiesuma vērtība</string>
     <string name="field_type_hidden">Paslēpts</string>
@@ -473,7 +472,6 @@ Nolasīšana notiks automātiski.</string>
     <string name="hide_text_by_default">Piekļūstot Sūtījumam, pēc noklusējuma paslēpiet tekstu</string>
     <string name="type_file">Datne</string>
     <string name="deletion_date">Dzēšanas datums</string>
-    <string name="deletion_time">Dzēšanas laiks</string>
     <string name="deletion_date_info">Send tiks neatgriezeniski izdzēsts norādītajā datumā un laikā.</string>
     <string name="this_date_is_enforced_by_your_organization">Šis datums ir apvienības uzspiests</string>
     <string name="who_can_view">Kurš var apskatīt</string>
@@ -609,7 +607,6 @@ jāizvēlas \"Pievienot TOTP\", lai droši glabātu atslēgu.</string>
     <string name="are_you_sure_you_want_to_enable_screen_capture">Vai tiešām iespējot ekrāna tveršanu?</string>
     <string name="access_requested">Access requested</string>
     <string name="account_access_requested">Account access requested</string>
-    <string name="are_you_trying_to_log_in">Vai mēģini pieteikties?</string>
     <string name="are_you_trying_to_access_your_account">Are you trying to access your account?</string>
     <string name="access_attempt_by_x_on_y">Access attempt by %1$s on %2$s</string>
     <string name="device_type">Ierīces veids</string>
@@ -670,7 +667,6 @@ Do you want to switch to this account?</string>
     <string name="no_pending_requests">Nav neapstiprinātu pieprasījumu</string>
     <string name="enable_camer_permission_to_use_the_scanner">Nodrošināt atļauju izmantot kameru, lai lietotu nolasītāju</string>
     <string name="language">Valoda</string>
-    <string name="language_change_x_description">Valoda tika nomainīta uz %1$s. Lūgums pārsāknēt lietotni, lai redzētu izmaiņas</string>
     <string name="default_system">Noklusējuma (sistēmas)</string>
     <string name="weak_master_password">Vāja galvenā parole</string>
     <string name="weak_password_identified_use_a_strong_password_to_protect_your_account">Noteikta vāja parole. Jāizmanto spēcīga parole, lai aizsargātu savu kontu. Vai tiešām izmantot vāju paroli?</string>
@@ -795,6 +791,7 @@ Do you want to switch to this account?</string>
     <string name="you_can_return_to_complete_this_step_anytime_from_account_security_in_settings">Pie šī soļa pabeigšanas var agriezties jebkurā brīdī iestatījumu sadaļā \"Konta drošība\".</string>
     <string name="confirm">Apstiprināt</string>
     <string name="set_up_biometrics_or_choose_a_pin_code_to_quickly_access_your_vault_and_autofill_your_logins">Biometriju var iestatīt vai PIN kodu var izvēlēties, lai ātri piekļūtu savai glabātavai un automātiski aizpildītu pieteikšanās vienumus.</string>
+    <string name="set_up_biometrics_to_quickly_access_your_vault">Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.</string>
     <string name="never_lose_access_to_your_vault">Nekad nezaudē piekļuvi savai glabātavai</string>
     <string name="the_best_way_to_make_sure_you_can_always_access_your_vault">Labākais veids, kā nodrošināt, ka vienmēr var piekļūt savai glabātavai, ir jau sākumā iestatīt drošības līdzekļus.</string>
     <string name="one_of_the_best_ways_to_create_a_secure_and_memorable_password">Viens no labākajiem veidiem, kā izveidot drošu un iegaumējamu paroli, ir paroles vārkopas izmantošana. \nKā to izdarīt:</string>
@@ -830,11 +827,13 @@ Do you want to switch to this account?</string>
     <string name="there_was_an_issue_validating_the_registration_token">Bija sarežģījumi reģistrācijas koda pārbaudīšanā.</string>
     <string name="turn_on_autofill">Ieslēgt automātisko aizpildi</string>
     <string name="autofill_setup">Automātiskās aizpildes iestatīšana</string>
+    <string name="choose_autofill_using_another_service_in_your_browser">Choose ‘Autofill using another service’ in your browser</string>
+    <string name="choose_autofill_using_another_service_in_your_browsers">Choose ‘Autofill using another service’ in your browsers</string>
     <string name="turn_on_browser_autofill_integration">Ieslēgt pārlūka automātiskās aizpildes iekļaušanu</string>
     <string name="browser_requires_special_permissions_for_bitwarden_singular">Tu izmanto pārlūku, kas pieprasa Bitwarden īpašas atļaujas, lai automātiski aizpildītu paroles.</string>
     <string name="browser_requires_special_permissions_for_bitwarden_plural">Tu izmanto pārlūkus, kas pieprasa Bitwarden īpašas atļaujas, lai automātiski aizpildītu paroles.</string>
     <string name="youre_using_a_browser_that_requires_special_permissions_singular">Tu izmanto pārlūku, kas pieprasta Bitwarden īpašas atļaujas, lai automātiski aizpildītu paroles. Zemāk jāiespējo vēlamā automātiskās aizpildes iekļaušana.</string>
-    <string name="youre_using_a_browser_that_requires_special_permissions_plural">Tu izmanto pārlūkus, kas pieprasa Bitwarden īpašas atļaujas, lai automātiski aizpildītu paroles. Visos uzstādītajos pārlūkos jāiespējo automātiskā aizpilde, lai turpinātu.</string>
+    <string name="youre_using_browsers_that_require_special_permissions_plural">You’re using browsers that require special permissions for Bitwarden to autofill your passwords. Enable your preferred autofill integration below.</string>
     <string name="use_autofill_to_log_into_your_accounts">Automātiskā aizpilde ir izmantojama, lai pieteiktos savos kontos ar vienu piesitienu.</string>
     <string name="turn_on_later">Ieslēgt vēlāk</string>
     <string name="turn_on_autofill_later">Ieslēgt automātisko aizpildi vēlāk?</string>
@@ -984,7 +983,6 @@ Do you want to switch to this account?</string>
     <string name="passkey_operation_failed_because_the_request_is_unsupported">Darbība ar piekļuves atslēgu neizdevās, jo pieprasījums netiek atbalstīts.</string>
     <string name="password_operation_failed_because_the_selected_item_does_not_exist">Darbība ar paroli neizdevās, jo atlasītais vienums nepastāv.</string>
     <string name="password_operation_failed_because_the_selected_item_does_not_have_a_valid_password">Darbība ar paroli neizdevās, jo atlasītajam vienumam nav derīgas paroles.</string>
-    <string name="password_operation_failed_because_no_item_was_selected">Darbība ar paroli neizdevās, jo netika atlasīts neviens vienums.</string>
     <string name="credential_operation_failed_because_the_request_is_invalid">Darbība ar piekļuves datiem neizdevās, jo pieprasījums ir nederīgs.</string>
     <string name="credential_operation_failed_because_the_request_is_unsupported">Darbība ar piekļuves datiem neizdevās, jo tika izmantots neatbalstīts pieprasījums.</string>
     <string name="credential_operation_failed_because_user_verification_attempts_exceeded">Darbība ar paroli neizdevās, jo tika pārsniegts lietotāja apliecināšanas mēģinājumu skaits.</string>
@@ -1065,7 +1063,6 @@ Do you want to switch to this account?</string>
     <string name="learn_more_about_privileged_apps">Uzzināt vairāk par priviliģētajām lietotnēm</string>
     <string name="privileged_apps">Priviliģētās lietotnes</string>
     <string name="unrecognized_browser">Neatpazīts pārlūks</string>
-    <string name="learn_more_about_using_passkeys_with_bitwarden">Uzzināt vairāk par paroles vārdkopu izmantošanu ar Bitwarden.</string>
     <string name="all_trusted_apps">Visas uzticamās lietotnes</string>
     <string name="are_you_sure_you_want_to_stop_trusting_x">Vai tiešām pārtraukt uzticēties %s?</string>
     <string name="installed_apps">Uzstādītās lietotnes</string>
@@ -1082,8 +1079,6 @@ Do you want to switch to this account?</string>
     <string name="verification_code_added">Apliecināšanas kods pievienots</string>
     <string name="refresh_period">Atsvaidzināšanas laika posms</string>
     <string name="algorithm">Algoritms</string>
-    <string name="advanced">Papildu</string>
-    <string name="collapse_advanced_options">Sakļaut papildu iespējas</string>
     <string name="number_of_digits">Ciparu skaits</string>
     <plurals name="refresh_period_seconds">
         <item quantity="zero">%d sekunžu</item>
@@ -1168,7 +1163,6 @@ Do you want to switch to this account?</string>
     <string name="select_a_card_for_x">Atlasīt karti %s</string>
     <string name="choose_an_identity">Choose an identity</string>
     <string name="advanced_options">Papildu iespējas</string>
-    <string name="more_about_match_detection"><annotation link="moreAboutMatchDetection">Vairāk par atbilstības noteikšanu</annotation></string>
     <string name="keep_your_credential_secure">Turi savus pieteikšanās datus drošībā</string>
     <string name="learn_more_about_how_to_keep_credentirals_secure">Uzzini vairāk par to, kā turēt pieteikšanās datus drošībā, kad izmanto “%1$s”!</string>
     <string name="are_you_sure_you_want_to_use">Vai tiešām izmantot “%1$s”?</string>
@@ -1212,7 +1206,6 @@ Do you want to switch to this account?</string>
     <string name="import_passwords_passkeys_and_other_item_types_from_your_vault">Ievieto paroles, piekļuves atslēgas un citus vienumu veidus no savas Bitwarden glabātavas!</string>
     <string name="items_to_import">Ievietojamie vienumi</string>
     <string name="exporting_items">Izgūst vienumus…</string>
-    <string name="export_failed">Izgūšana neizdevās</string>
     <string name="passwords">Paroles</string>
     <string name="passkeys">Piekļuves atslēgas</string>
     <string name="why_is_this_step_required">Kādēļ šis solis ir nepieciešams?</string>
@@ -1232,7 +1225,6 @@ Do you want to switch to this account?</string>
     <string name="transfer_items_to_org">Pārcelt vienumus uz %1$s</string>
     <string name="transfer_items_description">%1$s ir nepieciešams, lai visi vienumi piederētu apvienībai drošības un atbilstības nolūkos. Jāklikšķina “Pieņemt”, lai pārceltu savu vienumu īpašumtiesības.</string>
     <string name="decline_and_leave">Noraidīt un pamest</string>
-    <string name="why_am_i_seeing_this">Kāpēc šis ir redzams?</string>
     <string name="migrating_items_to_x">Pārceļ vienumus uz %s</string>
     <string name="failed_to_migrate_items_to_x">Neizdevās pārcelt vienumus uz %s</string>
     <string name="search_archive">Meklēt arhīvā</string>
@@ -1250,6 +1242,7 @@ Do you want to switch to this account?</string>
     <string name="archiving_items_is_a_premium_feature">Vienumu ievietošana arhīvā ir Premium iespēja. Pašreizējais plāns neiekļauj piekļuvi tai.</string>
     <string name="totp_is_a_premium_feature">Autentificētāja atslēga (TOTP) ir Premium iespēja. Pašreizējais plāns neiekļauj piekļuvi šai iespējai.</string>
     <string name="upgrade_to_premium">Uzlabot uz Premium</string>
+    <string name="explore_premium">Explore Premium</string>
     <string name="plan">Plāns</string>
     <string name="to_manage_your_premium_subscription_youll_need_to_login_to_your_web_vault_on_a_computer">Ir nepieciešams datorā pieteikties savā tīmekļa glabātavā, lai pārvaldītu savu Premium abonementu.</string>
     <string name="unlock_advanced_security_features">Atslēgt uzlabotās drošības iespējas</string>
@@ -1331,7 +1324,6 @@ Do you want to switch to this account?</string>
     <string name="archive_item">Arhivēt vienumu</string>
     <string name="once_archived_this_item_will_be_excluded">Pēc ievietošanas arhīvā šis vienums netiks iekļauts meklēšanas iznākumā un automātiskās aizpildes ieteikumos.</string>
     <string name="pricing_unavailable">Cenu saraksts nav pieejams</string>
-    <string name="current_plan">Pašreizējais plāns</string>
     <string name="premium_plan_name">Premium</string>
     <string name="billing_amount">Norēķinu summa</string>
     <string name="storage_cost">Uzglabāšanas izmaksas</string>
@@ -1408,8 +1400,6 @@ Do you want to switch to this account?</string>
     <string name="issuing_country">Izdevējvalsts</string>
     <string name="issuing_state">Izdevēja štats / province</string>
     <string name="license_class">Licences klase</string>
-    <string name="surname">Uzvārds</string>
-    <string name="given_name">Vārds</string>
     <string name="date_of_birth">Dzimšanas datums</string>
     <string name="nationality">Tautība</string>
     <string name="passport_type">Pases veids</string>
@@ -1460,4 +1450,12 @@ Do you want to switch to this account?</string>
     <string name="turn_off">Turn off</string>
     <string name="turn_off_biometric_question">Turn off biometrics?</string>
     <string name="unlocking_will_require_your_master_password">Unlocking will require your master password. You can turn biometrics back on in Settings.</string>
+    <string name="set_up_autofill">Iestatīt automātisko aizpildi</string>
+    <string name="bitwarden_can_suggest_your_passwords_and_other_credentials">Bitwarden var ieteikt paroles un citus pieteikšanās datus, kad piesakies lietotnēs un tīmekļvietnēs.</string>
+    <string name="dont_remind_me_again">Don’t remind me again</string>
+    <string name="turn_on_autofill_in_x">Turn on autofill in %1$s</string>
+    <string name="x_needs_one_more_setting_before_bitwarden_can_fill_your_passwords">%1$s needs one more setting before Bitwarden can fill your passwords.</string>
+    <string name="turn_on_in_x">Turn on in %1$s</string>
+    <string name="having_trouble_get_help">Having trouble? Get help</string>
+    <string name="text_to_share_required">Text to share (required)</string>
 </resources>
