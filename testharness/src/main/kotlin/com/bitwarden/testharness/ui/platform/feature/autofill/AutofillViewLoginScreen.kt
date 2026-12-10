@@ -71,9 +71,11 @@ fun AutofillViewLoginScreen(
 }
 
 @Composable
-private fun AutofillViewLoginContent() {
+private fun AutofillViewLoginContent(
+    modifier: Modifier = Modifier,
+) {
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxSize()
             .imePadding()
             .verticalScroll(rememberScrollState()),
@@ -84,7 +86,10 @@ private fun AutofillViewLoginContent() {
             hint = stringResource(R.string.username),
             autofillHint = View.AUTOFILL_HINT_USERNAME,
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS,
-            testTag = "AutofillViewUsernameField",
+            modifier = Modifier
+                .fillMaxWidth()
+                .standardHorizontalMargin()
+                .testTag("AutofillViewUsernameField"),
         )
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -93,7 +98,10 @@ private fun AutofillViewLoginContent() {
             hint = stringResource(R.string.password),
             autofillHint = View.AUTOFILL_HINT_PASSWORD,
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD,
-            testTag = "AutofillViewPasswordField",
+            modifier = Modifier
+                .fillMaxWidth()
+                .standardHorizontalMargin()
+                .testTag("AutofillViewPasswordField"),
         )
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -106,7 +114,7 @@ private fun HintedEditText(
     hint: String,
     autofillHint: String,
     inputType: Int,
-    testTag: String,
+    modifier: Modifier = Modifier,
 ) {
     AndroidView(
         factory = { context ->
@@ -117,9 +125,6 @@ private fun HintedEditText(
                 importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_YES
             }
         },
-        modifier = Modifier
-            .fillMaxWidth()
-            .standardHorizontalMargin()
-            .testTag(testTag),
+        modifier = modifier,
     )
 }
