@@ -2,6 +2,8 @@
 
 package com.bitwarden.testharness.ui.platform.feature.autofill
 
+import android.content.Intent
+import androidx.compose.ui.platform.LocalContext
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.entryProvider
 import com.bitwarden.annotation.OmitFromCoverage
@@ -35,8 +37,12 @@ private fun EntryProviderScope<AutofillGraph>.autofillLoginDestination(
     onNavigateBack: () -> Unit,
 ) {
     rootPushEntry<AutofillGraph.AutofillLoginRoute> {
+        val context = LocalContext.current
         AutofillLoginScreen(
             onNavigateBack = onNavigateBack,
+            onNavigateToViewForm = {
+                context.startActivity(Intent(context, AutofillViewLoginActivity::class.java))
+            },
         )
     }
 }

@@ -33,18 +33,21 @@ import com.bitwarden.ui.platform.base.util.EventsEffect
 import com.bitwarden.ui.platform.base.util.standardHorizontalMargin
 import com.bitwarden.ui.platform.components.appbar.BitwardenTopAppBar
 import com.bitwarden.ui.platform.components.appbar.NavigationIcon
+import com.bitwarden.ui.platform.components.button.BitwardenOutlinedButton
 import com.bitwarden.ui.platform.components.scaffold.BitwardenScaffold
 import com.bitwarden.ui.platform.components.util.rememberVectorPainter
 import com.bitwarden.ui.platform.resource.BitwardenDrawable
 import com.bitwarden.ui.platform.resource.BitwardenString
 
 /**
- * Login form for Autofill testing. It uses stock Material text fields with autofill content types,
- * like a typical third-party app, so an autofill service can identify and fill them.
+ * Compose login form for Autofill testing. It uses stock Material text fields with autofill
+ * content types, like a typical third-party app, so an autofill service can identify and fill
+ * them. A button opens the View-based form in [AutofillViewLoginActivity].
  */
 @Composable
 fun AutofillLoginScreen(
     onNavigateBack: () -> Unit,
+    onNavigateToViewForm: () -> Unit,
     viewModel: AutofillLoginViewModel = hiltViewModel(),
 ) {
     val state by viewModel.stateFlow.collectAsStateWithLifecycle()
@@ -52,6 +55,7 @@ fun AutofillLoginScreen(
     EventsEffect(viewModel = viewModel) { event ->
         when (event) {
             AutofillLoginEvent.NavigateBack -> onNavigateBack()
+            AutofillLoginEvent.NavigateToViewForm -> onNavigateToViewForm()
         }
     }
 
@@ -77,6 +81,9 @@ fun AutofillLoginScreen(
             state = state,
             onUsernameChange = { viewModel.trySendAction(AutofillLoginAction.UsernameChanged(it)) },
             onPasswordChange = { viewModel.trySendAction(AutofillLoginAction.PasswordChanged(it)) },
+            onOpenViewFormClick = {
+                viewModel.trySendAction(AutofillLoginAction.OpenViewFormClick)
+            },
         )
     }
 }
@@ -86,6 +93,7 @@ private fun AutofillLoginContent(
     state: AutofillLoginState,
     onUsernameChange: (String) -> Unit,
     onPasswordChange: (String) -> Unit,
+    onOpenViewFormClick: () -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -122,6 +130,17 @@ private fun AutofillLoginContent(
                 .standardHorizontalMargin()
                 .semantics { contentType = ContentType.Password }
                 .testTag("AutofillPasswordField"),
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        BitwardenOutlinedButton(
+            label = stringResource(R.string.autofill_open_view_form),
+            onClick = onOpenViewFormClick,
+            modifier = Modifier
+                .fillMaxWidth()
+                .standardHorizontalMargin()
+                .testTag("AutofillOpenViewFormButton"),
         )
 
         Spacer(modifier = Modifier.height(16.dp))

@@ -20,6 +20,7 @@ import org.junit.Test
 
 class AutofillLoginScreenTest : BaseComposeTest() {
     private var haveCalledOnNavigateBack = false
+    private var haveCalledOnNavigateToViewForm = false
 
     private val mutableEventFlow = MutableSharedFlow<AutofillLoginEvent>(replay = 1)
     private val mutableStateFlow = MutableStateFlow(AutofillLoginState())
@@ -33,6 +34,7 @@ class AutofillLoginScreenTest : BaseComposeTest() {
         setTestContent {
             AutofillLoginScreen(
                 onNavigateBack = { haveCalledOnNavigateBack = true },
+                onNavigateToViewForm = { haveCalledOnNavigateToViewForm = true },
                 viewModel = viewModel,
             )
         }
@@ -72,6 +74,24 @@ class AutofillLoginScreenTest : BaseComposeTest() {
         verify {
             viewModel.trySendAction(AutofillLoginAction.PasswordChanged("hunter2"))
         }
+    }
+
+    @Test
+    fun `open View-based form button click should send OpenViewFormClick action`() {
+        composeTestRule
+            .onNodeWithTag("AutofillOpenViewFormButton")
+            .performClick()
+
+        verify {
+            viewModel.trySendAction(AutofillLoginAction.OpenViewFormClick)
+        }
+    }
+
+    @Test
+    fun `NavigateToViewForm event should call onNavigateToViewForm`() {
+        mutableEventFlow.tryEmit(AutofillLoginEvent.NavigateToViewForm)
+
+        assertTrue(haveCalledOnNavigateToViewForm)
     }
 
     @Test

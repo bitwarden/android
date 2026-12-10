@@ -18,6 +18,7 @@ class AutofillLoginViewModel @Inject constructor() :
         when (action) {
             is AutofillLoginAction.UsernameChanged -> handleUsernameChanged(action)
             is AutofillLoginAction.PasswordChanged -> handlePasswordChanged(action)
+            AutofillLoginAction.OpenViewFormClick -> handleOpenViewFormClick()
             AutofillLoginAction.BackClick -> handleBackClick()
         }
     }
@@ -28,6 +29,10 @@ class AutofillLoginViewModel @Inject constructor() :
 
     private fun handlePasswordChanged(action: AutofillLoginAction.PasswordChanged) {
         mutableStateFlow.update { it.copy(password = action.password) }
+    }
+
+    private fun handleOpenViewFormClick() {
+        sendEvent(AutofillLoginEvent.NavigateToViewForm)
     }
 
     private fun handleBackClick() {
@@ -48,6 +53,11 @@ data class AutofillLoginState(
  */
 sealed class AutofillLoginEvent {
     /**
+     * Navigate to the View-based login form.
+     */
+    data object NavigateToViewForm : AutofillLoginEvent()
+
+    /**
      * Navigate back to previous screen.
      */
     data object NavigateBack : AutofillLoginEvent()
@@ -66,6 +76,11 @@ sealed class AutofillLoginAction {
      * The password field changed, by typing or by autofill.
      */
     data class PasswordChanged(val password: String) : AutofillLoginAction()
+
+    /**
+     * User clicked the button that opens the View-based login form.
+     */
+    data object OpenViewFormClick : AutofillLoginAction()
 
     /**
      * User clicked back button.
