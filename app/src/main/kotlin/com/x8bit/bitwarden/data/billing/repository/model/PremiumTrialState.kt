@@ -3,10 +3,11 @@ package com.x8bit.bitwarden.data.billing.repository.model
 import java.time.Instant
 
 /**
- * The number of days of Premium a new Free account is given by a reverse Premium trial. The
- * server sets each trial's actual end date; this is only for describing the offer to the user.
+ * The usual number of days of Premium a new Free account is given by a reverse Premium trial.
+ * The server sets each trial's actual end date, so this is only used to describe the trial when
+ * its length cannot be worked out from the account.
  */
-const val PREMIUM_TRIAL_LENGTH_DAYS: Int = 30
+const val DEFAULT_PREMIUM_TRIAL_LENGTH_DAYS: Int = 30
 
 /**
  * Represents the active user's reverse Premium trial: Premium features given to a new Free

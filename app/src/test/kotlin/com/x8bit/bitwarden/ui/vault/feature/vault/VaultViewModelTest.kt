@@ -286,6 +286,7 @@ class VaultViewModelTest : BaseViewModelTest() {
     private val mutableShouldShowPremiumTrialWelcomeFlow = MutableStateFlow(false)
     private val mutablePremiumTrialRowStateFlow =
         MutableStateFlow<PremiumTrialRowState>(PremiumTrialRowState.None)
+    private val mutablePremiumTrialLengthDaysFlow = MutableStateFlow(30)
     private val premiumStateManager: PremiumStateManager = mockk {
         every {
             premiumCardStateFlow
@@ -302,6 +303,7 @@ class VaultViewModelTest : BaseViewModelTest() {
         every {
             shouldShowPremiumTrialWelcomeFlow
         } returns mutableShouldShowPremiumTrialWelcomeFlow
+        every { premiumTrialLengthDaysFlow } returns mutablePremiumTrialLengthDaysFlow
         every { markPremiumTrialWelcomeShown() } just runs
         every { premiumTrialRowStateFlow } returns mutablePremiumTrialRowStateFlow
     }
@@ -4665,8 +4667,20 @@ class VaultViewModelTest : BaseViewModelTest() {
             )
             assertTrue(viewModel.stateFlow.value.isPremiumTrialWelcomeVisible)
 
+            mutablePremiumTrialLengthDaysFlow.value = 14
+            assertEquals(
+                DEFAULT_STATE.copy(
+                    shouldShowPremiumTrialWelcome = true,
+                    premiumTrialLengthDays = 14,
+                ),
+                viewModel.stateFlow.value,
+            )
+
             mutableShouldShowPremiumTrialWelcomeFlow.value = false
-            assertEquals(DEFAULT_STATE, viewModel.stateFlow.value)
+            assertEquals(
+                DEFAULT_STATE.copy(premiumTrialLengthDays = 14),
+                viewModel.stateFlow.value,
+            )
         }
 
     @Suppress("MaxLineLength")
