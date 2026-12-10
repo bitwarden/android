@@ -453,6 +453,7 @@ class SettingsViewModelTest : BaseViewModelTest() {
 
         mutableIsInAppUpgradeAvailableFlow.value = true
         val usState = createViewModel().stateFlow.value
+        assertFalse(usState.isPlanRowDescriptionAccented)
         assertEquals(BitwardenString.plan.asText(), usState.planRowText)
         assertEquals(
             BitwardenString.trial_ended_dot_free_plan.asText(),

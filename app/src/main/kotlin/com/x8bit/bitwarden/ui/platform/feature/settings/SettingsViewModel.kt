@@ -300,6 +300,12 @@ data class SettingsState(
         ?: BitwardenString.trial_ended_dot_free_plan.asText().takeIf { isPremiumTrialEnded }
 
     /**
+     * Whether the description of the plan row is shown in the accent color, as it is during an
+     * active Premium trial.
+     */
+    val isPlanRowDescriptionAccented: Boolean = premiumTrialDaysRemaining != null
+
+    /**
      * Whether the "Upgraded to Premium" action card should be shown. The card is only visible
      * post-authentication.
      */
