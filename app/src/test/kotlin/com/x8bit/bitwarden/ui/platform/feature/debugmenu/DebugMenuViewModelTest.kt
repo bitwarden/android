@@ -5,6 +5,7 @@ import com.bitwarden.core.data.manager.model.FlagKey
 import com.bitwarden.core.data.util.assertCoroutineThrows
 import com.bitwarden.ui.platform.base.BaseViewModelTest
 import com.x8bit.bitwarden.data.auth.repository.AuthRepository
+import com.x8bit.bitwarden.data.autofill.capture.manager.AutofillCaptureManager
 import com.x8bit.bitwarden.data.platform.manager.CookieAcquisitionRequestManager
 import com.x8bit.bitwarden.data.platform.manager.FeatureFlagManager
 import com.x8bit.bitwarden.data.platform.manager.LogsManager
@@ -21,6 +22,7 @@ import io.mockk.runs
 import io.mockk.verify
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.toImmutableMap
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -62,6 +64,13 @@ class DebugMenuViewModelTest : BaseViewModelTest() {
         }
 
     private val fakeEnvironmentRepository = FakeEnvironmentRepository()
+
+    private val mutableIsAutofillCaptureEnabledStateFlow = MutableStateFlow(false)
+    private val mockAutofillCaptureManager = mockk<AutofillCaptureManager> {
+        every { isCaptureSupported } returns true
+        every { isCaptureEnabledStateFlow } returns mutableIsAutofillCaptureEnabledStateFlow
+        every { setCaptureEnabled(isEnabled = any()) } just runs
+    }
 
     @Test
     fun `initial state should be correct`() {
@@ -229,6 +238,27 @@ class DebugMenuViewModelTest : BaseViewModelTest() {
         }
     }
 
+    @Test
+    fun `AutofillCaptureToggle should call setCaptureEnabled on AutofillCaptureManager`() {
+        val viewModel = createViewModel()
+
+        viewModel.trySendAction(DebugMenuAction.AutofillCaptureToggle(isEnabled = true))
+
+        verify(exactly = 1) { mockAutofillCaptureManager.setCaptureEnabled(isEnabled = true) }
+    }
+
+    @Test
+    fun `isCaptureEnabledStateFlow updates should update isAutofillCaptureEnabled`() {
+        val viewModel = createViewModel()
+
+        mutableIsAutofillCaptureEnabledStateFlow.value = true
+
+        assertEquals(
+            DEFAULT_STATE.copy(isAutofillCaptureEnabled = true),
+            viewModel.stateFlow.value,
+        )
+    }
+
     private fun createViewModel(): DebugMenuViewModel = DebugMenuViewModel(
         featureFlagManager = mockFeatureFlagManager,
         debugMenuRepository = mockDebugMenuRepository,
@@ -237,6 +267,7 @@ class DebugMenuViewModelTest : BaseViewModelTest() {
         settingsLogManager = settingsLogManager,
         cookieAcquisitionRequestManager = mockCookieAcquisitionRequestManager,
         environmentRepository = fakeEnvironmentRepository,
+        autofillCaptureManager = mockAutofillCaptureManager,
     )
 }
 
@@ -253,4 +284,6 @@ private val UPDATED_MAP_VALUE: ImmutableMap<FlagKey<Any>, Any> = FlagKey
 private val DEFAULT_STATE = DebugMenuState(
     featureFlags = DEFAULT_MAP_VALUE,
     mainTypeOption = DebugMenuState.MainTypeOption.FLAGS,
+    isAutofillCaptureSupported = true,
+    isAutofillCaptureEnabled = false,
 )

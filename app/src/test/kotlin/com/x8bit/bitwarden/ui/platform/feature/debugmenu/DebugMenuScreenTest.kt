@@ -227,6 +227,32 @@ class DebugMenuScreenTest : BitwardenComposeTest() {
 
         verify(exactly = 1) { viewModel.trySendAction(DebugMenuAction.ResetCoachMarkTourStatuses) }
     }
+
+    @Test
+    fun `autofill capture switch click should send AutofillCaptureToggle action`() {
+        mutableStateFlow.update { it.copy(mainTypeOption = DebugMenuState.MainTypeOption.OPTIONS) }
+        composeTestRule
+            .onNodeWithText("Capture autofill requests")
+            .performScrollTo()
+            .performClick()
+
+        verify(exactly = 1) {
+            viewModel.trySendAction(DebugMenuAction.AutofillCaptureToggle(isEnabled = true))
+        }
+    }
+
+    @Test
+    fun `autofill capture switch should not display when capture is not supported`() {
+        mutableStateFlow.update {
+            it.copy(
+                mainTypeOption = DebugMenuState.MainTypeOption.OPTIONS,
+                isAutofillCaptureSupported = false,
+            )
+        }
+        composeTestRule
+            .onNodeWithText("Capture autofill requests")
+            .assertDoesNotExist()
+    }
 }
 
 private val DEFAULT_STATE: DebugMenuState = DebugMenuState(
@@ -234,4 +260,6 @@ private val DEFAULT_STATE: DebugMenuState = DebugMenuState(
         FlagKey.DummyBoolean to true,
     ),
     mainTypeOption = DebugMenuState.MainTypeOption.FLAGS,
+    isAutofillCaptureSupported = true,
+    isAutofillCaptureEnabled = false,
 )
