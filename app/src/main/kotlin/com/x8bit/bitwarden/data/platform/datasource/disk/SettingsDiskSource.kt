@@ -197,6 +197,24 @@ interface SettingsDiskSource : FlightRecorderDiskSource {
     fun getPremiumUpgradeBannerDismissedFlow(userId: String): Flow<Boolean?>
 
     /**
+     * Retrieves the stored value of whether the reverse Premium trial welcome has been shown.
+     */
+    fun getPremiumTrialWelcomeShown(userId: String): Boolean?
+
+    /**
+     * Stores whether the reverse Premium trial welcome has been shown.
+     */
+    fun storePremiumTrialWelcomeShown(
+        userId: String,
+        isShown: Boolean?,
+    )
+
+    /**
+     * Emits updates that track [getPremiumTrialWelcomeShown] for the given [userId].
+     */
+    fun getPremiumTrialWelcomeShownFlow(userId: String): Flow<Boolean?>
+
+    /**
      * Retrieves the stored value of whether the vault policy banner has been dismissed.
      */
     fun getVaultPolicyBannerDismissedDate(userId: String): Instant?

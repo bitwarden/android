@@ -147,6 +147,10 @@ class SettingsDiskSourceTest {
             userId = userId,
             isDismissed = true,
         )
+        settingsDiskSource.storePremiumTrialWelcomeShown(
+            userId = userId,
+            isShown = true,
+        )
         settingsDiskSource.storeVaultPolicyBannerDismissedDate(
             userId = userId,
             dismissalRevisionDate = Instant.parse("2023-10-27T12:00:00Z"),
@@ -213,6 +217,7 @@ class SettingsDiskSourceTest {
             settingsDiskSource.getIntroducingArchiveActionCardDismissed(userId = userId) ?: false,
         )
         assertTrue(settingsDiskSource.getPremiumUpgradeBannerDismissed(userId = userId) ?: false)
+        assertTrue(settingsDiskSource.getPremiumTrialWelcomeShown(userId = userId) ?: false)
         assertTrue(settingsDiskSource.getUpgradedToPremiumCardConsumed(userId = userId) ?: false)
         assertTrue(settingsDiskSource.getUpgradedToPremiumCardPending(userId = userId) ?: false)
         assertTrue(settingsDiskSource.getPremiumUpgradePending(userId = userId) ?: false)
@@ -1019,6 +1024,41 @@ class SettingsDiskSourceTest {
                     settingsDiskSource.storePremiumUpgradeBannerDismissed(
                         userId = mockUserId,
                         isDismissed = true,
+                    )
+                    assertEquals(true, awaitItem())
+                }
+        }
+
+    @Test
+    fun `getPremiumTrialWelcomeShown when values are present should pull from SharedPreferences`() {
+        val baseKey = "bwPreferencesStorage:premiumTrialWelcomeShown"
+        val mockUserId = "mockUserId"
+        val key = "${baseKey}_$mockUserId"
+        assertNull(settingsDiskSource.getPremiumTrialWelcomeShown(userId = mockUserId))
+        fakeSharedPreferences.edit { putBoolean(key, true) }
+        assertEquals(
+            true,
+            settingsDiskSource.getPremiumTrialWelcomeShown(userId = mockUserId),
+        )
+    }
+
+    @Test
+    fun `getPremiumTrialWelcomeShownFlow should react to storePremiumTrialWelcomeShown`() =
+        runTest {
+            val mockUserId = "mockUserId"
+            settingsDiskSource
+                .getPremiumTrialWelcomeShownFlow(userId = mockUserId)
+                .test {
+                    // The initial values of the Flow and the property are in sync
+                    assertNull(
+                        settingsDiskSource.getPremiumTrialWelcomeShown(userId = mockUserId),
+                    )
+                    assertNull(awaitItem())
+
+                    // Updating the disk source updates shared preferences
+                    settingsDiskSource.storePremiumTrialWelcomeShown(
+                        userId = mockUserId,
+                        isShown = true,
                     )
                     assertEquals(true, awaitItem())
                 }

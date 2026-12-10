@@ -37,8 +37,10 @@ import com.x8bit.bitwarden.data.autofill.manager.browser.BrowserAutofillDialogMa
 import com.x8bit.bitwarden.data.autofill.model.AutofillPromptStatus
 import com.x8bit.bitwarden.data.autofill.model.browser.BrowserPackage
 import com.x8bit.bitwarden.data.billing.manager.PremiumStateManager
+import com.x8bit.bitwarden.data.billing.manager.PremiumTrialManager
 import com.x8bit.bitwarden.data.billing.manager.UPGRADED_TO_PREMIUM_LEARN_MORE_URL
 import com.x8bit.bitwarden.data.billing.model.PremiumCard
+import com.x8bit.bitwarden.data.billing.repository.model.PremiumTrialState
 import com.x8bit.bitwarden.data.platform.manager.CredentialExchangeRegistryManager
 import com.x8bit.bitwarden.data.platform.manager.FeatureFlagManager
 import com.x8bit.bitwarden.data.platform.manager.FirstTimeActionManager
@@ -119,6 +121,7 @@ class VaultViewModel @Inject constructor(
     private val clock: Clock,
     private val policyManager: PolicyManager,
     private val premiumStateManager: PremiumStateManager,
+    private val premiumTrialManager: PremiumTrialManager,
     private val settingsRepository: SettingsRepository,
     private val vaultRepository: VaultRepository,
     private val firstTimeActionManager: FirstTimeActionManager,
@@ -329,6 +332,12 @@ class VaultViewModel @Inject constructor(
             .onEach(::sendAction)
             .launchIn(viewModelScope)
 
+        premiumTrialManager
+            .premiumTrialStateFlow
+            .map { VaultAction.Internal.PremiumTrialStateReceive(premiumTrialState = it) }
+            .onEach(::sendAction)
+            .launchIn(viewModelScope)
+
         policyManager
             .getActivePoliciesFlow(type = PolicyType.RESTRICTED_ITEM_TYPES)
             .map { policies -> policies.map { it.organizationId } }
@@ -365,6 +374,17 @@ class VaultViewModel @Inject constructor(
                         ?: vaultState.dialog,
                 )
             }
+            // Start listening for the trial welcome only after the browser autofill dialog has
+            // had its chance to show, so that the welcome is always the last thing shown.
+            premiumTrialManager
+                .shouldShowPremiumTrialWelcomeFlow
+                .combine(premiumTrialManager.premiumTrialLengthDaysFlow) { shouldShow, days ->
+                    VaultAction.Internal.PremiumTrialWelcomeEligibilityReceive(
+                        shouldShow = shouldShow,
+                        trialLengthDays = days,
+                    )
+                }
+                .collect { sendAction(it) }
         }
     }
 
@@ -433,7 +453,13 @@ class VaultViewModel @Inject constructor(
             VaultAction.AutofillActionCardOptOutClick -> handleAutofillActionCardOptOutClick()
             is VaultAction.ActionCardClick -> handleActionCardClick(action)
             is VaultAction.SectionHeaderClick -> handleSectionHeaderClick(action)
+            VaultAction.PremiumTrialWelcomeDismiss -> handlePremiumTrialWelcomeDismiss()
         }
+    }
+
+    private fun handlePremiumTrialWelcomeDismiss() {
+        premiumTrialManager.markPremiumTrialWelcomeShown()
+        mutableStateFlow.update { it.copy(shouldShowPremiumTrialWelcome = false) }
     }
 
     private fun handleSectionHeaderClick(action: VaultAction.SectionHeaderClick) {
@@ -508,7 +534,7 @@ class VaultViewModel @Inject constructor(
                 settingsRepository.dismissIntroducingArchiveActionCard()
             }
 
-            VaultState.ActionCardState.ImportItems -> {
+            is VaultState.ActionCardState.ImportItems -> {
                 firstTimeActionManager.storeShowImportLoginsSettingsBadge(showBadge = true)
                 if (!state.showImportActionCard) return
                 firstTimeActionManager.storeShowImportLogins(showImportLogins = false)
@@ -550,7 +576,7 @@ class VaultViewModel @Inject constructor(
                 sendEvent(VaultEvent.NavigateToItemListing(VaultItemListingType.Archive))
             }
 
-            VaultState.ActionCardState.ImportItems -> {
+            is VaultState.ActionCardState.ImportItems -> {
                 sendEvent(VaultEvent.NavigateToImportLogins)
             }
 
@@ -1275,6 +1301,14 @@ class VaultViewModel @Inject constructor(
                 handleUpgradedToPremiumCardEligibilityReceive(action)
             }
 
+            is VaultAction.Internal.PremiumTrialStateReceive -> {
+                handlePremiumTrialStateReceive(action)
+            }
+
+            is VaultAction.Internal.PremiumTrialWelcomeEligibilityReceive -> {
+                handlePremiumTrialWelcomeEligibilityReceive(action)
+            }
+
             is VaultAction.Internal.UserNotificationPolicyReceive -> {
                 handleUserNotificationPolicyReceive(action)
             }
@@ -1481,6 +1515,25 @@ class VaultViewModel @Inject constructor(
     ) {
         mutableStateFlow.update {
             it.copy(isUpgradedToPremiumCardEligible = action.isEligible)
+        }
+    }
+
+    private fun handlePremiumTrialStateReceive(
+        action: VaultAction.Internal.PremiumTrialStateReceive,
+    ) {
+        mutableStateFlow.update {
+            it.copy(isPremiumTrialActive = action.premiumTrialState is PremiumTrialState.Active)
+        }
+    }
+
+    private fun handlePremiumTrialWelcomeEligibilityReceive(
+        action: VaultAction.Internal.PremiumTrialWelcomeEligibilityReceive,
+    ) {
+        mutableStateFlow.update {
+            it.copy(
+                shouldShowPremiumTrialWelcome = action.shouldShow,
+                premiumTrialLengthDays = action.trialLengthDays,
+            )
         }
     }
 
@@ -2000,6 +2053,9 @@ data class VaultState(
     val autofillPromptStatus: AutofillPromptStatus? = null,
     val premiumCard: PremiumCard = PremiumCard.NONE,
     val isUpgradedToPremiumCardEligible: Boolean = false,
+    val isPremiumTrialActive: Boolean = false,
+    val shouldShowPremiumTrialWelcome: Boolean = false,
+    val premiumTrialLengthDays: Int? = null,
     val isAwaitingKdfSync: Boolean = false,
     val validTotpIds: ImmutableSet<String>,
     val collapsedSections: ImmutableSet<VaultSection> = persistentSetOf(),
@@ -2050,7 +2106,9 @@ data class VaultState(
                     ?: ActionCardState.PremiumNeedsAttention.takeIf {
                         premiumCard == PremiumCard.NEEDS_ATTENTION
                     }
-                    ?: ActionCardState.ImportItems.takeIf { showImportActionCard }
+                    ?: ActionCardState
+                        .ImportItems(isPremiumTrialActive = isPremiumTrialActive)
+                        .takeIf { showImportActionCard }
             }
 
             is ViewState.Error,
@@ -2072,6 +2130,13 @@ data class VaultState(
             null,
                 -> null
         }
+
+    /**
+     * Whether the reverse Premium trial welcome sheet should be displayed. It waits for any dialog
+     * to be dismissed so that it never shows at the same time as one.
+     */
+    val isPremiumTrialWelcomeVisible: Boolean
+        get() = shouldShowPremiumTrialWelcome && dialog == null
 
     /**
      * The [Color] of the avatar.
@@ -2486,8 +2551,13 @@ data class VaultState(
 
         /**
          * Indicates that the import items card should be displayed.
+         *
+         * @property isPremiumTrialActive Whether the user is in a reverse Premium trial, which
+         * changes the card's copy.
          */
-        data object ImportItems : ActionCardState()
+        data class ImportItems(
+            val isPremiumTrialActive: Boolean,
+        ) : ActionCardState()
 
         /**
          * Indicates that Bitwarden is not the selected autofill service and the user should be
@@ -2982,6 +3052,11 @@ sealed class VaultAction {
     ) : VaultAction()
 
     /**
+     * User dismissed the reverse Premium trial welcome sheet.
+     */
+    data object PremiumTrialWelcomeDismiss : VaultAction()
+
+    /**
      * Models actions that the [VaultViewModel] itself might send.
      */
     sealed class Internal : VaultAction() {
@@ -3162,6 +3237,22 @@ sealed class VaultAction {
          */
         data class UpgradedToPremiumCardEligibilityReceive(
             val isEligible: Boolean,
+        ) : Internal()
+
+        /**
+         * Indicates that the reverse Premium trial state has been updated.
+         */
+        data class PremiumTrialStateReceive(
+            val premiumTrialState: PremiumTrialState,
+        ) : Internal()
+
+        /**
+         * Indicates whether the reverse Premium trial welcome should be shown, or the length of
+         * the trial it describes, has been updated.
+         */
+        data class PremiumTrialWelcomeEligibilityReceive(
+            val shouldShow: Boolean,
+            val trialLengthDays: Int?,
         ) : Internal()
     }
 }

@@ -4,7 +4,9 @@ import com.bitwarden.core.data.manager.dispatcher.DispatcherManager
 import com.bitwarden.core.data.manager.model.FlagKey
 import com.x8bit.bitwarden.data.auth.datasource.disk.AuthDiskSource
 import com.x8bit.bitwarden.data.auth.datasource.disk.model.UserStateJson
+import com.x8bit.bitwarden.data.auth.repository.util.activeUserIdChangesFlow
 import com.x8bit.bitwarden.data.billing.repository.model.PremiumTrialState
+import com.x8bit.bitwarden.data.platform.datasource.disk.SettingsDiskSource
 import com.x8bit.bitwarden.data.platform.manager.FeatureFlagManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -17,6 +19,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import java.time.Clock
 import java.time.Duration
@@ -28,6 +31,7 @@ import java.time.temporal.ChronoUnit
  */
 class PremiumTrialManagerImpl(
     private val authDiskSource: AuthDiskSource,
+    private val settingsDiskSource: SettingsDiskSource,
     private val featureFlagManager: FeatureFlagManager,
     private val clock: Clock,
     dispatcherManager: DispatcherManager,
@@ -62,6 +66,50 @@ class PremiumTrialManagerImpl(
                     ?.toPremiumTrialState(clock = clock)
                     ?: PremiumTrialState.None,
             )
+
+    override val premiumTrialLengthDaysFlow: StateFlow<Int?> =
+        authDiskSource
+            .userStateFlow
+            .map { it.activePremiumTrialLengthDays() }
+            .stateIn(
+                scope = unconfinedScope,
+                started = SharingStarted.Eagerly,
+                initialValue = authDiskSource.userState.activePremiumTrialLengthDays(),
+            )
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    override val shouldShowPremiumTrialWelcomeFlow: StateFlow<Boolean> =
+        combine(
+            premiumTrialStateFlow,
+            premiumTrialLengthDaysFlow,
+            authDiskSource.activeUserIdChangesFlow.flatMapLatest { userId ->
+                userId
+                    ?.let { id ->
+                        settingsDiskSource
+                            .getPremiumTrialWelcomeShownFlow(userId = id)
+                            .map { it ?: false }
+                    }
+                    ?: flowOf(true)
+            },
+        ) { trialState, trialLengthDays, isWelcomeShown ->
+            trialState is PremiumTrialState.Active &&
+                trialState.daysRemaining > PREMIUM_TRIAL_WELCOME_MINIMUM_DAYS_REMAINING &&
+                trialLengthDays != null &&
+                !isWelcomeShown
+        }
+            .stateIn(
+                scope = unconfinedScope,
+                started = SharingStarted.Eagerly,
+                initialValue = false,
+            )
+
+    override fun markPremiumTrialWelcomeShown() {
+        val activeUserId = authDiskSource.userState?.activeUserId ?: return
+        settingsDiskSource.storePremiumTrialWelcomeShown(
+            userId = activeUserId,
+            isShown = true,
+        )
+    }
 
     /**
      * Emits the [PremiumTrialState] for a trial ending at [trialEndDate], then again each time the
@@ -102,6 +150,23 @@ private fun UserStateJson?.activePremiumTrialEndDate(): Instant? =
         ?.premiumTrialEndDate
 
 /**
+ * Returns the length in days of the active user's reverse Premium trial, from the account's
+ * creation date to the trial's end date, rounded to the nearest day. Returns `null` when either
+ * date is missing or the trial would be shorter than a day.
+ */
+private fun UserStateJson?.activePremiumTrialLengthDays(): Int? {
+    val profile = this?.activeAccount?.profile
+    val creationDate = profile?.creationDate ?: return null
+    val trialEndDate = profile.premiumTrialEndDate ?: return null
+    return Duration
+        .between(creationDate, trialEndDate)
+        .plusHours(HOURS_TO_ROUND_TO_NEAREST_DAY)
+        .toDays()
+        .takeIf { it >= 1L }
+        ?.toInt()
+}
+
+/**
  * Returns the [PremiumTrialState] of a trial that ends at this [Instant], based on the provided
  * [clock]. The days remaining are calendar days in the clock's time zone, with a partial day
  * counted as a whole one.
@@ -117,3 +182,14 @@ private fun Instant.toPremiumTrialState(clock: Clock): PremiumTrialState {
         daysRemaining = (wholeDays + partialDays).toInt(),
     )
 }
+
+/**
+ * With this many days remaining or fewer, the trial welcome is skipped: the end-of-trial reminder
+ * covers those users.
+ */
+private const val PREMIUM_TRIAL_WELCOME_MINIMUM_DAYS_REMAINING: Int = 5
+
+/**
+ * Added to a length of time before truncating it to whole days, to round to the nearest day.
+ */
+private const val HOURS_TO_ROUND_TO_NEAREST_DAY: Long = 12L
