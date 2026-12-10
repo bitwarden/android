@@ -347,8 +347,8 @@ class PremiumStateManagerImpl(
 
     override val isSelfHosted: Boolean get() = isSelfHostedFlow.value
 
-    override val isInAppUpgradeAvailableFlow: StateFlow<Boolean>
-        get() = billingRepository.isInAppBillingSupportedFlow
+    override val isInAppUpgradeAvailableFlow: StateFlow<Boolean> =
+        billingRepository.isInAppBillingSupportedFlow
 
     override fun isInAppUpgradeAvailable(): Boolean =
         billingRepository.isInAppBillingSupportedFlow.value
