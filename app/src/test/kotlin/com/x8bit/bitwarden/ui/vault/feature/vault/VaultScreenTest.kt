@@ -2820,7 +2820,9 @@ class VaultScreenTest : BitwardenComposeTest() {
         val headline = "Welcome to your free Bitwarden vault"
         composeTestRule.onNodeWithText(headline).assertDoesNotExist()
 
-        mutableStateFlow.update { it.copy(shouldShowPremiumTrialWelcome = true) }
+        mutableStateFlow.update {
+            it.copy(shouldShowPremiumTrialWelcome = true, premiumTrialLengthDays = 30)
+        }
 
         composeTestRule
             .onNodeWithText(headline)
@@ -2852,6 +2854,7 @@ class VaultScreenTest : BitwardenComposeTest() {
         mutableStateFlow.update {
             it.copy(
                 shouldShowPremiumTrialWelcome = true,
+                premiumTrialLengthDays = 30,
                 dialog = VaultState.DialogState.Syncing,
             )
         }
@@ -2873,7 +2876,9 @@ class VaultScreenTest : BitwardenComposeTest() {
 
     @Test
     fun `trial welcome Continue click should send PremiumTrialWelcomeDismiss action`() {
-        mutableStateFlow.update { it.copy(shouldShowPremiumTrialWelcome = true) }
+        mutableStateFlow.update {
+            it.copy(shouldShowPremiumTrialWelcome = true, premiumTrialLengthDays = 30)
+        }
 
         composeTestRule
             .onAllNodesWithText("Continue")
