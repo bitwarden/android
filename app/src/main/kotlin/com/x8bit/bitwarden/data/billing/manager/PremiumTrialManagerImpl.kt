@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.stateIn
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
+import java.time.temporal.ChronoUnit
 
 /**
  * Default implementation of [PremiumTrialManager].
@@ -76,9 +77,11 @@ class PremiumTrialManagerImpl(
         var waitsLeft = (trialState as? PremiumTrialState.Active)?.daysRemaining ?: 0
         while (waitsLeft > 0) {
             val activeState = trialState as? PremiumTrialState.Active ?: break
-            val millisRemaining = Duration.between(clock.instant(), trialEndDate).toMillis()
-            val millisUntilNextChange = millisRemaining -
-                (activeState.daysRemaining - 1) * MILLIS_PER_DAY
+            val nextChange = trialEndDate
+                .atZone(clock.zone)
+                .minusDays(activeState.daysRemaining - 1L)
+                .toInstant()
+            val millisUntilNextChange = Duration.between(clock.instant(), nextChange).toMillis()
             delay(timeMillis = millisUntilNextChange.coerceAtLeast(0L) + 1L)
             trialState = trialEndDate.toPremiumTrialState(clock = clock)
             emit(trialState)
@@ -100,18 +103,17 @@ private fun UserStateJson?.activePremiumTrialEndDate(): Instant? =
 
 /**
  * Returns the [PremiumTrialState] of a trial that ends at this [Instant], based on the provided
- * [clock]. The days remaining are rounded up.
+ * [clock]. The days remaining are calendar days in the clock's time zone, with a partial day
+ * counted as a whole one.
  */
 private fun Instant.toPremiumTrialState(clock: Clock): PremiumTrialState {
-    val millisRemaining = Duration.between(clock.instant(), this).toMillis()
-    return if (millisRemaining <= 0L) {
-        PremiumTrialState.Ended(endDate = this)
-    } else {
-        PremiumTrialState.Active(
-            endDate = this,
-            daysRemaining = ((millisRemaining + MILLIS_PER_DAY - 1L) / MILLIS_PER_DAY).toInt(),
-        )
-    }
+    val now = clock.instant().atZone(clock.zone)
+    val end = this.atZone(clock.zone)
+    if (!now.isBefore(end)) return PremiumTrialState.Ended(endDate = this)
+    val wholeDays = ChronoUnit.DAYS.between(now, end)
+    val partialDays = if (now.plusDays(wholeDays).isBefore(end)) 1L else 0L
+    return PremiumTrialState.Active(
+        endDate = this,
+        daysRemaining = (wholeDays + partialDays).toInt(),
+    )
 }
-
-private const val MILLIS_PER_DAY: Long = 24L * 60L * 60L * 1000L

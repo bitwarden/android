@@ -20,6 +20,7 @@ import org.junit.jupiter.api.Test
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
+import java.time.ZoneId
 import java.time.ZoneOffset
 
 class PremiumTrialManagerTest {
@@ -42,10 +43,12 @@ class PremiumTrialManagerTest {
 
     private val dispatcherManager = FakeDispatcherManager()
 
-    private fun createManager(): PremiumTrialManagerImpl = PremiumTrialManagerImpl(
+    private fun createManager(
+        clock: Clock = fixedClock,
+    ): PremiumTrialManagerImpl = PremiumTrialManagerImpl(
         authDiskSource = fakeAuthDiskSource,
         featureFlagManager = featureFlagManager,
-        clock = fixedClock,
+        clock = clock,
         dispatcherManager = dispatcherManager,
     )
 
@@ -120,6 +123,36 @@ class PremiumTrialManagerTest {
         }
 
     @Test
+    fun `premiumTrialStateFlow should count a 25 hour day as one day when daylight saving ends`() {
+        // Clocks in New York go back an hour on 2023-11-05.
+        val clock = Clock.fixed(Instant.parse("2023-11-04T16:00:00Z"), NEW_YORK)
+        val sameTimeNextDay = Instant.parse("2023-11-05T17:00:00Z")
+        fakeAuthDiskSource.userState = userStateJsonWith(
+            account = createAccountJson(premiumTrialEndDate = sameTimeNextDay),
+        )
+
+        assertEquals(
+            PremiumTrialState.Active(endDate = sameTimeNextDay, daysRemaining = 1),
+            createManager(clock = clock).premiumTrialStateFlow.value,
+        )
+    }
+
+    @Test
+    fun `premiumTrialStateFlow should count past a 23 hour day when daylight saving starts`() {
+        // Clocks in New York go forward an hour on 2024-03-10.
+        val clock = Clock.fixed(Instant.parse("2024-03-09T17:00:00Z"), NEW_YORK)
+        val halfAnHourIntoSecondDay = Instant.parse("2024-03-10T16:30:00Z")
+        fakeAuthDiskSource.userState = userStateJsonWith(
+            account = createAccountJson(premiumTrialEndDate = halfAnHourIntoSecondDay),
+        )
+
+        assertEquals(
+            PremiumTrialState.Active(endDate = halfAnHourIntoSecondDay, daysRemaining = 2),
+            createManager(clock = clock).premiumTrialStateFlow.value,
+        )
+    }
+
+    @Test
     fun `premiumTrialStateFlow should emit Ended once the end date has been reached`() = runTest {
         val trialEndDate = fixedClock.instant()
         fakeAuthDiskSource.userState = userStateJsonWith(
@@ -151,6 +184,7 @@ class PremiumTrialManagerTest {
         var now = fixedClock.instant()
         val movingClock = mockk<Clock> {
             every { instant() } answers { now }
+            every { zone } returns ZoneOffset.UTC
         }
         val trialEndDate = now.plus(Duration.ofHours(36))
         fakeAuthDiskSource.userState = userStateJsonWith(
@@ -190,6 +224,7 @@ class PremiumTrialManagerTest {
 
 private const val ACTIVE_USER_ID = "activeUserId"
 private const val FIXED_DATETIME = "2023-10-27T12:00:00Z"
+private val NEW_YORK: ZoneId = ZoneId.of("America/New_York")
 private val DEFAULT_CREATION_DATE: Instant = Instant.parse("2023-10-01T12:00:00Z")
 
 /**
