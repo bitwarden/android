@@ -277,7 +277,7 @@ class PremiumTrialManagerTest {
             manager.shouldShowPremiumTrialWelcomeFlow.test {
                 assertFalse(awaitItem())
 
-                // A sixth day has started, so the welcome is still worth showing.
+                // A sixth day has started.
                 fakeAuthDiskSource.userState = userStateJsonWith(
                     account = createAccountJson(
                         premiumTrialEndDate = now.plus(Duration.ofDays(5)).plusSeconds(1),
