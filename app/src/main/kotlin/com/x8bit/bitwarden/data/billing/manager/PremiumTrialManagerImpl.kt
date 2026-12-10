@@ -395,8 +395,7 @@ private const val PREMIUM_TRIAL_ENDED_ROW_DAYS: Long = 7L
  * The number of days remaining on the last day of a reverse Premium trial.
  */
 private const val PREMIUM_TRIAL_LAST_DAY: Int = 1
-private const val PREMIUM_UPGRADE_MINIMUM_VAULT_ITEMS: Int = 5
-private const val PREMIUM_UPGRADE_MINIMUM_ACCOUNT_AGE_DAYS: Long = 7L
+
 /**
  * With this many days remaining or fewer, the trial welcome is skipped: the end-of-trial reminder
  * covers those users.
