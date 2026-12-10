@@ -37,8 +37,7 @@ interface PremiumTrialManager {
     val shouldShowPremiumTrialWelcomeFlow: StateFlow<Boolean>
 
     /**
-     * Marks the reverse Premium trial welcome as shown for the current user, so that it is not
-     * shown again.
+     * Marks the reverse Premium trial welcome as shown for the current user.
      */
     fun markPremiumTrialWelcomeShown()
 }

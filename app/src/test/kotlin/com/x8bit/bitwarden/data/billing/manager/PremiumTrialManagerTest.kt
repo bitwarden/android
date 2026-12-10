@@ -89,7 +89,7 @@ class PremiumTrialManagerTest {
             // Off from the start: the stored end date is ignored.
             assertEquals(PremiumTrialState.None, awaitItem())
 
-            // Turning it on takes effect without a sync, since the stored date was kept.
+            // Turning it on takes effect without a sync.
             mutableReversePremiumTrialFlagFlow.value = true
             assertEquals(
                 PremiumTrialState.Active(endDate = trialEndDate, daysRemaining = 10),
@@ -292,7 +292,7 @@ class PremiumTrialManagerTest {
             manager.shouldShowPremiumTrialWelcomeFlow.test {
                 assertFalse(awaitItem())
 
-                // A sixth day has started, so the welcome is still worth showing.
+                // A sixth day has started.
                 fakeAuthDiskSource.userState = userStateJsonWith(
                     account = createAccountJson(
                         premiumTrialEndDate = now.plus(Duration.ofDays(5)).plusSeconds(1),
