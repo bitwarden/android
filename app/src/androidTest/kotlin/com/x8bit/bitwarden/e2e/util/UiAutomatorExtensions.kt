@@ -62,16 +62,33 @@ fun UiDevice.enterText(tag: String, value: String, isPassword: Boolean = false) 
     val field = node.findObject(By.clazz("android.widget.EditText")) ?: node
     field.text = value
     if (isPassword) {
-        val typed = wait(
-            Condition<UiDevice, Boolean> { field.text?.length == value.length },
-            UI_TIMEOUT_MS,
-        )
-        check(typed == true) {
-            "Field $tag holds ${field.text?.length} of ${value.length} characters"
+        waitForMaskedLength(description = tag, length = value.length) {
+            findObject(By.res(tag))?.let { node ->
+                node.findObject(By.clazz("android.widget.EditText")) ?: node
+            }
         }
     } else {
         waitForAny(By.res(tag).text(value), By.res(tag).hasDescendant(By.text(value)))
     }
+}
+
+/**
+ * Waits until the masked field returned by [find] holds [length] characters. Masked fields only
+ * read back their length. [find] runs on each check, so a recomposed node is looked up again.
+ */
+fun UiDevice.waitForMaskedLength(description: String, length: Int, find: () -> UiObject2?) {
+    val actualLength = { find()?.text?.length }
+    val matched = wait(
+        Condition<UiDevice, Boolean> {
+            try {
+                actualLength() == length
+            } catch (_: StaleObjectException) {
+                false
+            }
+        },
+        UI_TIMEOUT_MS,
+    )
+    check(matched == true) { "Field $description holds ${actualLength()} of $length characters" }
 }
 
 /**
