@@ -1488,6 +1488,7 @@ Do you want to switch to this account?</string>
     <string name="premium_trial_ends_soon">Premium trial ends soon</string>
     <string name="premium_trial_has_ended">Premium trial has ended</string>
     <string name="trial_ended">Trial ended</string>
+    <string name="trial_ended_dot_free_plan">Trial ended · Free plan</string>
     <string name="premium_trial_ended_plan_message">You can still upgrade to keep using the Premium features you love, or downgrade to the Bitwarden Free plan.</string>
     <string name="premium_trial_ended_plan_message_web_app">You can upgrade in the Bitwarden web app to keep using the Premium features you love, or continue on the Free plan.</string>
     <string name="downgrade_to_free">Downgrade to Free</string>

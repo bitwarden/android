@@ -13,6 +13,7 @@ import com.bitwarden.ui.util.asText
 import com.x8bit.bitwarden.data.billing.manager.PremiumStateManager
 import com.x8bit.bitwarden.data.billing.manager.PremiumTrialManager
 import com.x8bit.bitwarden.data.billing.manager.UPGRADED_TO_PREMIUM_LEARN_MORE_URL
+import com.x8bit.bitwarden.data.billing.model.PremiumTrialRowState
 import com.x8bit.bitwarden.data.billing.repository.model.PremiumTrialState
 import com.x8bit.bitwarden.data.platform.manager.FirstTimeActionManager
 import com.x8bit.bitwarden.data.platform.manager.SpecialCircumstanceManager
@@ -55,6 +56,9 @@ class SettingsViewModel @AssistedInject constructor(
             .premiumTrialStateFlow
             .value
             .daysRemainingOrNull(),
+        isPremiumTrialEnded = premiumTrialManager
+            .premiumTrialRowStateFlow
+            .value is PremiumTrialRowState.Ended,
         isInAppUpgradeAvailable = premiumStateManager.isInAppUpgradeAvailableFlow.value,
     ),
 ) {
@@ -108,10 +112,12 @@ class SettingsViewModel @AssistedInject constructor(
 
         combine(
             premiumTrialManager.premiumTrialStateFlow,
+            premiumTrialManager.premiumTrialRowStateFlow,
             premiumStateManager.isInAppUpgradeAvailableFlow,
-        ) { premiumTrialState, isInAppUpgradeAvailable ->
+        ) { premiumTrialState, premiumTrialRowState, isInAppUpgradeAvailable ->
             SettingsAction.Internal.PremiumTrialUpdateReceive(
                 daysRemaining = premiumTrialState.daysRemainingOrNull(),
+                isTrialEnded = premiumTrialRowState is PremiumTrialRowState.Ended,
                 isInAppUpgradeAvailable = isInAppUpgradeAvailable,
             )
         }
@@ -160,6 +166,7 @@ class SettingsViewModel @AssistedInject constructor(
         mutableStateFlow.update {
             it.copy(
                 premiumTrialDaysRemaining = action.daysRemaining,
+                isPremiumTrialEnded = action.isTrialEnded,
                 isInAppUpgradeAvailable = action.isInAppUpgradeAvailable,
             )
         }
@@ -259,16 +266,20 @@ data class SettingsState(
     private val isSelfHosted: Boolean = false,
     private val isUpgradedToPremiumCardEligible: Boolean = false,
     private val premiumTrialDaysRemaining: Int? = null,
+    private val isPremiumTrialEnded: Boolean = false,
     private val isInAppUpgradeAvailable: Boolean = false,
 ) {
     val shouldShowCloseButton: Boolean = isPreAuth
 
+    private val isPremiumTrialShown: Boolean =
+        premiumTrialDaysRemaining != null || isPremiumTrialEnded
+
     /**
      * The label of the plan row. Outside the US, where the plan cannot be upgraded in the app,
-     * the row is about the user's Premium trial while it is active.
+     * the row is about the user's Premium trial while it is active or has just ended.
      */
     val planRowText: Text =
-        if (premiumTrialDaysRemaining != null && !isInAppUpgradeAvailable) {
+        if (isPremiumTrialShown && !isInAppUpgradeAvailable) {
             BitwardenString.premium_trial.asText()
         } else {
             Settings.PLAN.text
@@ -276,15 +287,17 @@ data class SettingsState(
 
     /**
      * The description of the plan row: the days left in the user's Premium trial while it is
-     * active, or `null` otherwise.
+     * active, that the trial ended while the vault says so too, or `null` otherwise.
      */
-    val planRowDescription: Text? = premiumTrialDaysRemaining?.let { days ->
-        if (isInAppUpgradeAvailable) {
-            BitwardenPlurals.premium_trial_dot_x_days_left.asPluralsText(quantity = days, days)
-        } else {
-            BitwardenPlurals.x_days_left.asPluralsText(quantity = days, days)
+    val planRowDescription: Text? = premiumTrialDaysRemaining
+        ?.let { days ->
+            if (isInAppUpgradeAvailable) {
+                BitwardenPlurals.premium_trial_dot_x_days_left.asPluralsText(quantity = days, days)
+            } else {
+                BitwardenPlurals.x_days_left.asPluralsText(quantity = days, days)
+            }
         }
-    }
+        ?: BitwardenString.trial_ended_dot_free_plan.asText().takeIf { isPremiumTrialEnded }
 
     /**
      * Whether the "Upgraded to Premium" action card should be shown. The card is only visible
@@ -449,9 +462,11 @@ sealed class SettingsAction {
          *
          * @property daysRemaining The days left in an active Premium trial, or `null` when there
          * is no active trial.
+         * @property isTrialEnded Whether the vault is telling the user that their trial ended.
          */
         data class PremiumTrialUpdateReceive(
             val daysRemaining: Int?,
+            val isTrialEnded: Boolean,
             val isInAppUpgradeAvailable: Boolean,
         ) : Internal()
     }
