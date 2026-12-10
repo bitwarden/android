@@ -43,6 +43,8 @@ import com.x8bit.bitwarden.data.auth.repository.model.createMockOrganization
 import com.x8bit.bitwarden.data.autofill.model.AutofillSaveItem
 import com.x8bit.bitwarden.data.autofill.model.AutofillSelectionData
 import com.x8bit.bitwarden.data.billing.manager.PremiumStateManager
+import com.x8bit.bitwarden.data.billing.manager.PremiumTrialManager
+import com.x8bit.bitwarden.data.billing.repository.model.PremiumTrialState
 import com.x8bit.bitwarden.data.credentials.manager.BitwardenCredentialManager
 import com.x8bit.bitwarden.data.credentials.model.CreateCredentialRequest
 import com.x8bit.bitwarden.data.credentials.model.Fido2RegisterCredentialResult
@@ -231,6 +233,11 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
     private val premiumStateManager: PremiumStateManager = mockk {
         every { isInAppUpgradeAvailable() } returns false
     }
+    private val mutablePremiumTrialStateFlow =
+        MutableStateFlow<PremiumTrialState>(PremiumTrialState.None)
+    private val premiumTrialManager: PremiumTrialManager = mockk {
+        every { premiumTrialStateFlow } returns mutablePremiumTrialStateFlow
+    }
     private val mutableCardScannerFlow = MutableStateFlow(false)
     private val mutableCardScanResultFlow = bufferedMutableSharedFlow<CardScanResult>()
     private val cardScanManager: CardScanManager = mockk {
@@ -303,6 +310,24 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
         verify {
             policyManager.getActivePolicies(type = PolicyType.ORGANIZATION_DATA_OWNERSHIP)
         }
+    }
+
+    @Test
+    fun `premiumTrialStateFlow should update isPremiumTrialActive`() = runTest {
+        val initState = createVaultAddItemState()
+        val viewModel = createAddVaultItemViewModel(
+            savedStateHandle = createSavedStateHandleWithState(state = initState),
+        )
+        assertFalse(viewModel.stateFlow.value.isPremiumTrialActive)
+
+        mutablePremiumTrialStateFlow.value = PremiumTrialState.Active(
+            endDate = Instant.parse("2023-11-26T12:00:00Z"),
+            daysRemaining = 30,
+        )
+        assertTrue(viewModel.stateFlow.value.isPremiumTrialActive)
+
+        mutablePremiumTrialStateFlow.value = PremiumTrialState.None
+        assertFalse(viewModel.stateFlow.value.isPremiumTrialActive)
     }
 
     @Test
@@ -6374,6 +6399,7 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
             firstTimeActionManager = firstTimeActionManager,
             environmentRepository = environmentRepository,
             premiumStateManager = premiumStateManager,
+            premiumTrialManager = premiumTrialManager,
         )
 
     private fun createVaultData(
