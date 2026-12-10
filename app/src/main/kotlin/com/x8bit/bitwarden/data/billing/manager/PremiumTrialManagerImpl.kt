@@ -95,7 +95,6 @@ class PremiumTrialManagerImpl(
                     ?: false,
             )
 
-    // Declared before premiumCardStateFlow, which reads it while being initialized.
     /**
      * Only Free users are shown the row, so that it is gone while a purchase is being confirmed.
      */

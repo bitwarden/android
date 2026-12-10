@@ -20,8 +20,8 @@ interface PremiumTrialManager {
      * Emits the [PremiumTrialRowState] of the row that tells a Free user about their reverse
      * Premium trial on the vault: while it runs, then for 7 days after it ends until the user
      * acknowledges the end with [acknowledgePremiumTrialEnd]. It changes on its own as the trial
-     * counts down and when those 7 days are over. While the row is shown,
-     * [premiumCardStateFlow] does not offer the upgrade card.
+     * counts down and when those 7 days are over. The vault does not offer the upgrade card while
+     * the row is shown.
      */
     val premiumTrialRowStateFlow: StateFlow<PremiumTrialRowState>
 
