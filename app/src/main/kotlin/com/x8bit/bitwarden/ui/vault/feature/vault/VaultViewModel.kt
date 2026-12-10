@@ -44,7 +44,6 @@ import com.x8bit.bitwarden.data.billing.manager.UPGRADED_TO_PREMIUM_LEARN_MORE_U
 import com.x8bit.bitwarden.data.billing.model.PremiumCard
 import com.x8bit.bitwarden.data.billing.model.PremiumTrialRowState
 import com.x8bit.bitwarden.data.billing.repository.BillingRepository
-import com.x8bit.bitwarden.data.billing.repository.model.DEFAULT_PREMIUM_TRIAL_LENGTH_DAYS
 import com.x8bit.bitwarden.data.billing.repository.model.PremiumPlanPricingResult
 import com.x8bit.bitwarden.data.billing.repository.model.PremiumTrialState
 import com.x8bit.bitwarden.data.platform.manager.CredentialExchangeRegistryManager
@@ -2233,7 +2232,7 @@ data class VaultState(
     val shouldShowPremiumTrialLastDayDialog: Boolean = false,
     val shouldShowPremiumTrialFreePlanDialog: Boolean = false,
     val premiumMonthlyPriceText: String? = null,
-    val premiumTrialLengthDays: Int = DEFAULT_PREMIUM_TRIAL_LENGTH_DAYS,
+    val premiumTrialLengthDays: Int? = null,
     val isAwaitingKdfSync: Boolean = false,
     val validTotpIds: ImmutableSet<String>,
     val collapsedSections: ImmutableSet<VaultSection> = persistentSetOf(),
@@ -3544,7 +3543,7 @@ sealed class VaultAction {
          */
         data class PremiumTrialWelcomeEligibilityReceive(
             val shouldShow: Boolean,
-            val trialLengthDays: Int,
+            val trialLengthDays: Int?,
         ) : Internal()
 
         /**
