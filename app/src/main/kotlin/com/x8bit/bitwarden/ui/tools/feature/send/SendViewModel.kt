@@ -463,7 +463,13 @@ class SendViewModel @Inject constructor(
 
     private fun handleUpgradeToPremiumClick() {
         mutableStateFlow.update { it.copy(dialogState = null) }
-        sendEvent(SendEvent.NavigateToPlanModal)
+        if (premiumStateManager.isInAppUpgradeAvailable()) {
+            sendEvent(SendEvent.NavigateToPlanModal)
+        } else {
+            sendEvent(
+                SendEvent.NavigateToUrl(url = premiumStateManager.webVaultUpgradeToPremiumUrl),
+            )
+        }
     }
 
     private fun handleTextTypeClick() {

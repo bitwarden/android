@@ -302,19 +302,44 @@ class SendViewModelTest : BaseViewModelTest() {
     }
 
     @Test
-    fun `UpgradeToPremiumClick clears dialog and emits NavigateToPlanModal`() = runTest {
-        val state = DEFAULT_STATE.copy(
-            dialogState = SendState.DialogState.FileTypeRequiresPremium(
-                isInAppUpgradeAvailable = true,
-            ),
-        )
-        val viewModel = createViewModel(state = state)
-        viewModel.eventFlow.test {
-            viewModel.trySendAction(SendAction.UpgradeToPremiumClick)
-            assertEquals(SendEvent.NavigateToPlanModal, awaitItem())
+    fun `UpgradeToPremiumClick with in-app upgrade available should emit NavigateToPlanModal`() =
+        runTest {
+            every { premiumStateManager.isInAppUpgradeAvailable() } returns true
+            val state = DEFAULT_STATE.copy(
+                dialogState = SendState.DialogState.FileTypeRequiresPremium(
+                    isInAppUpgradeAvailable = true,
+                ),
+            )
+            val viewModel = createViewModel(state = state)
+            viewModel.eventFlow.test {
+                viewModel.trySendAction(SendAction.UpgradeToPremiumClick)
+                assertEquals(SendEvent.NavigateToPlanModal, awaitItem())
+            }
+            assertEquals(state.copy(dialogState = null), viewModel.stateFlow.value)
         }
-        assertEquals(state.copy(dialogState = null), viewModel.stateFlow.value)
-    }
+
+    @Test
+    fun `UpgradeToPremiumClick without in-app upgrade should emit NavigateToUrl to web vault`() =
+        runTest {
+            every { premiumStateManager.isInAppUpgradeAvailable() } returns false
+            val url = "https://vault.bitwarden.com/#/settings/subscription/premium" +
+                "?callToAction=upgradeToPremium"
+            every { premiumStateManager.webVaultUpgradeToPremiumUrl } returns url
+            val state = DEFAULT_STATE.copy(
+                dialogState = SendState.DialogState.FileTypeRequiresPremium(
+                    isInAppUpgradeAvailable = false,
+                ),
+            )
+            val viewModel = createViewModel(state = state)
+            viewModel.eventFlow.test {
+                viewModel.trySendAction(SendAction.UpgradeToPremiumClick)
+                assertEquals(
+                    SendEvent.NavigateToUrl(url = url),
+                    awaitItem(),
+                )
+            }
+            assertEquals(state.copy(dialogState = null), viewModel.stateFlow.value)
+        }
 
     @Test
     fun `AddSendSelected with file type should emit NavigateNewSend`() = runTest {
