@@ -17,14 +17,13 @@ interface PremiumTrialManager {
 
     /**
      * Emits the length in days of the active user's reverse Premium trial: the time from when the
-     * account was created to when the trial ends. Emits the usual trial length when that cannot
-     * be worked out.
+     * account was created to when the trial ends. Emits `null` when that cannot be worked out.
      */
-    val premiumTrialLengthDaysFlow: StateFlow<Int>
+    val premiumTrialLengthDaysFlow: StateFlow<Int?>
 
     /**
-     * Emits `true` while the active user is in a reverse Premium trial with more than 5 days
-     * remaining and has not yet been shown the trial welcome, and `false` otherwise.
+     * Emits `true` while the active user is in a reverse Premium trial of a known length with more
+     * than 5 days remaining and has not yet been shown the trial welcome, and `false` otherwise.
      */
     val shouldShowPremiumTrialWelcomeFlow: StateFlow<Boolean>
 

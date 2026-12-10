@@ -280,7 +280,7 @@ class VaultViewModelTest : BaseViewModelTest() {
     private val mutablePremiumTrialStateFlow =
         MutableStateFlow<PremiumTrialState>(PremiumTrialState.None)
     private val mutableShouldShowPremiumTrialWelcomeFlow = MutableStateFlow(false)
-    private val mutablePremiumTrialLengthDaysFlow = MutableStateFlow(30)
+    private val mutablePremiumTrialLengthDaysFlow = MutableStateFlow<Int?>(null)
     private val premiumStateManager: PremiumStateManager = mockk {
         every {
             premiumCardStateFlow
@@ -4587,6 +4587,7 @@ class VaultViewModelTest : BaseViewModelTest() {
     @Test
     fun `shouldShowPremiumTrialWelcomeFlow should show the trial welcome after the delay`() =
         runTest {
+            mutablePremiumTrialLengthDaysFlow.value = 30
             mutableShouldShowPremiumTrialWelcomeFlow.value = true
             val viewModel = createViewModel()
             assertFalse(viewModel.stateFlow.value.isPremiumTrialWelcomeVisible)
@@ -4594,7 +4595,10 @@ class VaultViewModelTest : BaseViewModelTest() {
             advanceTimeBy(1000.milliseconds)
 
             assertEquals(
-                DEFAULT_STATE.copy(shouldShowPremiumTrialWelcome = true),
+                DEFAULT_STATE.copy(
+                    shouldShowPremiumTrialWelcome = true,
+                    premiumTrialLengthDays = 30,
+                ),
                 viewModel.stateFlow.value,
             )
             assertTrue(viewModel.stateFlow.value.isPremiumTrialWelcomeVisible)
@@ -4621,6 +4625,7 @@ class VaultViewModelTest : BaseViewModelTest() {
         runTest {
             mutableAutofillOffBannerFlagFlow.value = false
             every { browserAutofillDialogManager.shouldShowDialog } returns true
+            mutablePremiumTrialLengthDaysFlow.value = 30
             mutableShouldShowPremiumTrialWelcomeFlow.value = true
             val viewModel = createViewModel()
 
@@ -4652,6 +4657,7 @@ class VaultViewModelTest : BaseViewModelTest() {
 
     @Test
     fun `PremiumTrialWelcomeDismiss should mark the welcome shown and hide it`() = runTest {
+        mutablePremiumTrialLengthDaysFlow.value = 30
         mutableShouldShowPremiumTrialWelcomeFlow.value = true
         val viewModel = createViewModel()
         advanceTimeBy(1000.milliseconds)
@@ -4660,7 +4666,7 @@ class VaultViewModelTest : BaseViewModelTest() {
         viewModel.trySendAction(VaultAction.PremiumTrialWelcomeDismiss)
 
         verify(exactly = 1) { premiumTrialManager.markPremiumTrialWelcomeShown() }
-        assertEquals(DEFAULT_STATE, viewModel.stateFlow.value)
+        assertEquals(DEFAULT_STATE.copy(premiumTrialLengthDays = 30), viewModel.stateFlow.value)
     }
 
     @Test
