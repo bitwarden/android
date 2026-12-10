@@ -18,7 +18,6 @@ import com.bitwarden.ui.platform.resource.BitwardenString
  * @param onKeepPremiumClick Invoked when the user chooses to keep Premium.
  * @param onDismiss Invoked when the user dismisses the dialog without upgrading.
  */
-@Suppress("MaxLineLength")
 @Composable
 fun VaultPremiumTrialLastDayDialog(
     daysRemaining: Int,
@@ -36,10 +35,7 @@ fun VaultPremiumTrialLastDayDialog(
         BitwardenTwoButtonDialog(
             title = title,
             message = withMonthlyPrice(
-                text = stringResource(
-                    id = BitwardenString
-                        .upgrade_now_to_keep_using_the_premium_features_you_love_if_you_choose_not_to_youll_be_downgraded_to_the_free_plan,
-                ),
+                text = stringResource(id = BitwardenString.premium_trial_last_day_message),
                 monthlyPriceText = monthlyPriceText,
             ),
             confirmButtonText = stringResource(id = BitwardenString.keep_premium),
@@ -51,10 +47,7 @@ fun VaultPremiumTrialLastDayDialog(
     } else {
         BitwardenBasicDialog(
             title = title,
-            message = stringResource(
-                id = BitwardenString
-                    .when_your_trial_ends_youll_switch_to_the_free_plan_to_keep_premium_upgrade_in_the_bitwarden_web_app,
-            ),
+            message = stringResource(id = BitwardenString.premium_trial_last_day_message_web_app),
             confirmButtonLabel = stringResource(id = BitwardenString.got_it),
             onDismissRequest = onDismiss,
         )

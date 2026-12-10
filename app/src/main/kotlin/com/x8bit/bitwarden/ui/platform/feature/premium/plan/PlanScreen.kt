@@ -619,7 +619,6 @@ private fun PremiumTrialEndedContent(
     }
 }
 
-@Suppress("MaxLineLength")
 @Composable
 private fun PremiumTrialEndedHeader(
     isInAppUpgradeAvailable: Boolean,
@@ -634,15 +633,9 @@ private fun PremiumTrialEndedHeader(
         Spacer(modifier = Modifier.height(height = 4.dp))
         Text(
             text = if (isInAppUpgradeAvailable) {
-                stringResource(
-                    id = BitwardenString
-                        .you_can_still_upgrade_to_keep_using_the_premium_features_you_love_or_downgrade_to_the_bitwarden_free_plan,
-                )
+                stringResource(id = BitwardenString.premium_trial_ended_plan_message)
             } else {
-                stringResource(
-                    id = BitwardenString
-                        .you_can_upgrade_in_the_bitwarden_web_app_to_keep_using_the_premium_features_you_love_or_continue_on_the_free_plan,
-                )
+                stringResource(id = BitwardenString.premium_trial_ended_plan_message_web_app)
             },
             style = BitwardenTheme.typography.labelLargeRegular,
             color = BitwardenTheme.colorScheme.text.secondary,
