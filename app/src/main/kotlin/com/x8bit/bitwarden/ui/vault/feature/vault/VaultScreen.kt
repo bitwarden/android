@@ -60,7 +60,6 @@ import com.bitwarden.ui.platform.resource.BitwardenDrawable
 import com.bitwarden.ui.platform.resource.BitwardenPlurals
 import com.bitwarden.ui.platform.resource.BitwardenString
 import com.bitwarden.ui.util.asText
-import com.x8bit.bitwarden.data.billing.repository.model.PREMIUM_TRIAL_LENGTH_DAYS
 import com.x8bit.bitwarden.ui.platform.components.dialog.BitwardenMasterPasswordDialog
 import com.x8bit.bitwarden.ui.platform.composition.LocalAppReviewManager
 import com.x8bit.bitwarden.ui.platform.feature.search.model.SearchType
@@ -230,7 +229,7 @@ private fun VaultScreenScaffold(
     VaultDialogs(dialogState = state.dialog, vaultHandlers = vaultHandlers)
     VaultPremiumTrialWelcomeBottomSheet(
         isVisible = state.isPremiumTrialWelcomeVisible,
-        trialLengthDays = PREMIUM_TRIAL_LENGTH_DAYS,
+        trialLengthDays = state.premiumTrialLengthDays,
         onDismiss = vaultHandlers.premiumTrialWelcomeDismiss,
     )
     BitwardenScaffold(

@@ -194,6 +194,52 @@ class PremiumTrialManagerTest {
         )
     }
 
+    @Test
+    fun `premiumTrialLengthDaysFlow should emit the days from creation to trial end`() =
+        runTest {
+            val manager = createManager()
+            manager.premiumTrialLengthDaysFlow.test {
+                // No trial: the usual length.
+                assertEquals(30, awaitItem())
+
+                fakeAuthDiskSource.userState = userStateJsonWith(
+                    account = createAccountJson(
+                        premiumTrialEndDate = DEFAULT_CREATION_DATE.plus(Duration.ofDays(14)),
+                    ),
+                )
+                assertEquals(14, awaitItem())
+
+                // A few hours either way still counts as the nearest whole day.
+                fakeAuthDiskSource.userState = userStateJsonWith(
+                    account = createAccountJson(
+                        premiumTrialEndDate = DEFAULT_CREATION_DATE
+                            .plus(Duration.ofDays(45))
+                            .minus(Duration.ofHours(3)),
+                    ),
+                )
+                assertEquals(45, awaitItem())
+            }
+        }
+
+    @Test
+    fun `premiumTrialLengthDaysFlow should emit the usual length when it is unknown`() =
+        runTest {
+            fakeAuthDiskSource.userState = userStateJsonWith(
+                account = createAccountJson(
+                    creationDate = null,
+                    premiumTrialEndDate = fixedClock.instant().plus(Duration.ofDays(10)),
+                ),
+            )
+            val manager = createManager()
+            assertEquals(30, manager.premiumTrialLengthDaysFlow.value)
+
+            // An end date at or before the creation date is not a usable length.
+            fakeAuthDiskSource.userState = userStateJsonWith(
+                account = createAccountJson(premiumTrialEndDate = DEFAULT_CREATION_DATE),
+            )
+            assertEquals(30, manager.premiumTrialLengthDaysFlow.value)
+        }
+
     @Suppress("MaxLineLength")
     @Test
     fun `shouldShowPremiumTrialWelcomeFlow should emit true only for an active trial not yet welcomed`() =

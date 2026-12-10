@@ -40,6 +40,7 @@ import com.x8bit.bitwarden.data.billing.manager.PremiumStateManager
 import com.x8bit.bitwarden.data.billing.manager.PremiumTrialManager
 import com.x8bit.bitwarden.data.billing.manager.UPGRADED_TO_PREMIUM_LEARN_MORE_URL
 import com.x8bit.bitwarden.data.billing.model.PremiumCard
+import com.x8bit.bitwarden.data.billing.repository.model.DEFAULT_PREMIUM_TRIAL_LENGTH_DAYS
 import com.x8bit.bitwarden.data.billing.repository.model.PremiumTrialState
 import com.x8bit.bitwarden.data.platform.manager.CredentialExchangeRegistryManager
 import com.x8bit.bitwarden.data.platform.manager.FeatureFlagManager
@@ -378,7 +379,12 @@ class VaultViewModel @Inject constructor(
             // had its chance to show, so that the welcome is always the last thing shown.
             premiumTrialManager
                 .shouldShowPremiumTrialWelcomeFlow
-                .map { VaultAction.Internal.PremiumTrialWelcomeEligibilityReceive(shouldShow = it) }
+                .combine(premiumTrialManager.premiumTrialLengthDaysFlow) { shouldShow, days ->
+                    VaultAction.Internal.PremiumTrialWelcomeEligibilityReceive(
+                        shouldShow = shouldShow,
+                        trialLengthDays = days,
+                    )
+                }
                 .collect { sendAction(it) }
         }
     }
@@ -1524,7 +1530,12 @@ class VaultViewModel @Inject constructor(
     private fun handlePremiumTrialWelcomeEligibilityReceive(
         action: VaultAction.Internal.PremiumTrialWelcomeEligibilityReceive,
     ) {
-        mutableStateFlow.update { it.copy(shouldShowPremiumTrialWelcome = action.shouldShow) }
+        mutableStateFlow.update {
+            it.copy(
+                shouldShowPremiumTrialWelcome = action.shouldShow,
+                premiumTrialLengthDays = action.trialLengthDays,
+            )
+        }
     }
 
     private fun handleUserNotificationPolicyReceive(
@@ -2045,6 +2056,7 @@ data class VaultState(
     val isUpgradedToPremiumCardEligible: Boolean = false,
     val isPremiumTrialActive: Boolean = false,
     val shouldShowPremiumTrialWelcome: Boolean = false,
+    val premiumTrialLengthDays: Int = DEFAULT_PREMIUM_TRIAL_LENGTH_DAYS,
     val isAwaitingKdfSync: Boolean = false,
     val validTotpIds: ImmutableSet<String>,
     val collapsedSections: ImmutableSet<VaultSection> = persistentSetOf(),
@@ -3236,10 +3248,12 @@ sealed class VaultAction {
         ) : Internal()
 
         /**
-         * Indicates whether the reverse Premium trial welcome should be shown has been updated.
+         * Indicates whether the reverse Premium trial welcome should be shown, or the length of
+         * the trial it describes, has been updated.
          */
         data class PremiumTrialWelcomeEligibilityReceive(
             val shouldShow: Boolean,
+            val trialLengthDays: Int,
         ) : Internal()
     }
 }

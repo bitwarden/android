@@ -2860,6 +2860,18 @@ class VaultScreenTest : BitwardenComposeTest() {
     }
 
     @Test
+    fun `trial welcome bottom sheet should describe the trial length from state`() {
+        mutableStateFlow.update {
+            it.copy(shouldShowPremiumTrialWelcome = true, premiumTrialLengthDays = 14)
+        }
+
+        composeTestRule
+            .onNodeWithText(text = "your first 14 days", substring = true)
+            .assert(hasAnyAncestor(isBottomSheet))
+            .assertIsDisplayed()
+    }
+
+    @Test
     fun `trial welcome Continue click should send PremiumTrialWelcomeDismiss action`() {
         mutableStateFlow.update { it.copy(shouldShowPremiumTrialWelcome = true) }
 
