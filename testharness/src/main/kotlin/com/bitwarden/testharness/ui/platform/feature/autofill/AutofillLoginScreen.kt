@@ -42,7 +42,7 @@ import com.bitwarden.ui.platform.resource.BitwardenString
 /**
  * Compose login form for Autofill testing. It uses stock Material text fields with autofill
  * content types, like a typical third-party app, so an autofill service can identify and fill
- * them. A button opens the View-based form in [AutofillViewLoginActivity].
+ * them. A button opens the View-based form in [AutofillViewLoginScreen].
  */
 @Composable
 fun AutofillLoginScreen(

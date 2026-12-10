@@ -14,4 +14,10 @@ sealed class AutofillGraph : NavKey {
      */
     @Serializable
     data object AutofillLoginRoute : AutofillGraph()
+
+    /**
+     * The type-safe route for the View-based Autofill login form screen.
+     */
+    @Serializable
+    data object AutofillViewLoginRoute : AutofillGraph()
 }
