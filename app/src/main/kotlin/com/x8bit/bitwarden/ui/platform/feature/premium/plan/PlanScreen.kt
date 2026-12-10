@@ -144,7 +144,6 @@ fun PlanScreen(
         handlers = handlers,
     )
 
-    // Back from the Premium features returns to the trial details rather than leaving the screen.
     BackHandler(enabled = state.isShowingIncludedFeatures, onBack = handlers.onBackClick)
 
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(rememberTopAppBarState())
@@ -466,12 +465,9 @@ private fun PremiumTrialContent(
             modifier = Modifier.standardHorizontalMargin(),
         )
 
-        // Outside the US the trial can only be upgraded on the web, so the page offers no
-        // actions.
         if (isInAppUpgradeAvailable) {
             Spacer(modifier = Modifier.height(height = 24.dp))
-            // Hide the upgrade CTA while a Stripe upgrade is already in flight, as the Free
-            // view does.
+            // Hidden while a Stripe upgrade is already in flight.
             if (!isPremiumUpgradePending) {
                 BitwardenFilledButton(
                     label = stringResource(id = BitwardenString.keep_premium),
@@ -603,7 +599,6 @@ private fun PremiumTrialHeader(
             color = BitwardenTheme.colorScheme.text.secondary,
         )
         if (!isInAppUpgradeAvailable) {
-            // The two paragraphs are set apart by an empty line.
             Spacer(modifier = Modifier.height(height = 16.dp))
             Text(
                 text = stringResource(
