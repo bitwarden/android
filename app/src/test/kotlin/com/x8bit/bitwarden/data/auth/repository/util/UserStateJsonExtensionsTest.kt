@@ -667,7 +667,7 @@ class UserStateJsonExtensionsTest {
         assertFalse(flagOffAccount.isPremiumTrialActive)
         assertNull(flagOffAccount.premiumTrialEndDate)
 
-        // The flag takes away only what the trial gave: bought Premium is untouched.
+        // Bought Premium is not affected by the flag.
         val flagOffPaidAccount = toAccount(
             hasPremiumPersonally = true,
             isReversePremiumTrialEnabled = false,

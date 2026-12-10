@@ -165,7 +165,7 @@ private fun UserStateJson?.activePremiumTrialLengthDays(): Int {
 
 /**
  * Returns the [PremiumTrialState] of a trial that ends at this [Instant], based on the provided
- * [clock]. The days remaining are rounded up, as the other Bitwarden clients do.
+ * [clock]. The days remaining are rounded up.
  */
 private fun Instant.toPremiumTrialState(clock: Clock): PremiumTrialState {
     val millisRemaining = Duration.between(clock.instant(), this).toMillis()
