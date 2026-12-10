@@ -278,6 +278,7 @@ class AutofillParserTests {
         )
 
         // Verify
+        assertEquals(expected, actual)
         verifyLogged("NO_FILL_CONTEXT")
     }
 
@@ -310,6 +311,7 @@ class AutofillParserTests {
         )
 
         // Verify
+        assertEquals(expected, actual)
         verifyLogged("NO_CANDIDATE_VIEWS")
     }
 
@@ -830,6 +832,7 @@ class AutofillParserTests {
         )
 
         // Verify
+        assertEquals(AutofillRequest.Unfillable, actual)
         verifyLogged("IDENTITY_FLAG_OFF")
     }
 
@@ -2247,6 +2250,7 @@ class AutofillParserTests {
         val actual = parser.parse(autofillAppInfo = autofillAppInfo, fillRequest = fillRequest)
 
         // Verify
+        assertEquals(AutofillRequest.Unfillable, actual)
         verifyLogged("NO_FOCUSED_VIEW_AFTER_FILL_ASSIST")
     }
 
@@ -2308,6 +2312,7 @@ class AutofillParserTests {
             "hasHostRules=true",
             "focusFromFillAssistRescue=true",
         )
+        assertEquals(AutofillRequest.Unfillable, actual)
         verify(exactly = 1) { fillAssistManager.getFillAssistRules() }
     }
 
@@ -2347,6 +2352,7 @@ class AutofillParserTests {
         val actual = parser.parse(autofillAppInfo = autofillAppInfo, fillRequest = fillRequest)
 
         // Verify
+        assertEquals(AutofillRequest.Unfillable, actual)
         verifyLoggedContext(
             "heuristicViews=0",
             "hasHostRules=false",
@@ -2670,10 +2676,9 @@ class AutofillParserTests {
         // toAutofillView must still resolve it to Unused, so that promotion continues to work
         // exactly as it did before identity heuristics existed.
         mutableIdentityAutofillFlagFlow.value = false
-        val (rootViewNode, phoneHintedViewNode, passwordViewNode, passwordAutofillId) =
-            setupPhoneHintedFieldAbovePassword()
+        val phoneAbovePasswordNodes = setupPhoneHintedFieldAbovePassword()
         val windowNode: AssistStructure.WindowNode = mockk {
-            every { this@mockk.rootViewNode } returns rootViewNode
+            every { rootViewNode } returns phoneAbovePasswordNodes.rootViewNode
         }
         every { assistStructure.windowNodeCount } returns 1
         every { assistStructure.getWindowNodeAt(0) } returns windowNode
@@ -2690,7 +2695,7 @@ class AutofillParserTests {
         )
         val loginPasswordAutofillView = AutofillView.Login.Password(
             data = AutofillView.Data(
-                autofillId = passwordAutofillId,
+                autofillId = phoneAbovePasswordNodes.passwordAutofillId,
                 autofillOptions = emptyList(),
                 autofillType = AUTOFILL_TYPE,
                 isFocused = false,
@@ -2700,14 +2705,14 @@ class AutofillParserTests {
             ),
         )
         every {
-            phoneHintedViewNode.toAutofillView(
+            phoneAbovePasswordNodes.phoneHintedViewNode.toAutofillView(
                 parentWebsite = any(),
                 isIdentityAutofillEnabled = false,
                 isAutofillImprovementsEnabled = false,
             )
         } returns unusedPhoneView
         every {
-            passwordViewNode.toAutofillView(
+            phoneAbovePasswordNodes.passwordViewNode.toAutofillView(
                 parentWebsite = any(),
                 isIdentityAutofillEnabled = any(),
                 isAutofillImprovementsEnabled = false,
@@ -2720,7 +2725,7 @@ class AutofillParserTests {
         // Verify: promoted to Login.Username, so both fields are present in the partition.
         val loginUsernameAutofillView = AutofillView.Login.Username(data = unusedPhoneView.data)
         val expected = AutofillRequest.Fillable(
-            ignoreAutofillIds = listOf(rootViewNode.autofillId!!),
+            ignoreAutofillIds = listOf(phoneAbovePasswordNodes.rootViewNode.autofillId!!),
             inlinePresentationSpecs = inlinePresentationSpecs,
             maxInlineSuggestionsCount = MAX_INLINE_SUGGESTION_COUNT,
             packageName = PACKAGE_NAME,
@@ -2743,16 +2748,17 @@ class AutofillParserTests {
         // precedes it in the views list, so it still wins, producing the same Login partition as
         // the disabled-flag case.
         mutableIdentityAutofillFlagFlow.value = true
-        val (rootViewNode, phoneHintedViewNode, passwordViewNode, passwordAutofillId) =
-            setupPhoneHintedFieldAbovePassword()
-        every { phoneHintedViewNode.autofillHints } returns arrayOf(View.AUTOFILL_HINT_PHONE)
+        val phoneAbovePasswordNodes = setupPhoneHintedFieldAbovePassword()
+        every {
+            phoneAbovePasswordNodes.phoneHintedViewNode.autofillHints
+        } returns arrayOf(View.AUTOFILL_HINT_PHONE)
         // isEmailField is also checked alongside isPhoneField now that the real toAutofillView
         // return (Login.Username) is used instead of a mocked bypass.
-        every { phoneHintedViewNode.idEntry } returns null
-        every { phoneHintedViewNode.hint } returns null
-        every { phoneHintedViewNode.htmlInfo } returns mockk(relaxed = true)
+        every { phoneAbovePasswordNodes.phoneHintedViewNode.idEntry } returns null
+        every { phoneAbovePasswordNodes.phoneHintedViewNode.hint } returns null
+        every { phoneAbovePasswordNodes.phoneHintedViewNode.htmlInfo } returns mockk(relaxed = true)
         val windowNode: AssistStructure.WindowNode = mockk {
-            every { this@mockk.rootViewNode } returns rootViewNode
+            every { rootViewNode } returns phoneAbovePasswordNodes.rootViewNode
         }
         every { assistStructure.windowNodeCount } returns 1
         every { assistStructure.getWindowNodeAt(0) } returns windowNode
@@ -2769,7 +2775,7 @@ class AutofillParserTests {
         )
         val loginPasswordAutofillView = AutofillView.Login.Password(
             data = AutofillView.Data(
-                autofillId = passwordAutofillId,
+                autofillId = phoneAbovePasswordNodes.passwordAutofillId,
                 autofillOptions = emptyList(),
                 autofillType = AUTOFILL_TYPE,
                 isFocused = false,
@@ -2779,14 +2785,14 @@ class AutofillParserTests {
             ),
         )
         every {
-            phoneHintedViewNode.toAutofillView(
+            phoneAbovePasswordNodes.phoneHintedViewNode.toAutofillView(
                 parentWebsite = any(),
                 isIdentityAutofillEnabled = true,
                 isAutofillImprovementsEnabled = false,
             )
         } returns loginUsernameAutofillView
         every {
-            passwordViewNode.toAutofillView(
+            phoneAbovePasswordNodes.passwordViewNode.toAutofillView(
                 parentWebsite = any(),
                 isIdentityAutofillEnabled = any(),
                 isAutofillImprovementsEnabled = false,
@@ -2798,7 +2804,7 @@ class AutofillParserTests {
 
         // Verify: Login.Username still wins partition selection, same as the disabled-flag case.
         val expected = AutofillRequest.Fillable(
-            ignoreAutofillIds = listOf(rootViewNode.autofillId!!),
+            ignoreAutofillIds = listOf(phoneAbovePasswordNodes.rootViewNode.autofillId!!),
             inlinePresentationSpecs = inlinePresentationSpecs,
             maxInlineSuggestionsCount = MAX_INLINE_SUGGESTION_COUNT,
             packageName = PACKAGE_NAME,
@@ -2842,10 +2848,10 @@ class AutofillParserTests {
             every { this@mockk.getChildAt(1) } returns passwordViewNode
             every {
                 this@mockk.toAutofillView(
-                parentWebsite = any(),
-                isIdentityAutofillEnabled = any(),
-                isAutofillImprovementsEnabled = any(),
-            )
+                    parentWebsite = any(),
+                    isIdentityAutofillEnabled = any(),
+                    isAutofillImprovementsEnabled = any(),
+                )
             } returns null
         }
         return PhoneAbovePasswordNodes(
