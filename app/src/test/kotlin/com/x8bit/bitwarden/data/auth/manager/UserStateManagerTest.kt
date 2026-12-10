@@ -390,7 +390,7 @@ class UserStateManagerTest {
         assertEquals(false, flagOffAccount?.isPremiumTrialActive)
         assertNull(flagOffAccount?.premiumTrialEndDate)
 
-        // Turning it on takes effect without a sync, since the stored date was kept.
+        // Turning it on takes effect without a sync.
         mutableReversePremiumTrialFlagFlow.value = true
         val flagOnAccount = manager.userStateFlow.value?.activeAccount
         assertEquals(true, flagOnAccount?.isPremium)
