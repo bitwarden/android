@@ -43,7 +43,6 @@ fun EntryProviderScope<VaultUnlockedGraph>.planModalDestination(
             viewModel = planViewModel(planMode = PlanMode.Modal),
             onNavigateBack = onNavigateBack,
             onNavigateToUpgradedToPremium = onNavigateToUpgradedToPremium,
-            // Closing the modal returns to the screen that opened it.
             onNavigateToVault = onNavigateBack,
         )
     }

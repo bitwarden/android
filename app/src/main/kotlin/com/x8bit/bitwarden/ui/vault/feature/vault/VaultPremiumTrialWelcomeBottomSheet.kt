@@ -145,7 +145,7 @@ private fun PremiumTrialBenefits(
                     painter = rememberVectorPainter(id = BitwardenDrawable.ic_checkmark_small),
                     contentDescription = null,
                     tint = BitwardenTheme.colorScheme.icon.secondary,
-                    // Centre the icon on the first line of text.
+                    // Center the icon on the first line of text.
                     modifier = Modifier.padding(top = 2.dp),
                 )
                 Spacer(modifier = Modifier.width(width = 8.dp))

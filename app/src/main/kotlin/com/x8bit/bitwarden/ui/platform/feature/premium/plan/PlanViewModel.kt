@@ -262,7 +262,6 @@ class PlanViewModel @AssistedInject constructor(
 
     private fun handleBackClick() {
         if (state.isShowingIncludedFeatures) {
-            // Close the Premium features and return to the trial details.
             mutableStateFlow.update { it.copy(isShowingIncludedFeatures = false) }
             return
         }
@@ -308,7 +307,6 @@ class PlanViewModel @AssistedInject constructor(
                     ?: state.premiumTrial?.premiumPriceText,
             )
         if (premiumTrialEnded != null) {
-            // The trial has just ended, so the page tells the user and offers the Free plan.
             mutableStateFlow.update {
                 it.copy(
                     premiumTrial = null,
@@ -318,7 +316,6 @@ class PlanViewModel @AssistedInject constructor(
             }
             return
         }
-        // The trial is over, so the page goes back to what it shows any Free user.
         mutableStateFlow.update {
             it.copy(
                 premiumTrial = null,

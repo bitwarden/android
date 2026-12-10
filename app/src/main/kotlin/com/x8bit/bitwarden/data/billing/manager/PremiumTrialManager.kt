@@ -57,14 +57,13 @@ interface PremiumTrialManager {
     val shouldShowPremiumTrialLastDayDialogFlow: StateFlow<Boolean>
 
     /**
-     * Marks the reverse Premium trial welcome as shown for the current user, so that it is not
-     * shown again.
+     * Marks the reverse Premium trial welcome as shown for the current user.
      */
     fun markPremiumTrialWelcomeShown()
 
     /**
      * Marks the reminder shown on the last day of the reverse Premium trial as shown for the
-     * current user, so that it is not shown again.
+     * current user.
      */
     fun markPremiumTrialLastDayDialogShown()
 
@@ -76,7 +75,7 @@ interface PremiumTrialManager {
 
     /**
      * Marks the dialog telling the current user that they are on the Free plan after their
-     * reverse Premium trial as shown, so that it is not shown again.
+     * reverse Premium trial as shown.
      */
     fun markPremiumTrialFreePlanDialogShown()
 }
