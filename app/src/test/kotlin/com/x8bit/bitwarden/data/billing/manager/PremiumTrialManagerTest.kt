@@ -22,6 +22,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.time.Clock
@@ -246,8 +247,8 @@ class PremiumTrialManagerTest {
         runTest {
             val manager = createManager()
             manager.premiumTrialLengthDaysFlow.test {
-                // No trial: the usual length.
-                assertEquals(30, awaitItem())
+                // No trial.
+                assertNull(awaitItem())
 
                 fakeAuthDiskSource.userState = userStateJsonWith(
                     account = createAccountJson(
@@ -269,7 +270,7 @@ class PremiumTrialManagerTest {
         }
 
     @Test
-    fun `premiumTrialLengthDaysFlow should emit the usual length when it is unknown`() =
+    fun `premiumTrialLengthDaysFlow should emit null and hide the welcome when it is unknown`() =
         runTest {
             fakeAuthDiskSource.userState = userStateJsonWith(
                 account = createAccountJson(
@@ -278,13 +279,14 @@ class PremiumTrialManagerTest {
                 ),
             )
             val manager = createManager()
-            assertEquals(30, manager.premiumTrialLengthDaysFlow.value)
+            assertNull(manager.premiumTrialLengthDaysFlow.value)
+            assertFalse(manager.shouldShowPremiumTrialWelcomeFlow.value)
 
             // An end date at or before the creation date is not a usable length.
             fakeAuthDiskSource.userState = userStateJsonWith(
                 account = createAccountJson(premiumTrialEndDate = DEFAULT_CREATION_DATE),
             )
-            assertEquals(30, manager.premiumTrialLengthDaysFlow.value)
+            assertNull(manager.premiumTrialLengthDaysFlow.value)
         }
 
     @Suppress("MaxLineLength")

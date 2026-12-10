@@ -229,11 +229,13 @@ private fun VaultScreenScaffold(
 
     // Dynamic dialogs
     VaultDialogs(dialogState = state.dialog, vaultHandlers = vaultHandlers)
-    VaultPremiumTrialWelcomeBottomSheet(
-        isVisible = state.isPremiumTrialWelcomeVisible,
-        trialLengthDays = state.premiumTrialLengthDays,
-        onDismiss = vaultHandlers.premiumTrialWelcomeDismiss,
-    )
+    state.premiumTrialLengthDays?.let { trialLengthDays ->
+        VaultPremiumTrialWelcomeBottomSheet(
+            isVisible = state.isPremiumTrialWelcomeVisible,
+            trialLengthDays = trialLengthDays,
+            onDismiss = vaultHandlers.premiumTrialWelcomeDismiss,
+        )
+    }
     BitwardenScaffold(
         topBar = {
             BitwardenMediumTopAppBar(
