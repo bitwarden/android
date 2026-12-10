@@ -48,6 +48,7 @@ import com.bitwarden.ui.platform.components.appbar.BitwardenTopAppBar
 import com.bitwarden.ui.platform.components.appbar.NavigationIcon
 import com.bitwarden.ui.platform.components.appbar.action.BitwardenOverflowActionItem
 import com.bitwarden.ui.platform.components.appbar.model.OverflowMenuItemData
+import com.bitwarden.ui.platform.components.badge.premiumTrialSupportingLabelData
 import com.bitwarden.ui.platform.components.bottomsheet.BitwardenModalBottomSheet
 import com.bitwarden.ui.platform.components.button.BitwardenTextButton
 import com.bitwarden.ui.platform.components.coachmark.CoachMarkContainer
@@ -369,6 +370,8 @@ fun VaultAddEditScreen(
                             },
                             modifier = Modifier.testTag("SaveButton"),
                         )
+                        val premiumTrialSupportingLabel = premiumTrialSupportingLabelData()
+                            .takeIf { state.isPremiumTrialActive }
                         BitwardenOverflowActionItem(
                             menuItemDataList = persistentListOfNotNull(
                                 OverflowMenuItemData(
@@ -378,6 +381,7 @@ fun VaultAddEditScreen(
                                             VaultAddEditAction.Common.AttachmentsClick,
                                         )
                                     },
+                                    supportingLabel = premiumTrialSupportingLabel,
                                 )
                                     .takeUnless { state.isAddItemMode },
                                 OverflowMenuItemData(
@@ -415,6 +419,7 @@ fun VaultAddEditScreen(
                                 OverflowMenuItemData(
                                     text = stringResource(id = BitwardenString.archive_verb),
                                     onClick = archiveClickAction,
+                                    supportingLabel = premiumTrialSupportingLabel,
                                 )
                                     .takeIf { state.displayArchiveButton },
                                 OverflowMenuItemData(
