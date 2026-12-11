@@ -1115,6 +1115,7 @@ private val DEFAULT_STATE: SearchState = SearchState(
     autofillSelectionData = null,
     isPremium = true,
     restrictItemTypesPolicyOrgIds = persistentListOf(),
+    policyDisablesRemovePassword = false,
 )
 
 private fun createStateForAutofill(
