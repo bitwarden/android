@@ -6,17 +6,17 @@ import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
-class AutofillPlaceholderViewModelTest : BaseViewModelTest() {
+class AutofillViewLoginViewModelTest : BaseViewModelTest() {
 
     @Test
     fun `BackClick action emits NavigateBack event`() = runTest {
-        val viewModel = AutofillPlaceholderViewModel()
+        val viewModel = AutofillViewLoginViewModel()
 
         viewModel.eventFlow.test {
-            viewModel.trySendAction(AutofillPlaceholderAction.BackClick)
+            viewModel.trySendAction(AutofillViewLoginAction.BackClick)
 
             assertEquals(
-                AutofillPlaceholderEvent.NavigateBack,
+                AutofillViewLoginEvent.NavigateBack,
                 awaitItem(),
             )
         }

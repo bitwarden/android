@@ -10,9 +10,14 @@ import kotlinx.serialization.Serializable
 @Serializable
 sealed class AutofillGraph : NavKey {
     /**
-     * The type-safe route for the Autofill test placeholder screen, the root of the Autofill test
-     * flow.
+     * The type-safe route for the Autofill login form screen, the root of the Autofill test flow.
      */
     @Serializable
-    data object AutofillPlaceholderRoute : AutofillGraph()
+    data object AutofillLoginRoute : AutofillGraph()
+
+    /**
+     * The type-safe route for the View-based Autofill login form screen.
+     */
+    @Serializable
+    data object AutofillViewLoginRoute : AutofillGraph()
 }

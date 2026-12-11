@@ -8,6 +8,7 @@ import com.bitwarden.annotation.OmitFromCoverage
 import com.bitwarden.testharness.ui.platform.feature.rootnav.RootNavGraph
 import com.bitwarden.ui.platform.navigation.NavigationController
 import com.bitwarden.ui.platform.navigation.components.BitwardenNavDisplay
+import com.bitwarden.ui.platform.navigation.util.pushEntry
 import com.bitwarden.ui.platform.navigation.util.rememberNavigationController
 import com.bitwarden.ui.platform.navigation.util.rootPushEntry
 
@@ -20,22 +21,40 @@ fun EntryProviderScope<RootNavGraph>.autofillGraph(
 ) {
     entry<RootNavGraph.AutofillRoute> {
         val navigationController = rememberNavigationController<AutofillGraph>(
-            routes = arrayOf(AutofillGraph.AutofillPlaceholderRoute),
+            routes = arrayOf(AutofillGraph.AutofillLoginRoute),
         )
         BitwardenNavDisplay(
             navigationController = navigationController,
             entryProvider = entryProvider {
-                autofillPlaceholderDestination(onNavigateBack = onNavigateBack)
+                autofillLoginDestination(
+                    onNavigateBack = onNavigateBack,
+                    onNavigateToViewForm = { navigationController.navigateToAutofillViewLogin() },
+                )
+                autofillViewLoginDestination(
+                    onNavigateBack = { navigationController.navigateBack() },
+                )
             },
         )
     }
 }
 
-private fun EntryProviderScope<AutofillGraph>.autofillPlaceholderDestination(
+private fun EntryProviderScope<AutofillGraph>.autofillLoginDestination(
+    onNavigateBack: () -> Unit,
+    onNavigateToViewForm: () -> Unit,
+) {
+    rootPushEntry<AutofillGraph.AutofillLoginRoute> {
+        AutofillLoginScreen(
+            onNavigateBack = onNavigateBack,
+            onNavigateToViewForm = onNavigateToViewForm,
+        )
+    }
+}
+
+private fun EntryProviderScope<AutofillGraph>.autofillViewLoginDestination(
     onNavigateBack: () -> Unit,
 ) {
-    rootPushEntry<AutofillGraph.AutofillPlaceholderRoute> {
-        AutofillPlaceholderScreen(
+    pushEntry<AutofillGraph.AutofillViewLoginRoute> {
+        AutofillViewLoginScreen(
             onNavigateBack = onNavigateBack,
         )
     }
@@ -46,4 +65,11 @@ private fun EntryProviderScope<AutofillGraph>.autofillPlaceholderDestination(
  */
 fun NavigationController<RootNavGraph>.navigateToAutofill() {
     this.navigate(route = RootNavGraph.AutofillRoute)
+}
+
+/**
+ * Navigate to the View-based Autofill login form.
+ */
+fun NavigationController<AutofillGraph>.navigateToAutofillViewLogin() {
+    this.navigate(route = AutofillGraph.AutofillViewLoginRoute)
 }
