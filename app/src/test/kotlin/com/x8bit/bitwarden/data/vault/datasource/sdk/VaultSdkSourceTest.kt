@@ -13,12 +13,16 @@ import com.bitwarden.core.MasterPasswordUnlockData
 import com.bitwarden.core.ReinitUserCryptoRequest
 import com.bitwarden.core.UpdateKdfResponse
 import com.bitwarden.core.UpdatePasswordResponse
+import com.bitwarden.core.WrappedAccountCryptographicState
 import com.bitwarden.core.data.manager.dispatcher.FakeDispatcherManager
 import com.bitwarden.core.data.util.asFailure
 import com.bitwarden.core.data.util.asSuccess
 import com.bitwarden.crypto.CryptoException
 import com.bitwarden.crypto.Kdf
 import com.bitwarden.crypto.TrustDeviceResponse
+import com.bitwarden.cryptosynchandler.CryptoSyncData
+import com.bitwarden.cryptosynchandler.CryptoSyncHandlerClient
+import com.bitwarden.cryptosynchandler.CryptoSyncUserDecryption
 import com.bitwarden.exporters.Account
 import com.bitwarden.exporters.ExportFormat
 import com.bitwarden.fido.ClientData
@@ -115,6 +119,7 @@ class VaultSdkSourceTest {
     private val clientExporters = mockk<ExporterClient> {
         coEvery { exportVault(any(), any(), any()) }
     }
+    private val cryptoSyncHandlerClient = mockk<CryptoSyncHandlerClient>()
     private val client = mockk<Client> {
         every { auth() } returns clientAuth
         every { sends() } returns clientSends
@@ -122,6 +127,7 @@ class VaultSdkSourceTest {
         every { platform() } returns clientPlatform
         every { crypto() } returns clientCrypto
         every { exporters() } returns clientExporters
+        every { cryptoSyncHandler() } returns cryptoSyncHandlerClient
     }
     private val sdkClientManager = mockk<SdkClientManager> {
         every { globalClient } returns client
@@ -2047,6 +2053,75 @@ class VaultSdkSourceTest {
             )
             assertEquals(error.asFailure(), result)
         }
+
+    @Test
+    fun `onSync should call SDK and return a Result with the correct data`() = runTest {
+        val userId = "mockUserId"
+        val syncUserDecryption = mockk<CryptoSyncUserDecryption>()
+        val accountCryptographicState = mockk<WrappedAccountCryptographicState>()
+        val expectedData = CryptoSyncData(
+            userDecryption = syncUserDecryption,
+            accountCryptographicState = accountCryptographicState,
+        )
+        coEvery { cryptoSyncHandlerClient.onSync(data = expectedData) } just runs
+
+        val result = vaultSdkSource.onSync(
+            userId = userId,
+            syncUserDecryption = syncUserDecryption,
+            accountCryptographicState = accountCryptographicState,
+        )
+
+        assertEquals(Unit.asSuccess(), result)
+        coVerify(exactly = 1) {
+            sdkClientManager.getOrCreateClient(userId = userId)
+            cryptoSyncHandlerClient.onSync(data = expectedData)
+        }
+    }
+
+    @Test
+    fun `onSync with null data should call SDK with null data and return success`() = runTest {
+        val userId = "mockUserId"
+        val expectedData = CryptoSyncData(
+            userDecryption = null,
+            accountCryptographicState = null,
+        )
+        coEvery { cryptoSyncHandlerClient.onSync(data = expectedData) } just runs
+
+        val result = vaultSdkSource.onSync(
+            userId = userId,
+            syncUserDecryption = null,
+            accountCryptographicState = null,
+        )
+
+        assertEquals(Unit.asSuccess(), result)
+        coVerify(exactly = 1) {
+            cryptoSyncHandlerClient.onSync(data = expectedData)
+        }
+    }
+
+    @Test
+    fun `onSync should return Failure when Bitwarden exception is thrown`() = runTest {
+        val userId = "mockUserId"
+        val syncUserDecryption = mockk<CryptoSyncUserDecryption>()
+        val accountCryptographicState = mockk<WrappedAccountCryptographicState>()
+        val error = BitwardenException.Crypto(CryptoException.MissingKey("mockException"))
+        coEvery {
+            cryptoSyncHandlerClient.onSync(
+                data = CryptoSyncData(
+                    userDecryption = syncUserDecryption,
+                    accountCryptographicState = accountCryptographicState,
+                ),
+            )
+        } throws error
+
+        val result = vaultSdkSource.onSync(
+            userId = userId,
+            syncUserDecryption = syncUserDecryption,
+            accountCryptographicState = accountCryptographicState,
+        )
+
+        assertEquals(error.asFailure(), result)
+    }
 }
 
 private const val DEFAULT_SIGNATURE = "0987654321ABCDEF"

@@ -96,6 +96,10 @@ class FlagKeyTest {
             FlagKey.DesktopAutoType.keyName,
             "windows-desktop-autotype-ga",
         )
+        assertEquals(
+            FlagKey.SdkCryptoOnSyncHandler.keyName,
+            "pm-30377-crypto-sync-handler",
+        )
     }
 
     @Test
@@ -124,6 +128,7 @@ class FlagKeyTest {
                 FlagKey.AutofillOffBanner,
                 FlagKey.P384Passkeys,
                 FlagKey.DesktopAutoType,
+                FlagKey.SdkCryptoOnSyncHandler,
             ).all {
                 !it.defaultValue
             },

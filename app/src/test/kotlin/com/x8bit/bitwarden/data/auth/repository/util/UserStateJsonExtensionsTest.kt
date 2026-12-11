@@ -344,6 +344,7 @@ class UserStateJsonExtensionsTest {
                             every { id } returns "otherUserId"
                         }
                     },
+                    isSdkCryptoSyncEnabled = false,
                 ),
         )
     }
@@ -393,6 +394,7 @@ class UserStateJsonExtensionsTest {
                 ),
                 userDecryption = null,
             ),
+            isSdkCryptoSyncEnabled = false,
         )
         val orgOnlyProfile = orgOnlyResult.accounts.getValue("activeUserId").profile
         assertEquals(false, orgOnlyProfile.hasPremiumPersonally)
@@ -411,6 +413,7 @@ class UserStateJsonExtensionsTest {
                 ),
                 userDecryption = null,
             ),
+            isSdkCryptoSyncEnabled = false,
         )
         val personalOnlyProfile = personalOnlyResult.accounts.getValue("activeUserId").profile
         assertEquals(true, personalOnlyProfile.hasPremiumPersonally)
@@ -558,6 +561,7 @@ class UserStateJsonExtensionsTest {
                         ),
                         userDecryption = null,
                     ),
+                    isSdkCryptoSyncEnabled = false,
                 ),
         )
     }
@@ -2133,6 +2137,8 @@ class UserStateJsonExtensionsTest {
             userDecryption = UserDecryptionJson(
                 masterPasswordUnlock = MOCK_MASTER_PASSWORD_UNLOCK_DATA,
                 v2UpgradeToken = null,
+                webAuthnPrfOptions = null,
+                userKeyId = null,
             ),
         )
 
@@ -2162,7 +2168,10 @@ class UserStateJsonExtensionsTest {
                     ),
                 ),
             ),
-            originalUserState.toUpdatedUserStateJson(syncResponse),
+            originalUserState.toUpdatedUserStateJson(
+                syncResponse = syncResponse,
+                isSdkCryptoSyncEnabled = false,
+            ),
         )
     }
 
@@ -2225,6 +2234,8 @@ class UserStateJsonExtensionsTest {
             userDecryption = UserDecryptionJson(
                 masterPasswordUnlock = MOCK_MASTER_PASSWORD_UNLOCK_DATA,
                 v2UpgradeToken = null,
+                webAuthnPrfOptions = null,
+                userKeyId = null,
             ),
         )
 
@@ -2254,7 +2265,10 @@ class UserStateJsonExtensionsTest {
                     ),
                 ),
             ),
-            originalUserState.toUpdatedUserStateJson(syncResponse),
+            originalUserState.toUpdatedUserStateJson(
+                syncResponse = syncResponse,
+                isSdkCryptoSyncEnabled = false,
+            ),
         )
     }
 
@@ -2333,7 +2347,10 @@ class UserStateJsonExtensionsTest {
                     ),
                 ),
             ),
-            originalUserState.toUpdatedUserStateJson(syncResponse),
+            originalUserState.toUpdatedUserStateJson(
+                syncResponse = syncResponse,
+                isSdkCryptoSyncEnabled = false,
+            ),
         )
     }
 
@@ -2390,6 +2407,8 @@ class UserStateJsonExtensionsTest {
                     masterKeyWrappedUserKey = "mockMasterKeyWrappedUserKey",
                 ),
                 v2UpgradeToken = null,
+                webAuthnPrfOptions = null,
+                userKeyId = null,
             ),
         )
 
@@ -2420,7 +2439,167 @@ class UserStateJsonExtensionsTest {
                     ),
                 ),
             ),
-            originalUserState.toUpdatedUserStateJson(syncResponse),
+            originalUserState.toUpdatedUserStateJson(
+                syncResponse = syncResponse,
+                isSdkCryptoSyncEnabled = false,
+            ),
+        )
+    }
+
+    @Test
+    @Suppress("MaxLineLength")
+    fun `toUpdatedUserStateJson with SDK crypto sync enabled should not update UserDecryptionOptionsJson or KDF settings`() {
+        val originalUserDecryptionOptions = UserDecryptionOptionsJson(
+            hasMasterPassword = false,
+            trustedDeviceUserDecryptionOptions = null,
+            keyConnectorUserDecryptionOptions = null,
+            masterPasswordUnlock = null,
+        )
+        val originalProfile = AccountJson.Profile(
+            userId = "activeUserId",
+            email = "email",
+            isEmailVerified = true,
+            name = "name",
+            stamp = null,
+            organizationId = null,
+            avatarColorHex = null,
+            hasPremiumPersonally = false,
+            hasPremiumFromOrganization = null,
+            forcePasswordResetReason = null,
+            kdfType = KdfTypeJson.ARGON2_ID,
+            kdfIterations = 100_000,
+            kdfMemory = 16,
+            kdfParallelism = 4,
+            userDecryptionOptions = originalUserDecryptionOptions,
+            isTwoFactorEnabled = false,
+            creationDate = Instant.parse("2024-09-13T01:00:00.00Z"),
+        )
+        val originalAccount = AccountJson(
+            profile = originalProfile,
+            tokens = null,
+            settings = AccountJson.Settings(environmentUrlData = null),
+        )
+        val originalUserState = UserStateJson(
+            activeUserId = "activeUserId",
+            accounts = mapOf("activeUserId" to originalAccount),
+        )
+
+        val syncResponse = createMockSyncResponse(
+            number = 1,
+            profile = createMockProfile(
+                number = 1,
+                id = "activeUserId",
+                avatarColor = "newAvatarColor",
+                securityStamp = "newSecurityStamp",
+                isPremium = true,
+                isPremiumFromOrganization = false,
+                isTwoFactorEnabled = true,
+                creationDate = Instant.parse("2024-09-13T01:00:00.00Z"),
+            ),
+            userDecryption = UserDecryptionJson(
+                masterPasswordUnlock = MOCK_MASTER_PASSWORD_UNLOCK_DATA,
+                v2UpgradeToken = null,
+                webAuthnPrfOptions = null,
+                userKeyId = null,
+            ),
+        )
+
+        assertEquals(
+            UserStateJson(
+                activeUserId = "activeUserId",
+                accounts = mapOf(
+                    "activeUserId" to originalAccount.copy(
+                        profile = originalProfile.copy(
+                            avatarColorHex = "newAvatarColor",
+                            stamp = "newSecurityStamp",
+                            hasPremiumPersonally = true,
+                            hasPremiumFromOrganization = false,
+                            isTwoFactorEnabled = true,
+                        ),
+                    ),
+                ),
+            ),
+            originalUserState.toUpdatedUserStateJson(
+                syncResponse = syncResponse,
+                isSdkCryptoSyncEnabled = true,
+            ),
+        )
+    }
+
+    @Test
+    @Suppress("MaxLineLength")
+    fun `toUpdatedUserStateJson with SDK crypto sync enabled should not clear UserDecryptionOptionsJson when syncResponse has no userDecryption`() {
+        val originalUserDecryptionOptions = UserDecryptionOptionsJson(
+            hasMasterPassword = true,
+            trustedDeviceUserDecryptionOptions = null,
+            keyConnectorUserDecryptionOptions = KeyConnectorUserDecryptionOptionsJson(
+                keyConnectorUrl = "keyConnectorUrl",
+            ),
+            masterPasswordUnlock = MOCK_MASTER_PASSWORD_UNLOCK_DATA,
+        )
+        val originalProfile = AccountJson.Profile(
+            userId = "activeUserId",
+            email = "email",
+            isEmailVerified = true,
+            name = "name",
+            stamp = null,
+            organizationId = null,
+            avatarColorHex = null,
+            hasPremiumPersonally = true,
+            hasPremiumFromOrganization = null,
+            forcePasswordResetReason = null,
+            kdfType = KdfTypeJson.ARGON2_ID,
+            kdfIterations = 600000,
+            kdfMemory = 16,
+            kdfParallelism = 4,
+            userDecryptionOptions = originalUserDecryptionOptions,
+            isTwoFactorEnabled = false,
+            creationDate = Instant.parse("2024-09-13T01:00:00.00Z"),
+        )
+        val originalAccount = AccountJson(
+            profile = originalProfile,
+            tokens = null,
+            settings = AccountJson.Settings(environmentUrlData = null),
+        )
+        val originalUserState = UserStateJson(
+            activeUserId = "activeUserId",
+            accounts = mapOf("activeUserId" to originalAccount),
+        )
+
+        val syncResponse = createMockSyncResponse(
+            number = 1,
+            profile = createMockProfile(
+                number = 1,
+                id = "activeUserId",
+                avatarColor = "updatedAvatarColor",
+                securityStamp = "updatedSecurityStamp",
+                isPremium = false,
+                isPremiumFromOrganization = true,
+                creationDate = Instant.parse("2024-09-13T01:00:00.00Z"),
+                organizations = emptyList(),
+            ),
+            userDecryption = null,
+        )
+
+        assertEquals(
+            UserStateJson(
+                activeUserId = "activeUserId",
+                accounts = mapOf(
+                    "activeUserId" to originalAccount.copy(
+                        profile = originalProfile.copy(
+                            avatarColorHex = "updatedAvatarColor",
+                            stamp = "updatedSecurityStamp",
+                            hasPremiumPersonally = false,
+                            hasPremiumFromOrganization = true,
+                            isTwoFactorEnabled = false,
+                        ),
+                    ),
+                ),
+            ),
+            originalUserState.toUpdatedUserStateJson(
+                syncResponse = syncResponse,
+                isSdkCryptoSyncEnabled = true,
+            ),
         )
     }
 
@@ -2446,6 +2625,7 @@ class UserStateJsonExtensionsTest {
                 ),
                 userDecryption = null,
             ),
+            isSdkCryptoSyncEnabled = false,
         )
 
         assertEquals(
@@ -2480,8 +2660,11 @@ class UserStateJsonExtensionsTest {
                 userDecryption = UserDecryptionJson(
                     masterPasswordUnlock = null,
                     v2UpgradeToken = null,
+                    webAuthnPrfOptions = null,
+                    userKeyId = null,
                 ),
             ),
+            isSdkCryptoSyncEnabled = false,
         )
 
         assertEquals(
@@ -2512,6 +2695,7 @@ class UserStateJsonExtensionsTest {
                 ),
                 userDecryption = null,
             ),
+            isSdkCryptoSyncEnabled = false,
         )
 
         assertEquals(
@@ -2542,6 +2726,7 @@ class UserStateJsonExtensionsTest {
                 ),
                 userDecryption = null,
             ),
+            isSdkCryptoSyncEnabled = false,
         )
 
         assertEquals(
@@ -2579,8 +2764,11 @@ class UserStateJsonExtensionsTest {
                 userDecryption = UserDecryptionJson(
                     masterPasswordUnlock = MOCK_MASTER_PASSWORD_UNLOCK_DATA,
                     v2UpgradeToken = null,
+                    webAuthnPrfOptions = null,
+                    userKeyId = null,
                 ),
             ),
+            isSdkCryptoSyncEnabled = false,
         )
 
         assertEquals(

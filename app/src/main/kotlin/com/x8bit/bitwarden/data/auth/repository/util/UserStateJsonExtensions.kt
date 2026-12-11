@@ -30,36 +30,50 @@ import com.x8bit.bitwarden.data.vault.repository.util.statusFor
  * [UserStateJson]. The original will be returned if the sync response does not match any accounts
  * in the [UserStateJson].
  */
+@Suppress("LongMethod")
 fun UserStateJson.toUpdatedUserStateJson(
     syncResponse: SyncResponseJson,
+    isSdkCryptoSyncEnabled: Boolean,
 ): UserStateJson {
     val syncProfile = syncResponse.profile
     val userId = syncProfile.id
     val account = this.accounts[userId] ?: return this
     val profile = account.profile
-    val masterPasswordUnlockKdf = syncResponse.userDecryption?.masterPasswordUnlock?.kdf
-    val userDecryptionOptions = syncResponse
+    val masterPasswordUnlockKdf = syncResponse
         .userDecryption
-        ?.let { syncUserDecryption ->
-            profile
+        ?.masterPasswordUnlock
+        ?.kdf
+        ?.takeUnless {
+            // The KDF data will be stored via the SDK onSync function, when this flag is enabled
+            isSdkCryptoSyncEnabled
+        }
+    val userDecryptionOptions = if (isSdkCryptoSyncEnabled) {
+        // All this data will be stored via the SDK onSync function, when this flag is enabled
+        profile.userDecryptionOptions
+    } else {
+        syncResponse
+            .userDecryption
+            ?.let { syncUserDecryption ->
+                profile
+                    .userDecryptionOptions
+                    ?.copy(
+                        hasMasterPassword = syncUserDecryption.masterPasswordUnlock != null,
+                        masterPasswordUnlock = syncUserDecryption.masterPasswordUnlock,
+                    )
+                    ?: UserDecryptionOptionsJson(
+                        hasMasterPassword = syncUserDecryption.masterPasswordUnlock != null,
+                        trustedDeviceUserDecryptionOptions = null,
+                        keyConnectorUserDecryptionOptions = null,
+                        masterPasswordUnlock = syncUserDecryption.masterPasswordUnlock,
+                    )
+            }
+            ?: profile
                 .userDecryptionOptions
                 ?.copy(
-                    hasMasterPassword = syncUserDecryption.masterPasswordUnlock != null,
-                    masterPasswordUnlock = syncUserDecryption.masterPasswordUnlock,
+                    hasMasterPassword = false,
+                    masterPasswordUnlock = null,
                 )
-                ?: UserDecryptionOptionsJson(
-                    hasMasterPassword = syncUserDecryption.masterPasswordUnlock != null,
-                    trustedDeviceUserDecryptionOptions = null,
-                    keyConnectorUserDecryptionOptions = null,
-                    masterPasswordUnlock = syncUserDecryption.masterPasswordUnlock,
-                )
-        }
-        ?: profile
-            .userDecryptionOptions
-            ?.copy(
-                hasMasterPassword = false,
-                masterPasswordUnlock = null,
-            )
+    }
     val forcePasswordResetReason = syncProfile.getForcePasswordResetReason(
         userDecryptionOptions = userDecryptionOptions,
         previousForcePasswordResetReason = profile.forcePasswordResetReason,

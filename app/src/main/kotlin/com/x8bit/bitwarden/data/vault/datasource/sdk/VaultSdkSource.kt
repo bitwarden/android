@@ -10,8 +10,10 @@ import com.bitwarden.core.InitUserCryptoRequest
 import com.bitwarden.core.ReinitUserCryptoRequest
 import com.bitwarden.core.UpdateKdfResponse
 import com.bitwarden.core.UpdatePasswordResponse
+import com.bitwarden.core.WrappedAccountCryptographicState
 import com.bitwarden.crypto.Kdf
 import com.bitwarden.crypto.TrustDeviceResponse
+import com.bitwarden.cryptosynchandler.CryptoSyncUserDecryption
 import com.bitwarden.exporters.Account
 import com.bitwarden.exporters.ExportFormat
 import com.bitwarden.fido.Fido2CredentialAutofillView
@@ -632,4 +634,13 @@ interface VaultSdkSource {
         password: String,
         kdf: Kdf,
     ): Result<UpdateKdfResponse>
+
+    /**
+     * Stores the relevant data and performs the V1 -> V2 encryption migration if needed.
+     */
+    suspend fun onSync(
+        userId: String,
+        syncUserDecryption: CryptoSyncUserDecryption?,
+        accountCryptographicState: WrappedAccountCryptographicState?,
+    ): Result<Unit>
 }

@@ -4,13 +4,17 @@ import app.cash.turbine.test
 import app.cash.turbine.turbineScope
 import com.bitwarden.collections.CollectionView
 import com.bitwarden.core.InitOrgCryptoRequest
+import com.bitwarden.core.MasterPasswordUnlockData
 import com.bitwarden.core.ReinitUserCryptoRequest
+import com.bitwarden.core.WebAuthnPrfUnlockOption
 import com.bitwarden.core.data.manager.dispatcher.FakeDispatcherManager
+import com.bitwarden.core.data.manager.model.FlagKey
 import com.bitwarden.core.data.repository.error.MissingPropertyException
 import com.bitwarden.core.data.repository.model.DataState
 import com.bitwarden.core.data.repository.util.bufferedMutableSharedFlow
 import com.bitwarden.core.data.util.asFailure
 import com.bitwarden.core.data.util.asSuccess
+import com.bitwarden.cryptosynchandler.CryptoSyncUserDecryption
 import com.bitwarden.network.model.KdfTypeJson
 import com.bitwarden.network.model.SyncResponseJson
 import com.bitwarden.network.model.UserDecryptionOptionsJson
@@ -27,6 +31,7 @@ import com.bitwarden.network.model.createMockSend
 import com.bitwarden.network.model.createMockSyncResponse
 import com.bitwarden.network.model.createMockUserDecryption
 import com.bitwarden.network.model.createMockV2UpgradeToken
+import com.bitwarden.network.model.createMockWebAuthnPrfUnlockOption
 import com.bitwarden.network.service.SyncService
 import com.bitwarden.send.SendView
 import com.bitwarden.vault.DecryptCipherListResult
@@ -35,6 +40,7 @@ import com.x8bit.bitwarden.data.auth.datasource.disk.model.AccountJson
 import com.x8bit.bitwarden.data.auth.datasource.disk.model.AccountTokensJson
 import com.x8bit.bitwarden.data.auth.datasource.disk.model.UserStateJson
 import com.x8bit.bitwarden.data.auth.datasource.disk.util.FakeAuthDiskSource
+import com.x8bit.bitwarden.data.auth.datasource.sdk.util.toKdf
 import com.x8bit.bitwarden.data.auth.manager.UserLogoutManager
 import com.x8bit.bitwarden.data.auth.manager.UserStateManager
 import com.x8bit.bitwarden.data.auth.repository.model.LogoutReason
@@ -43,6 +49,7 @@ import com.x8bit.bitwarden.data.autofill.manager.FillAssistManager
 import com.x8bit.bitwarden.data.platform.datasource.disk.SettingsDiskSource
 import com.x8bit.bitwarden.data.platform.error.NoActiveUserException
 import com.x8bit.bitwarden.data.platform.manager.DatabaseSchemeManager
+import com.x8bit.bitwarden.data.platform.manager.FeatureFlagManager
 import com.x8bit.bitwarden.data.platform.manager.PushManager
 import com.x8bit.bitwarden.data.vault.datasource.disk.VaultDiskSource
 import com.x8bit.bitwarden.data.vault.datasource.sdk.VaultSdkSource
@@ -129,6 +136,9 @@ class VaultSyncManagerTest {
         coEvery {
             reinitializeCrypto(userId = any(), request = any())
         } returns Unit.asSuccess()
+        coEvery {
+            onSync(userId = any(), syncUserDecryption = any(), accountCryptographicState = any())
+        } returns Unit.asSuccess()
     }
     private val mutableVaultStateFlow = MutableStateFlow<List<VaultUnlockData>>(emptyList())
     private val mutableUnlockedUserIdsStateFlow = MutableStateFlow<Set<String>>(emptySet())
@@ -163,6 +173,9 @@ class VaultSyncManagerTest {
     private val fillAssistManager: FillAssistManager = mockk {
         every { syncIfNecessary() } just runs
     }
+    private val featureFlagManager: FeatureFlagManager = mockk {
+        every { getFeatureFlag(key = FlagKey.SdkCryptoOnSyncHandler) } returns false
+    }
 
     private val vaultSyncManager: VaultSyncManager = VaultSyncManagerImpl(
         fillAssistManager = fillAssistManager,
@@ -175,6 +188,7 @@ class VaultSyncManagerTest {
         userStateManager = userStateManager,
         vaultLockManager = vaultLockManager,
         clock = clock,
+        featureFlagManager = featureFlagManager,
         databaseSchemeManager = databaseSchemeManager,
         pushManager = pushManager,
         dispatcherManager = FakeDispatcherManager(),
@@ -813,7 +827,137 @@ class VaultSyncManagerTest {
                     ),
                 )
             }
+            coVerify(exactly = 0) {
+                vaultSdkSource.onSync(
+                    userId = any(),
+                    syncUserDecryption = any(),
+                    accountCryptographicState = any(),
+                )
+            }
             verify(exactly = 1) { fillAssistManager.syncIfNecessary() }
+        }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `sync with syncService Success and SDK crypto sync enabled should call onSync and skip storing crypto data locally`() =
+        runTest {
+            every {
+                featureFlagManager.getFeatureFlag(key = FlagKey.SdkCryptoOnSyncHandler)
+            } returns true
+            fakeAuthDiskSource.userState = MOCK_USER_STATE
+            val userId = "mockId-1"
+            val mockSyncResponse = createMockSyncResponse(number = 1)
+            coEvery { syncService.sync() } returns mockSyncResponse.asSuccess()
+            coEvery {
+                vaultSdkSource.initializeOrganizationCrypto(
+                    userId = userId,
+                    request = InitOrgCryptoRequest(
+                        organizationKeys = createMockOrganizationKeys(number = 1),
+                    ),
+                )
+            } returns InitializeCryptoResult.Success.asSuccess()
+            coEvery {
+                vaultDiskSource.replaceVaultData(userId = userId, vault = mockSyncResponse)
+            } just runs
+            setVaultToUnlocked(userId = userId)
+
+            vaultSyncManager.sync()
+
+            val updatedUserState = MOCK_USER_STATE.copy(
+                accounts = mapOf(
+                    userId to MOCK_ACCOUNT.copy(
+                        profile = MOCK_PROFILE.copy(
+                            avatarColorHex = "mockAvatarColor-1",
+                            stamp = "mockSecurityStamp-1",
+                            hasPremiumFromOrganization = false,
+                        ),
+                    ),
+                ),
+            )
+            fakeAuthDiskSource.assertUserState(userState = updatedUserState)
+            fakeAuthDiskSource.assertAccountCryptographicState(
+                userId = userId,
+                accountCryptographicState = null,
+            )
+            fakeAuthDiskSource.assertV2UpgradeToken(userId = userId, v2UpgradeToken = null)
+            fakeAuthDiskSource.assertOrganizationKeys(
+                userId = userId,
+                organizationKeys = mapOf(userId to "mockKey-1"),
+            )
+            fakeAuthDiskSource.assertOrganizations(
+                userId = userId,
+                organizations = listOf(createMockOrganizationNetwork(number = 1)),
+            )
+            val masterPasswordUnlock = createMockMasterPasswordUnlock(number = 1)
+            val webAuthnPrfOption = createMockWebAuthnPrfUnlockOption(number = 1)
+            coVerify(exactly = 1) {
+                vaultSdkSource.onSync(
+                    userId = userId,
+                    syncUserDecryption = CryptoSyncUserDecryption(
+                        masterPasswordUnlock = MasterPasswordUnlockData(
+                            kdf = masterPasswordUnlock.kdf.toKdf(),
+                            masterKeyWrappedUserKey = masterPasswordUnlock.masterKeyWrappedUserKey,
+                            salt = masterPasswordUnlock.salt,
+                            containedKeyId = masterPasswordUnlock.containedKeyId,
+                        ),
+                        v2UpgradeToken = createMockV2UpgradeToken(number = 1).toV2UpgradeToken(),
+                        webAuthnPrfOptions = listOf(
+                            WebAuthnPrfUnlockOption(
+                                encryptedPrivateKey = webAuthnPrfOption.encryptedPrivateKey,
+                                encryptedUserKey = webAuthnPrfOption.encryptedUserKey,
+                                credentialId = webAuthnPrfOption.credentialId,
+                                transports = webAuthnPrfOption.transports,
+                            ),
+                        ),
+                        userKeyId = "mockUserKeyId-1",
+                    ),
+                    accountCryptographicState = createMockWrappedAccountCryptographicState(
+                        number = 1,
+                    ),
+                )
+            }
+            coVerify(exactly = 0) {
+                vaultSdkSource.reinitializeCrypto(userId = any(), request = any())
+            }
+            verify(exactly = 1) { fillAssistManager.syncIfNecessary() }
+        }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `sync with syncService Success and SDK crypto sync enabled and null user decryption and account keys should call onSync with null data`() =
+        runTest {
+            every {
+                featureFlagManager.getFeatureFlag(key = FlagKey.SdkCryptoOnSyncHandler)
+            } returns true
+            fakeAuthDiskSource.userState = MOCK_USER_STATE
+            val userId = "mockId-1"
+            val mockSyncResponse = createMockSyncResponse(
+                number = 1,
+                profile = createMockProfile(number = 1, privateKey = null, accountKeys = null),
+                userDecryption = null,
+            )
+            coEvery { syncService.sync() } returns mockSyncResponse.asSuccess()
+            coEvery {
+                vaultSdkSource.initializeOrganizationCrypto(
+                    userId = userId,
+                    request = InitOrgCryptoRequest(
+                        organizationKeys = createMockOrganizationKeys(number = 1),
+                    ),
+                )
+            } returns InitializeCryptoResult.Success.asSuccess()
+            coEvery {
+                vaultDiskSource.replaceVaultData(userId = userId, vault = mockSyncResponse)
+            } just runs
+
+            vaultSyncManager.sync()
+
+            coVerify(exactly = 1) {
+                vaultSdkSource.onSync(
+                    userId = userId,
+                    syncUserDecryption = null,
+                    accountCryptographicState = null,
+                )
+            }
         }
 
     @Suppress("MaxLineLength")
