@@ -609,7 +609,18 @@ private const val SYNC_SUCCESS_JSON = """
     "v2UpgradeToken": {
       "wrappedUserKey1": "mockWrappedUserKey1-1",
       "wrappedUserKey2": "mockWrappedUserKey2-1"
-    }
+    },
+    "webAuthnPrfOptions": [
+      {
+        "encryptedPrivateKey": "mockEncryptedPrivateKey-1",
+        "encryptedUserKey": "mockEncryptedUserKey-1",
+        "credentialId": "mockCredentialId-1",
+        "transports": [
+          "mockTransport-1"
+        ]
+      }
+    ],
+    "userKeyId": "mockUserKeyId-1"
   }
 }
 """

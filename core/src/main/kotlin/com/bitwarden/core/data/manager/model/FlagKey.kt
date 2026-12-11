@@ -54,6 +54,7 @@ sealed class FlagKey<out T : Any> {
                 AutofillOffBanner,
                 DesktopAutoType,
                 P384Passkeys,
+                SdkCryptoOnSyncHandler,
             )
         }
     }
@@ -267,6 +268,15 @@ sealed class FlagKey<out T : Any> {
      */
     data object DesktopAutoType : FlagKey<Boolean>() {
         override val keyName: String = "windows-desktop-autotype-ga"
+        override val defaultValue: Boolean = false
+    }
+
+    /**
+     * Data object holding the feature flag key for managing the crypto components of the sync
+     * response via the SDK.
+     */
+    data object SdkCryptoOnSyncHandler : FlagKey<Boolean>() {
+        override val keyName: String = "pm-30377-crypto-sync-handler"
         override val defaultValue: Boolean = false
     }
 

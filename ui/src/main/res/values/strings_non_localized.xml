@@ -72,6 +72,7 @@
     <string name="autofill_off_banner">Autofill Off Banner</string>
     <string name="desktop_auto_type">Desktop AutoType</string>
     <string name="p384_passkeys">P-384 Passkeys</string>
+    <string name="sdk_crypto_on_sync_handler">SDK Crypto On Sync Handler</string>
 
     <!-- endregion Debug Menu -->
 </resources>
