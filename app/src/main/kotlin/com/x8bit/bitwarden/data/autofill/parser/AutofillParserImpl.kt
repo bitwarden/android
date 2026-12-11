@@ -208,9 +208,14 @@ internal class AutofillParserImpl(
         // must classify exactly as it did before identity heuristics existed, so behaviors like
         // updateForMissingUsernameFields's Unused-only promotion keep working unchanged.
         val isIdentityAutofillEnabled = featureFlagManager.getFeatureFlag(FlagKey.IdentityAutofill)
+        // The autofill improvements (the fixes for fields that are classified and filled wrongly)
+        // are only applied while this flag is on. With it off, the parser works as it did before.
+        val isAutofillImprovementsEnabled = featureFlagManager
+            .getFeatureFlag(FlagKey.AutofillImprovements)
         // Parse the `assistStructure` into internal models.
         val traversalDataList = assistStructure.traverse(
             isIdentityAutofillEnabled = isIdentityAutofillEnabled,
+            isAutofillImprovementsEnabled = isAutofillImprovementsEnabled,
         )
         val urlBarWebsite = traversalDataList
             .flatMap { it.urlBarWebsites }
@@ -411,6 +416,7 @@ internal class AutofillParserImpl(
  */
 private fun AssistStructure.traverse(
     isIdentityAutofillEnabled: Boolean,
+    isAutofillImprovementsEnabled: Boolean,
 ): List<ViewNodeTraversalData> =
     (0 until windowNodeCount)
         .map { getWindowNodeAt(it) }
@@ -421,6 +427,7 @@ private fun AssistStructure.traverse(
                 ?.traverse(
                     parentWebsite = null,
                     isIdentityAutofillEnabled = isIdentityAutofillEnabled,
+                    isAutofillImprovementsEnabled = isAutofillImprovementsEnabled,
                     depth = 1,
                 )
                 ?.updateForMissingPasswordFields()
@@ -538,6 +545,7 @@ private fun ViewNodeTraversalData.copyAndMapAutofillViews(
 private fun AssistStructure.ViewNode.traverse(
     parentWebsite: String?,
     isIdentityAutofillEnabled: Boolean,
+    isAutofillImprovementsEnabled: Boolean,
     depth: Int,
 ): ViewNodeTraversalData {
     // Set up mutable lists for collecting valid AutofillViews and ignorable view ids.
@@ -562,6 +570,7 @@ private fun AssistStructure.ViewNode.traverse(
         .toAutofillView(
             parentWebsite = parentWebsite,
             isIdentityAutofillEnabled = isIdentityAutofillEnabled,
+            isAutofillImprovementsEnabled = isAutofillImprovementsEnabled,
         )
         ?.also { view ->
             if (view !is AutofillView.Unused) {
@@ -594,6 +603,7 @@ private fun AssistStructure.ViewNode.traverse(
             .traverse(
                 parentWebsite = website,
                 isIdentityAutofillEnabled = isIdentityAutofillEnabled,
+                isAutofillImprovementsEnabled = isAutofillImprovementsEnabled,
                 depth = depth + 1,
             )
             .let { viewNodeTraversalData ->

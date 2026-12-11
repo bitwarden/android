@@ -168,6 +168,7 @@ object AutofillModule {
     @Provides
     fun providesAutofillProcessor(
         dispatcherManager: DispatcherManager,
+        featureFlagManager: FeatureFlagManager,
         filledDataBuilder: FilledDataBuilder,
         fillResponseBuilder: FillResponseBuilder,
         parser: AutofillParser,
@@ -177,6 +178,7 @@ object AutofillModule {
     ): AutofillProcessor =
         AutofillProcessorImpl(
             dispatcherManager = dispatcherManager,
+            featureFlagManager = featureFlagManager,
             filledDataBuilder = filledDataBuilder,
             fillResponseBuilder = fillResponseBuilder,
             parser = parser,
@@ -200,9 +202,11 @@ object AutofillModule {
     @Singleton
     @Provides
     fun providesSaveInfoBuilder(
+        featureFlagManager: FeatureFlagManager,
         settingsRepository: SettingsRepository,
     ): SaveInfoBuilder =
         SaveInfoBuilderImpl(
+            featureFlagManager = featureFlagManager,
             settingsRepository = settingsRepository,
         )
 }

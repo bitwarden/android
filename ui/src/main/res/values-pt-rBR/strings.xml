@@ -48,7 +48,7 @@
     <string name="my_vault">Meu cofre</string>
     <string name="name">Nome</string>
     <string name="item_name_required">Nome do item (obrigatório)</string>
-    <string name="send_name">Send name</string>
+    <string name="send_name">Nome do Send</string>
     <string name="send_name_required">Nome do Send (obrigatório)</string>
     <string name="no">Não</string>
     <string name="notes">Anotações</string>
@@ -297,7 +297,7 @@
     <string name="no_items_trash">Não há itens na lixeira.</string>
     <string name="autofill_accessibility_summary">Ajude a preencher campos de nomes de usuário e senhas em outros aplicativos e na web.</string>
     <string name="autofill_service_description">O serviço de preenchimento automático do Bitwarden usa a Estrutura de Preenchimento Automático do Android para auxiliar no preenchimento de credenciais em outros aplicativos no seu dispositivo.</string>
-    <string name="we_were_unable_to_automatically_open_the_autofill_settings">Não foi possível abrir automaticamente o menu de configurações de preenchimento automático do Android para você. Você pode navegar para o menu manualmente a partir de Configurações do Android > Sistema > Idiomas e entrada > Avançado > Serviço de preenchimento automático.</string>
+    <string name="we_were_unable_to_automatically_open_the_autofill_settings">Não foi possível abrir automaticamente o menu de configurações de autopreenchimento do Android para você. Você pode navegar para o menu de configurações de autopreenchimento manualmente a partir de Configurações do Android.</string>
     <string name="custom_field_name">Nome do campo personalizado</string>
     <string name="field_type_boolean">Booleano</string>
     <string name="field_type_hidden">Oculto</string>
@@ -786,7 +786,7 @@ Você deseja alternar para esta conta?</string>
     <string name="you_can_return_to_complete_this_step_anytime_from_account_security_in_settings">Você pode retornar para concluir esta etapa a qualquer momento a partir do menu de Segurança da Conta nas Configurações.</string>
     <string name="confirm">Confirmar</string>
     <string name="set_up_biometrics_or_choose_a_pin_code_to_quickly_access_your_vault_and_autofill_your_logins">Configure a biometria ou escolha um código PIN para acessar rapidamente o seu cofre e preencher as suas credenciais.</string>
-    <string name="set_up_biometrics_to_quickly_access_your_vault">Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.</string>
+    <string name="set_up_biometrics_to_quickly_access_your_vault">Configure dados biométricos para acessar rapidamente o seu cofre e preencher automaticamente as suas credenciais. Vá para Configurações para opções de desbloqueio adicionais.</string>
     <string name="never_lose_access_to_your_vault">Nunca perca o acesso ao seu cofre</string>
     <string name="the_best_way_to_make_sure_you_can_always_access_your_vault">A melhor maneira de garantir que você sempre possa acessar a sua conta é se prevenir desde o começo.</string>
     <string name="one_of_the_best_ways_to_create_a_secure_and_memorable_password">Uma das melhores maneiras de criar uma senha segura e memorável é usar uma frase secreta. \nVeja como:</string>
@@ -821,13 +821,13 @@ Você deseja alternar para esta conta?</string>
     <string name="there_was_an_issue_validating_the_registration_token">Houve um problema ao validar o token de cadastro.</string>
     <string name="turn_on_autofill">Ativar preenchimento automático</string>
     <string name="autofill_setup">Configuração do preenchimento automático</string>
-    <string name="choose_autofill_using_another_service_in_your_browser">Choose ‘Autofill using another service’ in your browser</string>
-    <string name="choose_autofill_using_another_service_in_your_browsers">Choose ‘Autofill using another service’ in your browsers</string>
+    <string name="choose_autofill_using_another_service_in_your_browser">Escolha \'Preenchimento automático\' no seu navegador</string>
+    <string name="choose_autofill_using_another_service_in_your_browsers">Escolha \'Preenchimento automático\' no seu navegador</string>
     <string name="turn_on_browser_autofill_integration">Ativar integração com o preenchimento do navegador</string>
     <string name="browser_requires_special_permissions_for_bitwarden_singular">Você está usando um navegador que requer permissões especiais para que o Bitwarden possa preencher suas senhas.</string>
     <string name="browser_requires_special_permissions_for_bitwarden_plural">Você está usando navegadores que requerem permissões especiais para que o Bitwarden possa preencher suas senhas.</string>
     <string name="youre_using_a_browser_that_requires_special_permissions_singular">Você está usando um navegador que requer permissões especiais para que o Bitwarden possa preencher senhas. Ative a sua integração preferida de preenchimento automático abaixo.</string>
-    <string name="youre_using_browsers_that_require_special_permissions_plural">You’re using browsers that require special permissions for Bitwarden to autofill your passwords. Enable your preferred autofill integration below.</string>
+    <string name="youre_using_browsers_that_require_special_permissions_plural">Você está usando um navegador que requer permissões especiais para que o Bitwarden possa preencher senhas. Ative a sua integração preferida de preenchimento automático abaixo.</string>
     <string name="use_autofill_to_log_into_your_accounts">Use o preenchimento automático para acessar suas contas com um único toque.</string>
     <string name="turn_on_later">Ativar mais tarde</string>
     <string name="turn_on_autofill_later">Ativar preenchimento automático mais tarde?</string>
@@ -1441,10 +1441,10 @@ Você deseja alternar para esta conta?</string>
     <string name="unlocking_will_require_your_master_password">O desbloqueio exigirá a sua senha principal. Você pode ativar os dados biométricos de volta nas Configurações.</string>
     <string name="set_up_autofill">Configurar preenchimento automático</string>
     <string name="bitwarden_can_suggest_your_passwords_and_other_credentials">O Bitwarden pode sugerir suas senhas e outras credenciais ao se conectar a apps e sites.</string>
-    <string name="dont_remind_me_again">Don’t remind me again</string>
-    <string name="turn_on_autofill_in_x">Turn on autofill in %1$s</string>
-    <string name="x_needs_one_more_setting_before_bitwarden_can_fill_your_passwords">%1$s needs one more setting before Bitwarden can fill your passwords.</string>
-    <string name="turn_on_in_x">Turn on in %1$s</string>
-    <string name="having_trouble_get_help">Having trouble? Get help</string>
+    <string name="dont_remind_me_again">Não lembrar novamente</string>
+    <string name="turn_on_autofill_in_x">Ative o preenchimento automático em %1$s</string>
+    <string name="x_needs_one_more_setting_before_bitwarden_can_fill_your_passwords">%1$s precisa de mais uma configuração antes que o Bitwarden possa preencher suas senhas.</string>
+    <string name="turn_on_in_x">Ligar em %1$s</string>
+    <string name="having_trouble_get_help">Está tendo problemas? Obtenha ajuda</string>
     <string name="text_to_share_required">Texto para compartilhar (obrigatório)</string>
 </resources>

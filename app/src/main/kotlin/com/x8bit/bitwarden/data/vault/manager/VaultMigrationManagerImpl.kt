@@ -192,19 +192,13 @@ class VaultMigrationManagerImpl(
             return MigratePersonalVaultResult.Success
         }
 
-        val isSdkEnabled = featureFlagManager.getFeatureFlag(FlagKey.SdkCipherOperations)
-        // The SDK writes the shared ciphers itself, so the stored ciphers are only needed by the
-        // legacy path.
-        val encryptedCiphersMap = if (isSdkEnabled) {
-            emptyMap()
-        } else {
+        val encryptedCiphersMap =
             vaultDiskSource
                 .getSelectedCiphers(
                     userId = userId,
                     cipherIds = personalCiphers.mapNotNull { it.id },
                 )
                 .associateBy { it.id }
-        }
 
         val processedCipherViews = migrateAttachments(userId, personalCiphers)
             .getOrElse { return MigratePersonalVaultResult.Failure(it) }
@@ -213,7 +207,6 @@ class VaultMigrationManagerImpl(
             userId = userId,
             organizationId = organizationId,
             processedCipherViews = processedCipherViews,
-            isSdkEnabled = isSdkEnabled,
             encryptedCiphersMap = encryptedCiphersMap,
             collectionIds = listOfNotNull(defaultUserCollection.id),
         ).getOrElse { return MigratePersonalVaultResult.Failure(it) }
@@ -272,10 +265,10 @@ class VaultMigrationManagerImpl(
         userId: String,
         organizationId: String,
         processedCipherViews: List<CipherView>,
-        isSdkEnabled: Boolean,
         encryptedCiphersMap: Map<String, SyncResponseJson.Cipher>,
         collectionIds: List<String>,
     ): Result<Unit> {
+        val isSdkEnabled = featureFlagManager.getFeatureFlag(FlagKey.SdkCipherOperations)
         if (isSdkEnabled) {
             return vaultSdkSource
                 .shareCiphers(
