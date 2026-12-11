@@ -93,6 +93,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import org.robolectric.annotation.Config
 import java.time.LocalDate
 import com.x8bit.bitwarden.data.platform.repository.model.UriMatchType as UriMatchTypeModel
 
@@ -1832,6 +1833,46 @@ class VaultAddEditScreenTest : BitwardenComposeTest() {
         composeTestRule
             .onNodeWithContentDescriptionAfterScroll(label = "Mx. Title")
             .assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "de")
+    fun `in ItemType_Identity title options with identical localized values should be shown only once`() {
+        mutableStateFlow.value = DEFAULT_STATE_IDENTITY
+        // Opens the menu ("Auswählen" is the German translation of "Select")
+        composeTestRule
+            .onNodeWithContentDescriptionAfterScroll(label = "Auswählen. Titel")
+            .performClick()
+
+        // Both "Mrs" and "Ms" are translated as "Frau" in German, but only a
+        // single "Frau" option should be displayed.
+        composeTestRule
+            .onAllNodesWithText(text = "Frau")
+            .assertCountEquals(1)
+    }
+
+    @Test
+    @Config(qualifiers = "de")
+    fun `in ItemType_Identity selecting a deduplicated title option should trigger TitleSelect`() {
+        mutableStateFlow.value = DEFAULT_STATE_IDENTITY
+        // Opens the menu ("Auswählen" is the German translation of "Select")
+        composeTestRule
+            .onNodeWithContentDescriptionAfterScroll(label = "Auswählen. Titel")
+            .performClick()
+
+        // Choose the deduplicated "Frau" option from the menu
+        composeTestRule
+            .onAllNodesWithText(text = "Frau")
+            .onFirst()
+            .performClick()
+
+        verify {
+            viewModel.trySendAction(
+                VaultAddEditAction.ItemType.IdentityType.TitleSelect(
+                    title = VaultIdentityTitle.MRS,
+                ),
+            )
+        }
     }
 
     @Suppress("MaxLineLength")
