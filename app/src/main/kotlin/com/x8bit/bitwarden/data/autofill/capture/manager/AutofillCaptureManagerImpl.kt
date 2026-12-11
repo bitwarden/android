@@ -64,6 +64,7 @@ private const val CAPTURE_SCHEMA_VERSION: Int = 1
 private val PARSER_FEATURE_FLAGS: List<FlagKey<Boolean>> = listOf(
     FlagKey.IdentityAutofill,
     FlagKey.FillAssistTargetingRules,
+    FlagKey.AutofillImprovements,
 )
 
 /**
