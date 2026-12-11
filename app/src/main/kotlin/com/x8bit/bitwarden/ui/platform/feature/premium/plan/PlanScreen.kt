@@ -676,48 +676,115 @@ private fun ColumnScope.SubscriptionLineItems(
             .fillMaxWidth()
             .standardHorizontalMargin(),
     )
+    SubscriptionDiscountRows(
+        discountRows = viewState.seatsDiscountRows,
+        testTag = "SeatsDiscountRow",
+    )
 
     viewState.storageCostText?.let { storageCostText ->
-        BitwardenHorizontalDivider(modifier = Modifier.padding(start = 16.dp))
-        SubscriptionLineItem(
+        DividedSubscriptionLineItem(
             label = stringResource(id = BitwardenString.storage_cost),
             value = storageCostText,
             testTag = "StorageCostRow",
-            modifier = Modifier
-                .fillMaxWidth()
-                .standardHorizontalMargin(),
+        )
+        SubscriptionDiscountRows(
+            discountRows = viewState.storageDiscountRows,
+            testTag = "StorageDiscountRow",
         )
     }
 
-    viewState.discountAmountText?.let { discountAmountText ->
-        BitwardenHorizontalDivider(modifier = Modifier.padding(start = 16.dp))
-        SubscriptionLineItem(
-            label = stringResource(id = BitwardenString.discount),
-            value = discountAmountText,
-            testTag = "DiscountRow",
-            valueColor = BitwardenTheme.colorScheme.statusBadge.success.text,
-            modifier = Modifier
-                .fillMaxWidth()
-                .standardHorizontalMargin(),
+    viewState.subtotalText?.let { subtotalText ->
+        DividedSubscriptionLineItem(
+            label = stringResource(id = BitwardenString.subtotal),
+            value = subtotalText,
+            testTag = "SubtotalRow",
         )
     }
+    SubscriptionDiscountRows(
+        discountRows = viewState.cartDiscountRows,
+        testTag = "CartDiscountRow",
+    )
 
-    BitwardenHorizontalDivider(modifier = Modifier.padding(start = 16.dp))
-    SubscriptionLineItem(
+    DividedSubscriptionLineItem(
         label = stringResource(id = BitwardenString.estimated_tax),
         value = viewState.estimatedTaxText,
         testTag = "EstimatedTaxRow",
-        modifier = Modifier
-            .fillMaxWidth()
-            .standardHorizontalMargin(),
     )
 
-    BitwardenHorizontalDivider(modifier = Modifier.padding(start = 16.dp))
-    SubscriptionLineItem(
+    DividedSubscriptionLineItem(
         label = stringResource(id = BitwardenString.total),
         value = viewState.totalText(),
         testTag = "TotalRow",
         labelStyle = BitwardenTheme.typography.bodyLargeEmphasis,
+    )
+
+    SubscriptionAccountCreditRows(
+        appliedBalanceText = viewState.appliedBalanceText,
+        amountDueText = viewState.amountDueText,
+    )
+}
+
+/**
+ * The "Applied balance" and "Amount due" rows, shown below the total only when account credit
+ * applies to the next invoice.
+ */
+@Composable
+private fun ColumnScope.SubscriptionAccountCreditRows(
+    appliedBalanceText: String?,
+    amountDueText: String?,
+) {
+    appliedBalanceText?.let {
+        DividedSubscriptionLineItem(
+            label = stringResource(id = BitwardenString.applied_balance),
+            value = it,
+            testTag = "AppliedBalanceRow",
+        )
+    }
+
+    amountDueText?.let {
+        DividedSubscriptionLineItem(
+            label = stringResource(id = BitwardenString.amount_due),
+            value = it,
+            testTag = "AmountDueRow",
+            labelStyle = BitwardenTheme.typography.bodyLargeEmphasis,
+        )
+    }
+}
+
+@Composable
+private fun ColumnScope.SubscriptionDiscountRows(
+    discountRows: List<DiscountRow>,
+    testTag: String,
+) {
+    discountRows.forEach { discountRow ->
+        DividedSubscriptionLineItem(
+            label = discountRow.label(),
+            value = discountRow.amountText,
+            testTag = testTag,
+            valueColor = BitwardenTheme.colorScheme.statusBadge.success.text,
+        )
+    }
+}
+
+/**
+ * A [SubscriptionLineItem] preceded by an inset divider, as used for every line item after the
+ * first in the subscription cost breakdown.
+ */
+@Composable
+private fun ColumnScope.DividedSubscriptionLineItem(
+    label: String,
+    value: String,
+    testTag: String,
+    labelStyle: TextStyle = BitwardenTheme.typography.bodyLarge,
+    valueColor: Color = BitwardenTheme.colorScheme.text.primary,
+) {
+    BitwardenHorizontalDivider(modifier = Modifier.padding(start = 16.dp))
+    SubscriptionLineItem(
+        label = label,
+        value = value,
+        testTag = testTag,
+        labelStyle = labelStyle,
+        valueColor = valueColor,
         modifier = Modifier
             .fillMaxWidth()
             .standardHorizontalMargin(),
@@ -842,10 +909,6 @@ private fun subscriptionDescriptionText(
             )
         }
 
-        PremiumSubscriptionStatus.PAUSED -> AnnotatedString(
-            stringResource(id = BitwardenString.subscription_paused_description),
-        )
-
         PremiumSubscriptionStatus.EXPIRED -> annotatedStringResource(
             id = BitwardenString.subscription_expired_description,
             args = arrayOf(suspensionDateText ?: PLACEHOLDER_TEXT),
@@ -948,10 +1011,18 @@ private fun PlanScreenPremiumAccount_preview() {
                     status = PremiumSubscriptionStatus.ACTIVE,
                     billingAmountText = BitwardenString.billing_rate_per_year.asText("$19.80"),
                     storageCostText = "$24.00",
-                    discountAmountText = "-$2.10",
+                    subtotalText = "$43.80",
+                    cartDiscountRows = listOf(
+                        DiscountRow(
+                            label = "Welcome Coupon".asText(),
+                            amountText = "\u2212$2.10",
+                        ),
+                    ),
                     estimatedTaxText = "$3.85",
                     totalText = BitwardenString.billing_rate_per_year.asText("$45.55"),
-                    nextChargeTotalText = "$45.55",
+                    appliedBalanceText = "\u2212$10.00",
+                    amountDueText = "$35.55",
+                    nextChargeTotalText = "$35.55",
                     nextChargeDateText = "April 2, 2026",
                     showCancelButton = true,
                 ),
@@ -990,7 +1061,6 @@ private fun PlanScreenPremiumAccountZeroState_preview() {
                     status = PremiumSubscriptionStatus.ACTIVE,
                     billingAmountText = BitwardenString.billing_rate_per_year.asText("$19.80"),
                     storageCostText = null,
-                    discountAmountText = null,
                     estimatedTaxText = "$0.00",
                     totalText = BitwardenString.billing_rate_per_year.asText("$19.80"),
                     nextChargeTotalText = "$19.80",

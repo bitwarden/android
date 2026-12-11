@@ -13,7 +13,6 @@ fun PremiumSubscriptionStatus.isPremiumViewEligible(): Boolean = when (this) {
     PremiumSubscriptionStatus.CANCELED,
     PremiumSubscriptionStatus.EXPIRED,
     PremiumSubscriptionStatus.PAST_DUE,
-    PremiumSubscriptionStatus.PAUSED,
     PremiumSubscriptionStatus.PENDING_CANCELLATION,
     PremiumSubscriptionStatus.UNPAID,
     PremiumSubscriptionStatus.UPDATE_PAYMENT,
