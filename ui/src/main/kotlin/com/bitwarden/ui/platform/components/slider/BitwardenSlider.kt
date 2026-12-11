@@ -138,7 +138,12 @@ fun BitwardenSlider(
             mutableStateOf(
                 value = SliderState(
                     value = sliderValue.toFloat(),
-                    steps = range.endInclusive - 1,
+                    // Steps represent the number of discrete points between the first
+                    // and last values of the range, so the slider snaps exactly to
+                    // each integer in the range.
+                    steps = (range.endInclusive - range.start - 1).coerceAtLeast(
+                        minimumValue = 0,
+                    ),
                     trackRange = range.start.toFloat()..range.endInclusive.toFloat(),
                 ),
             )
@@ -146,8 +151,18 @@ fun BitwardenSlider(
         sliderState.value = sliderValue.toFloat()
         Slider(
             state = sliderState,
-            onValueChange = { newValue -> onValueChange(newValue.toInt(), true) },
-            onValueChangeFinished = { onValueChange(sliderValue, false) },
+            onValueChange = { newValue ->
+                // SliderState does not update its own value while onValueChange is
+                // set, so write the new position back immediately. This keeps the
+                // internal drag machinery in sync without waiting for the caller's
+                // state round-trip, which would otherwise make the thumb lag behind,
+                // stick, or jump erratically during a drag.
+                sliderState.value = newValue
+                onValueChange(newValue.toInt(), true)
+            },
+            // Report the slider's own settled position rather than the externally
+            // provided value, which may lag behind during a drag.
+            onValueChangeFinished = { onValueChange(sliderState.value.toInt(), false) },
             colors = bitwardenSliderColors(),
             thumb = {
                 SliderDefaults.Thumb(
