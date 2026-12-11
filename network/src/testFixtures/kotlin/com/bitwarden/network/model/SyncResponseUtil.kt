@@ -36,10 +36,33 @@ fun createMockUserDecryption(
         number = number,
     ),
     v2UpgradeToken: V2UpgradeTokenJson? = createMockV2UpgradeToken(number = number),
+    webAuthnPrfOptions: List<WebAuthnPrfUnlockOption>? = listOf(
+        createMockWebAuthnPrfUnlockOption(number = number),
+    ),
+    userKeyId: String? = "mockUserKeyId-$number",
 ): UserDecryptionJson =
     UserDecryptionJson(
         masterPasswordUnlock = masterPasswordUnlock,
         v2UpgradeToken = v2UpgradeToken,
+        webAuthnPrfOptions = webAuthnPrfOptions,
+        userKeyId = userKeyId,
+    )
+
+/**
+ * Create a mock [WebAuthnPrfUnlockOption] with a given [number].
+ */
+fun createMockWebAuthnPrfUnlockOption(
+    number: Int,
+    encryptedPrivateKey: String = "mockEncryptedPrivateKey-$number",
+    encryptedUserKey: String = "mockEncryptedUserKey-$number",
+    credentialId: String? = "mockCredentialId-$number",
+    transports: List<String>? = listOf("mockTransport-$number"),
+): WebAuthnPrfUnlockOption =
+    WebAuthnPrfUnlockOption(
+        encryptedPrivateKey = encryptedPrivateKey,
+        encryptedUserKey = encryptedUserKey,
+        credentialId = credentialId,
+        transports = transports,
     )
 
 /**

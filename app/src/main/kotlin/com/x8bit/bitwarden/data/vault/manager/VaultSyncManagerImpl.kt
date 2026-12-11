@@ -2,19 +2,25 @@ package com.x8bit.bitwarden.data.vault.manager
 
 import com.bitwarden.collections.CollectionView
 import com.bitwarden.core.InitOrgCryptoRequest
+import com.bitwarden.core.MasterPasswordUnlockData
 import com.bitwarden.core.ReinitUserCryptoRequest
+import com.bitwarden.core.WebAuthnPrfUnlockOption
 import com.bitwarden.core.data.manager.dispatcher.DispatcherManager
+import com.bitwarden.core.data.manager.model.FlagKey
 import com.bitwarden.core.data.repository.model.DataState
 import com.bitwarden.core.data.repository.util.combineDataStates
 import com.bitwarden.core.data.repository.util.map
 import com.bitwarden.core.data.repository.util.updateToPendingOrLoading
+import com.bitwarden.cryptosynchandler.CryptoSyncUserDecryption
 import com.bitwarden.network.model.OrganizationStatusType
 import com.bitwarden.network.model.SyncResponseJson
+import com.bitwarden.network.model.UserDecryptionJson
 import com.bitwarden.network.service.SyncService
 import com.bitwarden.network.util.isNoConnectionError
 import com.bitwarden.vault.DecryptCipherListResult
 import com.bitwarden.vault.FolderView
 import com.x8bit.bitwarden.data.auth.datasource.disk.AuthDiskSource
+import com.x8bit.bitwarden.data.auth.datasource.sdk.util.toKdf
 import com.x8bit.bitwarden.data.auth.manager.UserLogoutManager
 import com.x8bit.bitwarden.data.auth.manager.UserStateManager
 import com.x8bit.bitwarden.data.auth.repository.model.LogoutReason
@@ -26,6 +32,7 @@ import com.x8bit.bitwarden.data.platform.datasource.disk.SettingsDiskSource
 import com.x8bit.bitwarden.data.platform.error.NoActiveUserException
 import com.x8bit.bitwarden.data.platform.error.SecurityStampMismatchException
 import com.x8bit.bitwarden.data.platform.manager.DatabaseSchemeManager
+import com.x8bit.bitwarden.data.platform.manager.FeatureFlagManager
 import com.x8bit.bitwarden.data.platform.manager.PushManager
 import com.x8bit.bitwarden.data.platform.repository.util.observeWhenSubscribedAndLoggedIn
 import com.x8bit.bitwarden.data.platform.repository.util.observeWhenSubscribedAndUnlocked
@@ -94,6 +101,7 @@ internal class VaultSyncManagerImpl(
     private val userStateManager: UserStateManager,
     private val vaultLockManager: VaultLockManager,
     private val clock: Clock,
+    private val featureFlagManager: FeatureFlagManager,
     databaseSchemeManager: DatabaseSchemeManager,
     pushManager: PushManager,
     dispatcherManager: DispatcherManager,
@@ -361,13 +369,21 @@ internal class VaultSyncManagerImpl(
                         }
                     }
 
+                    val isSdkCryptoSyncEnabled = featureFlagManager.getFeatureFlag(
+                        key = FlagKey.SdkCryptoOnSyncHandler,
+                    )
+
                     // Update user information with additional information from sync response
                     authDiskSource.userState = authDiskSource.userState?.toUpdatedUserStateJson(
                         syncResponse = syncResponse,
+                        isSdkCryptoSyncEnabled = isSdkCryptoSyncEnabled,
                     )
 
                     unlockVaultForOrganizationsIfNecessary(syncResponse = syncResponse)
-                    storeProfileData(syncResponse = syncResponse)
+                    storeProfileData(
+                        syncResponse = syncResponse,
+                        isSdkCryptoSyncEnabled = isSdkCryptoSyncEnabled,
+                    )
 
                     // Treat absent network policies as known empty data to
                     // distinguish between unknown null data.
@@ -414,30 +430,33 @@ internal class VaultSyncManagerImpl(
 
     private suspend fun storeProfileData(
         syncResponse: SyncResponseJson,
+        isSdkCryptoSyncEnabled: Boolean,
     ) {
         val profile = syncResponse.profile
         val userId = profile.id
+        val accountCryptographicState = profile.privateKeyOrNull()?.let {
+            profile.accountKeys.toAccountCryptographicState(privateKey = it)
+        }
         authDiskSource.apply {
-            val accountCryptographicState = profile.privateKeyOrNull()?.let {
-                profile.accountKeys.toAccountCryptographicState(privateKey = it)
-            }
-            val v2UpgradeToken = syncResponse.userDecryption?.v2UpgradeToken
-            storeAccountCryptographicState(
-                userId = userId,
-                accountCryptographicState = accountCryptographicState,
-            )
-            storeV2UpgradeToken(userId = userId, v2UpgradeToken = v2UpgradeToken)
-            if (accountCryptographicState != null &&
-                v2UpgradeToken != null &&
-                vaultLockManager.isVaultUnlocked(userId = userId)
-            ) {
-                vaultSdkSource.reinitializeCrypto(
+            if (!isSdkCryptoSyncEnabled) {
+                storeAccountCryptographicState(
                     userId = userId,
-                    request = ReinitUserCryptoRequest(
-                        accountCryptographicState = accountCryptographicState,
-                        upgradeToken = v2UpgradeToken.toV2UpgradeToken(),
-                    ),
+                    accountCryptographicState = accountCryptographicState,
                 )
+                val v2UpgradeToken = syncResponse.userDecryption?.v2UpgradeToken
+                storeV2UpgradeToken(userId = userId, v2UpgradeToken = v2UpgradeToken)
+                if (accountCryptographicState != null &&
+                    v2UpgradeToken != null &&
+                    vaultLockManager.isVaultUnlocked(userId = userId)
+                ) {
+                    vaultSdkSource.reinitializeCrypto(
+                        userId = userId,
+                        request = ReinitUserCryptoRequest(
+                            accountCryptographicState = accountCryptographicState,
+                            upgradeToken = v2UpgradeToken.toV2UpgradeToken(),
+                        ),
+                    )
+                }
             }
             storeOrganizationKeys(
                 userId = userId,
@@ -451,6 +470,13 @@ internal class VaultSyncManagerImpl(
                 shouldUseKeyConnector = profile.shouldUseKeyConnector,
             )
             storeOrganizations(userId = userId, organizations = profile.organizations)
+        }
+        if (isSdkCryptoSyncEnabled) {
+            vaultSdkSource.onSync(
+                userId = userId,
+                syncUserDecryption = syncResponse.userDecryption?.toSdk(),
+                accountCryptographicState = accountCryptographicState,
+            )
         }
     }
 
@@ -605,6 +631,28 @@ internal class VaultSyncManagerImpl(
 private fun SyncResponseJson.Profile.privateKeyOrNull(): String? =
     this.accountKeys?.publicKeyEncryptionKeyPair?.wrappedPrivateKey
         ?: this.privateKey
+
+private fun UserDecryptionJson.toSdk(): CryptoSyncUserDecryption =
+    CryptoSyncUserDecryption(
+        masterPasswordUnlock = this.masterPasswordUnlock?.let {
+            MasterPasswordUnlockData(
+                kdf = it.kdf.toKdf(),
+                masterKeyWrappedUserKey = it.masterKeyWrappedUserKey,
+                salt = it.salt,
+                containedKeyId = it.containedKeyId,
+            )
+        },
+        v2UpgradeToken = this.v2UpgradeToken?.toV2UpgradeToken(),
+        webAuthnPrfOptions = this.webAuthnPrfOptions?.map {
+            WebAuthnPrfUnlockOption(
+                encryptedUserKey = it.encryptedUserKey,
+                encryptedPrivateKey = it.encryptedPrivateKey,
+                credentialId = it.credentialId,
+                transports = it.transports,
+            )
+        },
+        userKeyId = this.userKeyId,
+    )
 
 private fun <T> Throwable.toNetworkOrErrorState(
     data: T?,
