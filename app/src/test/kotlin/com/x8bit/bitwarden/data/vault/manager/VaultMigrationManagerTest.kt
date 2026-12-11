@@ -3,7 +3,9 @@ package com.x8bit.bitwarden.data.vault.manager
 import app.cash.turbine.test
 import com.bitwarden.collections.CollectionView
 import com.bitwarden.core.data.manager.dispatcher.FakeDispatcherManager
+import com.bitwarden.core.data.manager.model.FlagKey
 import com.bitwarden.core.data.repository.model.DataState
+import com.bitwarden.core.data.util.asSuccess
 import com.bitwarden.network.model.createMockCipher
 import com.bitwarden.network.model.createMockCipherMiniResponseJson
 import com.bitwarden.network.model.createMockSyncResponse
@@ -16,6 +18,7 @@ import com.x8bit.bitwarden.data.auth.datasource.disk.model.AccountTokensJson
 import com.x8bit.bitwarden.data.auth.datasource.disk.model.UserStateJson
 import com.x8bit.bitwarden.data.auth.datasource.disk.util.FakeAuthDiskSource
 import com.x8bit.bitwarden.data.platform.datasource.disk.SettingsDiskSource
+import com.x8bit.bitwarden.data.platform.manager.FeatureFlagManager
 import com.x8bit.bitwarden.data.platform.manager.PolicyManager
 import com.x8bit.bitwarden.data.platform.manager.model.NetworkConnection
 import com.x8bit.bitwarden.data.platform.manager.model.NetworkSignalStrength
@@ -94,6 +97,9 @@ class VaultMigrationManagerTest {
 
     private val vaultSdkSource: VaultSdkSource =
         mockk(relaxed = true)
+    private val featureFlagManager: FeatureFlagManager = mockk {
+        every { getFeatureFlag(FlagKey.SdkCipherOperations) } returns false
+    }
 
     private val ciphersService: com.bitwarden.network.service.CiphersService =
         mockk(relaxed = true)
@@ -104,6 +110,7 @@ class VaultMigrationManagerTest {
             vaultDiskSource = vaultDiskSource,
             vaultRepository = vaultRepository,
             vaultSdkSource = vaultSdkSource,
+            featureFlagManager = featureFlagManager,
             ciphersService = ciphersService,
             settingsDiskSource = settingsDiskSource,
             vaultLockManager = vaultLockManager,
@@ -679,6 +686,53 @@ class VaultMigrationManagerTest {
             assertTrue(result is MigratePersonalVaultResult.Success)
             coVerify(exactly = 1) { vaultRepository.migrateAttachments(userId, any()) }
             coVerify(exactly = 1) { vaultDiskSource.saveCipher(userId, any()) }
+        }
+
+    @Test
+    @Suppress("MaxLineLength")
+    fun `migratePersonalVault with SdkCipherOperations enabled should share through the SDK without writing to disk`() =
+        runTest {
+            every { featureFlagManager.getFeatureFlag(FlagKey.SdkCipherOperations) } returns true
+            val userId = "mockId-1"
+            val organizationId = "mockOrganizationId-1"
+            val cipherView = createMockCipherView(number = 1)
+            mutableVaultDataFlow.value = DataState.Loaded(
+                data = createVaultData(
+                    cipherListView = createMockCipherListView(number = 1, organizationId = null),
+                    collectionViewList = listOf(
+                        createMockCollectionView(
+                            number = 1,
+                            type = com.bitwarden.collections.CollectionType.DEFAULT_USER_COLLECTION,
+                        ),
+                    ),
+                ),
+            )
+            coEvery {
+                vaultRepository.getCipher(any())
+            } returns GetCipherResult.Success(cipherView)
+            coEvery {
+                vaultDiskSource.getSelectedCiphers(userId, any())
+            } returns listOf(createMockCipher(number = 1, organizationId = null))
+            coEvery {
+                vaultRepository.migrateAttachments(any(), any())
+            } returns cipherView.asSuccess()
+            coEvery {
+                vaultSdkSource.shareCiphers(
+                    userId = userId,
+                    cipherViews = listOf(cipherView),
+                    organizationId = organizationId,
+                    collectionIds = any(),
+                )
+            } returns listOf(cipherView).asSuccess()
+
+            val result = createVaultMigrationManager()
+                .migratePersonalVault(userId, organizationId)
+
+            assertTrue(result is MigratePersonalVaultResult.Success)
+            coVerify(exactly = 0) {
+                ciphersService.bulkShareCiphers(any())
+                vaultDiskSource.saveCipher(any(), any())
+            }
         }
 
     @Test
