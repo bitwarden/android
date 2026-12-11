@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -34,10 +35,12 @@ import com.bitwarden.ui.platform.components.content.BitwardenEmptyContent
 import com.bitwarden.ui.platform.components.debug.ListItemContent
 import com.bitwarden.ui.platform.components.divider.BitwardenHorizontalDivider
 import com.bitwarden.ui.platform.components.header.BitwardenListHeaderText
+import com.bitwarden.ui.platform.components.model.CardStyle
 import com.bitwarden.ui.platform.components.scaffold.BitwardenScaffold
 import com.bitwarden.ui.platform.components.segment.BitwardenSegmentedButton
 import com.bitwarden.ui.platform.components.segment.SegmentedButtonState
 import com.bitwarden.ui.platform.components.segment.transition.segmentedContentTransform
+import com.bitwarden.ui.platform.components.toggle.BitwardenSwitch
 import com.bitwarden.ui.platform.components.util.rememberVectorPainter
 import com.bitwarden.ui.platform.composition.LocalIntentManager
 import com.bitwarden.ui.platform.manager.IntentManager
@@ -119,7 +122,11 @@ fun DebugMenuScreen(
                 }
 
                 DebugMenuState.MainTypeOption.OPTIONS -> {
-                    DebugOptionsContent(handler = handler)
+                    DebugOptionsContent(
+                        isAutofillCaptureSupported = state.isAutofillCaptureSupported,
+                        isAutofillCaptureEnabled = state.isAutofillCaptureEnabled,
+                        handler = handler,
+                    )
                 }
             }
         }
@@ -168,6 +175,8 @@ private fun FeatureFlagContent(
 
 @Composable
 private fun DebugOptionsContent(
+    isAutofillCaptureSupported: Boolean,
+    isAutofillCaptureEnabled: Boolean,
     handler: DebugMenuHandler,
     modifier: Modifier = Modifier,
 ) {
@@ -180,6 +189,14 @@ private fun DebugOptionsContent(
 
         Spacer(modifier = Modifier.height(height = 16.dp))
         PremiumSection(handler = handler)
+
+        if (isAutofillCaptureSupported) {
+            Spacer(modifier = Modifier.height(height = 16.dp))
+            AutofillCaptureSection(
+                isEnabled = isAutofillCaptureEnabled,
+                handler = handler,
+            )
+        }
 
         Spacer(modifier = Modifier.height(height = 16.dp))
         ReportsSection(handler = handler)
@@ -236,6 +253,38 @@ private fun OnboardingSection(
             modifier = Modifier
                 .fillMaxWidth()
                 .standardHorizontalMargin(),
+        )
+        Spacer(modifier = Modifier.height(height = 16.dp))
+        BitwardenHorizontalDivider()
+    }
+}
+
+@Composable
+private fun AutofillCaptureSection(
+    isEnabled: Boolean,
+    handler: DebugMenuHandler,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier) {
+        BitwardenListHeaderText(
+            label = stringResource(id = BitwardenString.autofill_capture),
+            modifier = Modifier
+                .standardHorizontalMargin()
+                .padding(horizontal = 16.dp),
+        )
+        Spacer(modifier = Modifier.height(height = 8.dp))
+        BitwardenSwitch(
+            label = stringResource(id = BitwardenString.capture_autofill_requests),
+            supportingText = stringResource(
+                id = BitwardenString.saves_each_autofill_request_as_json,
+            ),
+            isChecked = isEnabled,
+            onCheckedChange = handler.onAutofillCaptureToggle,
+            cardStyle = CardStyle.Full,
+            modifier = Modifier
+                .fillMaxWidth()
+                .standardHorizontalMargin()
+                .testTag(tag = "AutofillCaptureSwitch"),
         )
         Spacer(modifier = Modifier.height(height = 16.dp))
         BitwardenHorizontalDivider()
@@ -392,6 +441,10 @@ private fun FeatureFlagContent_preview() {
 @Composable
 private fun DebugOptionsContent_preview() {
     BitwardenTheme {
-        DebugOptionsContent(handler = DebugMenuHandler.createEmpty())
+        DebugOptionsContent(
+            isAutofillCaptureSupported = true,
+            isAutofillCaptureEnabled = false,
+            handler = DebugMenuHandler.createEmpty(),
+        )
     }
 }
