@@ -52,7 +52,10 @@ import com.bitwarden.vault.Cipher
 import com.bitwarden.vault.CipherCreateRequest
 import com.bitwarden.vault.CipherEditRequest
 import com.bitwarden.vault.CipherView
+import com.bitwarden.vault.CipherCreateAttachmentException
+import com.bitwarden.vault.CreateAttachmentRequest
 import com.bitwarden.vault.CreateCipherException
+import com.bitwarden.vault.CreatedAttachment
 import com.bitwarden.vault.DecryptCipherListResult
 import com.bitwarden.vault.DecryptException
 import com.bitwarden.vault.EditCipherException
@@ -1146,6 +1149,75 @@ class VaultSdkSourceTest {
                 sdkClientManager.getOrCreateClient(userId = userId)
                 client.sends()
             }
+        }
+
+    @Test
+    fun `createAttachment should call SDK and return a Result with correct data`() =
+        runBlocking {
+            val request = mockk<CreateAttachmentRequest>()
+            val expectedResult = mockk<CreatedAttachment>()
+            coEvery {
+                clientVault.attachments().createAttachment(cipherId = "cipherId", request = request)
+            } returns expectedResult
+
+            val result = vaultSdkSource.createAttachment(
+                userId = "userId",
+                cipherId = "cipherId",
+                request = request,
+            )
+
+            assertEquals(SdkApiResult.Success(data = expectedResult).asSuccess(), result)
+        }
+
+    @Test
+    fun `createAttachment should return Error when the server responds with an error`() =
+        runBlocking {
+            val request = mockk<CreateAttachmentRequest>()
+            coEvery {
+                clientVault.attachments().createAttachment(cipherId = "cipherId", request = request)
+            } throws BitwardenException.CreateAttachment(
+                v1 = CipherCreateAttachmentException.Api(
+                    message = """error in response: status code 400 Bad Request: """ +
+                        """{"message":"The cipher is out of date."}""",
+                ),
+            )
+
+            val result = vaultSdkSource.createAttachment(
+                userId = "userId",
+                cipherId = "cipherId",
+                request = request,
+            )
+
+            assertEquals(
+                SdkApiResult
+                    .Error(
+                        errorResponse = SdkInvalidJsonResponse(
+                            message = "The cipher is out of date.",
+                        ),
+                    )
+                    .asSuccess(),
+                result,
+            )
+        }
+
+    @Test
+    fun `deleteAttachment should call SDK and return a Result with correct data`() =
+        runBlocking {
+            val expectedResult = mockk<Cipher>()
+            coEvery {
+                clientVault.attachments().deleteAttachment(
+                    cipherId = "cipherId",
+                    attachmentId = "attachmentId",
+                )
+            } returns expectedResult
+
+            val result = vaultSdkSource.deleteAttachment(
+                userId = "userId",
+                cipherId = "cipherId",
+                attachmentId = "attachmentId",
+            )
+
+            assertEquals(expectedResult.asSuccess(), result)
         }
 
     @Test
