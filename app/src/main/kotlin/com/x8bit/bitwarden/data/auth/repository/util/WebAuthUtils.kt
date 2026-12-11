@@ -5,6 +5,7 @@ import android.net.Uri
 import androidx.browser.auth.AuthTabIntent
 import androidx.core.net.toUri
 import com.bitwarden.annotation.OmitFromCoverage
+import com.bitwarden.ui.platform.manager.WEB_AUTHN_MOBILE_CONNECTOR_PATH
 import com.bitwarden.ui.platform.manager.intent.model.AuthTabData
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
@@ -101,7 +102,7 @@ fun generateUriForWebAuth(
         .encodeToString(json.toString().toByteArray(Charsets.UTF_8))
     val parentParam = URLEncoder.encode(authTabData.callbackUrl, "UTF-8")
     val url = baseUrl +
-        "/webauthn-mobile-connector.html" +
+        WEB_AUTHN_MOBILE_CONNECTOR_PATH +
         "?data=$base64Data" +
         "&parent=$parentParam" +
         "&client=mobile" +

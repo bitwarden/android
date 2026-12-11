@@ -49,6 +49,10 @@ interface IntentManager {
 
     /**
      * Start an Auth Tab Activity using the provided [Uri] and [AuthTabData].
+     *
+     * When an Auth Tab is launched, the WebAuthn connector [Uri] gets `tab=authtab` so the page
+     * knows it was opened in an Auth Tab. The Custom Tab fallback and any other [Uri] are launched
+     * unchanged.
      */
     fun startAuthTab(
         uri: Uri,
