@@ -1645,6 +1645,22 @@ class AddEditSendScreenTest : BitwardenComposeTest() {
     }
 
     @Test
+    fun `supporting text should display for PASSWORD auth type`() {
+        mutableStateFlow.update {
+            it.copy(
+                viewState = DEFAULT_VIEW_STATE.copy(
+                    common = DEFAULT_COMMON_STATE.copy(sendAuth = SendAuth.Password),
+                ),
+            )
+        }
+
+        composeTestRule
+            .onNodeWithText("Individuals will need to enter this password to view this Send")
+            .performScrollTo()
+            .assertIsDisplayed()
+    }
+
+    @Test
     fun `clicking generate password with empty password should send OpenPasswordGeneratorClick`() {
         mutableStateFlow.update {
             it.copy(
@@ -1860,6 +1876,10 @@ class AddEditSendScreenTest : BitwardenComposeTest() {
 
         composeTestRule
             .onNodeWithText("Anyone with a password set by you")
+            .performScrollTo()
+            .assertIsDisplayed()
+        composeTestRule
+            .onNodeWithText("Individuals will need to enter this password to view this Send")
             .performScrollTo()
             .assertIsDisplayed()
     }
