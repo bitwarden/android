@@ -31,7 +31,8 @@ import org.junit.jupiter.api.TestFactory
  * is included in the failure message.
  *
  * Fill Assist targeting rules and inline suggestions are turned off, so only the parser's own
- * heuristics are tested. The parser feature flags come from each capture's metadata.
+ * heuristics are tested. The parser feature flags come from each capture's metadata, with the
+ * fixture's `featureFlagOverrides` applied on top.
  */
 class AutofillCaptureCatalogTest {
 
@@ -41,7 +42,7 @@ class AutofillCaptureCatalogTest {
         assertTrue(fixtures.isNotEmpty(), "The autofill catalog has no captures")
         return fixtures.map { fixture ->
             dynamicTest(fixture.name) {
-                val parser = createParser(featureFlags = fixture.capture.metadata.featureFlags)
+                val parser = createParser(featureFlags = fixture.featureFlags)
                 val autofillAppInfo = AutofillAppInfo(
                     context = mockk(),
                     packageName = BITWARDEN_PACKAGE_NAME,
@@ -148,6 +149,9 @@ class AutofillCaptureCatalogTest {
             )
             every { getFeatureFlag(FlagKey.FillAssistTargetingRules) } returns featureFlags.valueOf(
                 FlagKey.FillAssistTargetingRules,
+            )
+            every { getFeatureFlag(FlagKey.AutofillImprovements) } returns featureFlags.valueOf(
+                FlagKey.AutofillImprovements,
             )
         }
         val settingsRepository: SettingsRepository = mockk {

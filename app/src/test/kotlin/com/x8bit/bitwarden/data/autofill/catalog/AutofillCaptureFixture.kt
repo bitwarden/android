@@ -30,6 +30,9 @@ private const val CATALOG_RESOURCE_PATH: String = "autofill/catalog"
  * parser got it wrong.
  * @property knownIssue A short description of a known parser bug this capture shows. It is
  * included in the failure message; the test still fails until the bug is fixed.
+ * @property featureFlagOverrides Feature flag values (by key name) to replay the capture with,
+ * applied on top of the flags recorded in its metadata. Lets one capture be tested again with a
+ * flag on, in its own file, without changing what was recorded.
  */
 @Serializable
 private data class CatalogAnnotations(
@@ -38,6 +41,9 @@ private data class CatalogAnnotations(
 
     @SerialName("knownIssue")
     val knownIssue: String? = null,
+
+    @SerialName("featureFlagOverrides")
+    val featureFlagOverrides: Map<String, Boolean> = emptyMap(),
 )
 
 /**
@@ -48,6 +54,8 @@ private data class CatalogAnnotations(
  * @property capture The decoded capture.
  * @property expectedResult The fixture's `expectedResult`, or null if it has none yet.
  * @property knownIssue The description of a known parser bug this capture shows, if any.
+ * @property featureFlags The feature flags to replay the capture with: the recorded flags, with
+ * the fixture's `featureFlagOverrides` applied on top.
  * @property assistStructure The mocked structure to feed to the parser.
  * @property nodeIdsByAutofillId Maps each mocked [AutofillId] back to its capture node id, so the
  * parser's output can be compared with the capture's.
@@ -57,6 +65,7 @@ data class AutofillCaptureFixture(
     val capture: AutofillCapture,
     val expectedResult: CapturedParserResult?,
     val knownIssue: String?,
+    val featureFlags: Map<String, Boolean>,
     val assistStructure: AssistStructure,
     val nodeIdsByAutofillId: Map<AutofillId, Int>,
 )
@@ -152,6 +161,7 @@ private fun createFixture(
         capture = capture,
         expectedResult = annotations.expectedResult,
         knownIssue = annotations.knownIssue,
+        featureFlags = capture.metadata.featureFlags + annotations.featureFlagOverrides,
         assistStructure = assistStructure,
         nodeIdsByAutofillId = nodeIdsByAutofillId,
     )
