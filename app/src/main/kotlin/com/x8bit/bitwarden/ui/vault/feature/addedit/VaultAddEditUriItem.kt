@@ -8,6 +8,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -23,6 +24,7 @@ import com.bitwarden.ui.platform.components.field.BitwardenTextField
 import com.bitwarden.ui.platform.components.model.CardStyle
 import com.bitwarden.ui.platform.resource.BitwardenDrawable
 import com.bitwarden.ui.platform.resource.BitwardenString
+import com.bitwarden.ui.platform.theme.BitwardenTheme
 import com.x8bit.bitwarden.data.platform.repository.model.UriMatchType
 import com.x8bit.bitwarden.ui.platform.feature.settings.autofill.util.displayLabel
 import com.x8bit.bitwarden.ui.vault.feature.addedit.model.UriItem
@@ -31,6 +33,7 @@ import com.x8bit.bitwarden.ui.vault.feature.addedit.util.displayLabel
 import com.x8bit.bitwarden.ui.vault.feature.addedit.util.isAdvancedMatching
 import com.x8bit.bitwarden.ui.vault.feature.addedit.util.toDisplayMatchType
 import com.x8bit.bitwarden.ui.vault.feature.addedit.util.toUriMatchType
+import com.x8bit.bitwarden.ui.vault.feature.util.DesktopAppDisplay
 import kotlinx.collections.immutable.ImmutableList
 
 /**
@@ -48,6 +51,16 @@ fun VaultAddEditUriItem(
     modifier: Modifier = Modifier,
     resources: Resources = LocalResources.current,
 ) {
+    uriItem.desktopAppDisplay?.let { desktopAppDisplay ->
+        DesktopAppUriItem(
+            desktopAppDisplay = desktopAppDisplay,
+            onUriItemRemoved = { onUriItemRemoved(uriItem) },
+            cardStyle = cardStyle,
+            modifier = modifier,
+        )
+        return
+    }
+
     var shouldShowOptionsDialog by rememberSaveable { mutableStateOf(false) }
     var shouldShowMatchDialog by rememberSaveable { mutableStateOf(false) }
     var shouldShowAdvancedMatchDialog by rememberSaveable { mutableStateOf(false) }
@@ -171,6 +184,36 @@ fun VaultAddEditUriItem(
             },
         )
     }
+}
+
+@Composable
+private fun DesktopAppUriItem(
+    desktopAppDisplay: DesktopAppDisplay,
+    onUriItemRemoved: () -> Unit,
+    cardStyle: CardStyle,
+    modifier: Modifier = Modifier,
+) {
+    BitwardenTextField(
+        label = stringResource(id = BitwardenString.desktop_app),
+        value = desktopAppDisplay.name(),
+        onValueChange = { },
+        readOnly = true,
+        singleLine = false,
+        actions = {
+            BitwardenStandardIconButton(
+                vectorIconRes = BitwardenDrawable.ic_minus_circle,
+                contentColor = BitwardenTheme.colorScheme.status.error,
+                contentDescription = stringResource(id = BitwardenString.remove_desktop_app),
+                onClick = onUriItemRemoved,
+                modifier = Modifier.testTag(tag = "LoginRemoveDesktopAppButton"),
+            )
+        },
+        supportingText = stringResource(id = BitwardenString.this_pairing_cant_be_read)
+            .takeUnless { desktopAppDisplay.isValid },
+        textFieldTestTag = "LoginDesktopAppEntry",
+        cardStyle = cardStyle,
+        modifier = modifier.focusProperties { canFocus = false },
+    )
 }
 
 @Composable

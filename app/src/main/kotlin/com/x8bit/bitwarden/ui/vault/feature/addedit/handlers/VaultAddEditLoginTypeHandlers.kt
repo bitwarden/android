@@ -48,6 +48,7 @@ data class VaultAddEditLoginTypeHandlers(
     val onDismissLearnAboutLoginsCard: () -> Unit,
     val onAuthenticatorHelpToolTipClick: () -> Unit,
     val onLearnMoreClick: () -> Unit,
+    val onDesktopAppLearnMoreClick: () -> Unit,
 ) {
     @Suppress("UndocumentedPublicClass")
     companion object {
@@ -145,8 +146,11 @@ data class VaultAddEditLoginTypeHandlers(
                     )
                 },
                 onLearnMoreClick = {
+                    viewModel.trySendAction(VaultAddEditAction.ItemType.LoginType.LearnMoreClick)
+                },
+                onDesktopAppLearnMoreClick = {
                     viewModel.trySendAction(
-                        VaultAddEditAction.ItemType.LoginType.LearnMoreClick,
+                        VaultAddEditAction.ItemType.LoginType.DesktopAppLearnMoreClick,
                     )
                 },
             )

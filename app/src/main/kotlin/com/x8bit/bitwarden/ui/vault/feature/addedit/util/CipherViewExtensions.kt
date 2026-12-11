@@ -21,6 +21,7 @@ import com.x8bit.bitwarden.data.auth.repository.model.UserState
 import com.x8bit.bitwarden.ui.platform.manager.resource.ResourceManager
 import com.x8bit.bitwarden.ui.vault.feature.addedit.VaultAddEditState
 import com.x8bit.bitwarden.ui.vault.feature.addedit.model.UriItem
+import com.x8bit.bitwarden.ui.vault.feature.util.toDesktopAppDisplayOrNull
 import com.x8bit.bitwarden.ui.vault.model.VaultAddEditType
 import com.x8bit.bitwarden.ui.vault.model.VaultBankAccountType
 import com.x8bit.bitwarden.ui.vault.model.VaultCardBrand
@@ -29,11 +30,12 @@ import com.x8bit.bitwarden.ui.vault.model.VaultCollection
 import com.x8bit.bitwarden.ui.vault.model.VaultIdentityTitle
 import com.x8bit.bitwarden.ui.vault.model.VaultLinkedFieldType.Companion.fromId
 import com.x8bit.bitwarden.ui.vault.model.findVaultCardBrandWithNameOrNull
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toImmutableList
 import java.time.Clock
 import java.time.format.FormatStyle
 import java.util.UUID
-import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.persistentListOf
 
 /**
  * Transforms [CipherView] into [VaultAddEditState.ViewState].
@@ -48,6 +50,7 @@ fun CipherView.toViewState(
     clock: Clock,
     canDelete: Boolean,
     canAssignToCollections: Boolean,
+    isDeskTopAutoTypeEnabled: Boolean,
 ): VaultAddEditState.ViewState =
     VaultAddEditState.ViewState.Content(
         type = when (type) {
@@ -58,7 +61,9 @@ fun CipherView.toViewState(
                     totp = totpData?.uri ?: login?.totp,
                     canViewPassword = this.viewPassword,
                     canEditItem = this.edit,
-                    uriList = login?.uris.toUriItems(),
+                    uriList = login?.uris.toUriItems(
+                        isDeskTopAutoTypeEnabled = isDeskTopAutoTypeEnabled,
+                    ),
                     fido2CredentialCreationDateTime = login
                         ?.fido2Credentials
                         .getPrimaryFido2CredentialOrNull(isClone)
@@ -401,25 +406,33 @@ private fun String.appendCloneTextIfRequired(
         this
     }
 
-private fun List<LoginUriView>?.toUriItems(): List<UriItem> =
+private fun List<LoginUriView>?.toUriItems(
+    isDeskTopAutoTypeEnabled: Boolean,
+): ImmutableList<UriItem> =
     if (this.isNullOrEmpty()) {
-        listOf(
+        persistentListOf(
             UriItem(
                 id = UUID.randomUUID().toString(),
                 uri = "",
+                desktopAppDisplay = null,
                 match = null,
                 checksum = null,
             ),
         )
     } else {
-        this.map { loginUriView ->
-            UriItem(
-                id = UUID.randomUUID().toString(),
-                uri = loginUriView.uri,
-                match = loginUriView.match,
-                checksum = loginUriView.uriChecksum,
-            )
-        }
+        this
+            .map { loginUriView ->
+                UriItem(
+                    id = UUID.randomUUID().toString(),
+                    uri = loginUriView.uri,
+                    desktopAppDisplay = loginUriView.uri?.toDesktopAppDisplayOrNull()?.takeIf {
+                        isDeskTopAutoTypeEnabled
+                    },
+                    match = loginUriView.match,
+                    checksum = loginUriView.uriChecksum,
+                )
+            }
+            .toImmutableList()
     }
 
 /**
