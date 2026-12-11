@@ -3,6 +3,7 @@ package com.x8bit.bitwarden.data.auth.manager
 import app.cash.turbine.test
 import com.bitwarden.core.data.manager.dispatcher.DispatcherManager
 import com.bitwarden.core.data.manager.dispatcher.FakeDispatcherManager
+import com.bitwarden.core.data.manager.model.FlagKey
 import com.bitwarden.data.datasource.disk.model.EnvironmentUrlDataJson
 import com.bitwarden.network.model.GetTokenResponseJson
 import com.bitwarden.network.model.KdfTypeJson
@@ -16,6 +17,7 @@ import com.x8bit.bitwarden.data.auth.repository.model.UserOrganizations
 import com.x8bit.bitwarden.data.auth.repository.model.VaultUnlockType
 import com.x8bit.bitwarden.data.auth.repository.util.toOrganizations
 import com.x8bit.bitwarden.data.auth.repository.util.toUserState
+import com.x8bit.bitwarden.data.platform.manager.FeatureFlagManager
 import com.x8bit.bitwarden.data.platform.manager.FirstTimeActionManager
 import com.x8bit.bitwarden.data.platform.manager.PolicyManager
 import com.x8bit.bitwarden.data.platform.manager.model.FirstTimeState
@@ -26,7 +28,9 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -35,7 +39,9 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertNull
+import java.time.Clock
 import java.time.Instant
+import java.time.ZoneOffset
 
 class UserStateManagerTest {
 
@@ -54,6 +60,15 @@ class UserStateManagerTest {
     private val policyManager: PolicyManager = mockk {
         every { getUserPolicies(any(), any()) } returns emptyList()
     }
+    private val mutableReversePremiumTrialFlagFlow = MutableStateFlow(true)
+    private val featureFlagManager: FeatureFlagManager = mockk {
+        every {
+            getFeatureFlagFlow(FlagKey.ReversePremiumTrial)
+        } returns mutableReversePremiumTrialFlagFlow
+        every {
+            getFeatureFlag(FlagKey.ReversePremiumTrial)
+        } answers { mutableReversePremiumTrialFlagFlow.value }
+    }
 
     private val userStateManager: UserStateManager = UserStateManagerImpl(
         authDiskSource = fakeAuthDiskSource,
@@ -61,6 +76,8 @@ class UserStateManagerTest {
         vaultLockManager = vaultLockManager,
         dispatcherManager = dispatcherManager,
         policyManager = policyManager,
+        featureFlagManager = featureFlagManager,
+        clock = FIXED_CLOCK,
     )
 
     @BeforeEach
@@ -95,6 +112,8 @@ class UserStateManagerTest {
                         isDeviceTrustedProvider = { false },
                         firstTimeState = FIRST_TIME_STATE,
                         getUserPolicies = { _, _ -> emptyList() },
+                        isReversePremiumTrialEnabled = true,
+                        clock = FIXED_CLOCK,
                     ),
                     awaitItem(),
                 )
@@ -123,6 +142,8 @@ class UserStateManagerTest {
                         onboardingStatus = null,
                         firstTimeState = FIRST_TIME_STATE,
                         getUserPolicies = { _, _ -> emptyList() },
+                        isReversePremiumTrialEnabled = true,
+                        clock = FIXED_CLOCK,
                     ),
                     awaitItem(),
                 )
@@ -142,6 +163,8 @@ class UserStateManagerTest {
                         onboardingStatus = null,
                         firstTimeState = FIRST_TIME_STATE,
                         getUserPolicies = { _, _ -> emptyList() },
+                        isReversePremiumTrialEnabled = true,
+                        clock = FIXED_CLOCK,
                     ),
                     awaitItem(),
                 )
@@ -173,6 +196,8 @@ class UserStateManagerTest {
                         onboardingStatus = null,
                         firstTimeState = FIRST_TIME_STATE,
                         getUserPolicies = { _, _ -> emptyList() },
+                        isReversePremiumTrialEnabled = true,
+                        clock = FIXED_CLOCK,
                     ),
                     awaitItem(),
                 )
@@ -193,6 +218,8 @@ class UserStateManagerTest {
             onboardingStatus = null,
             firstTimeState = FIRST_TIME_STATE,
             getUserPolicies = { _, _ -> emptyList() },
+            isReversePremiumTrialEnabled = true,
+            clock = FIXED_CLOCK,
         )
         val finalUserState = SINGLE_USER_STATE_2.toUserState(
             vaultState = VAULT_UNLOCK_DATA,
@@ -206,6 +233,8 @@ class UserStateManagerTest {
             onboardingStatus = null,
             firstTimeState = FIRST_TIME_STATE,
             getUserPolicies = { _, _ -> emptyList() },
+            isReversePremiumTrialEnabled = true,
+            clock = FIXED_CLOCK,
         )
         fakeAuthDiskSource.userState = SINGLE_USER_STATE_1
 
@@ -281,6 +310,8 @@ class UserStateManagerTest {
                 onboardingStatus = null,
                 firstTimeState = FIRST_TIME_STATE,
                 getUserPolicies = { _, _ -> listOf(policy) },
+                isReversePremiumTrialEnabled = true,
+                clock = FIXED_CLOCK,
             )
 
             // Assert
@@ -289,7 +320,96 @@ class UserStateManagerTest {
                 assertEquals(userState, actualItem)
             }
         }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `userStateFlow should stop reporting Premium when a reverse Premium trial ends`() =
+        runTest {
+            var now = FIXED_CLOCK.instant()
+            val movingClock = mockk<Clock> {
+                every { instant() } answers { now }
+            }
+            val trialEndDate = now.plusSeconds(60)
+            fakeAuthDiskSource.userState = SINGLE_USER_STATE_1.copy(
+                accounts = mapOf(
+                    USER_ID_1 to ACCOUNT_1.copy(
+                        profile = PROFILE_1.copy(premiumTrialEndDate = trialEndDate),
+                    ),
+                ),
+            )
+            val manager = UserStateManagerImpl(
+                authDiskSource = fakeAuthDiskSource,
+                firstTimeActionManager = firstTimeActionManager,
+                vaultLockManager = vaultLockManager,
+                dispatcherManager = FakeDispatcherManager(
+                    unconfined = UnconfinedTestDispatcher(testScheduler),
+                ),
+                policyManager = policyManager,
+                featureFlagManager = featureFlagManager,
+                clock = movingClock,
+            )
+
+            val trialAccount = manager.userStateFlow.value?.activeAccount
+            assertEquals(true, trialAccount?.isPremium)
+            assertEquals(true, trialAccount?.isPremiumTrialActive)
+
+            now = trialEndDate
+            testScheduler.advanceTimeBy(delayTimeMillis = 61_000L)
+            testScheduler.runCurrent()
+
+            val endedAccount = manager.userStateFlow.value?.activeAccount
+            assertEquals(false, endedAccount?.isPremium)
+            assertEquals(false, endedAccount?.isPremiumTrialActive)
+            assertEquals(trialEndDate, endedAccount?.premiumTrialEndDate)
+        }
+
+    @Test
+    fun `userStateFlow should follow the reverse Premium trial feature flag`() = runTest {
+        val trialEndDate = FIXED_CLOCK.instant().plusSeconds(60)
+        mutableReversePremiumTrialFlagFlow.value = false
+        fakeAuthDiskSource.userState = SINGLE_USER_STATE_1.copy(
+            accounts = mapOf(
+                USER_ID_1 to ACCOUNT_1.copy(
+                    profile = PROFILE_1.copy(premiumTrialEndDate = trialEndDate),
+                ),
+            ),
+        )
+        val manager = UserStateManagerImpl(
+            authDiskSource = fakeAuthDiskSource,
+            firstTimeActionManager = firstTimeActionManager,
+            vaultLockManager = vaultLockManager,
+            dispatcherManager = dispatcherManager,
+            policyManager = policyManager,
+            featureFlagManager = featureFlagManager,
+            clock = FIXED_CLOCK,
+        )
+
+        // Off from the start: the stored end date is ignored.
+        val flagOffAccount = manager.userStateFlow.value?.activeAccount
+        assertEquals(false, flagOffAccount?.isPremium)
+        assertEquals(false, flagOffAccount?.isPremiumTrialActive)
+        assertNull(flagOffAccount?.premiumTrialEndDate)
+
+        // Turning it on takes effect without a sync.
+        mutableReversePremiumTrialFlagFlow.value = true
+        val flagOnAccount = manager.userStateFlow.value?.activeAccount
+        assertEquals(true, flagOnAccount?.isPremium)
+        assertEquals(true, flagOnAccount?.isPremiumTrialActive)
+        assertEquals(trialEndDate, flagOnAccount?.premiumTrialEndDate)
+
+        // Turning it off again takes the trial and its Premium away.
+        mutableReversePremiumTrialFlagFlow.value = false
+        val flagOffAgainAccount = manager.userStateFlow.value?.activeAccount
+        assertEquals(false, flagOffAgainAccount?.isPremium)
+        assertEquals(false, flagOffAgainAccount?.isPremiumTrialActive)
+        assertNull(flagOffAgainAccount?.premiumTrialEndDate)
+    }
 }
+
+private val FIXED_CLOCK: Clock = Clock.fixed(
+    Instant.parse("2023-10-27T12:00:00Z"),
+    ZoneOffset.UTC,
+)
 
 private const val EMAIL_1 = "test@bitwarden.com"
 private const val EMAIL_2 = "test2@bitwarden.com"
@@ -339,6 +459,7 @@ private val PROFILE_1 = AccountJson.Profile(
     userDecryptionOptions = null,
     isTwoFactorEnabled = false,
     creationDate = Instant.parse("2024-09-13T01:00:00.00Z"),
+    premiumTrialEndDate = null,
 )
 private val ACCOUNT_1 = AccountJson(
     profile = PROFILE_1,
@@ -365,6 +486,7 @@ private val ACCOUNT_2 = AccountJson(
         userDecryptionOptions = null,
         isTwoFactorEnabled = true,
         creationDate = Instant.parse("2024-09-13T01:00:00.00Z"),
+        premiumTrialEndDate = null,
     ),
     settings = AccountJson.Settings(
         environmentUrlData = EnvironmentUrlDataJson.DEFAULT_EU,

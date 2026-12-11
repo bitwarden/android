@@ -1,0 +1,270 @@
+package com.x8bit.bitwarden.data.billing.manager
+
+import app.cash.turbine.test
+import com.bitwarden.core.data.manager.dispatcher.FakeDispatcherManager
+import com.bitwarden.core.data.manager.model.FlagKey
+import com.bitwarden.data.datasource.disk.model.EnvironmentUrlDataJson
+import com.x8bit.bitwarden.data.auth.datasource.disk.model.AccountJson
+import com.x8bit.bitwarden.data.auth.datasource.disk.model.UserStateJson
+import com.x8bit.bitwarden.data.auth.datasource.disk.util.FakeAuthDiskSource
+import com.x8bit.bitwarden.data.billing.repository.model.PremiumTrialState
+import com.x8bit.bitwarden.data.platform.manager.FeatureFlagManager
+import io.mockk.every
+import io.mockk.mockk
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runTest
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
+import java.time.Clock
+import java.time.Duration
+import java.time.Instant
+import java.time.ZoneId
+import java.time.ZoneOffset
+
+class PremiumTrialManagerTest {
+
+    private val fixedClock: Clock = Clock.fixed(Instant.parse(FIXED_DATETIME), ZoneOffset.UTC)
+
+    private val fakeAuthDiskSource = FakeAuthDiskSource().apply {
+        userState = userStateJsonWith(account = createAccountJson())
+    }
+
+    private val mutableReversePremiumTrialFlagFlow = MutableStateFlow(true)
+    private val featureFlagManager: FeatureFlagManager = mockk {
+        every {
+            getFeatureFlag(FlagKey.ReversePremiumTrial)
+        } answers { mutableReversePremiumTrialFlagFlow.value }
+        every {
+            getFeatureFlagFlow(FlagKey.ReversePremiumTrial)
+        } returns mutableReversePremiumTrialFlagFlow
+    }
+
+    private val dispatcherManager = FakeDispatcherManager()
+
+    private fun createManager(
+        clock: Clock = fixedClock,
+    ): PremiumTrialManagerImpl = PremiumTrialManagerImpl(
+        authDiskSource = fakeAuthDiskSource,
+        featureFlagManager = featureFlagManager,
+        clock = clock,
+        dispatcherManager = dispatcherManager,
+    )
+
+    @Test
+    fun `premiumTrialStateFlow should emit None when the user has no trial`() = runTest {
+        val manager = createManager()
+        manager.premiumTrialStateFlow.test {
+            assertEquals(PremiumTrialState.None, awaitItem())
+        }
+    }
+
+    @Test
+    fun `premiumTrialStateFlow should follow the reverse Premium trial feature flag`() = runTest {
+        val trialEndDate = fixedClock.instant().plus(Duration.ofDays(10))
+        mutableReversePremiumTrialFlagFlow.value = false
+        fakeAuthDiskSource.userState = userStateJsonWith(
+            account = createAccountJson(premiumTrialEndDate = trialEndDate),
+        )
+        val manager = createManager()
+        manager.premiumTrialStateFlow.test {
+            // Off from the start: the stored end date is ignored.
+            assertEquals(PremiumTrialState.None, awaitItem())
+
+            // Turning it on takes effect without a sync.
+            mutableReversePremiumTrialFlagFlow.value = true
+            assertEquals(
+                PremiumTrialState.Active(endDate = trialEndDate, daysRemaining = 10),
+                awaitItem(),
+            )
+
+            // Turning it off again takes the trial away.
+            mutableReversePremiumTrialFlagFlow.value = false
+            assertEquals(PremiumTrialState.None, awaitItem())
+        }
+    }
+
+    @Test
+    fun `premiumTrialStateFlow should emit Active with the days remaining rounded up`() =
+        runTest {
+            val now = fixedClock.instant()
+            val manager = createManager()
+            manager.premiumTrialStateFlow.test {
+                assertEquals(PremiumTrialState.None, awaitItem())
+
+                val startedLastDay = now.plus(Duration.ofDays(29)).plusSeconds(1)
+                fakeAuthDiskSource.userState = userStateJsonWith(
+                    account = createAccountJson(premiumTrialEndDate = startedLastDay),
+                )
+                assertEquals(
+                    PremiumTrialState.Active(endDate = startedLastDay, daysRemaining = 30),
+                    awaitItem(),
+                )
+
+                val fiveDaysExactly = now.plus(Duration.ofDays(5))
+                fakeAuthDiskSource.userState = userStateJsonWith(
+                    account = createAccountJson(premiumTrialEndDate = fiveDaysExactly),
+                )
+                assertEquals(
+                    PremiumTrialState.Active(endDate = fiveDaysExactly, daysRemaining = 5),
+                    awaitItem(),
+                )
+
+                val oneSecondLeft = now.plusSeconds(1)
+                fakeAuthDiskSource.userState = userStateJsonWith(
+                    account = createAccountJson(premiumTrialEndDate = oneSecondLeft),
+                )
+                assertEquals(
+                    PremiumTrialState.Active(endDate = oneSecondLeft, daysRemaining = 1),
+                    awaitItem(),
+                )
+            }
+        }
+
+    @Test
+    fun `premiumTrialStateFlow should count a 25 hour day as one day when daylight saving ends`() {
+        // Clocks in New York go back an hour on 2023-11-05.
+        val clock = Clock.fixed(Instant.parse("2023-11-04T16:00:00Z"), NEW_YORK)
+        val sameTimeNextDay = Instant.parse("2023-11-05T17:00:00Z")
+        fakeAuthDiskSource.userState = userStateJsonWith(
+            account = createAccountJson(premiumTrialEndDate = sameTimeNextDay),
+        )
+
+        assertEquals(
+            PremiumTrialState.Active(endDate = sameTimeNextDay, daysRemaining = 1),
+            createManager(clock = clock).premiumTrialStateFlow.value,
+        )
+    }
+
+    @Test
+    fun `premiumTrialStateFlow should count past a 23 hour day when daylight saving starts`() {
+        // Clocks in New York go forward an hour on 2024-03-10.
+        val clock = Clock.fixed(Instant.parse("2024-03-09T17:00:00Z"), NEW_YORK)
+        val halfAnHourIntoSecondDay = Instant.parse("2024-03-10T16:30:00Z")
+        fakeAuthDiskSource.userState = userStateJsonWith(
+            account = createAccountJson(premiumTrialEndDate = halfAnHourIntoSecondDay),
+        )
+
+        assertEquals(
+            PremiumTrialState.Active(endDate = halfAnHourIntoSecondDay, daysRemaining = 2),
+            createManager(clock = clock).premiumTrialStateFlow.value,
+        )
+    }
+
+    @Test
+    fun `premiumTrialStateFlow should emit Ended once the end date has been reached`() = runTest {
+        val trialEndDate = fixedClock.instant()
+        fakeAuthDiskSource.userState = userStateJsonWith(
+            account = createAccountJson(premiumTrialEndDate = trialEndDate),
+        )
+        val manager = createManager()
+        manager.premiumTrialStateFlow.test {
+            assertEquals(PremiumTrialState.Ended(endDate = trialEndDate), awaitItem())
+        }
+    }
+
+    @Test
+    fun `premiumTrialStateFlow should emit None when the user has bought Premium`() = runTest {
+        fakeAuthDiskSource.userState = userStateJsonWith(
+            account = createAccountJson(
+                hasPremiumPersonally = true,
+                premiumTrialEndDate = fixedClock.instant().plus(Duration.ofDays(10)),
+            ),
+        )
+        val manager = createManager()
+        manager.premiumTrialStateFlow.test {
+            assertEquals(PremiumTrialState.None, awaitItem())
+        }
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `premiumTrialStateFlow should count down and end as time passes`() = runTest {
+        var now = fixedClock.instant()
+        val movingClock = mockk<Clock> {
+            every { instant() } answers { now }
+            every { zone } returns ZoneOffset.UTC
+        }
+        val trialEndDate = now.plus(Duration.ofHours(36))
+        fakeAuthDiskSource.userState = userStateJsonWith(
+            account = createAccountJson(premiumTrialEndDate = trialEndDate),
+        )
+        val manager = PremiumTrialManagerImpl(
+            authDiskSource = fakeAuthDiskSource,
+            featureFlagManager = featureFlagManager,
+            clock = movingClock,
+            dispatcherManager = FakeDispatcherManager(
+                unconfined = UnconfinedTestDispatcher(testScheduler),
+            ),
+        )
+        assertEquals(
+            PremiumTrialState.Active(endDate = trialEndDate, daysRemaining = 2),
+            manager.premiumTrialStateFlow.value,
+        )
+
+        // 12 hours in, a full day is left.
+        now = now.plus(Duration.ofHours(12)).plusMillis(1)
+        testScheduler.advanceTimeBy(delayTimeMillis = Duration.ofHours(12).toMillis() + 1L)
+        testScheduler.runCurrent()
+        assertEquals(
+            PremiumTrialState.Active(endDate = trialEndDate, daysRemaining = 1),
+            manager.premiumTrialStateFlow.value,
+        )
+
+        now = trialEndDate.plusMillis(1)
+        testScheduler.advanceTimeBy(delayTimeMillis = Duration.ofHours(24).toMillis() + 1L)
+        testScheduler.runCurrent()
+        assertEquals(
+            PremiumTrialState.Ended(endDate = trialEndDate),
+            manager.premiumTrialStateFlow.value,
+        )
+    }
+}
+
+private const val ACTIVE_USER_ID = "activeUserId"
+private const val FIXED_DATETIME = "2023-10-27T12:00:00Z"
+private val NEW_YORK: ZoneId = ZoneId.of("America/New_York")
+private val DEFAULT_CREATION_DATE: Instant = Instant.parse("2023-10-01T12:00:00Z")
+
+/**
+ * Builds an [AccountJson] for tests, defaulting to a non-premium account whose creation date is
+ * old enough to satisfy the banner's account-age gate.
+ */
+private fun createAccountJson(
+    userId: String = ACTIVE_USER_ID,
+    hasPremiumPersonally: Boolean = false,
+    hasPremiumFromOrganization: Boolean = false,
+    creationDate: Instant? = DEFAULT_CREATION_DATE,
+    premiumTrialEndDate: Instant? = null,
+): AccountJson = AccountJson(
+    profile = AccountJson.Profile(
+        userId = userId,
+        email = "active@bitwarden.com",
+        isEmailVerified = true,
+        isTwoFactorEnabled = false,
+        name = "Active User",
+        stamp = null,
+        organizationId = null,
+        avatarColorHex = "#aa00aa",
+        hasPremiumPersonally = hasPremiumPersonally,
+        hasPremiumFromOrganization = hasPremiumFromOrganization,
+        forcePasswordResetReason = null,
+        kdfType = null,
+        kdfIterations = null,
+        kdfMemory = null,
+        kdfParallelism = null,
+        userDecryptionOptions = null,
+        creationDate = creationDate,
+        premiumTrialEndDate = premiumTrialEndDate,
+    ),
+    settings = AccountJson.Settings(environmentUrlData = EnvironmentUrlDataJson.DEFAULT_US),
+)
+
+/**
+ * Builds a [UserStateJson] whose active account is [account], keyed by `userId`.
+ */
+private fun userStateJsonWith(account: AccountJson): UserStateJson = UserStateJson(
+    activeUserId = account.profile.userId,
+    accounts = mapOf(account.profile.userId to account),
+)

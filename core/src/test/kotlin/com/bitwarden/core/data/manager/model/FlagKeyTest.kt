@@ -96,6 +96,10 @@ class FlagKeyTest {
             FlagKey.DesktopAutoType.keyName,
             "windows-desktop-autotype-ga",
         )
+        assertEquals(
+            FlagKey.ReversePremiumTrial.keyName,
+            "pm-35254-reverse-premium-trial",
+        )
     }
 
     @Test
@@ -124,6 +128,7 @@ class FlagKeyTest {
                 FlagKey.AutofillOffBanner,
                 FlagKey.P384Passkeys,
                 FlagKey.DesktopAutoType,
+                FlagKey.ReversePremiumTrial,
             ).all {
                 !it.defaultValue
             },

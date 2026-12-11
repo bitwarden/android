@@ -1,6 +1,7 @@
 package com.x8bit.bitwarden.data.auth.manager
 
 import com.bitwarden.core.data.manager.dispatcher.DispatcherManager
+import com.bitwarden.core.data.manager.model.FlagKey
 import com.bitwarden.policies.Policy
 import com.bitwarden.policies.PolicyType
 import com.x8bit.bitwarden.data.auth.datasource.disk.AuthDiskSource
@@ -20,29 +21,41 @@ import com.x8bit.bitwarden.data.auth.repository.util.userKeyConnectorStateFlow
 import com.x8bit.bitwarden.data.auth.repository.util.userKeyConnectorStateList
 import com.x8bit.bitwarden.data.auth.repository.util.userOrganizationsList
 import com.x8bit.bitwarden.data.auth.repository.util.userOrganizationsListFlow
+import com.x8bit.bitwarden.data.platform.manager.FeatureFlagManager
 import com.x8bit.bitwarden.data.platform.manager.FirstTimeActionManager
 import com.x8bit.bitwarden.data.platform.manager.PolicyManager
 import com.x8bit.bitwarden.data.platform.manager.model.FirstTimeState
 import com.x8bit.bitwarden.data.vault.manager.VaultLockManager
 import com.x8bit.bitwarden.data.vault.repository.model.VaultUnlockData
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNot
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import java.time.Clock
+import java.time.Duration
 
 /**
  * The default implementation of the [UserStateManager].
  */
+@Suppress("LongParameterList")
 class UserStateManagerImpl(
     private val authDiskSource: AuthDiskSource,
     firstTimeActionManager: FirstTimeActionManager,
     vaultLockManager: VaultLockManager,
     private val policyManager: PolicyManager,
+    private val featureFlagManager: FeatureFlagManager,
+    private val clock: Clock,
     dispatcherManager: DispatcherManager,
 ) : UserStateManager {
     private val unconfinedScope = CoroutineScope(dispatcherManager.unconfined)
@@ -78,6 +91,48 @@ class UserStateManagerImpl(
      */
     private val mutableUserStateTransactionCountStateFlow = MutableStateFlow(0)
 
+    /**
+     * Emits whether the reverse Premium trial is turned on. While it is off, the stored trial end
+     * dates are ignored.
+     */
+    private val isReversePremiumTrialEnabledFlow: Flow<Boolean> = featureFlagManager
+        .getFeatureFlagFlow(key = FlagKey.ReversePremiumTrial)
+        .distinctUntilChanged()
+
+    /**
+     * Emits each time a reverse Premium trial of one of the stored accounts ends, so that the
+     * [userStateFlow] stops reporting that account as Premium without waiting for a sync. Never
+     * emits while the reverse Premium trial is turned off.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val premiumTrialEndedFlow: Flow<Unit> = combine(
+        authDiskSource.userStateFlow,
+        isReversePremiumTrialEnabledFlow,
+    ) { userStateJson, isReversePremiumTrialEnabled ->
+        userStateJson
+            ?.accounts
+            ?.values
+            ?.mapNotNull { it.profile.premiumTrialEndDate }
+            ?.takeIf { isReversePremiumTrialEnabled }
+            .orEmpty()
+            .sorted()
+    }
+        .distinctUntilChanged()
+        .flatMapLatest { trialEndDates ->
+            flow {
+                trialEndDates
+                    .filter { it.isAfter(clock.instant()) }
+                    .forEach { trialEndDate ->
+                        val millisUntilEnd = Duration
+                            .between(clock.instant(), trialEndDate)
+                            .toMillis()
+                        // Wake just after the end: the trial is active up to that instant.
+                        delay(timeMillis = millisUntilEnd.coerceAtLeast(0L) + 1L)
+                        emit(Unit)
+                    }
+            }
+        }
+
     @Suppress("UNCHECKED_CAST", "MagicNumber")
     override val userStateFlow: StateFlow<UserState?> = combine(
         authDiskSource.userStateFlow,
@@ -88,11 +143,13 @@ class UserStateManagerImpl(
         firstTimeActionManager.firstTimeStateFlow,
         vaultLockManager.vaultUnlockDataStateFlow,
         hasPendingAccountAdditionStateFlow,
+        isReversePremiumTrialEnabledFlow,
         // Ignore the data in the merge, but trigger an update when they emit.
         merge(
             mutableHasPendingAccountDeletionStateFlow,
             mutableUserStateTransactionCountStateFlow,
             vaultLockManager.isActiveUserUnlockingFlow,
+            premiumTrialEndedFlow,
         ),
     ) { array ->
         val userStateJson = array[0] as UserStateJson?
@@ -103,6 +160,7 @@ class UserStateManagerImpl(
         val firstTimeState = array[5] as FirstTimeState
         val vaultState = array[6] as List<VaultUnlockData>
         val hasPendingAccountAddition = array[7] as Boolean
+        val isReversePremiumTrialEnabled = array[8] as Boolean
         userStateJson?.toUserState(
             vaultState = vaultState,
             userAccountTokens = userAccountTokens,
@@ -115,6 +173,8 @@ class UserStateManagerImpl(
             isDeviceTrustedProvider = ::isDeviceTrusted,
             firstTimeState = firstTimeState,
             getUserPolicies = ::existingPolicies,
+            isReversePremiumTrialEnabled = isReversePremiumTrialEnabled,
+            clock = clock,
         )
     }
         .filterNot {
@@ -139,6 +199,9 @@ class UserStateManagerImpl(
                     isDeviceTrustedProvider = ::isDeviceTrusted,
                     firstTimeState = firstTimeActionManager.currentOrDefaultUserFirstTimeState,
                     getUserPolicies = ::existingPolicies,
+                    isReversePremiumTrialEnabled = featureFlagManager
+                        .getFeatureFlag(key = FlagKey.ReversePremiumTrial),
+                    clock = clock,
                 ),
         )
 

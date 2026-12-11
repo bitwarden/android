@@ -126,6 +126,22 @@ class PlanViewModelTest : BaseViewModelTest() {
             }
         }
 
+    @Test
+    fun `initial state should be Free ViewState for a user in a reverse Premium trial`() =
+        runTest {
+            mutableUserStateFlow.value = DEFAULT_USER_STATE.copy(
+                accounts = listOf(
+                    DEFAULT_ACCOUNT.copy(isPremium = true, isPremiumTrialActive = true),
+                ),
+            )
+
+            val viewModel = createViewModel()
+
+            viewModel.stateFlow.test {
+                assertEquals(DEFAULT_FREE_STATE, awaitItem())
+            }
+        }
+
     @Suppress("MaxLineLength")
     @Test
     fun `PremiumCheckoutResult with isSuccess false should show WaitingForPayment when not premium`() =

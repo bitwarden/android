@@ -55,6 +55,8 @@ data class AccountJson(
      * @property kdfParallelism The number of threads to use when calculating a password hash.
      * @property userDecryptionOptions The options available to a user for decryption.
      * @property creationDate The creation date of the account.
+     * @property premiumTrialEndDate When the account's reverse Premium trial ends or ended, or
+     * `null` when the account has no trial or the value has not yet been synced.
      */
     @OptIn(ExperimentalSerializationApi::class)
     @Serializable
@@ -111,6 +113,10 @@ data class AccountJson(
         @SerialName("creationDate")
         @Contextual
         val creationDate: Instant?,
+
+        @SerialName("premiumTrialEndDate")
+        @Contextual
+        val premiumTrialEndDate: Instant?,
     )
 
     /**

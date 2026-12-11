@@ -72,6 +72,7 @@
     <string name="autofill_off_banner">Autofill Off Banner</string>
     <string name="desktop_auto_type">Desktop AutoType</string>
     <string name="p384_passkeys">P-384 Passkeys</string>
+    <string name="reverse_premium_trial">Reverse Premium Trial</string>
 
     <!-- endregion Debug Menu -->
 </resources>
