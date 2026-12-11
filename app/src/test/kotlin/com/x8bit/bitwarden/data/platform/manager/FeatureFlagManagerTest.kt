@@ -30,6 +30,7 @@ class FeatureFlagManagerTest {
         val expected = mapOf(
             "enableCipherKeyEncryption" to true,
             "p384-passkeys" to false,
+            "p521-passkeys" to false,
         )
 
         val actual = manager.sdkFeatureFlags
@@ -50,6 +51,21 @@ class FeatureFlagManagerTest {
         val actual = manager.sdkFeatureFlags
 
         assertEquals(true, actual["p384-passkeys"])
+    }
+
+    @Test
+    fun `sdkFeatureFlags should pass the server p521-passkeys flag to the SDK`() {
+        fakeServerConfigRepository.serverConfigValue = SERVER_CONFIG.copy(
+            serverData = SERVER_CONFIG
+                .serverData
+                .copy(
+                    featureStates = mapOf("p521-passkeys" to JsonPrimitive(true)),
+                ),
+        )
+
+        val actual = manager.sdkFeatureFlags
+
+        assertEquals(true, actual["p521-passkeys"])
     }
 
     @Test

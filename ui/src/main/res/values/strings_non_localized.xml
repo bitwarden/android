@@ -72,6 +72,7 @@
     <string name="autofill_off_banner">Autofill Off Banner</string>
     <string name="desktop_auto_type">Desktop AutoType</string>
     <string name="p384_passkeys">P-384 Passkeys</string>
+    <string name="p521_passkeys">P-521 Passkeys</string>
 
     <!-- endregion Debug Menu -->
 </resources>

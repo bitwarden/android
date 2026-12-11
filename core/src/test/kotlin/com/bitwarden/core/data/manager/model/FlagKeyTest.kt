@@ -93,6 +93,10 @@ class FlagKeyTest {
             "p384-passkeys",
         )
         assertEquals(
+            FlagKey.P521Passkeys.keyName,
+            "p521-passkeys",
+        )
+        assertEquals(
             FlagKey.DesktopAutoType.keyName,
             "windows-desktop-autotype-ga",
         )
@@ -123,6 +127,7 @@ class FlagKeyTest {
                 FlagKey.AutofillImprovements,
                 FlagKey.AutofillOffBanner,
                 FlagKey.P384Passkeys,
+                FlagKey.P521Passkeys,
                 FlagKey.DesktopAutoType,
             ).all {
                 !it.defaultValue
