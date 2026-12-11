@@ -86,7 +86,6 @@ private val AssistStructure.ViewNode.isInputField: Boolean
  * it doesn't have a supported hint and isn't an input field, we also return null.
  */
 fun AssistStructure.ViewNode.toAutofillView(
-    parentWebsite: String?,
     isIdentityAutofillEnabled: Boolean,
     isAutofillImprovementsEnabled: Boolean,
 ): AutofillView? {
@@ -133,7 +132,7 @@ fun AssistStructure.ViewNode.toAutofillView(
         isFocused = this.isFocused,
         textValue = this.autofillValue?.extractTextValue(),
         hasPasswordTerms = this.hasPasswordTerms(),
-        website = this.website ?: parentWebsite,
+        website = this.website,
     )
     return buildAutofillView(
         autofillOptions = autofillOptions,
