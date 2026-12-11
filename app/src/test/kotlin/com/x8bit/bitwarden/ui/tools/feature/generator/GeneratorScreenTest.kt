@@ -452,9 +452,9 @@ class GeneratorScreenTest : BitwardenComposeTest() {
             .filterToOne(
                 hasProgressBarRangeInfo(
                     ProgressBarRangeInfo(
-                        current = 13.6484375f,
+                        current = 14.0f,
                         range = 5.0f..128.0f,
-                        steps = 127,
+                        steps = 122,
                     ),
                 ),
             )
@@ -472,14 +472,12 @@ class GeneratorScreenTest : BitwardenComposeTest() {
             )
         }
 
-        // This value would be 128 in a real scenario, because length passed here depends on the
-        // internal length which is indirectly updated via the call verified above. However, because
-        // the view model is a mock, the length value that internal value depends on will not
-        // actually get updated from its original value, and thus will be its original value of 14.
+        // The finished callback reports the slider's own settled position, which is
+        // 128 after the swipe above regardless of the view model being a mock.
         verify {
             viewModel.trySendAction(
                 GeneratorAction.MainType.Password.SliderLengthChange(
-                    length = 14,
+                    length = 128,
                     isUserInteracting = false,
                 ),
             )
