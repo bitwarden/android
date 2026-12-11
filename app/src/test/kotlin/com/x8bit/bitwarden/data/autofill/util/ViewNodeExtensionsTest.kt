@@ -14,6 +14,7 @@ import io.mockk.unmockkStatic
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
@@ -43,6 +44,8 @@ class ViewNodeExtensionsTest {
         every { className } returns null
         every { idEntry } returns null
         every { hint } returns null
+        // isUsernameField reads the content description of input fields
+        every { contentDescription } returns null
         every { autofillOptions } returns AUTOFILL_OPTIONS_ARRAY
         every { autofillType } returns AUTOFILL_TYPE
         every { autofillValue } returns testAutofillValue
@@ -59,6 +62,7 @@ class ViewNodeExtensionsTest {
         mockkStatic(HtmlInfo::isInputField)
         mockkStatic(HtmlInfo::isPasswordField)
         mockkStatic(Int::isPasswordInputType)
+        mockkStatic(Int::isTextClassPasswordInputType)
         mockkStatic(Int::isUsernameInputType)
         mockkStatic(AutofillValue::extractMonthValue)
         mockkStatic(AutofillValue::extractYearValue)
@@ -82,6 +86,7 @@ class ViewNodeExtensionsTest {
         unmockkStatic(HtmlInfo::isInputField)
         unmockkStatic(HtmlInfo::isPasswordField)
         unmockkStatic(Int::isPasswordInputType)
+        unmockkStatic(Int::isTextClassPasswordInputType)
         unmockkStatic(Int::isUsernameInputType)
         unmockkStatic(AutofillValue::extractMonthValue)
         unmockkStatic(AutofillValue::extractYearValue)
@@ -103,6 +108,7 @@ class ViewNodeExtensionsTest {
         val actual = viewNode.toAutofillView(
             parentWebsite = null,
             isIdentityAutofillEnabled = true,
+            isAutofillImprovementsEnabled = false,
         )
 
         // Verify
@@ -134,6 +140,7 @@ class ViewNodeExtensionsTest {
         val actual = viewNode.toAutofillView(
             parentWebsite = null,
             isIdentityAutofillEnabled = true,
+            isAutofillImprovementsEnabled = false,
         )
 
         // Verify
@@ -153,6 +160,7 @@ class ViewNodeExtensionsTest {
         val actual = viewNode.toAutofillView(
             parentWebsite = null,
             isIdentityAutofillEnabled = true,
+            isAutofillImprovementsEnabled = false,
         )
 
         assertEquals(expected, actual)
@@ -171,6 +179,7 @@ class ViewNodeExtensionsTest {
             val actual = viewNode.toAutofillView(
                 parentWebsite = null,
                 isIdentityAutofillEnabled = true,
+                isAutofillImprovementsEnabled = false,
             )
 
             assertEquals(expected, actual, "Failed for idEntry: $idEntry")
@@ -189,6 +198,7 @@ class ViewNodeExtensionsTest {
             val actual = viewNode.toAutofillView(
                 parentWebsite = null,
                 isIdentityAutofillEnabled = true,
+                isAutofillImprovementsEnabled = false,
             )
             assertEquals(expected, actual, "Failed for hint: $hint")
         }
@@ -207,6 +217,7 @@ class ViewNodeExtensionsTest {
         val actual = viewNode.toAutofillView(
             parentWebsite = null,
             isIdentityAutofillEnabled = true,
+            isAutofillImprovementsEnabled = false,
         )
 
         assertEquals(expected, actual)
@@ -225,6 +236,7 @@ class ViewNodeExtensionsTest {
             val actual = viewNode.toAutofillView(
                 parentWebsite = null,
                 isIdentityAutofillEnabled = true,
+                isAutofillImprovementsEnabled = false,
             )
 
             assertEquals(expected, actual, "Failed for hint: $hint")
@@ -244,6 +256,7 @@ class ViewNodeExtensionsTest {
         val actual = viewNode.toAutofillView(
             parentWebsite = null,
             isIdentityAutofillEnabled = true,
+            isAutofillImprovementsEnabled = false,
         )
 
         assertEquals(expected, actual)
@@ -261,6 +274,7 @@ class ViewNodeExtensionsTest {
         val actual = viewNode.toAutofillView(
             parentWebsite = null,
             isIdentityAutofillEnabled = true,
+            isAutofillImprovementsEnabled = false,
         )
 
         assertEquals(expected, actual)
@@ -278,6 +292,7 @@ class ViewNodeExtensionsTest {
             val actual = viewNode.toAutofillView(
                 parentWebsite = null,
                 isIdentityAutofillEnabled = true,
+                isAutofillImprovementsEnabled = false,
             )
 
             assertEquals(expected, actual, "Failed for hint: $hint")
@@ -296,6 +311,7 @@ class ViewNodeExtensionsTest {
         val actual = viewNode.toAutofillView(
             parentWebsite = null,
             isIdentityAutofillEnabled = true,
+            isAutofillImprovementsEnabled = false,
         )
 
         assertEquals(expected, actual)
@@ -314,6 +330,7 @@ class ViewNodeExtensionsTest {
         val actual = viewNode.toAutofillView(
             parentWebsite = null,
             isIdentityAutofillEnabled = true,
+            isAutofillImprovementsEnabled = false,
         )
 
         // Verify
@@ -333,6 +350,7 @@ class ViewNodeExtensionsTest {
             val actual = viewNode.toAutofillView(
                 parentWebsite = null,
                 isIdentityAutofillEnabled = false,
+                isAutofillImprovementsEnabled = false,
             )
 
             assertEquals(expected, actual, "Failed for hint: $hint")
@@ -350,6 +368,7 @@ class ViewNodeExtensionsTest {
         val actual = viewNode.toAutofillView(
             parentWebsite = null,
             isIdentityAutofillEnabled = true,
+            isAutofillImprovementsEnabled = false,
         )
 
         assertEquals(expected, actual)
@@ -368,6 +387,7 @@ class ViewNodeExtensionsTest {
         val actual = viewNode.toAutofillView(
             parentWebsite = null,
             isIdentityAutofillEnabled = true,
+            isAutofillImprovementsEnabled = false,
         )
 
         // Verify
@@ -386,6 +406,7 @@ class ViewNodeExtensionsTest {
             val actual = viewNode.toAutofillView(
                 parentWebsite = null,
                 isIdentityAutofillEnabled = true,
+                isAutofillImprovementsEnabled = false,
             )
 
             assertEquals(expected, actual, "Failed for hint: $hint")
@@ -403,6 +424,7 @@ class ViewNodeExtensionsTest {
         val actual = viewNode.toAutofillView(
             parentWebsite = null,
             isIdentityAutofillEnabled = true,
+            isAutofillImprovementsEnabled = false,
         )
         assertEquals(expected, actual)
     }
@@ -419,6 +441,7 @@ class ViewNodeExtensionsTest {
             val actual = viewNode.toAutofillView(
                 parentWebsite = null,
                 isIdentityAutofillEnabled = true,
+                isAutofillImprovementsEnabled = false,
             )
 
             assertEquals(expected, actual, "Failed for idEntry: $idEntry")
@@ -437,6 +460,7 @@ class ViewNodeExtensionsTest {
             val actual = viewNode.toAutofillView(
                 parentWebsite = null,
                 isIdentityAutofillEnabled = true,
+                isAutofillImprovementsEnabled = false,
             )
 
             assertEquals(expected, actual, "Failed for hint: $hint")
@@ -454,6 +478,7 @@ class ViewNodeExtensionsTest {
         val actual = viewNode.toAutofillView(
             parentWebsite = null,
             isIdentityAutofillEnabled = true,
+            isAutofillImprovementsEnabled = false,
         )
         assertEquals(expected, actual)
     }
@@ -470,6 +495,7 @@ class ViewNodeExtensionsTest {
         val actual = viewNode.toAutofillView(
             parentWebsite = null,
             isIdentityAutofillEnabled = true,
+            isAutofillImprovementsEnabled = false,
         )
 
         assertEquals(expected, actual)
@@ -487,6 +513,7 @@ class ViewNodeExtensionsTest {
             val actual = viewNode.toAutofillView(
                 parentWebsite = null,
                 isIdentityAutofillEnabled = true,
+                isAutofillImprovementsEnabled = false,
             )
 
             assertEquals(expected, actual, "Failed for hint: $hint")
@@ -505,6 +532,7 @@ class ViewNodeExtensionsTest {
         val actual = viewNode.toAutofillView(
             parentWebsite = null,
             isIdentityAutofillEnabled = true,
+            isAutofillImprovementsEnabled = false,
         )
 
         assertEquals(expected, actual)
@@ -527,6 +555,7 @@ class ViewNodeExtensionsTest {
         val actual = viewNode.toAutofillView(
             parentWebsite = null,
             isIdentityAutofillEnabled = true,
+            isAutofillImprovementsEnabled = false,
         )
 
         // Verify
@@ -549,6 +578,7 @@ class ViewNodeExtensionsTest {
         val actual = viewNode.toAutofillView(
             parentWebsite = website,
             isIdentityAutofillEnabled = true,
+            isAutofillImprovementsEnabled = false,
         )
 
         // Verify
@@ -572,6 +602,80 @@ class ViewNodeExtensionsTest {
         val actual = viewNode.toAutofillView(
             parentWebsite = null,
             isIdentityAutofillEnabled = false,
+            isAutofillImprovementsEnabled = false,
+        )
+
+        // Verify
+        assertEquals(expected, actual)
+    }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `toAutofillView should return AutofillView Login Username when the improvements are enabled and the content description is a username term`() {
+        // Setup
+        val expected = AutofillView.Login.Username(
+            data = autofillViewData,
+        )
+        setupUnsupportedInputFieldViewNode()
+        every { viewNode.className } returns "android.widget.EditText"
+        every { any<Int>().isPasswordInputType } returns false
+        every { any<Int>().isTextClassPasswordInputType } returns false
+        every { any<Int>().isUsernameInputType } returns false
+        every { viewNode.contentDescription } returns "Username"
+
+        // Test
+        val actual = viewNode.toAutofillView(
+            parentWebsite = null,
+            isIdentityAutofillEnabled = false,
+            isAutofillImprovementsEnabled = true,
+        )
+
+        // Verify
+        assertEquals(expected, actual)
+    }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `toAutofillView should return AutofillView Login Password when the improvements are enabled and isTextClassPasswordInputType`() {
+        // Setup
+        val expected = AutofillView.Login.Password(
+            data = autofillViewData,
+        )
+        setupUnsupportedInputFieldViewNode()
+        every { viewNode.className } returns "android.widget.EditText"
+        every { any<Int>().isPasswordInputType } returns true
+        every { any<Int>().isTextClassPasswordInputType } returns true
+        every { any<Int>().isUsernameInputType } returns false
+
+        // Test
+        val actual = viewNode.toAutofillView(
+            parentWebsite = null,
+            isIdentityAutofillEnabled = false,
+            isAutofillImprovementsEnabled = true,
+        )
+
+        // Verify
+        assertEquals(expected, actual)
+    }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `toAutofillView should return Unused for a password input type with no text class when improved`() {
+        // Setup: the original check treats this as a password, the improvements do not
+        val expected = AutofillView.Unused(
+            data = autofillViewData,
+        )
+        setupUnsupportedInputFieldViewNode()
+        every { viewNode.className } returns "android.widget.EditText"
+        every { any<Int>().isPasswordInputType } returns true
+        every { any<Int>().isTextClassPasswordInputType } returns false
+        every { any<Int>().isUsernameInputType } returns false
+
+        // Test
+        val actual = viewNode.toAutofillView(
+            parentWebsite = null,
+            isIdentityAutofillEnabled = false,
+            isAutofillImprovementsEnabled = true,
         )
 
         // Verify
@@ -594,6 +698,7 @@ class ViewNodeExtensionsTest {
         val actual = viewNode.toAutofillView(
             parentWebsite = null,
             isIdentityAutofillEnabled = true,
+            isAutofillImprovementsEnabled = false,
         )
 
         // Verify
@@ -612,6 +717,7 @@ class ViewNodeExtensionsTest {
         val actual = viewNode.toAutofillView(
             parentWebsite = null,
             isIdentityAutofillEnabled = true,
+            isAutofillImprovementsEnabled = false,
         )
 
         // Verify
@@ -629,6 +735,7 @@ class ViewNodeExtensionsTest {
         val actual = viewNode.toAutofillView(
             parentWebsite = null,
             isIdentityAutofillEnabled = true,
+            isAutofillImprovementsEnabled = false,
         )
 
         assertEquals(expected, actual)
@@ -649,6 +756,7 @@ class ViewNodeExtensionsTest {
         val actual = viewNode.toAutofillView(
             parentWebsite = null,
             isIdentityAutofillEnabled = true,
+            isAutofillImprovementsEnabled = false,
         )
 
         // Verify
@@ -680,6 +788,35 @@ class ViewNodeExtensionsTest {
 
         // Verify
         assertTrue(actual)
+    }
+
+    @Test
+    fun `isPasswordFieldWithImprovements returns true when isTextClassPasswordInputType`() {
+        // Setup
+        setupUnsupportedInputFieldViewNode()
+        every { any<Int>().isTextClassPasswordInputType } returns true
+
+        // Test
+        val actual = viewNode.isPasswordFieldWithImprovements
+
+        // Verify
+        assertTrue(actual)
+    }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `isPasswordFieldWithImprovements returns false for a password input type without the text class`() {
+        // Setup: the original check treats this as a password, the improvements do not
+        setupUnsupportedInputFieldViewNode()
+        every { any<Int>().isPasswordInputType } returns true
+        every { any<Int>().isTextClassPasswordInputType } returns false
+
+        // Test
+        val actual = viewNode.isPasswordFieldWithImprovements
+
+        // Verify
+        assertFalse(actual)
+        assertTrue(viewNode.isPasswordField)
     }
 
     @Suppress("MaxLineLength")
@@ -796,6 +933,54 @@ class ViewNodeExtensionsTest {
 
         // Verify
         assertTrue(actual)
+    }
+
+    @Test
+    fun `isUsernameFieldWithImprovements returns true for an input with a username description`() {
+        // Setup: Mazda Financial Services labels its username field only with `contentDescription`
+        every { viewNode.idEntry } returns null
+        every { viewNode.hint } returns ""
+        every { viewNode.htmlInfo.isUsernameField() } returns false
+        every { viewNode.htmlInfo.isInputField } returns true
+        every { viewNode.contentDescription } returns "Username"
+
+        // Test
+        val actual = viewNode.isUsernameFieldWithImprovements
+
+        // Verify
+        assertTrue(actual)
+    }
+
+    @Test
+    fun `isUsernameFieldWithImprovements returns false for a non-input username label`() {
+        // Setup: a label such as `TextView contentDescription=Username` is not the field
+        every { viewNode.idEntry } returns null
+        every { viewNode.hint } returns null
+        every { viewNode.htmlInfo.isUsernameField() } returns false
+        every { viewNode.htmlInfo.isInputField } returns false
+        every { viewNode.contentDescription } returns "Username"
+
+        // Test
+        val actual = viewNode.isUsernameFieldWithImprovements
+
+        // Verify
+        assertFalse(actual)
+    }
+
+    @Test
+    fun `isUsernameField returns false for an input with a username description`() {
+        // Setup: the original check does not read the content description
+        every { viewNode.idEntry } returns null
+        every { viewNode.hint } returns ""
+        every { viewNode.htmlInfo.isUsernameField() } returns false
+        every { viewNode.htmlInfo.isInputField } returns true
+        every { viewNode.contentDescription } returns "Username"
+
+        // Test
+        val actual = viewNode.isUsernameField
+
+        // Verify
+        assertFalse(actual)
     }
 
     @Test
@@ -1343,6 +1528,11 @@ class ViewNodeExtensionsTest {
             every { childCount } returns 0
             every { className } returns null
             every { htmlInfo } returns mockHtmlInfo
+            // A redirect now checks whether the child classifies itself, which reads these
+            every { autofillHints } returns null
+            every { idEntry } returns null
+            every { hint } returns null
+            every { inputType } returns 1
         }
         every { viewNode.autofillHints } returns arrayOf(View.AUTOFILL_HINT_PASSWORD)
         every { viewNode.autofillType } returns View.AUTOFILL_TYPE_NONE
@@ -1359,6 +1549,48 @@ class ViewNodeExtensionsTest {
         val actual = viewNode.toAutofillView(
             parentWebsite = null,
             isIdentityAutofillEnabled = true,
+            isAutofillImprovementsEnabled = false,
+        )
+
+        // Verify
+        assertEquals(expected, actual)
+    }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `toAutofillView should redirect autofillId and autofillType to first autofillable child when container has AUTOFILL_TYPE_NONE, a supported hint, and the improvements are enabled`() {
+        // Setup
+        val childAutofillId: AutofillId = mockk()
+        val childAutofillType = View.AUTOFILL_TYPE_TEXT
+        val childNode: AssistStructure.ViewNode = mockk {
+            every { autofillId } returns childAutofillId
+            every { autofillType } returns childAutofillType
+            every { childCount } returns 0
+            every { className } returns null
+            every { htmlInfo } returns mockHtmlInfo
+            // A redirect now checks whether the child classifies itself, which reads these
+            every { autofillHints } returns null
+            every { idEntry } returns null
+            every { hint } returns null
+            every { inputType } returns 1
+            every { contentDescription } returns null
+        }
+        every { viewNode.autofillHints } returns arrayOf(View.AUTOFILL_HINT_PASSWORD)
+        every { viewNode.autofillType } returns View.AUTOFILL_TYPE_NONE
+        every { viewNode.childCount } returns 1
+        every { viewNode.getChildAt(0) } returns childNode
+        val expected = AutofillView.Login.Password(
+            data = autofillViewData.copy(
+                autofillId = childAutofillId,
+                autofillType = childAutofillType,
+            ),
+        )
+
+        // Test
+        val actual = viewNode.toAutofillView(
+            parentWebsite = null,
+            isIdentityAutofillEnabled = true,
+            isAutofillImprovementsEnabled = true,
         )
 
         // Verify
@@ -1377,6 +1609,11 @@ class ViewNodeExtensionsTest {
             every { childCount } returns 0
             every { className } returns null
             every { htmlInfo } returns mockHtmlInfo
+            // A redirect now checks whether the child classifies itself, which reads these
+            every { autofillHints } returns null
+            every { idEntry } returns null
+            every { hint } returns null
+            every { inputType } returns 1
         }
         val intermediateChildNode: AssistStructure.ViewNode = mockk {
             every { autofillId } returns mockk()
@@ -1401,10 +1638,73 @@ class ViewNodeExtensionsTest {
         val actual = viewNode.toAutofillView(
             parentWebsite = null,
             isIdentityAutofillEnabled = true,
+            isAutofillImprovementsEnabled = false,
         )
 
         // Verify
         assertEquals(expected, actual)
+    }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `toAutofillView should return null for a container with a hint when its first autofillable child has its own hint`() {
+        // Setup: a container like `username_password_ll` that matches a username term, wrapping a
+        // password field. The password field must keep its own classification, so the container
+        // must not claim its autofillId.
+        val childNode: AssistStructure.ViewNode = mockk {
+            every { autofillId } returns mockk()
+            every { autofillType } returns View.AUTOFILL_TYPE_TEXT
+            every { childCount } returns 0
+            every { className } returns null
+            every { htmlInfo } returns mockHtmlInfo
+            every { autofillHints } returns arrayOf(View.AUTOFILL_HINT_PASSWORD)
+        }
+        every { viewNode.autofillHints } returns arrayOf(View.AUTOFILL_HINT_USERNAME)
+        every { viewNode.autofillType } returns View.AUTOFILL_TYPE_NONE
+        every { viewNode.childCount } returns 1
+        every { viewNode.getChildAt(0) } returns childNode
+
+        // Test
+        val actual = viewNode.toAutofillView(
+            parentWebsite = null,
+            isIdentityAutofillEnabled = true,
+            isAutofillImprovementsEnabled = true,
+        )
+
+        // Verify
+        assertNull(actual)
+    }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `toAutofillView should redirect to the child of a container with a hint when the improvements are disabled`() {
+        // Setup: a container like `username_password_ll` that matches a username term, wrapping a
+        // password field. With the improvements disabled the original behavior applies: the
+        // container is redirected to its child and uses the child's autofillId.
+        val childAutofillId: AutofillId = mockk()
+        val childNode: AssistStructure.ViewNode = mockk {
+            every { autofillId } returns childAutofillId
+            every { autofillType } returns View.AUTOFILL_TYPE_TEXT
+            every { childCount } returns 0
+            every { className } returns null
+            every { htmlInfo } returns mockHtmlInfo
+            every { autofillHints } returns arrayOf(View.AUTOFILL_HINT_PASSWORD)
+        }
+        every { viewNode.autofillHints } returns arrayOf(View.AUTOFILL_HINT_USERNAME)
+        every { viewNode.autofillType } returns View.AUTOFILL_TYPE_NONE
+        every { viewNode.childCount } returns 1
+        every { viewNode.getChildAt(0) } returns childNode
+
+        // Test
+        val actual = viewNode.toAutofillView(
+            parentWebsite = null,
+            isIdentityAutofillEnabled = true,
+            isAutofillImprovementsEnabled = false,
+        )
+
+        // Verify
+        assertNotNull(actual)
+        assertEquals(childAutofillId, actual?.data?.autofillId)
     }
 
     @Suppress("MaxLineLength")
@@ -1432,6 +1732,7 @@ class ViewNodeExtensionsTest {
         val actual = viewNode.toAutofillView(
             parentWebsite = null,
             isIdentityAutofillEnabled = true,
+            isAutofillImprovementsEnabled = false,
         )
 
         // Verify
@@ -1448,6 +1749,7 @@ class ViewNodeExtensionsTest {
         val actual = viewNode.toAutofillView(
             parentWebsite = null,
             isIdentityAutofillEnabled = true,
+            isAutofillImprovementsEnabled = false,
         )
 
         assertEquals(
@@ -1466,6 +1768,7 @@ class ViewNodeExtensionsTest {
         val actual = viewNode.toAutofillView(
             parentWebsite = null,
             isIdentityAutofillEnabled = true,
+            isAutofillImprovementsEnabled = false,
         )
 
         assertEquals(
@@ -1484,6 +1787,7 @@ class ViewNodeExtensionsTest {
         val actual = viewNode.toAutofillView(
             parentWebsite = null,
             isIdentityAutofillEnabled = true,
+            isAutofillImprovementsEnabled = false,
         )
 
         assertEquals(
@@ -1502,6 +1806,7 @@ class ViewNodeExtensionsTest {
         val actual = viewNode.toAutofillView(
             parentWebsite = null,
             isIdentityAutofillEnabled = true,
+            isAutofillImprovementsEnabled = false,
         )
 
         assertEquals(
@@ -1520,6 +1825,7 @@ class ViewNodeExtensionsTest {
         val actual = viewNode.toAutofillView(
             parentWebsite = null,
             isIdentityAutofillEnabled = true,
+            isAutofillImprovementsEnabled = false,
         )
 
         assertEquals(
@@ -1536,6 +1842,7 @@ class ViewNodeExtensionsTest {
         val actual = viewNode.toAutofillView(
             parentWebsite = null,
             isIdentityAutofillEnabled = true,
+            isAutofillImprovementsEnabled = false,
         )
 
         assertEquals(
@@ -1554,6 +1861,7 @@ class ViewNodeExtensionsTest {
         val actual = viewNode.toAutofillView(
             parentWebsite = null,
             isIdentityAutofillEnabled = true,
+            isAutofillImprovementsEnabled = false,
         )
 
         assertEquals(
@@ -1571,6 +1879,7 @@ class ViewNodeExtensionsTest {
         val actual = viewNode.toAutofillView(
             parentWebsite = null,
             isIdentityAutofillEnabled = true,
+            isAutofillImprovementsEnabled = false,
         )
 
         assertEquals(
@@ -1590,6 +1899,7 @@ class ViewNodeExtensionsTest {
         val actual = viewNode.toAutofillView(
             parentWebsite = null,
             isIdentityAutofillEnabled = true,
+            isAutofillImprovementsEnabled = false,
         )
 
         assertEquals(
@@ -1606,6 +1916,7 @@ class ViewNodeExtensionsTest {
         val actual = viewNode.toAutofillView(
             parentWebsite = null,
             isIdentityAutofillEnabled = true,
+            isAutofillImprovementsEnabled = false,
         )
 
         assertEquals(
@@ -1624,6 +1935,7 @@ class ViewNodeExtensionsTest {
         val actual = viewNode.toAutofillView(
             parentWebsite = null,
             isIdentityAutofillEnabled = true,
+            isAutofillImprovementsEnabled = false,
         )
 
         assertEquals(
@@ -1642,6 +1954,7 @@ class ViewNodeExtensionsTest {
         val actual = viewNode.toAutofillView(
             parentWebsite = null,
             isIdentityAutofillEnabled = true,
+            isAutofillImprovementsEnabled = false,
         )
 
         assertEquals(
@@ -1659,6 +1972,7 @@ class ViewNodeExtensionsTest {
         val resolvedView = viewNode.toAutofillView(
             parentWebsite = null,
             isIdentityAutofillEnabled = true,
+            isAutofillImprovementsEnabled = false,
         )
 
         assertEquals(
@@ -1676,6 +1990,7 @@ class ViewNodeExtensionsTest {
         val resolvedView = viewNode.toAutofillView(
             parentWebsite = null,
             isIdentityAutofillEnabled = true,
+            isAutofillImprovementsEnabled = false,
         )
 
         assertEquals(
@@ -1694,6 +2009,7 @@ class ViewNodeExtensionsTest {
         val actual = viewNode.toAutofillView(
             parentWebsite = null,
             isIdentityAutofillEnabled = true,
+            isAutofillImprovementsEnabled = false,
         )
 
         assertEquals(
@@ -1712,6 +2028,7 @@ class ViewNodeExtensionsTest {
         val actual = viewNode.toAutofillView(
             parentWebsite = null,
             isIdentityAutofillEnabled = true,
+            isAutofillImprovementsEnabled = false,
         )
 
         assertEquals(AutofillView.Identity.AddressRegion(data = autofillViewData), actual)
@@ -1727,6 +2044,7 @@ class ViewNodeExtensionsTest {
         val actual = viewNode.toAutofillView(
             parentWebsite = null,
             isIdentityAutofillEnabled = true,
+            isAutofillImprovementsEnabled = false,
         )
 
         assertEquals(
@@ -1742,6 +2060,7 @@ class ViewNodeExtensionsTest {
         val actual = viewNode.toAutofillView(
             parentWebsite = null,
             isIdentityAutofillEnabled = true,
+            isAutofillImprovementsEnabled = false,
         )
 
         assertEquals(AutofillView.Identity.PostalCode(data = autofillViewData), actual)
@@ -1755,6 +2074,7 @@ class ViewNodeExtensionsTest {
         val actual = viewNode.toAutofillView(
             parentWebsite = null,
             isIdentityAutofillEnabled = true,
+            isAutofillImprovementsEnabled = false,
         )
 
         assertEquals(AutofillView.Login.Username(data = autofillViewData), actual)
@@ -1790,6 +2110,7 @@ class ViewNodeExtensionsTest {
             val actual = viewNode.toAutofillView(
                 parentWebsite = null,
                 isIdentityAutofillEnabled = true,
+                isAutofillImprovementsEnabled = false,
             )
 
             assertEquals(expected, actual, "idEntry \"$idEntry\" mapped to the wrong view")
@@ -1805,6 +2126,7 @@ class ViewNodeExtensionsTest {
         val actual = viewNode.toAutofillView(
             parentWebsite = null,
             isIdentityAutofillEnabled = true,
+            isAutofillImprovementsEnabled = false,
         )
 
         assertEquals(AutofillView.Login.Username(data = autofillViewData), actual)
@@ -1823,6 +2145,7 @@ class ViewNodeExtensionsTest {
         val actual = viewNode.toAutofillView(
             parentWebsite = null,
             isIdentityAutofillEnabled = false,
+            isAutofillImprovementsEnabled = false,
         )
 
         assertEquals(AutofillView.Unused(data = autofillViewData), actual)
@@ -1837,6 +2160,7 @@ class ViewNodeExtensionsTest {
         val actual = viewNode.toAutofillView(
             parentWebsite = null,
             isIdentityAutofillEnabled = false,
+            isAutofillImprovementsEnabled = false,
         )
 
         assertEquals(AutofillView.Unused(data = autofillViewData), actual)
@@ -1856,6 +2180,7 @@ class ViewNodeExtensionsTest {
         val actual = viewNode.toAutofillView(
             parentWebsite = null,
             isIdentityAutofillEnabled = false,
+            isAutofillImprovementsEnabled = false,
         )
 
         assertEquals(AutofillView.Unused(data = autofillViewData), actual)

@@ -50,6 +50,7 @@ sealed class FlagKey<out T : Any> {
                 SdkPreLogin,
                 SdkCipherOperations,
                 UpdatedOnboardingFlow,
+                AutofillImprovements,
                 AutofillOffBanner,
                 DesktopAutoType,
                 P384Passkeys,
@@ -229,6 +230,16 @@ sealed class FlagKey<out T : Any> {
      */
     data object UpdatedOnboardingFlow : FlagKey<Boolean>() {
         override val keyName: String = "pm-44455-account-setup-onboarding-on-sign-in"
+        override val defaultValue: Boolean = false
+    }
+
+    /**
+     * Data object holding the feature flag key for the autofill improvements: the fixes for
+     * fields that are classified wrongly (and so filled wrongly), and saving a login that is
+     * split over more than one screen.
+     */
+    data object AutofillImprovements : FlagKey<Boolean>() {
+        override val keyName: String = "pm-47903-mobile-autofill-improvements-v1"
         override val defaultValue: Boolean = false
     }
 
