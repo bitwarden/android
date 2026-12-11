@@ -52,6 +52,8 @@
     <string name="clear_sso_cookies">Clear SSO cookies</string>
     <string name="autofill_capture">Autofill capture</string>
     <string name="capture_autofill_requests">Capture autofill requests</string>
+    <string name="autofill_capture_is_on">Autofill capture is on</string>
+    <string name="autofill_requests_are_being_saved_as_json">Autofill requests are being saved as JSON.</string>
     <string name="saves_each_autofill_request_as_json">Saves each autofill request as JSON in Android/data/&lt;package&gt;/files/autofill-captures. Field values are never saved.</string>
     <string name="attachment_updates">Attachment Updates</string>
     <string name="v2_encryption_tde">V2 Encryption - TDE</string>

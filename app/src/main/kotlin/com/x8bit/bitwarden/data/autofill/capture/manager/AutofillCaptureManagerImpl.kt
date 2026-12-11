@@ -1,18 +1,29 @@
 package com.x8bit.bitwarden.data.autofill.capture.manager
 
+import android.annotation.SuppressLint
+import android.app.PendingIntent
 import android.app.assist.AssistStructure
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.service.autofill.FillRequest
+import androidx.compose.ui.graphics.Color
+import androidx.core.app.NotificationChannelCompat
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
 import com.bitwarden.core.data.manager.BuildInfoManager
 import com.bitwarden.core.data.manager.dispatcher.DispatcherManager
 import com.bitwarden.core.data.manager.model.FlagKey
 import com.bitwarden.core.util.isBuildVersionAtLeast
+import com.bitwarden.core.util.toPendingIntentMutabilityFlag
+import com.bitwarden.ui.platform.resource.BitwardenDrawable
+import com.bitwarden.ui.platform.resource.BitwardenString
 import com.x8bit.bitwarden.data.autofill.capture.model.AutofillCapture
 import com.x8bit.bitwarden.data.autofill.capture.model.AutofillCaptureMetadata
 import com.x8bit.bitwarden.data.autofill.capture.model.AutofillCaptureType
 import com.x8bit.bitwarden.data.autofill.capture.model.CapturedFillAssist
+import com.x8bit.bitwarden.data.autofill.capture.receiver.AutofillCaptureNotificationReceiver
 import com.x8bit.bitwarden.data.autofill.capture.util.firstWebDomainOrNull
 import com.x8bit.bitwarden.data.autofill.capture.util.toCaptureFileName
 import com.x8bit.bitwarden.data.autofill.capture.util.toCapturedParserResult
@@ -27,6 +38,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.launch
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
@@ -68,10 +80,18 @@ private val PARSER_FEATURE_FLAGS: List<FlagKey<Boolean>> = listOf(
 )
 
 /**
+ * The notification channel and id for the "capture is on" notification.
+ */
+private const val NOTIFICATION_CHANNEL_ID: String = "autofill_capture_notification_channel"
+private const val NOTIFICATION_ID: Int = 2_6121_101
+private const val TURN_OFF_REQUEST_CODE: Int = 20261211
+private const val DISMISSED_REQUEST_CODE: Int = 20261212
+
+/**
  * The default implementation of [AutofillCaptureManager].
  *
  * Capturing is off unless this is a debug build *and* the marker file exists, so normal debug use
- * never writes anything.
+ * never writes anything. While it is on, an ongoing notification with a "Turn off" button is shown.
  */
 @Suppress("LongParameterList")
 class AutofillCaptureManagerImpl(
@@ -126,15 +146,78 @@ class AutofillCaptureManagerImpl(
         }
     }
 
+    override fun refreshCaptureState() {
+        ioScope.launch { readIsCaptureEnabled(isNotificationRefresh = true) }
+    }
+
     /**
      * Reads whether capturing is on from disk and publishes it. The marker file can also be
-     * changed with adb, so disk is always the source of truth.
+     * changed with adb, so disk is always the source of truth. The notification is only updated
+     * when the state changes, or always when [isNotificationRefresh] is true.
      */
-    private fun readIsCaptureEnabled(): Boolean {
+    private fun readIsCaptureEnabled(isNotificationRefresh: Boolean = false): Boolean {
         val isEnabled = isCaptureSupported && captureEnabledFile.exists()
-        mutableIsCaptureEnabledStateFlow.value = isEnabled
+        val wasEnabled = mutableIsCaptureEnabledStateFlow.getAndUpdate { isEnabled }
+        if (isEnabled != wasEnabled || isNotificationRefresh) {
+            updateNotification(isEnabled = isEnabled)
+        }
         return isEnabled
     }
+
+    /**
+     * Shows the ongoing "capture is on" notification while capturing, and removes it otherwise.
+     * Nothing is shown if the app cannot post notifications.
+     */
+    @SuppressLint("MissingPermission")
+    private fun updateNotification(isEnabled: Boolean) {
+        val notificationManager = NotificationManagerCompat.from(context)
+        if (!isEnabled) {
+            notificationManager.cancel(NOTIFICATION_ID)
+            return
+        }
+        notificationManager.createNotificationChannel(
+            NotificationChannelCompat
+                .Builder(NOTIFICATION_CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_LOW)
+                .setName(context.getString(BitwardenString.autofill_capture))
+                .build(),
+        )
+        if (!notificationManager.areNotificationsEnabled()) return
+        val notification = NotificationCompat.Builder(context, NOTIFICATION_CHANNEL_ID)
+            .setSmallIcon(BitwardenDrawable.ic_notification)
+            .setColor(Color.White.value.toInt())
+            .setContentTitle(context.getString(BitwardenString.autofill_capture_is_on))
+            .setContentText(
+                context.getString(BitwardenString.autofill_requests_are_being_saved_as_json),
+            )
+            // Ongoing notifications can still be swiped away on Android 14 and up, so the delete
+            // intent shows it again for as long as capturing is on.
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setDeleteIntent(
+                createReceiverPendingIntent(
+                    action = AutofillCaptureNotificationReceiver.ACTION_NOTIFICATION_DISMISSED,
+                    requestCode = DISMISSED_REQUEST_CODE,
+                ),
+            )
+            .addAction(
+                0,
+                context.getString(BitwardenString.turn_off),
+                createReceiverPendingIntent(
+                    action = AutofillCaptureNotificationReceiver.ACTION_TURN_OFF,
+                    requestCode = TURN_OFF_REQUEST_CODE,
+                ),
+            )
+            .build()
+        notificationManager.notify(NOTIFICATION_ID, notification)
+    }
+
+    private fun createReceiverPendingIntent(action: String, requestCode: Int): PendingIntent =
+        PendingIntent.getBroadcast(
+            context,
+            requestCode,
+            Intent(context, AutofillCaptureNotificationReceiver::class.java).setAction(action),
+            PendingIntent.FLAG_UPDATE_CURRENT.toPendingIntentMutabilityFlag(),
+        )
 
     override fun captureFillRequest(
         autofillAppInfo: AutofillAppInfo,

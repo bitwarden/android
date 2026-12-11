@@ -29,6 +29,12 @@ interface AutofillCaptureManager {
     fun setCaptureEnabled(isEnabled: Boolean)
 
     /**
+     * Re-reads whether capturing is on and shows the "capture is on" notification again if it is.
+     * Used when that notification is dismissed, so it stays visible while capturing.
+     */
+    fun refreshCaptureState()
+
+    /**
      * Records the structure from [fillRequest] and the [autofillRequest] the parser produced for
      * it, if capturing is enabled. Never throws, and returns without waiting for the recording to
      * be written.
