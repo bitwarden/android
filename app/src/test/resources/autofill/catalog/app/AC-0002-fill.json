@@ -1,7 +1,7 @@
 {
     "schemaVersion": 1,
     "knownIssue": "The username field (node 5) uses the visible-password input type (0x80090), so it is parsed as a password and Bitwarden fills the password into the username field.",
-    "expected": {
+    "expectedResult": {
         "type": "fillable",
         "partition": "Login",
         "packageName": "com.example.ac0002",
@@ -297,7 +297,7 @@
             }
         }
     ],
-    "parserResult": {
+    "recordedResult": {
         "type": "fillable",
         "partition": "Login",
         "packageName": "com.example.ac0002",

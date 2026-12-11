@@ -1,5 +1,67 @@
 {
-    "schemaVersion": 2,
+    "schemaVersion": 1,
+    "expectedResult": {
+        "type": "fillable",
+        "partition": "Login",
+        "packageName": "com.example.ac0003",
+        "uri": "androidapp://com.example.ac0003",
+        "views": [
+            {
+                "nodeId": 9,
+                "type": "Login.Username",
+                "isFocused": false
+            },
+            {
+                "nodeId": 10,
+                "type": "Login.Username",
+                "isFocused": false
+            },
+            {
+                "nodeId": 11,
+                "type": "Login.Password",
+                "isFocused": true
+            }
+        ],
+        "ignoredNodeIds": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39
+        ]
+    },
     "metadata": {
         "requestType": "FILL",
         "capturedAt": "2026-12-10T01:39:58.818207Z",
@@ -848,7 +910,7 @@
             }
         }
     ],
-    "parserResult": {
+    "recordedResult": {
         "type": "fillable",
         "partition": "Login",
         "packageName": "com.example.ac0003",

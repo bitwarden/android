@@ -56,7 +56,7 @@ private const val CAPTURE_DIRECTORY_NAME: String = "autofill-captures"
 /**
  * The current version of the [AutofillCapture] format.
  */
-private const val CAPTURE_SCHEMA_VERSION: Int = 3
+private const val CAPTURE_SCHEMA_VERSION: Int = 1
 
 /**
  * The feature flags that change what the autofill parser returns.
@@ -207,7 +207,7 @@ class AutofillCaptureManagerImpl(
                 fillAssist = getFillAssistState(website = website),
             ),
             windows = capturedStructure.windows,
-            parserResult = autofillRequest.toCapturedParserResult(
+            recordedResult = autofillRequest.toCapturedParserResult(
                 nodeIdsByAutofillId = capturedStructure.nodeIdsByAutofillId,
             ),
         )

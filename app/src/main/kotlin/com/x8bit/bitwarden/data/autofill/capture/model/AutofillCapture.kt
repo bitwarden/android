@@ -12,7 +12,8 @@ import kotlinx.serialization.Serializable
  * @property schemaVersion The version of this capture format.
  * @property metadata Information about where and when the capture was taken.
  * @property windows The captured window hierarchy.
- * @property parserResult The parser's result for this structure at capture time.
+ * @property recordedResult What the parser returned for this structure at capture time. A record
+ * of what happened on the device; it is never edited.
  */
 @Serializable
 data class AutofillCapture(
@@ -25,8 +26,8 @@ data class AutofillCapture(
     @SerialName("windows")
     val windows: List<CapturedWindowNode>,
 
-    @SerialName("parserResult")
-    val parserResult: CapturedParserResult,
+    @SerialName("recordedResult")
+    val recordedResult: CapturedParserResult,
 )
 
 /**

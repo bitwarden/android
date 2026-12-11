@@ -25,14 +25,16 @@ private const val CATALOG_RESOURCE_PATH: String = "autofill/catalog"
  * Optional, hand-written fields a reviewer can add to a capture file. They are only read by tests,
  * so the app's capture format stays unchanged.
  *
- * @property expected The correct parser result, when the recorded `parserResult` is wrong.
+ * @property expectedResult The result the parser should produce, and the only result the test
+ * checks. Copied from `recordedResult` when the capture is reviewed, then corrected by hand if the
+ * parser got it wrong.
  * @property knownIssue A short description of a known parser bug this capture shows. It is
  * included in the failure message; the test still fails until the bug is fixed.
  */
 @Serializable
 private data class CatalogAnnotations(
-    @SerialName("expected")
-    val expected: CapturedParserResult? = null,
+    @SerialName("expectedResult")
+    val expectedResult: CapturedParserResult? = null,
 
     @SerialName("knownIssue")
     val knownIssue: String? = null,
@@ -44,8 +46,7 @@ private data class CatalogAnnotations(
  *
  * @property name The fixture path relative to the catalog folder, used as the test name.
  * @property capture The decoded capture.
- * @property expectedResult The result the parser should produce: the hand-written `expected` if
- * present, otherwise the `parserResult` recorded at capture time.
+ * @property expectedResult The fixture's `expectedResult`, or null if it has none yet.
  * @property knownIssue The description of a known parser bug this capture shows, if any.
  * @property assistStructure The mocked structure to feed to the parser.
  * @property nodeIdsByAutofillId Maps each mocked [AutofillId] back to its capture node id, so the
@@ -54,7 +55,7 @@ private data class CatalogAnnotations(
 data class AutofillCaptureFixture(
     val name: String,
     val capture: AutofillCapture,
-    val expectedResult: CapturedParserResult,
+    val expectedResult: CapturedParserResult?,
     val knownIssue: String?,
     val assistStructure: AssistStructure,
     val nodeIdsByAutofillId: Map<AutofillId, Int>,
@@ -149,7 +150,7 @@ private fun createFixture(
     return AutofillCaptureFixture(
         name = name,
         capture = capture,
-        expectedResult = annotations.expected ?: capture.parserResult,
+        expectedResult = annotations.expectedResult,
         knownIssue = annotations.knownIssue,
         assistStructure = assistStructure,
         nodeIdsByAutofillId = nodeIdsByAutofillId,

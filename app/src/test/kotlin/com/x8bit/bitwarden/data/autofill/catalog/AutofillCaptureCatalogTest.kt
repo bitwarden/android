@@ -17,13 +17,15 @@ import io.mockk.mockk
 import org.junit.jupiter.api.Assertions.assertAll
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Assertions.fail
 import org.junit.jupiter.api.DynamicTest
 import org.junit.jupiter.api.DynamicTest.dynamicTest
 import org.junit.jupiter.api.TestFactory
 
 /**
  * Replays every capture in the autofill catalog (`src/test/resources/autofill/catalog`) through
- * the real [AutofillParserImpl] and checks the result matches the capture's expected result.
+ * the real [AutofillParserImpl] and checks the result matches the fixture's `expectedResult`.
+ * `recordedResult` (what the parser returned on the device) is a record only and is never checked.
  *
  * A capture with a `knownIssue` fails like any other until the parser is fixed. Its description
  * is included in the failure message.
@@ -69,8 +71,13 @@ class AutofillCaptureCatalogTest {
                 val actual = autofillRequest.toCapturedParserResult(
                     nodeIdsByAutofillId = fixture.nodeIdsByAutofillId,
                 )
+                val expectedResult = fixture.expectedResult
+                    ?: fail<CapturedParserResult>(
+                        "${fixture.name} has no \"expectedResult\". Review \"recordedResult\", " +
+                            "then copy it into \"expectedResult\" (corrected if it's wrong).",
+                    )
                 assertParserResult(
-                    expected = fixture.expectedResult,
+                    expected = expectedResult,
                     actual = actual,
                     knownIssue = fixture.knownIssue,
                 )
