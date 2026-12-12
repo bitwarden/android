@@ -32,6 +32,8 @@ import com.x8bit.bitwarden.data.autofill.manager.AutofillSelectionManager
 import com.x8bit.bitwarden.data.autofill.model.AutofillSelectionData
 import com.x8bit.bitwarden.data.autofill.util.login
 import com.x8bit.bitwarden.data.billing.manager.PremiumStateManager
+import com.x8bit.bitwarden.data.billing.manager.PremiumTrialManager
+import com.x8bit.bitwarden.data.billing.repository.model.PremiumTrialState
 import com.x8bit.bitwarden.data.platform.manager.FeatureFlagManager
 import com.x8bit.bitwarden.data.platform.manager.PolicyManager
 import com.x8bit.bitwarden.data.platform.manager.SpecialCircumstanceManager
@@ -106,6 +108,7 @@ class SearchViewModel @AssistedInject constructor(
     private val authRepo: AuthRepository,
     private val environmentRepo: EnvironmentRepository,
     private val premiumStateManager: PremiumStateManager,
+    private val premiumTrialManager: PremiumTrialManager,
     private val featureFlagManager: FeatureFlagManager,
     settingsRepo: SettingsRepository,
     snackbarRelayManager: SnackbarRelayManager<SnackbarRelay>,
@@ -189,6 +192,12 @@ class SearchViewModel @AssistedInject constructor(
         featureFlagManager
             .getFeatureFlagFlow(FlagKey.Vfo1Foundation)
             .map { SearchAction.Internal.Vfo1FoundationFlagUpdateReceive(it) }
+            .onEach(::sendAction)
+            .launchIn(viewModelScope)
+
+        premiumTrialManager
+            .premiumTrialStateFlow
+            .map { SearchAction.Internal.PremiumTrialStateReceive(it) }
             .onEach(::sendAction)
             .launchIn(viewModelScope)
 
@@ -755,6 +764,10 @@ class SearchViewModel @AssistedInject constructor(
                 handleVfo1FoundationFlagUpdateReceive(action)
             }
 
+            is SearchAction.Internal.PremiumTrialStateReceive -> {
+                handlePremiumTrialStateReceive(action)
+            }
+
             is SearchAction.Internal.DecryptCipherErrorReceive -> {
                 handleDecryptCipherErrorReceive(action)
             }
@@ -1029,6 +1042,14 @@ class SearchViewModel @AssistedInject constructor(
         recalculateViewState()
     }
 
+    private fun handlePremiumTrialStateReceive(
+        action: SearchAction.Internal.PremiumTrialStateReceive,
+    ) {
+        mutableStateFlow.update {
+            it.copy(isPremiumTrialActive = action.premiumTrialState is PremiumTrialState.Active)
+        }
+    }
+
     private fun vaultErrorReceive(vaultData: DataState.Error<VaultData>) {
         vaultData
             .data
@@ -1201,6 +1222,7 @@ data class SearchState(
     val isPremium: Boolean,
     val restrictItemTypesPolicyOrgIds: ImmutableList<String>,
     val isVfo1FoundationEnabled: Boolean = false,
+    val isPremiumTrialActive: Boolean = false,
 ) : Parcelable {
 
     /**
@@ -1631,6 +1653,13 @@ sealed class SearchAction {
          */
         data class Vfo1FoundationFlagUpdateReceive(
             val isEnabled: Boolean,
+        ) : Internal()
+
+        /**
+         * Indicates that the Premium trial state has been updated.
+         */
+        data class PremiumTrialStateReceive(
+            val premiumTrialState: PremiumTrialState,
         ) : Internal()
 
         /**

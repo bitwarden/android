@@ -31,6 +31,8 @@ import com.x8bit.bitwarden.data.auth.repository.AuthRepository
 import com.x8bit.bitwarden.data.auth.repository.model.BreachCountResult
 import com.x8bit.bitwarden.data.auth.repository.model.UserState
 import com.x8bit.bitwarden.data.billing.manager.PremiumStateManager
+import com.x8bit.bitwarden.data.billing.manager.PremiumTrialManager
+import com.x8bit.bitwarden.data.billing.repository.model.PremiumTrialState
 import com.x8bit.bitwarden.data.platform.manager.FeatureFlagManager
 import com.x8bit.bitwarden.data.platform.manager.clipboard.BitwardenClipboardManager
 import com.x8bit.bitwarden.data.platform.manager.event.OrganizationEventManager
@@ -107,6 +109,7 @@ class VaultItemViewModel @AssistedInject constructor(
     private val settingsRepository: SettingsRepository,
     private val snackbarRelayManager: SnackbarRelayManager<SnackbarRelay>,
     private val premiumStateManager: PremiumStateManager,
+    private val premiumTrialManager: PremiumTrialManager,
     private val featureFlagManager: FeatureFlagManager,
 ) : BaseViewModel<VaultItemState, VaultItemEvent, VaultItemAction>(
     // We load the state from the savedStateHandle for testing purposes.
@@ -294,6 +297,12 @@ class VaultItemViewModel @AssistedInject constructor(
 
         settingsRepository.isIconLoadingDisabledFlow
             .map { VaultItemAction.Internal.IsIconLoadingDisabledUpdateReceive(it) }
+            .onEach(::sendAction)
+            .launchIn(viewModelScope)
+
+        premiumTrialManager
+            .premiumTrialStateFlow
+            .map { VaultItemAction.Internal.PremiumTrialStateReceive(premiumTrialState = it) }
             .onEach(::sendAction)
             .launchIn(viewModelScope)
 
@@ -1444,6 +1453,10 @@ class VaultItemViewModel @AssistedInject constructor(
                 handleIsIconLoadingDisabledUpdateReceive(action)
             }
 
+            is VaultItemAction.Internal.PremiumTrialStateReceive -> {
+                handlePremiumTrialStateReceive(action)
+            }
+
             is VaultItemAction.Internal.ArchiveCipherReceive -> handleArchiveCipherReceive(action)
             is VaultItemAction.Internal.UnarchiveCipherReceive -> {
                 handleUnarchiveCipherReceive(action)
@@ -1680,6 +1693,14 @@ class VaultItemViewModel @AssistedInject constructor(
         mutableStateFlow.update { it.copy(isIconLoadingDisabled = action.isDisabled) }
     }
 
+    private fun handlePremiumTrialStateReceive(
+        action: VaultItemAction.Internal.PremiumTrialStateReceive,
+    ) {
+        mutableStateFlow.update {
+            it.copy(isPremiumTrialActive = action.premiumTrialState is PremiumTrialState.Active)
+        }
+    }
+
     private fun handleArchiveCipherReceive(action: VaultItemAction.Internal.ArchiveCipherReceive) {
         when (val result = action.result) {
             is ArchiveCipherResult.Error -> {
@@ -1864,6 +1885,7 @@ data class VaultItemState(
     val baseIconUrl: String,
     val isIconLoadingDisabled: Boolean,
     val hasPremium: Boolean,
+    val isPremiumTrialActive: Boolean = false,
 ) : Parcelable {
 
     /**
@@ -2129,6 +2151,8 @@ data class VaultItemState(
                  * @property isPremiumUser Indicates if the user has subscribed to a Premium
                  * account.
                  * @property canViewTotpCode Indicates if the user can view an associated TOTP code.
+                 * @property isTotpProvidedByOrganization Indicates if the item's organization
+                 * provides the TOTP code.
                  * @property fido2CredentialCreationDateText Optional creation date and time of the
                  * FIDO2 credential associated with the login item.
                  *
@@ -2148,6 +2172,7 @@ data class VaultItemState(
                     val totpCodeItemData: TotpCodeItemData?,
                     val isPremiumUser: Boolean,
                     val canViewTotpCode: Boolean,
+                    val isTotpProvidedByOrganization: Boolean,
                     val fido2CredentialCreationDateText: Text?,
                 ) : ItemType() {
 
@@ -3074,6 +3099,13 @@ sealed class VaultItemAction {
          */
         data class IsIconLoadingDisabledUpdateReceive(
             val isDisabled: Boolean,
+        ) : Internal()
+
+        /**
+         * Indicates that the Premium trial state has been updated.
+         */
+        data class PremiumTrialStateReceive(
+            val premiumTrialState: PremiumTrialState,
         ) : Internal()
     }
 }

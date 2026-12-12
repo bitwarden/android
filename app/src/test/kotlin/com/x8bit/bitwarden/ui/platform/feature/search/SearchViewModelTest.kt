@@ -33,6 +33,8 @@ import com.x8bit.bitwarden.data.autofill.manager.AutofillSelectionManager
 import com.x8bit.bitwarden.data.autofill.manager.AutofillSelectionManagerImpl
 import com.x8bit.bitwarden.data.autofill.model.AutofillSelectionData
 import com.x8bit.bitwarden.data.billing.manager.PremiumStateManager
+import com.x8bit.bitwarden.data.billing.manager.PremiumTrialManager
+import com.x8bit.bitwarden.data.billing.repository.model.PremiumTrialState
 import com.x8bit.bitwarden.data.platform.manager.FeatureFlagManager
 import com.x8bit.bitwarden.data.platform.manager.PolicyManager
 import com.x8bit.bitwarden.data.platform.manager.SpecialCircumstanceManager
@@ -167,8 +169,13 @@ class SearchViewModelTest : BaseViewModelTest() {
             getSnackbarDataFlow(relay = any(), relays = anyVararg())
         } returns mutableSnackbarDataFlow
     }
+    private val mutablePremiumTrialStateFlow =
+        MutableStateFlow<PremiumTrialState>(PremiumTrialState.None)
     private val premiumStateManager: PremiumStateManager = mockk {
         every { isInAppUpgradeAvailable() } returns false
+    }
+    private val premiumTrialManager: PremiumTrialManager = mockk {
+        every { premiumTrialStateFlow } returns mutablePremiumTrialStateFlow
     }
     private val mutableVfo1FoundationFlagFlow = MutableStateFlow(true)
     private val featureFlagManager: FeatureFlagManager = mockk {
@@ -2299,6 +2306,23 @@ class SearchViewModelTest : BaseViewModelTest() {
     }
 
     @Test
+    fun `premiumTrialStateFlow updates should update isPremiumTrialActive`() = runTest {
+        val viewModel = createViewModel()
+        assertFalse(viewModel.stateFlow.value.isPremiumTrialActive)
+
+        mutablePremiumTrialStateFlow.value = PremiumTrialState.Active(
+            endDate = Instant.parse("2023-11-26T12:00:00Z"),
+            daysRemaining = 30,
+        )
+        assertTrue(viewModel.stateFlow.value.isPremiumTrialActive)
+
+        mutablePremiumTrialStateFlow.value = PremiumTrialState.Ended(
+            endDate = Instant.parse("2023-11-26T12:00:00Z"),
+        )
+        assertFalse(viewModel.stateFlow.value.isPremiumTrialActive)
+    }
+
+    @Test
     fun `SnackbarDataReceive should update emit ShowSnackbar`() = runTest {
         val viewModel = createViewModel()
         val snackbarData = BitwardenSnackbarData(message = "Test".asText())
@@ -2406,6 +2430,7 @@ class SearchViewModelTest : BaseViewModelTest() {
         autofillSelectionManager = autofillSelectionManager,
         organizationEventManager = organizationEventManager,
         premiumStateManager = premiumStateManager,
+        premiumTrialManager = premiumTrialManager,
         featureFlagManager = featureFlagManager,
         snackbarRelayManager = snackbarRelayManager,
     )

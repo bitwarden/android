@@ -18,7 +18,9 @@ import com.bitwarden.ui.util.asText
 import com.x8bit.bitwarden.data.auth.repository.AuthRepository
 import com.x8bit.bitwarden.data.auth.repository.model.UserState
 import com.x8bit.bitwarden.data.billing.manager.PremiumStateManager
+import com.x8bit.bitwarden.data.billing.manager.PremiumTrialManager
 import com.x8bit.bitwarden.data.billing.manager.UPGRADED_TO_PREMIUM_LEARN_MORE_URL
+import com.x8bit.bitwarden.data.billing.repository.model.PremiumTrialState
 import com.x8bit.bitwarden.data.platform.manager.PolicyManager
 import com.x8bit.bitwarden.data.platform.manager.clipboard.BitwardenClipboardManager
 import com.x8bit.bitwarden.data.platform.manager.model.EffectiveSendPolicy
@@ -65,6 +67,7 @@ class SendViewModel @Inject constructor(
     private val vaultRepo: VaultRepository,
     private val networkConnectionManager: NetworkConnectionManager,
     private val premiumStateManager: PremiumStateManager,
+    private val premiumTrialManager: PremiumTrialManager,
 ) : BaseViewModel<SendState, SendEvent, SendAction>(
     // We load the state from the savedStateHandle for testing purposes.
     initialState = savedStateHandle[KEY_STATE]
@@ -112,6 +115,11 @@ class SendViewModel @Inject constructor(
         premiumStateManager
             .isUpgradedToPremiumCardEligibleFlow
             .map { SendAction.Internal.UpgradedToPremiumCardEligibilityReceive(isEligible = it) }
+            .onEach(::sendAction)
+            .launchIn(viewModelScope)
+        premiumTrialManager
+            .premiumTrialStateFlow
+            .map { SendAction.Internal.PremiumTrialStateReceive(premiumTrialState = it) }
             .onEach(::sendAction)
             .launchIn(viewModelScope)
     }
@@ -172,6 +180,16 @@ class SendViewModel @Inject constructor(
         is SendAction.Internal.SnackbarDataReceived -> handleSnackbarDataReceived(action)
         is SendAction.Internal.UpgradedToPremiumCardEligibilityReceive -> {
             handleUpgradedToPremiumCardEligibilityReceive(action)
+        }
+
+        is SendAction.Internal.PremiumTrialStateReceive -> handlePremiumTrialStateReceive(action)
+    }
+
+    private fun handlePremiumTrialStateReceive(
+        action: SendAction.Internal.PremiumTrialStateReceive,
+    ) {
+        mutableStateFlow.update {
+            it.copy(isPremiumTrialActive = action.premiumTrialState is PremiumTrialState.Active)
         }
     }
 
@@ -524,6 +542,7 @@ data class SendState(
     val isRefreshing: Boolean,
     val isPremiumUser: Boolean,
     val isUpgradedToPremiumCardEligible: Boolean = false,
+    val isPremiumTrialActive: Boolean = false,
 ) : Parcelable {
     /**
      * Whether the search icon should be shown.
@@ -848,6 +867,13 @@ sealed class SendAction {
          */
         data class UpgradedToPremiumCardEligibilityReceive(
             val isEligible: Boolean,
+        ) : Internal()
+
+        /**
+         * Indicates that the Premium trial state has been updated.
+         */
+        data class PremiumTrialStateReceive(
+            val premiumTrialState: PremiumTrialState,
         ) : Internal()
     }
 }

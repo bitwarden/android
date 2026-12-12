@@ -2,9 +2,11 @@ package com.x8bit.bitwarden.ui.vault.feature.vault
 
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.filter
 import androidx.compose.ui.test.filterToOne
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
@@ -2673,6 +2675,120 @@ class VaultScreenTest : BitwardenComposeTest() {
             viewModel.trySendAction(VaultAction.ArchiveClick)
         }
     }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `archive row should show its count and that Archive is included in the trial during an active trial`() {
+        val rowText = "Archive"
+        mutableStateFlow.update {
+            it.copy(
+                viewState = DEFAULT_CONTENT_VIEW_STATE.copy(archivedItemsCount = 7),
+                isPremiumTrialActive = true,
+            )
+        }
+
+        composeTestRule
+            .onNodeWithTextAfterScroll(rowText)
+            .assert(hasText("Included in your trial"))
+            .assert(hasText("7"))
+    }
+
+    @Test
+    fun `archive row should show its count and no trial label without an active trial`() {
+        val rowText = "Archive"
+        mutableStateFlow.update {
+            it.copy(
+                viewState = DEFAULT_CONTENT_VIEW_STATE.copy(archivedItemsCount = 7),
+                isPremiumTrialActive = false,
+            )
+        }
+
+        composeTestRule
+            .onNodeWithTextAfterScroll(rowText)
+            .assertTextEquals(rowText, "7")
+        composeTestRule
+            .onAllNodesWithText(text = "Included in your trial")
+            .assertCountEquals(0)
+    }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `vault item options should mark Archive as included in the trial during an active trial`() {
+        val itemText = "Test Item"
+        mutableStateFlow.update {
+            it.copy(
+                viewState = DEFAULT_CONTENT_VIEW_STATE.copy(
+                    favoriteItems = listOf(createTrialLabelVaultItem(name = itemText)),
+                ),
+                isPremiumTrialActive = true,
+            )
+        }
+
+        composeTestRule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(itemText))
+        composeTestRule
+            .onNodeWithText(text = itemText)
+            .onChildren()
+            .filterToOne(hasContentDescription(value = "More options"))
+            .performClick()
+
+        composeTestRule
+            .onAllNodesWithText(text = "Included in your trial")
+            .filter(hasAnyAncestor(isDialog()))
+            .assertCountEquals(1)
+        composeTestRule
+            .onNodeWithContentDescription(label = "Archive, Included in your trial")
+            .assert(hasAnyAncestor(isDialog()))
+            .assertIsDisplayed()
+        composeTestRule
+            .onNodeWithContentDescription(label = "View")
+            .assert(hasAnyAncestor(isDialog()))
+            .assertIsDisplayed()
+    }
+
+    @Test
+    fun `vault item options should not mark Archive as included in the trial without a trial`() {
+        val itemText = "Test Item"
+        mutableStateFlow.update {
+            it.copy(
+                viewState = DEFAULT_CONTENT_VIEW_STATE.copy(
+                    favoriteItems = listOf(createTrialLabelVaultItem(name = itemText)),
+                ),
+                isPremiumTrialActive = false,
+            )
+        }
+
+        composeTestRule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(itemText))
+        composeTestRule
+            .onNodeWithText(text = itemText)
+            .onChildren()
+            .filterToOne(hasContentDescription(value = "More options"))
+            .performClick()
+
+        composeTestRule
+            .onNodeWithContentDescription(label = "Archive")
+            .assert(hasAnyAncestor(isDialog()))
+            .assertIsDisplayed()
+        composeTestRule
+            .onAllNodesWithText(text = "Included in your trial")
+            .assertCountEquals(0)
+    }
+
+    private fun createTrialLabelVaultItem(name: String): VaultState.ViewState.VaultItem.Login =
+        VaultState.ViewState.VaultItem.Login(
+            id = "12345",
+            name = name.asText(),
+            username = "Bitwarden".asText(),
+            overflowOptions = persistentListOf(
+                ListingItemOverflowAction.VaultAction.ViewClick(
+                    cipherId = "12345",
+                    cipherType = CipherType.LOGIN,
+                    requiresPasswordReprompt = false,
+                ),
+                ListingItemOverflowAction.VaultAction.ArchiveClick(cipherId = "12345"),
+            ),
+            shouldShowMasterPasswordReprompt = false,
+            hasDecryptionError = false,
+        )
 
     @Test
     fun `trash count should update according to state`() {

@@ -147,6 +147,7 @@ class CipherViewExtensionsTest {
                 type = createLoginContent(isEmpty = false).copy(
                     isPremiumUser = isPremiumUser,
                     canViewTotpCode = true,
+                    isTotpProvidedByOrganization = true,
                 ),
             ),
             viewState,

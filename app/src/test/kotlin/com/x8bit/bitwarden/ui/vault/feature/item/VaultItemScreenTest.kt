@@ -349,6 +349,126 @@ class VaultItemScreenTest : BitwardenComposeTest() {
         }
     }
 
+    @Suppress("MaxLineLength")
+    @Test
+    fun `overflow menu should mark Attachments and Archive as included in the trial when the trial is active`() {
+        mutableStateFlow.update {
+            it.copy(
+                viewState = DEFAULT_LOGIN_VIEW_STATE.copy(
+                    common = DEFAULT_COMMON.copy(
+                        archived = false,
+                        currentCipher = createMockCipherView(number = 1, isArchived = false),
+                    ),
+                ),
+                isPremiumTrialActive = true,
+            )
+        }
+
+        composeTestRule
+            .onNodeWithContentDescription(label = "More options")
+            .performClick()
+
+        composeTestRule
+            .onAllNodesWithText(text = "Included in your trial")
+            .filter(hasAnyAncestor(isPopup()))
+            .assertCountEquals(2)
+        composeTestRule
+            .onNodeWithContentDescription(label = "Attachments, Included in your trial")
+            .assert(hasAnyAncestor(isPopup()))
+            .assertIsDisplayed()
+        composeTestRule
+            .onNodeWithContentDescription(label = "Archive, Included in your trial")
+            .assert(hasAnyAncestor(isPopup()))
+            .assertIsDisplayed()
+    }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `overflow menu should not mark any option as included in the trial without an active trial`() {
+        mutableStateFlow.update {
+            it.copy(
+                viewState = DEFAULT_LOGIN_VIEW_STATE.copy(
+                    common = DEFAULT_COMMON.copy(
+                        archived = false,
+                        currentCipher = createMockCipherView(number = 1, isArchived = false),
+                    ),
+                ),
+                isPremiumTrialActive = false,
+            )
+        }
+
+        composeTestRule
+            .onNodeWithContentDescription(label = "More options")
+            .performClick()
+
+        composeTestRule
+            .onNodeWithText(text = "Archive")
+            .assert(hasAnyAncestor(isPopup()))
+            .assertIsDisplayed()
+        composeTestRule
+            .onAllNodesWithText(text = "Included in your trial")
+            .assertCountEquals(0)
+    }
+
+    @Test
+    fun `in login state, the verification code should be marked as included in an active trial`() {
+        mutableStateFlow.update {
+            it.copy(viewState = DEFAULT_LOGIN_VIEW_STATE, isPremiumTrialActive = true)
+        }
+
+        composeTestRule
+            .onNodeWithTextAfterScroll(text = "Included in your trial")
+            .assertIsDisplayed()
+    }
+
+    @Test
+    fun `in login state, the verification code should not be marked without an active trial`() {
+        mutableStateFlow.update {
+            it.copy(viewState = DEFAULT_LOGIN_VIEW_STATE, isPremiumTrialActive = false)
+        }
+
+        composeTestRule.onNodeWithTextAfterScroll(text = "Authenticator key")
+        composeTestRule
+            .onNodeWithText(text = "Included in your trial")
+            .assertDoesNotExist()
+    }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `in login state, the verification code should not be marked as included in the trial when it cannot be viewed`() {
+        mutableStateFlow.update {
+            it.copy(
+                viewState = DEFAULT_LOGIN_VIEW_STATE.copy(
+                    type = DEFAULT_LOGIN.copy(canViewTotpCode = false),
+                ),
+                isPremiumTrialActive = true,
+            )
+        }
+
+        composeTestRule.onNodeWithTextAfterScroll(text = "Authenticator key")
+        composeTestRule
+            .onNodeWithText(text = "Included in your trial")
+            .assertDoesNotExist()
+    }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `in login state, the verification code should not be marked as included in the trial when the organization provides it`() {
+        mutableStateFlow.update {
+            it.copy(
+                viewState = DEFAULT_LOGIN_VIEW_STATE.copy(
+                    type = DEFAULT_LOGIN.copy(isTotpProvidedByOrganization = true),
+                ),
+                isPremiumTrialActive = true,
+            )
+        }
+
+        composeTestRule.onNodeWithTextAfterScroll(text = "Authenticator key")
+        composeTestRule
+            .onNodeWithText(text = "Included in your trial")
+            .assertDoesNotExist()
+    }
+
     @Test
     fun `Unarchive option menu should be visible if cipher is archived`() {
         mutableStateFlow.update {
@@ -2206,6 +2326,7 @@ class VaultItemScreenTest : BitwardenComposeTest() {
                         passwordRevisionDate = null,
                         isPremiumUser = true,
                         canViewTotpCode = true,
+                        isTotpProvidedByOrganization = false,
                         totpCodeItemData = null,
                         fido2CredentialCreationDateText = null,
                     ),
@@ -4332,6 +4453,7 @@ private val DEFAULT_LOGIN: VaultItemState.ViewState.Content.ItemType.Login =
         ),
         fido2CredentialCreationDateText = null,
         canViewTotpCode = true,
+        isTotpProvidedByOrganization = false,
     )
 
 private val DEFAULT_IDENTITY: VaultItemState.ViewState.Content.ItemType.Identity =
@@ -4417,6 +4539,7 @@ private val EMPTY_LOGIN_TYPE: VaultItemState.ViewState.Content.ItemType.Login =
         totpCodeItemData = null,
         isPremiumUser = true,
         canViewTotpCode = true,
+        isTotpProvidedByOrganization = false,
         fido2CredentialCreationDateText = null,
     )
 

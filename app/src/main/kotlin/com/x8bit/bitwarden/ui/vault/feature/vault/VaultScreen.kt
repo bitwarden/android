@@ -349,6 +349,7 @@ private fun VaultScreenScaffold(
                     actionCardState = state.actionCard,
                     collapsedSections = state.collapsedSections,
                     vaultHandlers = vaultHandlers,
+                    isPremiumTrialActive = state.isPremiumTrialActive,
                     modifier = Modifier.fillMaxSize(),
                 )
 

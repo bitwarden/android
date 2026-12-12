@@ -33,6 +33,7 @@ import com.bitwarden.ui.platform.components.dialog.row.BitwardenBasicDialogRow
 import com.bitwarden.ui.platform.components.icon.BitwardenIcon
 import com.bitwarden.ui.platform.components.icon.model.IconData
 import com.bitwarden.ui.platform.components.model.CardStyle
+import com.bitwarden.ui.platform.components.model.SupportingLabelData
 import com.bitwarden.ui.platform.resource.BitwardenDrawable
 import com.bitwarden.ui.platform.resource.BitwardenString
 import com.bitwarden.ui.platform.theme.BitwardenTheme
@@ -162,9 +163,18 @@ fun BitwardenListItem(
                 selectionDataList.forEach { itemData ->
                     BitwardenBasicDialogRow(
                         modifier = Modifier
-                            .semantics { contentDescription = itemData.contentDescription }
+                            .semantics {
+                                // The content description replaces the row's text for screen
+                                // readers, so it must include the supporting label.
+                                contentDescription = listOfNotNull(
+                                    itemData.contentDescription,
+                                    itemData.supportingLabel?.text,
+                                )
+                                    .joinToString(separator = ", ")
+                            }
                             .testTag(tag = "AlertSelectionOption"),
                         text = itemData.text,
+                        supportingLabel = itemData.supportingLabel,
                         onClick = {
                             shouldShowDialog = false
                             itemData.onClick()
@@ -178,12 +188,20 @@ fun BitwardenListItem(
 
 /**
  * Wrapper for an individual selection item's data.
+ *
+ * @property text The text displayed for the item.
+ * @property onClick A callback for when the item is clicked.
+ * @property contentDescription The content description of the item.
+ * @property testTag The optional test tag for the item.
+ * @property supportingLabel An optional label displayed beneath the [text], with an optional icon
+ * at the end of the item.
  */
 data class SelectionItemData(
     val text: String,
     val onClick: () -> Unit,
     val contentDescription: String = text,
     val testTag: String? = null,
+    val supportingLabel: SupportingLabelData? = null,
 )
 
 @Preview
