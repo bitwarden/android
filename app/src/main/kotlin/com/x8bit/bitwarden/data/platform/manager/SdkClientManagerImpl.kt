@@ -11,6 +11,7 @@ import com.bitwarden.sdk.initLogger
 import com.x8bit.bitwarden.data.platform.manager.sdk.SdkPlatformApiFactory
 import com.x8bit.bitwarden.data.platform.manager.sdk.SdkRepositoryFactory
 import com.x8bit.bitwarden.data.platform.manager.sdk.log.SdkLoggerFactory
+import com.x8bit.bitwarden.data.platform.manager.util.toClientCertificateOrNull
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
@@ -26,6 +27,7 @@ internal class SdkClientManagerImpl(
     sdkRepoFactory: SdkRepositoryFactory,
     sdkPlatformApiFactory: SdkPlatformApiFactory,
     sdkLoggerFactory: SdkLoggerFactory,
+    private val certificateManager: CertificateManager,
     private val featureFlagManager: FeatureFlagManager,
     private val clientProvider: suspend (
         userId: String?,
@@ -40,6 +42,11 @@ internal class SdkClientManagerImpl(
             // There is no unified endpoint management source on Android, so a fresh handle is
             // passed here and no setting reads as administrator-forced.
             managedSettings = ManagedSettingsBindingClient(),
+            // Resolved per client, like the base URLs above, so each client carries the
+            // certificate of the environment it was built for.
+            clientCertificate = certificateManager
+                .getMutualTlsCertificate()
+                ?.toClientCertificateOrNull(),
         )
             .apply {
                 platform().loadFlags(featureFlagManager.sdkFeatureFlags)

@@ -5,9 +5,11 @@ import com.bitwarden.core.util.isBuildVersionAtLeast
 import com.bitwarden.data.manager.NativeLibraryManager
 import com.bitwarden.sdk.LogLevel
 import com.bitwarden.sdk.initLogger
+import com.x8bit.bitwarden.data.platform.datasource.disk.model.MutualTlsCertificate
 import com.x8bit.bitwarden.data.platform.manager.sdk.SdkPlatformApiFactory
 import com.x8bit.bitwarden.data.platform.manager.sdk.SdkRepositoryFactory
 import com.x8bit.bitwarden.data.platform.manager.sdk.log.SdkLoggerFactory
+import com.x8bit.bitwarden.data.platform.manager.util.toClientCertificateOrNull
 import io.mockk.every
 import io.mockk.just
 import io.mockk.mockk
@@ -33,6 +35,7 @@ class SdkClientManagerTest {
     private val sdkPlatformApiFactory: SdkPlatformApiFactory = mockk {
         every { getServerCommunicationConfigPlatformApi() } returns mockk()
     }
+    private val certificateManager: CertificateManager = mockk()
     private val sdkLoggerFactory: SdkLoggerFactory = mockk {
         every { logLevel } returns LogLevel.INFO
         every { getLogCallback() } returns mockk()
@@ -41,6 +44,7 @@ class SdkClientManagerTest {
     @BeforeEach
     fun setUp() {
         mockkStatic(::isBuildVersionAtLeast, ::initLogger)
+        mockkStatic(MutualTlsCertificate::toClientCertificateOrNull)
         every { isBuildVersionAtLeast(version = any()) } returns true
         every { initLogger(callback = any(), level = any(), platformLogger = any()) } just runs
     }
@@ -48,6 +52,7 @@ class SdkClientManagerTest {
     @AfterEach
     fun tearDown() {
         unmockkStatic(::isBuildVersionAtLeast, ::initLogger)
+        unmockkStatic(MutualTlsCertificate::toClientCertificateOrNull)
     }
 
     @Test
@@ -117,5 +122,6 @@ class SdkClientManagerTest {
         sdkRepoFactory = sdkRepoFactory,
         sdkPlatformApiFactory = sdkPlatformApiFactory,
         sdkLoggerFactory = sdkLoggerFactory,
+        certificateManager = certificateManager,
     )
 }
