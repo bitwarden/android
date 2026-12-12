@@ -149,7 +149,8 @@ fun VaultItemLoginContent(
                 TotpField(
                     totpCodeItemData = totpCodeItemData,
                     enabled = loginItemState.canViewTotpCode,
-                    isPremiumTrialActive = isPremiumTrialActive,
+                    isPremiumTrialActive = isPremiumTrialActive &&
+                        !loginItemState.isTotpProvidedByOrganization,
                     onCopyTotpClick = vaultLoginItemTypeHandlers.onCopyTotpCodeClick,
                     onAuthenticatorHelpToolTipClick = vaultLoginItemTypeHandlers
                         .onAuthenticatorHelpToolTipClick,
