@@ -236,6 +236,24 @@ private fun VaultScreenScaffold(
             onDismiss = vaultHandlers.premiumTrialWelcomeDismiss,
         )
     }
+    state
+        .premiumTrialDaysRemaining
+        ?.takeIf { state.isPremiumTrialLastDayDialogVisible }
+        ?.let { daysRemaining ->
+            VaultPremiumTrialLastDayDialog(
+                daysRemaining = daysRemaining,
+                isInAppUpgradeAvailable = state.isInAppUpgradeAvailable,
+                monthlyPriceText = state.premiumMonthlyPriceText,
+                onKeepPremiumClick = vaultHandlers.premiumTrialLastDayDialogKeepPremiumClick,
+                onDismiss = vaultHandlers.premiumTrialLastDayDialogDismiss,
+            )
+        }
+    if (state.isPremiumTrialFreePlanDialogVisible) {
+        VaultPremiumTrialFreePlanDialog(
+            isInAppUpgradeAvailable = state.isInAppUpgradeAvailable,
+            onDismiss = vaultHandlers.premiumTrialFreePlanDialogDismiss,
+        )
+    }
     BitwardenScaffold(
         topBar = {
             BitwardenMediumTopAppBar(

@@ -14,6 +14,7 @@ import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -134,7 +135,9 @@ fun SettingsScreen(
                 BitwardenPushRow(
                     text = if (isPlanRow) state.planRowText() else settingEntry.text(),
                     description = state.planRowDescription?.takeIf { isPlanRow }?.invoke(),
-                    descriptionColor = BitwardenTheme.colorScheme.accent.foregroundPrimaryStrong,
+                    descriptionColor = planRowDescriptionColor(
+                        isAccented = state.isPlanRowDescriptionAccented,
+                    ),
                     onClick = {
                         viewModel.trySendAction(SettingsAction.SettingsClick(settingEntry))
                     },
@@ -159,3 +162,11 @@ fun SettingsScreen(
         }
     }
 }
+
+@Composable
+private fun planRowDescriptionColor(isAccented: Boolean): Color =
+    if (isAccented) {
+        BitwardenTheme.colorScheme.accent.foregroundPrimaryStrong
+    } else {
+        BitwardenTheme.colorScheme.text.secondary
+    }

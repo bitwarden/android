@@ -151,6 +151,18 @@ class SettingsDiskSourceTest {
             userId = userId,
             isShown = true,
         )
+        settingsDiskSource.storePremiumTrialFreePlanDialogShown(
+            userId = userId,
+            isShown = true,
+        )
+        settingsDiskSource.storePremiumTrialLastDayDialogShown(
+            userId = userId,
+            isShown = true,
+        )
+        settingsDiskSource.storePremiumTrialEndAcknowledged(
+            userId = userId,
+            isAcknowledged = true,
+        )
         settingsDiskSource.storeVaultPolicyBannerDismissedDate(
             userId = userId,
             dismissalRevisionDate = Instant.parse("2023-10-27T12:00:00Z"),
@@ -218,6 +230,12 @@ class SettingsDiskSourceTest {
         )
         assertTrue(settingsDiskSource.getPremiumUpgradeBannerDismissed(userId = userId) ?: false)
         assertTrue(settingsDiskSource.getPremiumTrialWelcomeShown(userId = userId) ?: false)
+        assertEquals(
+            true,
+            settingsDiskSource.getPremiumTrialFreePlanDialogShown(userId = userId),
+        )
+        assertEquals(true, settingsDiskSource.getPremiumTrialLastDayDialogShown(userId = userId))
+        assertEquals(true, settingsDiskSource.getPremiumTrialEndAcknowledged(userId = userId))
         assertTrue(settingsDiskSource.getUpgradedToPremiumCardConsumed(userId = userId) ?: false)
         assertTrue(settingsDiskSource.getUpgradedToPremiumCardPending(userId = userId) ?: false)
         assertTrue(settingsDiskSource.getPremiumUpgradePending(userId = userId) ?: false)
@@ -1059,6 +1077,155 @@ class SettingsDiskSourceTest {
                     settingsDiskSource.storePremiumTrialWelcomeShown(
                         userId = mockUserId,
                         isShown = true,
+                    )
+                    assertEquals(true, awaitItem())
+                }
+        }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `getPremiumTrialFreePlanDialogShown when values are present should pull from SharedPreferences`() {
+        val baseKey = "bwPreferencesStorage:premiumTrialFreePlanDialogShown"
+        val mockUserId = "mockUserId"
+        val key = "${baseKey}_$mockUserId"
+        assertNull(settingsDiskSource.getPremiumTrialFreePlanDialogShown(userId = mockUserId))
+        fakeSharedPreferences.edit { putBoolean(key, true) }
+        assertEquals(
+            true,
+            settingsDiskSource.getPremiumTrialFreePlanDialogShown(userId = mockUserId),
+        )
+    }
+
+    @Test
+    fun `storePremiumTrialFreePlanDialogShown should update SharedPreferences`() {
+        val baseKey = "bwPreferencesStorage:premiumTrialFreePlanDialogShown"
+        val mockUserId = "mockUserId"
+        val key = "${baseKey}_$mockUserId"
+        settingsDiskSource.storePremiumTrialFreePlanDialogShown(
+            userId = mockUserId,
+            isShown = true,
+        )
+        assertTrue(fakeSharedPreferences.getBoolean(key, false))
+    }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `getPremiumTrialFreePlanDialogShownFlow should react to storePremiumTrialFreePlanDialogShown`() =
+        runTest {
+            val mockUserId = "mockUserId"
+            settingsDiskSource
+                .getPremiumTrialFreePlanDialogShownFlow(userId = mockUserId)
+                .test {
+                    // The initial values of the Flow and the property are in sync
+                    assertNull(
+                        settingsDiskSource.getPremiumTrialFreePlanDialogShown(
+                            userId = mockUserId,
+                        ),
+                    )
+                    assertNull(awaitItem())
+
+                    // Updating the disk source updates shared preferences
+                    settingsDiskSource.storePremiumTrialFreePlanDialogShown(
+                        userId = mockUserId,
+                        isShown = true,
+                    )
+                    assertEquals(true, awaitItem())
+                }
+        }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `getPremiumTrialLastDayDialogShown when values are present should pull from SharedPreferences`() {
+        val baseKey = "bwPreferencesStorage:premiumTrialLastDayDialogShown"
+        val mockUserId = "mockUserId"
+        val key = "${baseKey}_$mockUserId"
+        assertNull(settingsDiskSource.getPremiumTrialLastDayDialogShown(userId = mockUserId))
+        fakeSharedPreferences.edit { putBoolean(key, true) }
+        assertEquals(
+            true,
+            settingsDiskSource.getPremiumTrialLastDayDialogShown(userId = mockUserId),
+        )
+    }
+
+    @Test
+    fun `storePremiumTrialLastDayDialogShown should update SharedPreferences`() {
+        val baseKey = "bwPreferencesStorage:premiumTrialLastDayDialogShown"
+        val mockUserId = "mockUserId"
+        val key = "${baseKey}_$mockUserId"
+        settingsDiskSource.storePremiumTrialLastDayDialogShown(
+            userId = mockUserId,
+            isShown = true,
+        )
+        assertTrue(fakeSharedPreferences.getBoolean(key, false))
+    }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `getPremiumTrialLastDayDialogShownFlow should react to storePremiumTrialLastDayDialogShown`() =
+        runTest {
+            val mockUserId = "mockUserId"
+            settingsDiskSource
+                .getPremiumTrialLastDayDialogShownFlow(userId = mockUserId)
+                .test {
+                    // The initial values of the Flow and the property are in sync
+                    assertNull(
+                        settingsDiskSource.getPremiumTrialLastDayDialogShown(userId = mockUserId),
+                    )
+                    assertNull(awaitItem())
+
+                    // Updating the disk source updates shared preferences
+                    settingsDiskSource.storePremiumTrialLastDayDialogShown(
+                        userId = mockUserId,
+                        isShown = true,
+                    )
+                    assertEquals(true, awaitItem())
+                }
+        }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `getPremiumTrialEndAcknowledged when values are present should pull from SharedPreferences`() {
+        val baseKey = "bwPreferencesStorage:premiumTrialEndAcknowledged"
+        val mockUserId = "mockUserId"
+        val key = "${baseKey}_$mockUserId"
+        assertNull(settingsDiskSource.getPremiumTrialEndAcknowledged(userId = mockUserId))
+        fakeSharedPreferences.edit { putBoolean(key, true) }
+        assertEquals(
+            true,
+            settingsDiskSource.getPremiumTrialEndAcknowledged(userId = mockUserId),
+        )
+    }
+
+    @Test
+    fun `storePremiumTrialEndAcknowledged should update SharedPreferences`() {
+        val baseKey = "bwPreferencesStorage:premiumTrialEndAcknowledged"
+        val mockUserId = "mockUserId"
+        val key = "${baseKey}_$mockUserId"
+        settingsDiskSource.storePremiumTrialEndAcknowledged(
+            userId = mockUserId,
+            isAcknowledged = true,
+        )
+        assertTrue(fakeSharedPreferences.getBoolean(key, false))
+    }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `getPremiumTrialEndAcknowledgedFlow should react to storePremiumTrialEndAcknowledged`() =
+        runTest {
+            val mockUserId = "mockUserId"
+            settingsDiskSource
+                .getPremiumTrialEndAcknowledgedFlow(userId = mockUserId)
+                .test {
+                    // The initial values of the Flow and the property are in sync
+                    assertNull(
+                        settingsDiskSource.getPremiumTrialEndAcknowledged(userId = mockUserId),
+                    )
+                    assertNull(awaitItem())
+
+                    // Updating the disk source updates shared preferences
+                    settingsDiskSource.storePremiumTrialEndAcknowledged(
+                        userId = mockUserId,
+                        isAcknowledged = true,
                     )
                     assertEquals(true, awaitItem())
                 }

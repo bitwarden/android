@@ -2042,6 +2042,23 @@ class VaultScreenTest : BitwardenComposeTest() {
     }
 
     @Test
+    fun `Premium trial row should display only its title when it has no subtitle`() {
+        mutableStateFlow.value = DEFAULT_STATE.copy(
+            premiumTrialRow = VaultState.PremiumTrialRow(
+                title = "Premium trial has ended".asText(),
+                subtitle = null,
+            ),
+            viewState = DEFAULT_CONTENT_VIEW_STATE,
+        )
+
+        composeTestRule
+            .onNodeWithTag(testTag = "PremiumTrialRow")
+            .assertIsDisplayed()
+            .assert(hasText("Premium trial has ended"))
+            .assert(!hasText("left", substring = true))
+    }
+
+    @Test
     fun `Premium trial row should not be displayed when there is none`() {
         mutableStateFlow.value = DEFAULT_STATE.copy(
             premiumTrialRow = null,
@@ -3073,6 +3090,220 @@ class VaultScreenTest : BitwardenComposeTest() {
         verify(exactly = 1) {
             viewModel.trySendAction(VaultAction.PremiumTrialWelcomeDismiss)
         }
+    }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `US Free plan dialog should show based on state with where to upgrade`() {
+        val title = "You’re on a Free plan now"
+        composeTestRule.onNodeWithText(title).assertDoesNotExist()
+
+        mutableStateFlow.update {
+            it.copy(
+                isInAppUpgradeAvailable = true,
+                shouldShowPremiumTrialFreePlanDialog = true,
+            )
+        }
+
+        composeTestRule
+            .onNodeWithText(title)
+            .assert(hasAnyAncestor(isDialog()))
+            .assertIsDisplayed()
+        composeTestRule
+            .onNodeWithText(
+                "Nothing was deleted. Your Premium data is just paused. Upgrade anytime to " +
+                    "pick up where you left off.\n\nTo upgrade, go to Settings and select Plan.",
+            )
+            .assert(hasAnyAncestor(isDialog()))
+            .assertIsDisplayed()
+
+        mutableStateFlow.update { it.copy(shouldShowPremiumTrialFreePlanDialog = false) }
+
+        composeTestRule.onNodeWithText(title).assertDoesNotExist()
+    }
+
+    @Test
+    fun `Non-US Free plan dialog should say to upgrade in the Bitwarden web app`() {
+        mutableStateFlow.update {
+            it.copy(
+                isInAppUpgradeAvailable = false,
+                shouldShowPremiumTrialFreePlanDialog = true,
+            )
+        }
+
+        composeTestRule
+            .onNodeWithText(
+                "Nothing was deleted. Your Premium data is just paused. Upgrade anytime in " +
+                    "the Bitwarden web app to pick up where you left off.",
+            )
+            .assert(hasAnyAncestor(isDialog()))
+            .assertIsDisplayed()
+    }
+
+    @Test
+    fun `Free plan dialog Got it click should send PremiumTrialFreePlanDialogDismiss`() {
+        mutableStateFlow.update {
+            it.copy(
+                isInAppUpgradeAvailable = true,
+                shouldShowPremiumTrialFreePlanDialog = true,
+            )
+        }
+
+        composeTestRule
+            .onNodeWithText("Got it")
+            .assert(hasAnyAncestor(isDialog()))
+            .performClick()
+
+        verify(exactly = 1) {
+            viewModel.trySendAction(VaultAction.PremiumTrialFreePlanDialogDismiss)
+        }
+    }
+
+    @Test
+    fun `Free plan dialog should not show while another dialog is showing`() {
+        mutableStateFlow.update {
+            it.copy(
+                shouldShowPremiumTrialFreePlanDialog = true,
+                dialog = VaultState.DialogState.Syncing,
+            )
+        }
+
+        composeTestRule.onNodeWithText("You’re on a Free plan now").assertDoesNotExist()
+    }
+
+    @Test
+    fun `US last day reminder should show based on state with the price`() {
+        val title = "Your Premium trial ends in 1 day"
+        composeTestRule.onNodeWithText(title).assertDoesNotExist()
+
+        mutableStateFlow.update {
+            it.copy(
+                premiumTrialDaysRemaining = 1,
+                isInAppUpgradeAvailable = true,
+                premiumMonthlyPriceText = "$1.65",
+                shouldShowPremiumTrialLastDayDialog = true,
+            )
+        }
+
+        composeTestRule
+            .onNodeWithText(title)
+            .assert(hasAnyAncestor(isDialog()))
+            .assertIsDisplayed()
+        composeTestRule
+            .onNodeWithText(
+                "Upgrade now to keep using the Premium features you love. If you choose not " +
+                    "to, you’ll be downgraded to the Free plan. $1.65 / month, cancel anytime.",
+            )
+            .assert(hasAnyAncestor(isDialog()))
+            .assertIsDisplayed()
+
+        mutableStateFlow.update { it.copy(shouldShowPremiumTrialLastDayDialog = false) }
+
+        composeTestRule.onNodeWithText(title).assertDoesNotExist()
+    }
+
+    @Test
+    fun `US last day reminder should leave out the price when it is not known`() {
+        mutableStateFlow.update {
+            it.copy(
+                premiumTrialDaysRemaining = 1,
+                isInAppUpgradeAvailable = true,
+                premiumMonthlyPriceText = null,
+                shouldShowPremiumTrialLastDayDialog = true,
+            )
+        }
+
+        composeTestRule
+            .onNodeWithText(
+                "Upgrade now to keep using the Premium features you love. If you choose not " +
+                    "to, you’ll be downgraded to the Free plan.",
+            )
+            .assert(hasAnyAncestor(isDialog()))
+            .assertIsDisplayed()
+    }
+
+    @Test
+    fun `US last day reminder buttons should send their actions`() {
+        mutableStateFlow.update {
+            it.copy(
+                premiumTrialDaysRemaining = 1,
+                isInAppUpgradeAvailable = true,
+                shouldShowPremiumTrialLastDayDialog = true,
+            )
+        }
+
+        composeTestRule
+            .onAllNodesWithText("Keep Premium")
+            .filterToOne(hasAnyAncestor(isDialog()))
+            .performClick()
+        composeTestRule
+            .onAllNodesWithText("Not now")
+            .filterToOne(hasAnyAncestor(isDialog()))
+            .performClick()
+
+        verify(exactly = 1) {
+            viewModel.trySendAction(VaultAction.PremiumTrialLastDayDialogKeepPremiumClick)
+            viewModel.trySendAction(VaultAction.PremiumTrialLastDayDialogDismiss)
+        }
+    }
+
+    @Test
+    fun `Non-US last day reminder should show the Non-US copy and Got it`() {
+        mutableStateFlow.update {
+            it.copy(
+                premiumTrialDaysRemaining = 1,
+                isInAppUpgradeAvailable = false,
+                shouldShowPremiumTrialLastDayDialog = true,
+            )
+        }
+
+        composeTestRule
+            .onNodeWithText("Your Premium trial ends in 1 day")
+            .assert(hasAnyAncestor(isDialog()))
+            .assertIsDisplayed()
+        composeTestRule
+            .onNodeWithText(
+                "When your trial ends, you’ll switch to the Free plan. To keep Premium, " +
+                    "upgrade in the Bitwarden web app.",
+            )
+            .assert(hasAnyAncestor(isDialog()))
+            .assertIsDisplayed()
+        composeTestRule.onNodeWithText("Keep Premium").assertDoesNotExist()
+        composeTestRule.onNodeWithText("Not now").assertDoesNotExist()
+
+        composeTestRule
+            .onAllNodesWithText("Got it")
+            .filterToOne(hasAnyAncestor(isDialog()))
+            .performClick()
+
+        verify(exactly = 1) {
+            viewModel.trySendAction(VaultAction.PremiumTrialLastDayDialogDismiss)
+        }
+    }
+
+    @Test
+    fun `last day reminder should not show while the welcome or another dialog is showing`() {
+        mutableStateFlow.update {
+            it.copy(
+                premiumTrialDaysRemaining = 1,
+                isInAppUpgradeAvailable = true,
+                shouldShowPremiumTrialLastDayDialog = true,
+                shouldShowPremiumTrialWelcome = true,
+                premiumTrialLengthDays = 30,
+            )
+        }
+        composeTestRule.onNodeWithText("Your Premium trial ends in 1 day").assertDoesNotExist()
+        composeTestRule
+            .onNodeWithText("Welcome to your free Bitwarden vault")
+            .assertIsDisplayed()
+
+        mutableStateFlow.update {
+            it.copy(
+                shouldShowPremiumTrialWelcome = false,
+                dialog = VaultState.DialogState.Syncing,
+            )
+        }
+        composeTestRule.onNodeWithText("Your Premium trial ends in 1 day").assertDoesNotExist()
     }
 
     @Test

@@ -19,12 +19,14 @@ import com.x8bit.bitwarden.ui.platform.feature.vaultunlocked.VaultUnlockedGraph
 fun EntryProviderScope<SettingsGraph>.planDestination(
     onNavigateBack: () -> Unit,
     onNavigateToUpgradedToPremium: () -> Unit,
+    onNavigateToVault: () -> Unit,
 ) {
     pushEntry<SettingsGraph.PlanRoute> {
         PlanScreen(
             viewModel = planViewModel(planMode = PlanMode.Standard),
             onNavigateBack = onNavigateBack,
             onNavigateToUpgradedToPremium = onNavigateToUpgradedToPremium,
+            onNavigateToVault = onNavigateToVault,
         )
     }
 }
@@ -41,6 +43,7 @@ fun EntryProviderScope<VaultUnlockedGraph>.planModalDestination(
             viewModel = planViewModel(planMode = PlanMode.Modal),
             onNavigateBack = onNavigateBack,
             onNavigateToUpgradedToPremium = onNavigateToUpgradedToPremium,
+            onNavigateToVault = onNavigateBack,
         )
     }
 }

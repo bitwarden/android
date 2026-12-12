@@ -215,6 +215,65 @@ interface SettingsDiskSource : FlightRecorderDiskSource {
     fun getPremiumTrialWelcomeShownFlow(userId: String): Flow<Boolean?>
 
     /**
+     * Retrieves the stored value of whether the dialog telling the user that they are on the
+     * Free plan after their reverse Premium trial has been shown.
+     */
+    fun getPremiumTrialFreePlanDialogShown(userId: String): Boolean?
+
+    /**
+     * Stores whether the dialog telling the user that they are on the Free plan after their
+     * reverse Premium trial has been shown.
+     */
+    fun storePremiumTrialFreePlanDialogShown(
+        userId: String,
+        isShown: Boolean?,
+    )
+
+    /**
+     * Emits updates that track [getPremiumTrialFreePlanDialogShown] for the given [userId].
+     */
+    fun getPremiumTrialFreePlanDialogShownFlow(userId: String): Flow<Boolean?>
+
+    /**
+     * Retrieves the stored value of whether the dialog shown on the last day of the reverse
+     * Premium trial has been shown.
+     */
+    fun getPremiumTrialLastDayDialogShown(userId: String): Boolean?
+
+    /**
+     * Stores whether the dialog shown on the last day of the reverse Premium trial has been
+     * shown.
+     */
+    fun storePremiumTrialLastDayDialogShown(
+        userId: String,
+        isShown: Boolean?,
+    )
+
+    /**
+     * Emits updates that track [getPremiumTrialLastDayDialogShown] for the given [userId].
+     */
+    fun getPremiumTrialLastDayDialogShownFlow(userId: String): Flow<Boolean?>
+
+    /**
+     * Retrieves the stored value of whether the user has acknowledged that their reverse Premium
+     * trial has ended.
+     */
+    fun getPremiumTrialEndAcknowledged(userId: String): Boolean?
+
+    /**
+     * Stores whether the user has acknowledged that their reverse Premium trial has ended.
+     */
+    fun storePremiumTrialEndAcknowledged(
+        userId: String,
+        isAcknowledged: Boolean?,
+    )
+
+    /**
+     * Emits updates that track [getPremiumTrialEndAcknowledged] for the given [userId].
+     */
+    fun getPremiumTrialEndAcknowledgedFlow(userId: String): Flow<Boolean?>
+
+    /**
      * Retrieves the stored value of whether the vault policy banner has been dismissed.
      */
     fun getVaultPolicyBannerDismissedDate(userId: String): Instant?

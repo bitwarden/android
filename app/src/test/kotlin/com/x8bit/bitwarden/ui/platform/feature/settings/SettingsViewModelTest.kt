@@ -8,6 +8,7 @@ import com.bitwarden.ui.util.asPluralsText
 import com.bitwarden.ui.util.asText
 import com.x8bit.bitwarden.data.billing.manager.PremiumStateManager
 import com.x8bit.bitwarden.data.billing.manager.PremiumTrialManager
+import com.x8bit.bitwarden.data.billing.model.PremiumTrialRowState
 import com.x8bit.bitwarden.data.billing.repository.model.PremiumTrialState
 import com.x8bit.bitwarden.data.platform.manager.FirstTimeActionManager
 import com.x8bit.bitwarden.data.platform.manager.SpecialCircumstanceManager
@@ -48,6 +49,8 @@ class SettingsViewModelTest : BaseViewModelTest() {
     private val mutableShouldShowPlanBadgeFlow = MutableStateFlow(false)
     private val mutablePremiumTrialStateFlow =
         MutableStateFlow<PremiumTrialState>(PremiumTrialState.None)
+    private val mutablePremiumTrialRowStateFlow =
+        MutableStateFlow<PremiumTrialRowState>(PremiumTrialRowState.None)
     private val mutableIsInAppUpgradeAvailableFlow = MutableStateFlow(false)
     private val premiumStateManager: PremiumStateManager = mockk(relaxed = true) {
         every { isPlanRowEligibleFlow } returns mutablePlanRowEligibleFlow
@@ -60,6 +63,7 @@ class SettingsViewModelTest : BaseViewModelTest() {
     }
     private val premiumTrialManager: PremiumTrialManager = mockk {
         every { premiumTrialStateFlow } returns mutablePremiumTrialStateFlow
+        every { premiumTrialRowStateFlow } returns mutablePremiumTrialRowStateFlow
     }
 
     @Test
@@ -442,7 +446,31 @@ class SettingsViewModelTest : BaseViewModelTest() {
         }
 
     @Test
-    fun `Plan row should be unchanged when the trial has ended`() = runTest {
+    fun `Plan row should say the trial ended while the vault row does`() = runTest {
+        mutablePlanRowEligibleFlow.value = true
+        mutablePremiumTrialStateFlow.value = PremiumTrialState.Ended(endDate = TRIAL_END_DATE)
+        mutablePremiumTrialRowStateFlow.value = PremiumTrialRowState.Ended
+
+        mutableIsInAppUpgradeAvailableFlow.value = true
+        val usState = createViewModel().stateFlow.value
+        assertFalse(usState.isPlanRowDescriptionAccented)
+        assertEquals(BitwardenString.plan.asText(), usState.planRowText)
+        assertEquals(
+            BitwardenString.trial_ended_dot_free_plan.asText(),
+            usState.planRowDescription,
+        )
+
+        mutableIsInAppUpgradeAvailableFlow.value = false
+        val nonUsState = createViewModel().stateFlow.value
+        assertEquals(BitwardenString.premium_trial.asText(), nonUsState.planRowText)
+        assertEquals(
+            BitwardenString.trial_ended_dot_free_plan.asText(),
+            nonUsState.planRowDescription,
+        )
+    }
+
+    @Test
+    fun `Plan row should be unchanged once the vault row is gone after the trial`() = runTest {
         mutablePlanRowEligibleFlow.value = true
         mutablePremiumTrialStateFlow.value = PremiumTrialState.Ended(endDate = TRIAL_END_DATE)
         listOf(true, false).forEach { isInAppUpgradeAvailable ->

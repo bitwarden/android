@@ -1477,5 +1477,24 @@ Do you want to switch to this account?</string>
     <string name="after_the_trial">After the trial</string>
     <string name="free_plan">Free plan</string>
     <string name="see_whats_included">See what’s included</string>
+    <string name="x_per_month_cancel_anytime">%1$s / month, cancel anytime.</string>
     <string name="keep_premium">Keep Premium</string>
+    <plurals name="your_premium_trial_ends_in_x_days">
+        <item quantity="one">Your Premium trial ends in %1$d day</item>
+        <item quantity="other">Your Premium trial ends in %1$d days</item>
+    </plurals>
+    <string name="premium_trial_last_day_message">Upgrade now to keep using the Premium features you love. If you choose not to, you’ll be downgraded to the Free plan.</string>
+    <string name="premium_trial_last_day_message_web_app">When your trial ends, you’ll switch to the Free plan. To keep Premium, upgrade in the Bitwarden web app.</string>
+    <string name="premium_trial_ends_soon">Premium trial ends soon</string>
+    <string name="premium_trial_has_ended">Premium trial has ended</string>
+    <string name="trial_ended">Trial ended</string>
+    <string name="trial_ended_dot_free_plan">Trial ended · Free plan</string>
+    <string name="premium_trial_ended_plan_message">You can still upgrade to keep using the Premium features you love, or downgrade to the Bitwarden Free plan.</string>
+    <string name="premium_trial_ended_plan_message_web_app">You can upgrade in the Bitwarden web app to keep using the Premium features you love, or continue on the Free plan.</string>
+    <string name="downgrade_to_free">Downgrade to Free</string>
+    <string name="continue_with_free_plan">Continue with Free plan</string>
+    <string name="youre_on_a_free_plan_now">You’re on a Free plan now</string>
+    <string name="premium_trial_free_plan_message">Nothing was deleted. Your Premium data is just paused. Upgrade anytime to pick up where you left off.</string>
+    <string name="to_upgrade_go_to_settings_and_select_plan">To upgrade, go to Settings and select Plan.</string>
+    <string name="premium_trial_free_plan_message_web_app">Nothing was deleted. Your Premium data is just paused. Upgrade anytime in the Bitwarden web app to pick up where you left off.</string>
 </resources>
