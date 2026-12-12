@@ -82,12 +82,14 @@ object BillingModule {
         authDiskSource: AuthDiskSource,
         settingsDiskSource: SettingsDiskSource,
         featureFlagManager: FeatureFlagManager,
+        premiumStateManager: PremiumStateManager,
         clock: Clock,
         dispatcherManager: DispatcherManager,
     ): PremiumTrialManager = PremiumTrialManagerImpl(
         authDiskSource = authDiskSource,
         settingsDiskSource = settingsDiskSource,
         featureFlagManager = featureFlagManager,
+        premiumStateManager = premiumStateManager,
         clock = clock,
         dispatcherManager = dispatcherManager,
     )

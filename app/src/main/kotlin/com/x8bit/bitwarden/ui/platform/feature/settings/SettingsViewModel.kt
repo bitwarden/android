@@ -5,11 +5,15 @@ import androidx.lifecycle.viewModelScope
 import com.bitwarden.ui.platform.base.BaseViewModel
 import com.bitwarden.ui.platform.base.DeferredBackgroundEvent
 import com.bitwarden.ui.platform.resource.BitwardenDrawable
+import com.bitwarden.ui.platform.resource.BitwardenPlurals
 import com.bitwarden.ui.platform.resource.BitwardenString
 import com.bitwarden.ui.util.Text
+import com.bitwarden.ui.util.asPluralsText
 import com.bitwarden.ui.util.asText
 import com.x8bit.bitwarden.data.billing.manager.PremiumStateManager
+import com.x8bit.bitwarden.data.billing.manager.PremiumTrialManager
 import com.x8bit.bitwarden.data.billing.manager.UPGRADED_TO_PREMIUM_LEARN_MORE_URL
+import com.x8bit.bitwarden.data.billing.repository.model.PremiumTrialState
 import com.x8bit.bitwarden.data.platform.manager.FirstTimeActionManager
 import com.x8bit.bitwarden.data.platform.manager.SpecialCircumstanceManager
 import com.x8bit.bitwarden.data.platform.manager.model.SpecialCircumstance
@@ -34,6 +38,7 @@ class SettingsViewModel @AssistedInject constructor(
     specialCircumstanceManager: SpecialCircumstanceManager,
     firstTimeActionManager: FirstTimeActionManager,
     private val premiumStateManager: PremiumStateManager,
+    private val premiumTrialManager: PremiumTrialManager,
 ) : BaseViewModel<SettingsState, SettingsEvent, SettingsAction>(
     initialState = SettingsState(
         isPreAuth = isPreAuth,
@@ -46,6 +51,11 @@ class SettingsViewModel @AssistedInject constructor(
         isUpgradedToPremiumCardEligible = premiumStateManager
             .isUpgradedToPremiumCardEligibleFlow
             .value,
+        premiumTrialDaysRemaining = premiumTrialManager
+            .premiumTrialStateFlow
+            .value
+            .daysRemainingOrNull(),
+        isInAppUpgradeAvailable = premiumStateManager.isInAppUpgradeAvailableFlow.value,
     ),
 ) {
     /**
@@ -96,6 +106,18 @@ class SettingsViewModel @AssistedInject constructor(
             .onEach(::sendAction)
             .launchIn(viewModelScope)
 
+        combine(
+            premiumTrialManager.premiumTrialStateFlow,
+            premiumStateManager.isInAppUpgradeAvailableFlow,
+        ) { premiumTrialState, isInAppUpgradeAvailable ->
+            SettingsAction.Internal.PremiumTrialUpdateReceive(
+                daysRemaining = premiumTrialState.daysRemainingOrNull(),
+                isInAppUpgradeAvailable = isInAppUpgradeAvailable,
+            )
+        }
+            .onEach(::sendAction)
+            .launchIn(viewModelScope)
+
         when (specialCircumstanceManager.specialCircumstance) {
             SpecialCircumstance.AccountSecurityShortcut -> {
                 sendEvent(SettingsEvent.NavigateAccountSecurityShortcut)
@@ -125,6 +147,21 @@ class SettingsViewModel @AssistedInject constructor(
 
         is SettingsAction.Internal.SelfHostedStatusReceive -> {
             handleSelfHostedStatusReceive(action)
+        }
+
+        is SettingsAction.Internal.PremiumTrialUpdateReceive -> {
+            handlePremiumTrialUpdateReceive(action)
+        }
+    }
+
+    private fun handlePremiumTrialUpdateReceive(
+        action: SettingsAction.Internal.PremiumTrialUpdateReceive,
+    ) {
+        mutableStateFlow.update {
+            it.copy(
+                premiumTrialDaysRemaining = action.daysRemaining,
+                isInAppUpgradeAvailable = action.isInAppUpgradeAvailable,
+            )
         }
     }
 
@@ -221,8 +258,33 @@ data class SettingsState(
     private val isPlanRowEligible: Boolean,
     private val isSelfHosted: Boolean = false,
     private val isUpgradedToPremiumCardEligible: Boolean = false,
+    private val premiumTrialDaysRemaining: Int? = null,
+    private val isInAppUpgradeAvailable: Boolean = false,
 ) {
     val shouldShowCloseButton: Boolean = isPreAuth
+
+    /**
+     * The label of the plan row. Outside the US, where the plan cannot be upgraded in the app,
+     * the row is about the user's Premium trial while it is active.
+     */
+    val planRowText: Text =
+        if (premiumTrialDaysRemaining != null && !isInAppUpgradeAvailable) {
+            BitwardenString.premium_trial.asText()
+        } else {
+            Settings.PLAN.text
+        }
+
+    /**
+     * The description of the plan row: the days left in the user's Premium trial while it is
+     * active, or `null` otherwise.
+     */
+    val planRowDescription: Text? = premiumTrialDaysRemaining?.let { days ->
+        if (isInAppUpgradeAvailable) {
+            BitwardenPlurals.premium_trial_dot_x_days_left.asPluralsText(quantity = days, days)
+        } else {
+            BitwardenPlurals.x_days_left.asPluralsText(quantity = days, days)
+        }
+    }
 
     /**
      * Whether the "Upgraded to Premium" action card should be shown. The card is only visible
@@ -380,8 +442,26 @@ sealed class SettingsAction {
         data class SelfHostedStatusReceive(
             val isSelfHosted: Boolean,
         ) : Internal()
+
+        /**
+         * Indicates that the active user's Premium trial, or whether the in-app upgrade flow is
+         * available, has been updated.
+         *
+         * @property daysRemaining The days left in an active Premium trial, or `null` when there
+         * is no active trial.
+         */
+        data class PremiumTrialUpdateReceive(
+            val daysRemaining: Int?,
+            val isInAppUpgradeAvailable: Boolean,
+        ) : Internal()
     }
 }
+
+/**
+ * Returns the days left in the trial when it is active, or `null` otherwise.
+ */
+private fun PremiumTrialState.daysRemainingOrNull(): Int? =
+    (this as? PremiumTrialState.Active)?.daysRemaining
 
 /**
  * Enum representing the settings rows, such as "account security" or "vault".

@@ -28,6 +28,7 @@ fun EntryProviderScope<VaultGraph>.vaultDestinations(
     onNavigateToAboutScreen: () -> Unit,
     onNavigateToAutofillScreen: () -> Unit,
     onNavigateToPlan: () -> Unit,
+    onNavigateToPremiumTrial: () -> Unit,
 ) {
     vaultDestination(
         onNavigateToVaultAddItemScreen = onNavigateToVaultAddItemScreen,
@@ -48,6 +49,7 @@ fun EntryProviderScope<VaultGraph>.vaultDestinations(
         onNavigateToAboutScreen = onNavigateToAboutScreen,
         onNavigateToAutofillScreen = onNavigateToAutofillScreen,
         onNavigateToPlan = onNavigateToPlan,
+        onNavigateToPremiumTrial = onNavigateToPremiumTrial,
     )
     vaultItemListingDestination(
         onNavigateBack = { navigationController.navigateBack() },

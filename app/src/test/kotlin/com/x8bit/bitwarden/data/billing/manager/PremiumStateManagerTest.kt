@@ -93,7 +93,10 @@ class PremiumStateManagerTest {
         every { premiumStatusChangedFlow } returns mutablePremiumStatusChangedFlow
     }
 
-    private fun createManager(): PremiumStateManagerImpl = PremiumStateManagerImpl(
+    private fun createManager(
+        clock: Clock = fixedClock,
+        dispatcherManager: FakeDispatcherManager = this.dispatcherManager,
+    ): PremiumStateManagerImpl = PremiumStateManagerImpl(
         authDiskSource = fakeAuthDiskSource,
         billingRepository = billingRepository,
         settingsDiskSource = fakeSettingsDiskSource,
@@ -101,7 +104,7 @@ class PremiumStateManagerTest {
         featureFlagManager = featureFlagManager,
         environmentRepository = fakeEnvironmentRepository,
         pushManager = pushManager,
-        clock = fixedClock,
+        clock = clock,
         dispatcherManager = dispatcherManager,
     )
 
@@ -1485,6 +1488,16 @@ class PremiumStateManagerTest {
                 assertEquals(UpgradeLifecycleState.Free, awaitItem())
             }
         }
+
+    @Test
+    fun `isInAppUpgradeAvailableFlow should follow in-app billing support`() = runTest {
+        val manager = createManager()
+        manager.isInAppUpgradeAvailableFlow.test {
+            assertTrue(awaitItem())
+            mutableIsInAppBillingSupportedFlow.value = false
+            assertFalse(awaitItem())
+        }
+    }
 }
 
 private fun createSubscriptionInfo(
