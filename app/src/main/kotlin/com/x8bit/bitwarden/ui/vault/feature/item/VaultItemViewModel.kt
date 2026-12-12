@@ -2151,6 +2151,8 @@ data class VaultItemState(
                  * @property isPremiumUser Indicates if the user has subscribed to a Premium
                  * account.
                  * @property canViewTotpCode Indicates if the user can view an associated TOTP code.
+                 * @property isTotpProvidedByOrganization Indicates if the item's organization
+                 * provides the TOTP code.
                  * @property fido2CredentialCreationDateText Optional creation date and time of the
                  * FIDO2 credential associated with the login item.
                  *
@@ -2170,6 +2172,7 @@ data class VaultItemState(
                     val totpCodeItemData: TotpCodeItemData?,
                     val isPremiumUser: Boolean,
                     val canViewTotpCode: Boolean,
+                    val isTotpProvidedByOrganization: Boolean,
                     val fido2CredentialCreationDateText: Text?,
                 ) : ItemType() {
 

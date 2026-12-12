@@ -151,6 +151,7 @@ fun CipherView.toViewState(
                         ?.let { BitwardenString.password_updated.asText(it) },
                     isPremiumUser = isPremiumUser,
                     canViewTotpCode = isPremiumUser || this.organizationUseTotp,
+                    isTotpProvidedByOrganization = this.organizationUseTotp,
                     totpCodeItemData = totpCodeItemData,
                     fido2CredentialCreationDateText = loginValues
                         .fido2Credentials
