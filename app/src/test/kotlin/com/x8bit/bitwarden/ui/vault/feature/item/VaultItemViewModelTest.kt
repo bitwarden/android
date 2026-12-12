@@ -4180,6 +4180,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                 ),
                 fido2CredentialCreationDateText = null,
                 canViewTotpCode = true,
+                isTotpProvidedByOrganization = false,
             )
 
         private val DEFAULT_CARD_TYPE: VaultItemState.ViewState.Content.ItemType.Card =

@@ -451,6 +451,24 @@ class VaultItemScreenTest : BitwardenComposeTest() {
             .assertDoesNotExist()
     }
 
+    @Suppress("MaxLineLength")
+    @Test
+    fun `in login state, the verification code should not be marked as included in the trial when the organization provides it`() {
+        mutableStateFlow.update {
+            it.copy(
+                viewState = DEFAULT_LOGIN_VIEW_STATE.copy(
+                    type = DEFAULT_LOGIN.copy(isTotpProvidedByOrganization = true),
+                ),
+                isPremiumTrialActive = true,
+            )
+        }
+
+        composeTestRule.onNodeWithTextAfterScroll(text = "Authenticator key")
+        composeTestRule
+            .onNodeWithText(text = "Included in your trial")
+            .assertDoesNotExist()
+    }
+
     @Test
     fun `Unarchive option menu should be visible if cipher is archived`() {
         mutableStateFlow.update {
@@ -2308,6 +2326,7 @@ class VaultItemScreenTest : BitwardenComposeTest() {
                         passwordRevisionDate = null,
                         isPremiumUser = true,
                         canViewTotpCode = true,
+                        isTotpProvidedByOrganization = false,
                         totpCodeItemData = null,
                         fido2CredentialCreationDateText = null,
                     ),
@@ -4434,6 +4453,7 @@ private val DEFAULT_LOGIN: VaultItemState.ViewState.Content.ItemType.Login =
         ),
         fido2CredentialCreationDateText = null,
         canViewTotpCode = true,
+        isTotpProvidedByOrganization = false,
     )
 
 private val DEFAULT_IDENTITY: VaultItemState.ViewState.Content.ItemType.Identity =
@@ -4519,6 +4539,7 @@ private val EMPTY_LOGIN_TYPE: VaultItemState.ViewState.Content.ItemType.Login =
         totpCodeItemData = null,
         isPremiumUser = true,
         canViewTotpCode = true,
+        isTotpProvidedByOrganization = false,
         fido2CredentialCreationDateText = null,
     )
 
