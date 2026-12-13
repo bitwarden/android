@@ -157,9 +157,7 @@ fun VaultScreen(
             VaultEvent.NavigateToSetupAutofill -> onNavigateToSetupAutofill()
             VaultEvent.NavigateToSetupBrowserAutofill -> onNavigateToSetupBrowserAutofill()
             is VaultEvent.ShowSnackbar -> snackbarHostState.showSnackbar(event.data)
-            VaultEvent.PromptForAppReview -> {
-                appReviewManager.promptForReview()
-            }
+            VaultEvent.PromptForAppReview -> appReviewManager.promptForReview()
 
             VaultEvent.NavigateToAddFolder -> {
                 onNavigateToAddFolderScreen(null)

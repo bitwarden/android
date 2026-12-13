@@ -32,20 +32,9 @@ class ReviewPromptManagerImpl(
     @Volatile
     private var pendingReviewPrompt: PendingReviewPrompt? = null
 
-    private val isMinimumAddActionsMet: Boolean
-        get() = settingsDiskSource.getAddCipherActionCount().orZero() >= ADD_ACTION_REQUIREMENT
-
-    private val isMinimumCopyActionsMet: Boolean
-        get() = settingsDiskSource
-            .getGeneratedResultActionCount()
-            .orZero() >= COPY_ACTION_REQUIREMENT
-
-    private val isMinimumCreateActionsMet: Boolean
-        get() = settingsDiskSource.getCreateSendActionCount().orZero() >= CREATE_ACTION_REQUIREMENT
-
     override fun registerAddCipherAction() {
         authDiskSource.userState?.activeUserId ?: return
-        if (isMinimumAddActionsMet) return
+        if (isMinimumAddActionsMet()) return
         val currentValue = settingsDiskSource.getAddCipherActionCount().orZero()
         settingsDiskSource.storeAddCipherActionCount(
             count = currentValue + 1,
@@ -54,7 +43,7 @@ class ReviewPromptManagerImpl(
 
     override fun registerGeneratedResultAction() {
         authDiskSource.userState?.activeUserId ?: return
-        if (isMinimumCopyActionsMet) return
+        if (isMinimumCopyActionsMet()) return
         val currentValue = settingsDiskSource
             .getGeneratedResultActionCount()
             .orZero()
@@ -65,7 +54,7 @@ class ReviewPromptManagerImpl(
 
     override fun registerCreateSendAction() {
         authDiskSource.userState?.activeUserId ?: return
-        if (isMinimumCreateActionsMet) return
+        if (isMinimumCreateActionsMet()) return
         val currentValue = settingsDiskSource.getCreateSendActionCount().orZero()
         settingsDiskSource.storeCreateSendActionCount(
             count = currentValue + 1,
@@ -89,21 +78,18 @@ class ReviewPromptManagerImpl(
 
     override fun shouldPromptForAppReview(): Boolean {
         val activeUserId = authDiskSource.userState?.activeUserId ?: return false
-        if (!hasValidPendingReviewPrompt(activeUserId = activeUserId)) return false
-        if (!isWithinAttemptLimits()) return false
-        val autofillEnabled = autofillEnabledManager.isAutofillEnabledStateFlow.value
-        val accessibilityEnabled = accessibilityEnabledManager.isAccessibilityEnabledStateFlow.value
-        return (autofillEnabled || accessibilityEnabled) &&
-            (isMinimumAddActionsMet || isMinimumCopyActionsMet || isMinimumCreateActionsMet)
-    }
-
-    private fun hasValidPendingReviewPrompt(activeUserId: String): Boolean {
-        val pending = pendingReviewPrompt ?: return false
-        if (pending.userId != activeUserId || clock.instant().isAfter(pending.expiresAt)) {
+        if (pendingReviewPrompt?.isValidFor(activeUserId, clock.instant()) != true) {
             pendingReviewPrompt = null
             return false
         }
-        return true
+        if (!isWithinAttemptLimits()) return false
+        val autofillEnabled = autofillEnabledManager.isAutofillEnabledStateFlow.value
+        val accessibilityEnabled = accessibilityEnabledManager.isAccessibilityEnabledStateFlow.value
+        val minAddActionsMet = isMinimumAddActionsMet()
+        val minCopyActionsMet = isMinimumCopyActionsMet()
+        val minCreateActionsMet = isMinimumCreateActionsMet()
+        return (autofillEnabled || accessibilityEnabled) &&
+            (minAddActionsMet || minCopyActionsMet || minCreateActionsMet)
     }
 
     private fun isWithinAttemptLimits(): Boolean {
@@ -113,6 +99,17 @@ class ReviewPromptManagerImpl(
         val cooldownEnd = lastAttemptTime.plus(REVIEW_PROMPT_COOLDOWN_DAYS, ChronoUnit.DAYS)
         return !clock.instant().isBefore(cooldownEnd)
     }
+
+    private fun isMinimumAddActionsMet(): Boolean =
+        settingsDiskSource.getAddCipherActionCount().orZero() >= ADD_ACTION_REQUIREMENT
+
+    private fun isMinimumCopyActionsMet(): Boolean =
+        settingsDiskSource
+            .getGeneratedResultActionCount()
+            .orZero() >= COPY_ACTION_REQUIREMENT
+
+    private fun isMinimumCreateActionsMet(): Boolean =
+        settingsDiskSource.getCreateSendActionCount().orZero() >= CREATE_ACTION_REQUIREMENT
 }
 
 /**
@@ -121,4 +118,10 @@ class ReviewPromptManagerImpl(
 private data class PendingReviewPrompt(
     val userId: String,
     val expiresAt: Instant,
-)
+) {
+    /**
+     * Whether this prompt belongs to [activeUserId] and has not expired as of [now].
+     */
+    fun isValidFor(activeUserId: String, now: Instant): Boolean =
+        userId == activeUserId && !now.isAfter(expiresAt)
+}

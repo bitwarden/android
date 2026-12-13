@@ -22,16 +22,14 @@ class AppReviewManagerImpl(
                 Timber.e(task.exception, "Failed to launch review flow.")
                 return@addOnCompleteListener
             }
-            val isActivityResumed = (activity as? LifecycleOwner)
+            val isNotResumed = (activity as? LifecycleOwner)
                 ?.lifecycle
                 ?.currentState
-                ?.isAtLeast(Lifecycle.State.RESUMED)
-                ?: true
-            if (activity.isFinishing || activity.isDestroyed || !isActivityResumed) {
+                ?.isAtLeast(Lifecycle.State.RESUMED) == false
+            if (activity.isFinishing || activity.isDestroyed || isNotResumed) {
                 return@addOnCompleteListener
             }
-            val reviewInfo = task.result
-            manager.launchReviewFlow(activity, reviewInfo)
+            manager.launchReviewFlow(activity, task.result)
         }
     }
 }

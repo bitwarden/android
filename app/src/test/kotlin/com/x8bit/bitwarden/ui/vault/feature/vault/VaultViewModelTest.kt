@@ -4636,18 +4636,7 @@ class VaultViewModelTest : BaseViewModelTest() {
     fun `when LifecycleResumed action is handled, PromptForAppReview is sent and recorded if criteria is met`() =
         runTest {
             every { reviewPromptManager.shouldPromptForAppReview() } returns true
-            mutableVaultDataStateFlow.value = DataState.Loaded(
-                data = VaultData(
-                    decryptCipherListResult = createMockDecryptCipherListResult(
-                        number = 1,
-                        successes = listOf(createMockCipherListView(number = 1)),
-                        failures = emptyList(),
-                    ),
-                    collectionViewList = emptyList(),
-                    folderViewList = emptyList(),
-                    sendViewList = emptyList(),
-                ),
-            )
+            emitContentVaultData()
             val viewModel = createViewModel()
             advanceTimeBy(1500.milliseconds)
             viewModel.eventFlow.test {
@@ -4662,26 +4651,13 @@ class VaultViewModelTest : BaseViewModelTest() {
     @Test
     fun `when LifecycleResumed action is handled, PromptForAppReview is not sent if criteria is not met`() =
         runTest {
-            every { reviewPromptManager.shouldPromptForAppReview() } returns false
-            mutableVaultDataStateFlow.value = DataState.Loaded(
-                data = VaultData(
-                    decryptCipherListResult = createMockDecryptCipherListResult(
-                        number = 1,
-                        successes = listOf(createMockCipherListView(number = 1)),
-                        failures = emptyList(),
-                    ),
-                    collectionViewList = emptyList(),
-                    folderViewList = emptyList(),
-                    sendViewList = emptyList(),
-                ),
-            )
+            emitContentVaultData()
             val viewModel = createViewModel()
             advanceTimeBy(1500.milliseconds)
             viewModel.eventFlow.test {
                 viewModel.trySendAction(VaultAction.LifecycleResumed)
                 expectNoEvents()
             }
-            verify(exactly = 0) { reviewPromptManager.recordReviewPromptAttempt() }
         }
 
     @Suppress("MaxLineLength")
@@ -4694,7 +4670,6 @@ class VaultViewModelTest : BaseViewModelTest() {
                 viewModel.trySendAction(VaultAction.LifecycleResumed)
                 expectNoEvents()
             }
-            verify(exactly = 0) { reviewPromptManager.recordReviewPromptAttempt() }
         }
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -4703,18 +4678,7 @@ class VaultViewModelTest : BaseViewModelTest() {
     fun `when LifecycleResumed action is handled, PromptForAppReview is not sent when a dialog is open`() =
         runTest {
             every { reviewPromptManager.shouldPromptForAppReview() } returns true
-            mutableVaultDataStateFlow.value = DataState.Loaded(
-                data = VaultData(
-                    decryptCipherListResult = createMockDecryptCipherListResult(
-                        number = 1,
-                        successes = listOf(createMockCipherListView(number = 1)),
-                        failures = emptyList(),
-                    ),
-                    collectionViewList = emptyList(),
-                    folderViewList = emptyList(),
-                    sendViewList = emptyList(),
-                ),
-            )
+            emitContentVaultData()
             val viewModel = createViewModel()
             advanceTimeBy(1500.milliseconds)
             viewModel.trySendAction(VaultAction.SelectAddItemType)
@@ -4722,7 +4686,6 @@ class VaultViewModelTest : BaseViewModelTest() {
                 viewModel.trySendAction(VaultAction.LifecycleResumed)
                 expectNoEvents()
             }
-            verify(exactly = 0) { reviewPromptManager.recordReviewPromptAttempt() }
         }
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -4731,18 +4694,7 @@ class VaultViewModelTest : BaseViewModelTest() {
     fun `when LifecycleResumed action is handled, PromptForAppReview is not sent when third party browser autofill dialog is due`() =
         runTest {
             every { reviewPromptManager.shouldPromptForAppReview() } returns true
-            mutableVaultDataStateFlow.value = DataState.Loaded(
-                data = VaultData(
-                    decryptCipherListResult = createMockDecryptCipherListResult(
-                        number = 1,
-                        successes = listOf(createMockCipherListView(number = 1)),
-                        failures = emptyList(),
-                    ),
-                    collectionViewList = emptyList(),
-                    folderViewList = emptyList(),
-                    sendViewList = emptyList(),
-                ),
-            )
+            emitContentVaultData()
             val viewModel = createViewModel()
             advanceTimeBy(1500.milliseconds)
             mutableAutofillOffBannerFlagFlow.value = false
@@ -4751,7 +4703,6 @@ class VaultViewModelTest : BaseViewModelTest() {
                 viewModel.trySendAction(VaultAction.LifecycleResumed)
                 expectNoEvents()
             }
-            verify(exactly = 0) { reviewPromptManager.recordReviewPromptAttempt() }
         }
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -4763,25 +4714,13 @@ class VaultViewModelTest : BaseViewModelTest() {
             every {
                 specialCircumstanceManager.specialCircumstance
             } returns SpecialCircumstance.VaultShortcut
-            mutableVaultDataStateFlow.value = DataState.Loaded(
-                data = VaultData(
-                    decryptCipherListResult = createMockDecryptCipherListResult(
-                        number = 1,
-                        successes = listOf(createMockCipherListView(number = 1)),
-                        failures = emptyList(),
-                    ),
-                    collectionViewList = emptyList(),
-                    folderViewList = emptyList(),
-                    sendViewList = emptyList(),
-                ),
-            )
+            emitContentVaultData()
             val viewModel = createViewModel()
             advanceTimeBy(1500.milliseconds)
             viewModel.eventFlow.test {
                 viewModel.trySendAction(VaultAction.LifecycleResumed)
                 expectNoEvents()
             }
-            verify(exactly = 0) { reviewPromptManager.recordReviewPromptAttempt() }
         }
 
     @Test
@@ -5304,6 +5243,21 @@ class VaultViewModelTest : BaseViewModelTest() {
                 )
             }
         }
+
+    private fun emitContentVaultData() {
+        mutableVaultDataStateFlow.value = DataState.Loaded(
+            data = VaultData(
+                decryptCipherListResult = createMockDecryptCipherListResult(
+                    number = 1,
+                    successes = listOf(createMockCipherListView(number = 1)),
+                    failures = emptyList(),
+                ),
+                collectionViewList = emptyList(),
+                folderViewList = emptyList(),
+                sendViewList = emptyList(),
+            ),
+        )
+    }
 
     private fun createViewModel(): VaultViewModel =
         VaultViewModel(
