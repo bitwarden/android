@@ -48,7 +48,7 @@
     <string name="my_vault">我的密码库</string>
     <string name="name">名称</string>
     <string name="item_name_required">项目名称 （必填）</string>
-    <string name="send_name">Send name</string>
+    <string name="send_name">Send 名称</string>
     <string name="send_name_required">Send 名称（必填）</string>
     <string name="no">否</string>
     <string name="notes">备注</string>
@@ -205,7 +205,7 @@
     <string name="point_your_camera_at_the_qr_code">将您的相机对准二维码。
 扫描将自动进行。</string>
     <string name="copy_totp">复制 TOTP</string>
-    <string name="copy_totp_automatically_description">如果登录项目包含验证器密钥，当自动填充此登录时，TOTP 验证码将复制到剪贴板。</string>
+    <string name="copy_totp_automatically_description">如果登录包含验证器密钥，当自动填充此登录时，将 TOTP 验证码复制到剪贴板。</string>
     <string name="copy_totp_automatically">自动复制 TOTP</string>
     <string name="attachment_deleted">附件已删除</string>
     <string name="attachments_are_a_premium_feature">附件是高级版功能。您的当前方案不包含对此功能的访问权限。</string>
@@ -370,7 +370,7 @@
     <string name="pin">PIN 码</string>
     <string name="unlock">解锁​​​​</string>
     <string name="thirty_minutes">30 分钟</string>
-    <string name="set_pin_description">您的 PIN 码必须至少包含 4 个字符。您的 PIN 设置将在您手动注销 Bitwarden App 后被重置。</string>
+    <string name="set_pin_description">您的 PIN 码必须至少为 4 个字符。您的 PIN 设置将在您手动注销 Bitwarden App 后被重置。</string>
     <string name="logged_in_as_on">已在 %2$s 上以 %1$s 身份登录。</string>
     <string name="vault_locked_master_password">您的密码库已锁定，请验证您的主密码以继续。</string>
     <string name="vault_locked_pin">您的密码库已锁定。请验证您的 PIN 码以继续。</string>
@@ -957,7 +957,7 @@
     <string name="choose_system_certificate">选择系统证书</string>
     <string name="certificate_installed">证书已安装</string>
     <string name="certificate_installation_failed">证书安装失败</string>
-    <string name="unsupported_certificate_type">不支持的证书类型</string>
+    <string name="unsupported_certificate_type">不受支持的证书类型</string>
     <string name="certificate_password_incorrect">证书密码错误</string>
     <string name="invalid_certificate_chain">无效的证书链</string>
     <string name="system_certificates_are_not_as_secure_as_importing_certificates_to_bitwarden">使用系统证书不如 Bitwarden 中存储的证书安全。如果已经安装了系统证书，接下来将显示可用的系统证书列表。</string>
@@ -1427,16 +1427,17 @@
     <string name="use_this_username">使用此用户名</string>
     <string name="create_login">创建登录</string>
     <string name="keep_unlocking_with_biometrics">继续使用生物识别解锁</string>
-    <string name="weve_made_a_security_update">我们已进行了一次安全更新。请再次确认您的生物识别，以便继续使用其来解锁 Bitwarden。</string>
+    <string name="confirm_your_biometrics_again_to_keep_using_them">请再次确认您的生物识别信息，以继续使用它们解锁 Bitwarden。</string>
     <string name="turn_off">关闭</string>
     <string name="turn_off_biometric_question">关闭生物识别吗？</string>
     <string name="unlocking_will_require_your_master_password">解锁将要求您的主密码。您可以在「设置」中重新开启生物识别。</string>
     <string name="set_up_autofill">设置自动填充</string>
     <string name="bitwarden_can_suggest_your_passwords_and_other_credentials">当您登录到 App 和网站时，Bitwarden 可以建议要使用的密码和其他凭据。</string>
-    <string name="dont_remind_me_again">Don’t remind me again</string>
-    <string name="turn_on_autofill_in_x">Turn on autofill in %1$s</string>
-    <string name="x_needs_one_more_setting_before_bitwarden_can_fill_your_passwords">%1$s needs one more setting before Bitwarden can fill your passwords.</string>
-    <string name="turn_on_in_x">Turn on in %1$s</string>
-    <string name="having_trouble_get_help">Having trouble? Get help</string>
+    <string name="dont_remind_me_again">不再提醒</string>
+    <string name="turn_on_autofill_in_x">在 %1$s 中开启自动填充</string>
+    <string name="x_needs_one_more_setting_before_bitwarden_can_fill_your_passwords">在 Bitwarden 能够填充您的密码之前，%1$s 还需要进行一项设置。</string>
+    <string name="turn_on_in_x">在 %1$s 中开启</string>
+    <string name="having_trouble_get_help">遇到问题了吗？获取帮助</string>
     <string name="text_to_share_required">要分享的文本（必填）</string>
+    <string name="invalid_app_pairing">无效的 App 配对</string>
 </resources>

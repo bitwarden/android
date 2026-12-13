@@ -48,7 +48,7 @@
     <string name="my_vault">Caixa forta</string>
     <string name="name">Nom</string>
     <string name="item_name_required">Nom de l\'element (obligatori)</string>
-    <string name="send_name">Send name</string>
+    <string name="send_name">Nom del Send</string>
     <string name="send_name_required">Nom del Send (obligatori)</string>
     <string name="no">No</string>
     <string name="notes">Notes</string>
@@ -149,14 +149,14 @@
     <string name="select">Selecciona</string>
     <string name="item_details">Detalls de l\'element</string>
     <string name="item_updated">Element guardat</string>
-    <string name="bank_account_saved">Bank account saved</string>
-    <string name="card_saved">Card saved</string>
-    <string name="identity_saved">Identity saved</string>
-    <string name="license_saved">License saved</string>
-    <string name="login_saved">Login saved</string>
-    <string name="passport_saved">Passport saved</string>
-    <string name="secure_note_saved">Secure note saved</string>
-    <string name="ssh_key_saved">SSH key saved</string>
+    <string name="bank_account_saved">S\'ha desat el compte bancari</string>
+    <string name="card_saved">S\'ha desat la targeta</string>
+    <string name="identity_saved">S\'ha desat la identitat</string>
+    <string name="license_saved">S\'ha desat el permís</string>
+    <string name="login_saved">S\'ha desat l\'inici de sessió</string>
+    <string name="passport_saved">S\'ha desat el passaport</string>
+    <string name="secure_note_saved">S\'ha desat la nota segura</string>
+    <string name="ssh_key_saved">S\'ha desat la clau SSH</string>
     <string name="submitting">Enviant…</string>
     <string name="syncing">Sincronitzant…</string>
     <string name="syncing_complete">Sincronització completa.</string>
@@ -298,7 +298,7 @@ L\'escaneig es farà automàticament.</string>
     <string name="no_items_trash">No hi ha elements a la paperera.</string>
     <string name="autofill_accessibility_summary">Ajuda a omplir els camps de nom d\'usuari i contrasenya en altres aplicacions i al web.</string>
     <string name="autofill_service_description">El servei d\'emplenament automàtic de Bitwarden utilitza el marc d\'emplenament automàtic d\'Android per ajudar-vos a omplir la informació d\'inici de sessió a altres aplicacions del vostre dispositiu.</string>
-    <string name="we_were_unable_to_automatically_open_the_autofill_settings">We were unable to automatically open the Android autofill settings menu for you. You can navigate to the autofill settings menu manually from Android Settings.</string>
+    <string name="we_were_unable_to_automatically_open_the_autofill_settings">No hem pogut obrir automàticament el menú de configuració de l\'emplenament automàtic d\'Android. Podeu anar-hi manualment des de la Configuració d\'Android.</string>
     <string name="custom_field_name">Nom del camp personalitzat</string>
     <string name="field_type_boolean">Booleà</string>
     <string name="field_type_hidden">Amagat</string>
@@ -362,7 +362,7 @@ L\'escaneig es farà automàticament.</string>
     <string name="passphrase">Frase de pas</string>
     <string name="word_separator">Separador de paraules</string>
     <string name="clear">Esborra</string>
-    <string name="open_calendar">open calendar</string>
+    <string name="open_calendar">obre el calendari</string>
     <string name="generator">Generador</string>
     <string name="no_folders_to_list">No hi ha carpetes per llistar.</string>
     <string name="fingerprint_phrase">Frase d\'empremta digital</string>
@@ -471,7 +471,7 @@ L\'escaneig es farà automàticament.</string>
     <string name="type_file">Fitxer</string>
     <string name="deletion_date">Data de supressió</string>
     <string name="deletion_date_info">El Send se suprimirà permanentment a la data i hora especificades.</string>
-    <string name="this_date_is_enforced_by_your_organization">This date is enforced by your organization</string>
+    <string name="this_date_is_enforced_by_your_organization">Aquesta data l\'imposa la vostra organització</string>
     <string name="who_can_view">Qui pot veure</string>
     <string name="anyone_with_the_link">Qualsevol persona amb l\'enllaç</string>
     <string name="anyone_with_link_can_view_send">Qualsevol persona amb aquest enllaç pot veure aquest enviament</string>
@@ -518,11 +518,11 @@ L\'escaneig es farà automàticament.</string>
     <string name="about_send">Quant a Send</string>
     <string name="hide_email">Amagueu la meua adreça de correu electrònic als destinataris.</string>
     <string name="send_options_policy_in_effect">Una o més polítiques d\'organització afecten les vostres opcions del Send.</string>
-    <string name="organization_policy_restriction">Organization policy restriction</string>
-    <string name="this_send_is_not_compliant_with_your_organizations_send_policy">This Send is not compliant with your organization’s Send policy and will automatically expire at the set deletion date.</string>
-    <string name="text_sends_are_not_allowed_for_your_organization">Text Sends are not allowed for your organization and this Send will automatically expire at the set deletion date.</string>
-    <string name="to_edit_this_send_make_a_copy">To edit this Send, make a copy. If this Send can expire at the set deletion date, no action is needed.</string>
-    <string name="make_a_copy">Make a copy</string>
+    <string name="organization_policy_restriction">Restricció de la política de l\'organització</string>
+    <string name="this_send_is_not_compliant_with_your_organizations_send_policy">Aquest Send no compleix la política de Send de la vostra organització i caducarà automàticament en la data de supressió establerta.</string>
+    <string name="text_sends_are_not_allowed_for_your_organization">La vostra organització no permet els Sends de text, i aquest Send caducarà automàticament en la data de supressió establerta.</string>
+    <string name="to_edit_this_send_make_a_copy">Per editar aquest Send, feu-ne una còpia. Si aquest Send pot caducar en la data de supressió establerta, no cal fer res.</string>
+    <string name="make_a_copy">Fes una còpia</string>
     <string name="send_file_premium_required">Els comptes gratuïts només es poden compartir text. Cal utilitzar una subscripció premium per utilitzar fitxers amb Send.</string>
     <string name="sharing_with_specific_people_is_a_premium_feature">Compartir amb persones específiques és una funció Premium. El teu pla actual no inclou l\'accés a aquesta funció.</string>
     <string name="password_prompt">Re-sol·licitud de la contrasenya mestra</string>
@@ -572,8 +572,8 @@ L\'escaneig es farà automàticament.</string>
     <string name="resend_code">Reenvia el codi</string>
     <string name="a_verification_code_was_sent_to_your_email">S\'ha enviat el codi de verificació al vostre correu electrònic.</string>
     <string name="submit_crash_logs">Envieu registres d\'error</string>
-    <string name="expand">expand</string>
-    <string name="collapse">collapse</string>
+    <string name="expand">desplega</string>
+    <string name="collapse">replega</string>
     <string name="uppercase_ato_z">Majúscules (A a la Z)</string>
     <string name="lowercase_ato_z">Minúscules (A a la Z)</string>
     <string name="numbers_zero_to_nine">Números (0 al 9)</string>
@@ -601,21 +601,21 @@ seleccioneu Afegeix TOTP per emmagatzemar la clau de manera segura</string>
     <string name="generic_error_message">No hem pogut processar la vostra sol·licitud. Torneu-ho a provar o contacteu amb nosaltres.</string>
     <string name="allow_screen_capture">Permet capturar la pantalla</string>
     <string name="are_you_sure_you_want_to_enable_screen_capture">Segur que voleu activar la captura de pantalla?</string>
-    <string name="access_requested">Access requested</string>
-    <string name="account_access_requested">Account access requested</string>
-    <string name="are_you_trying_to_access_your_account">Are you trying to access your account?</string>
-    <string name="access_attempt_by_x_on_y">Access attempt by %1$s on %2$s</string>
+    <string name="access_requested">S\'ha sol·licitat l\'accés</string>
+    <string name="account_access_requested">S\'ha sol·licitat l\'accés al compte</string>
+    <string name="are_you_trying_to_access_your_account">Esteu intentant accedir al vostre compte?</string>
+    <string name="access_attempt_by_x_on_y">Intent d\'accés de %1$s a %2$s</string>
     <string name="device_type">Tipus de dispositiu</string>
     <string name="ip_address">Adreça IP</string>
     <string name="time">Hora</string>
     <string name="select_time">Selecciona l\'hora</string>
     <string name="switch_input_mode">Canvia el mode d\'entrada</string>
-    <string name="confirm_access">Confirm access</string>
-    <string name="deny_access">Deny access</string>
-    <string name="access_denied">Access denied</string>
-    <string name="account_access_requests">Account access requests</string>
+    <string name="confirm_access">Confirma l\'accés</string>
+    <string name="deny_access">Denega l\'accés</string>
+    <string name="access_denied">Accés denegat</string>
+    <string name="account_access_requests">Sol·licituds d\'accés al compte</string>
     <string name="no_thanks">No, gràcies</string>
-    <string name="confirm_access_attempt_for_x">Confirm access attempt for %1$s</string>
+    <string name="confirm_access_attempt_for_x">Confirmeu l\'intent d\'accés per a %1$s</string>
     <string name="username_type">Tipus de nom d\'usuari</string>
     <string name="plus_addressed_email">Adreça amb sufix</string>
     <string name="catch_all_email">Captura tot el correu electrònic</string>
@@ -642,22 +642,22 @@ seleccioneu Afegeix TOTP per emmagatzemar la clau de manera segura</string>
     <string name="i_understand">Ho entenc</string>
     <string name="accept">Accepta</string>
     <string name="decline">Rebutja</string>
-    <string name="access_request_has_already_expired">Access request has already expired.</string>
-    <string name="access_attempt_from_x_do_you_want_to_switch_to_this_account">Access attempt from:
+    <string name="access_request_has_already_expired">La sol·licitud d\'accés ja ha caducat.</string>
+    <string name="access_attempt_from_x_do_you_want_to_switch_to_this_account">Intent d\'accés des de:
 %1$s
-Do you want to switch to this account?</string>
+Voleu canviar a aquest compte?</string>
     <string name="new_to_bitwarden">Nou a Bitwarden?</string>
     <string name="get_master_passwordword_hint">Obteniu la pista de la contrasenya mestra</string>
     <string name="logging_in_as_x_on_y">Inici de sessió com a %1$s a %2$s</string>
     <string name="not_you">No sou vosaltres?</string>
     <string name="log_in_with_master_password">Inicia sessió amb la contrasenya mestra</string>
     <string name="log_in_initiated">S\'ha iniciat la sessió</string>
-    <string name="request_sent_to_your_device">Request sent to your device</string>
-    <string name="approve_this_request_in_your_bitwarden_account_on_another_unlocked_device_or_in_the_web_app">Approve this request in your Bitwarden account on another unlocked device or in the web app. Account access requests must be turned on in Settings.</string>
-    <string name="make_sure_the_fingerprint_phrase_matches_the_one_below_before_approving">Make sure the Fingerprint phrase matches the one below before approving.</string>
+    <string name="request_sent_to_your_device">S\'ha enviat la sol·licitud al vostre dispositiu</string>
+    <string name="approve_this_request_in_your_bitwarden_account_on_another_unlocked_device_or_in_the_web_app">Aproveu aquesta sol·licitud al vostre compte de Bitwarden des d\'un altre dispositiu desbloquejat o des de l\'aplicació web. Les sol·licituds d\'accés al compte s\'han d\'activar a Configuració.</string>
+    <string name="make_sure_the_fingerprint_phrase_matches_the_one_below_before_approving">Abans d\'aprovar, assegureu-vos que la frase d\'empremta digital coincideix amb la següent.</string>
     <string name="resend_notification">Torna a enviar la notificació</string>
     <string name="view_all_login_options">Veure totes les opcions d\'inici de sessió</string>
-    <string name="pending_access_requests">Pending access requests</string>
+    <string name="pending_access_requests">Sol·licituds d\'accés pendents</string>
     <string name="decline_all_requests">Rebutja totes les sol·licituds</string>
     <string name="are_you_sure_you_want_to_decline_all_pending_log_in_requests">Esteu segur que voleu rebutjar totes les sol·licituds d\'inici de sessió pendents?</string>
     <string name="no_pending_requests">Cap sol·licitud pendent</string>
@@ -689,8 +689,8 @@ Do you want to switch to this account?</string>
     <string name="the_passkey_will_not_be_copied_to_the_cloned_item_do_you_want_to_continue_cloning_this_item">La clau de pas no es copiarà a l\'element clonat. Voleu continuar clonant aquest element?</string>
     <string name="master_password_re_prompt_help">Ajuda per tornar a demanar la contrasenya mestra</string>
     <string name="admin_approval_requested">S\'ha sol·licitat l\'aprovació de l\'administrador</string>
-    <string name="your_request_has_been_sent_to_your_admin_you_will_receive_an_email_once_approved">Your request has been sent to your admin. You will receive an email once approved.</string>
-    <string name="your_admin_may_ask_you_to_confirm_this_fingerprint_phrase">Your admin may ask you to confirm this Fingerprint phrase.</string>
+    <string name="your_request_has_been_sent_to_your_admin_you_will_receive_an_email_once_approved">La vostra sol·licitud s\'ha enviat al vostre administrador. Rebreu un correu electrònic quan s\'aprovi.</string>
+    <string name="your_admin_may_ask_you_to_confirm_this_fingerprint_phrase">És possible que el vostre administrador us demani que confirmeu aquesta frase d\'empremta digital.</string>
     <string name="block_auto_fill">Bloqueja l\'emplenament automàtic</string>
     <string name="no_uris_blocked">No hi ha URI bloquejats</string>
     <string name="auto_fill_will_not_be_offered_for_these_ur_is">L\'emplenament automàtic no s\'oferirà per a aquests URI.</string>
@@ -701,7 +701,7 @@ Do you want to switch to this account?</string>
     <string name="format_x_separate_multiple_ur_is_with_a_comma">Format: %1$s. Separa diversos URI amb una coma.</string>
     <string name="invalid_uri">URI no vàlid</string>
     <string name="the_urix_is_already_blocked">L\'URI %1$s ja està bloquejat</string>
-    <string name="access_approved">Access approved</string>
+    <string name="access_approved">Accés aprovat</string>
     <string name="need_another_option_view_all_login_options">Necessites una altra opció? <annotation link="viewAll">Mostra totes les opcions d\'inici de sessió</annotation></string>
     <string name="log_in_with_device">Inici de sessió amb dispositiu</string>
     <string name="logging_in_on">Inici de sessió en</string>
@@ -787,7 +787,7 @@ Do you want to switch to this account?</string>
     <string name="you_can_return_to_complete_this_step_anytime_from_account_security_in_settings">Pots tornar per completar aquest pas en qualsevol moment des de Seguretat del compte a Configuració.</string>
     <string name="confirm">Confirma-ho</string>
     <string name="set_up_biometrics_or_choose_a_pin_code_to_quickly_access_your_vault_and_autofill_your_logins">Configura biomètrics o tria un codi PIN per accedir ràpidament al teu cofre i emplenar automàticament els teus inicis de sessió.</string>
-    <string name="set_up_biometrics_to_quickly_access_your_vault">Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.</string>
+    <string name="set_up_biometrics_to_quickly_access_your_vault">Configureu la biometria per accedir ràpidament a la caixa forta i emplenar automàticament els inicis de sessió. Aneu a Configuració per veure més opcions de desbloqueig.</string>
     <string name="never_lose_access_to_your_vault">No perdis mai l\'accés al teu cofre</string>
     <string name="the_best_way_to_make_sure_you_can_always_access_your_vault">La millor manera d\'assegurar-te que sempre puguis accedir al teu cofre és configurar mesures de protecció des del principi.</string>
     <string name="one_of_the_best_ways_to_create_a_secure_and_memorable_password">Una de les millors maneres de crear una contrasenya segura i fàcil de recordar és utilitzar una frase de contrasenya. \nAixí es fa:</string>
@@ -822,13 +822,13 @@ Do you want to switch to this account?</string>
     <string name="there_was_an_issue_validating_the_registration_token">Hi ha hagut un problema en validar el token de registre.</string>
     <string name="turn_on_autofill">Activeu l\'emplenament automàtic</string>
     <string name="autofill_setup">Configuració d\'emplenament automàtic</string>
-    <string name="choose_autofill_using_another_service_in_your_browser">Choose ‘Autofill using another service’ in your browser</string>
-    <string name="choose_autofill_using_another_service_in_your_browsers">Choose ‘Autofill using another service’ in your browsers</string>
+    <string name="choose_autofill_using_another_service_in_your_browser">Trieu «Emplena automàticament amb un altre servei» al navegador</string>
+    <string name="choose_autofill_using_another_service_in_your_browsers">Trieu «Emplena automàticament amb un altre servei» als navegadors</string>
     <string name="turn_on_browser_autofill_integration">Activa la integració d\'emplenament automàtic al navegador</string>
     <string name="browser_requires_special_permissions_for_bitwarden_singular">Estàs utilitzant un navegador que requereix permisos especials perquè Bitwarden pugui emplenar automàticament les teves contrasenyes.</string>
     <string name="browser_requires_special_permissions_for_bitwarden_plural">Estàs utilitzant navegadors que requereixen permisos especials perquè Bitwarden pugui emplenar automàticament les teves contrasenyes.</string>
     <string name="youre_using_a_browser_that_requires_special_permissions_singular">Estàs utilitzant un navegador que requereix permisos especials perquè Bitwarden pugui emplenar automàticament les teves contrasenyes. Activa la integració d\'emplenament automàtic que prefereixis a continuació.</string>
-    <string name="youre_using_browsers_that_require_special_permissions_plural">You’re using browsers that require special permissions for Bitwarden to autofill your passwords. Enable your preferred autofill integration below.</string>
+    <string name="youre_using_browsers_that_require_special_permissions_plural">Feu servir navegadors que necessiten permisos especials perquè Bitwarden empleni automàticament les contrasenyes. Activeu a continuació la integració d\'emplenament automàtic que preferiu.</string>
     <string name="use_autofill_to_log_into_your_accounts">Utilitza l\'emplenament automàtic per iniciar sessió als teus comptes amb un sol toc.</string>
     <string name="turn_on_later">Activa més tard</string>
     <string name="turn_on_autofill_later">Activar l\'emplenament automàtic més tard?</string>
@@ -1153,7 +1153,7 @@ Do you want to switch to this account?</string>
         <item quantity="other">Bitwarden no ha pogut desxifrar %1$d elements del cofre. Copia i comparteix aquest informe d\'error amb l\'èxit del client per evitar pèrdues de dades addicionals.</item>
     </plurals>
     <string name="select_a_card_for_x">Selecciona una targeta per a %s</string>
-    <string name="choose_an_identity">Choose an identity</string>
+    <string name="choose_an_identity">Trieu una identitat</string>
     <string name="advanced_options">Opcions avançades</string>
     <string name="keep_your_credential_secure">Mantén les teves credencials segures</string>
     <string name="learn_more_about_how_to_keep_credentirals_secure">Més informació sobre com mantenir les credencials segures quan s\'utilitza “%1$s”.</string>
@@ -1233,7 +1233,7 @@ Do you want to switch to this account?</string>
     <string name="archiving_items_is_a_premium_feature">Arxivar elements és una funció Premium. El teu pla actual no inclou l\'accés a aquesta funció.</string>
     <string name="totp_is_a_premium_feature">La clau d\'autenticació (TOTP) és una funció Premium. El teu pla actual no inclou l\'accés a aquesta funció.</string>
     <string name="upgrade_to_premium">Actualitza a Premium</string>
-    <string name="explore_premium">Explore Premium</string>
+    <string name="explore_premium">Descobreix Premium</string>
     <string name="plan">Pla</string>
     <string name="to_manage_your_premium_subscription_youll_need_to_login_to_your_web_vault_on_a_computer">Per gestionar la teva subscripció Premium, hauràs d\'iniciar sessió al teu cofre web en un ordinador.</string>
     <string name="unlock_advanced_security_features">Desbloqueja funcions de seguretat avançades</string>
@@ -1254,7 +1254,7 @@ Do you want to switch to this account?</string>
     <string name="invalid_email_addresses">Adreces de correu electrònic no vàlides</string>
     <string name="one_or_more_email_addresses_are_incorrect">Una o més adreces de correu electrònic són incorrectes. Revisa-les i torna a intentar-ho.</string>
     <string name="no_email_addresses_entered">No s\'han introduït adreces de correu electrònic</string>
-    <string name="only_include_the_following_domains_x_please_review_and_try_again">Only include the following domains: %1$s. Please review and try again.</string>
+    <string name="only_include_the_following_domains_x_please_review_and_try_again">Incloeu només els dominis següents: %1$s. Reviseu-ho i torneu-ho a provar.</string>
     <string name="enter_at_least_one_valid_email_address_to_share_this_send">Introdueix almenys una adreça de correu electrònic vàlida per compartir aquest enviament.</string>
     <string name="sync_with_browser">Sincronitza amb el navegador</string>
     <string name="sync_with_browser_description">Per connectar-te a %1$s, sincronitza el teu navegador per defecte amb l\'aplicació mòbil de Bitwarden. Quan s\'obri el navegador, completa l\'inici de sessió si se\'t demana.\nUn cop finalitzada la sincronització, tornaràs a aquesta aplicació.</string>
@@ -1429,23 +1429,24 @@ Do you want to switch to this account?</string>
     <string name="receive_24_7_priority_support">Rep suport prioritari 24/7</string>
     <string name="account_creation_restricted">Creació de compte restringida</string>
     <string name="only_allows_invited_users_to_create_accounts">%1$s només permet als usuaris convidats crear comptes.</string>
-    <string name="stepper_decrement_format" comment="Used to announce the value that will be decremented when a button is pressed">Decrease %1$s</string>
-    <string name="stepper_increment_format" comment="Used to announce the value that will be incremented when a button is pressed">Increase %1$s</string>
-    <string name="use_this_passphrase">Use this passphrase</string>
-    <string name="use_this_password">Use this password</string>
-    <string name="use_this_username">Use this username</string>
-    <string name="create_login">Create login</string>
-    <string name="keep_unlocking_with_biometrics">Keep unlocking with biometrics</string>
-    <string name="weve_made_a_security_update">We’ve made a security update. Confirm your biometrics again to keep using them to unlock Bitwarden.</string>
-    <string name="turn_off">Turn off</string>
-    <string name="turn_off_biometric_question">Turn off biometrics?</string>
-    <string name="unlocking_will_require_your_master_password">Unlocking will require your master password. You can turn biometrics back on in Settings.</string>
+    <string name="stepper_decrement_format" comment="Used to announce the value that will be decremented when a button is pressed">Redueix %1$s</string>
+    <string name="stepper_increment_format" comment="Used to announce the value that will be incremented when a button is pressed">Augmenta %1$s</string>
+    <string name="use_this_passphrase">Fes servir aquesta frase de contrasenya</string>
+    <string name="use_this_password">Fes servir aquesta contrasenya</string>
+    <string name="use_this_username">Fes servir aquest nom d\'usuari</string>
+    <string name="create_login">Crea un inici de sessió</string>
+    <string name="keep_unlocking_with_biometrics">Continua desbloquejant amb biometria</string>
+    <string name="confirm_your_biometrics_again_to_keep_using_them">Confirm your biometrics again to keep using them to unlock Bitwarden.</string>
+    <string name="turn_off">Desactiva</string>
+    <string name="turn_off_biometric_question">Voleu desactivar la biometria?</string>
+    <string name="unlocking_will_require_your_master_password">Per desbloquejar necessitareu la contrasenya mestra. Podeu tornar a activar la biometria a Configuració.</string>
     <string name="set_up_autofill">Configura l\'emplenament automàtic</string>
     <string name="bitwarden_can_suggest_your_passwords_and_other_credentials">Bitwarden pot suggerir les teves contrasenyes i altres credencials quan inicies sessió a aplicacions i llocs web.</string>
-    <string name="dont_remind_me_again">Don’t remind me again</string>
-    <string name="turn_on_autofill_in_x">Turn on autofill in %1$s</string>
-    <string name="x_needs_one_more_setting_before_bitwarden_can_fill_your_passwords">%1$s needs one more setting before Bitwarden can fill your passwords.</string>
-    <string name="turn_on_in_x">Turn on in %1$s</string>
-    <string name="having_trouble_get_help">Having trouble? Get help</string>
-    <string name="text_to_share_required">Text to share (required)</string>
+    <string name="dont_remind_me_again">No m\'ho tornis a recordar</string>
+    <string name="turn_on_autofill_in_x">Activa l\'emplenament automàtic a %1$s</string>
+    <string name="x_needs_one_more_setting_before_bitwarden_can_fill_your_passwords">%1$s necessita un paràmetre més perquè Bitwarden pugui emplenar les vostres contrasenyes.</string>
+    <string name="turn_on_in_x">Activa a %1$s</string>
+    <string name="having_trouble_get_help">Teniu problemes? Obteniu ajuda</string>
+    <string name="text_to_share_required">Text per compartir (obligatori)</string>
+    <string name="invalid_app_pairing">Invalid app pairing</string>
 </resources>

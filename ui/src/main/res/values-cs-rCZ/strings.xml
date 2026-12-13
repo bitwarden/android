@@ -1457,7 +1457,7 @@ při opakování problémů.</string>
     <string name="use_this_username">Použít toto uživatelské jméno</string>
     <string name="create_login">Vytvořit přihlášení</string>
     <string name="keep_unlocking_with_biometrics">Pokračovat v odemykání pomocí biometrie</string>
-    <string name="weve_made_a_security_update">Provedli jsme bezpečnostní aktualizaci. Potvrďte znovu Vaše biometrické údaje pro jejich další používání k odemknutí Bitwardenu.</string>
+    <string name="confirm_your_biometrics_again_to_keep_using_them">Potvrďte znovu biometriku pro odemknutí Bitwardenu.</string>
     <string name="turn_off">Vypnout</string>
     <string name="turn_off_biometric_question">Vypnout biometriku?</string>
     <string name="unlocking_will_require_your_master_password">Odemknutí bude vyžadovat hlavní heslo. V nastavení můžete znovu zapnout biometriku.</string>
@@ -1469,4 +1469,5 @@ při opakování problémů.</string>
     <string name="turn_on_in_x">Zapnout v %1$s</string>
     <string name="having_trouble_get_help">Máte potíže? Získejte pomoc</string>
     <string name="text_to_share_required">Text ke sdílení (povinný)</string>
+    <string name="invalid_app_pairing">Neplatné párování aplikace</string>
 </resources>
