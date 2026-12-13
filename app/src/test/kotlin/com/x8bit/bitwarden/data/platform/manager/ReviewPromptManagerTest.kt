@@ -128,6 +128,14 @@ class ReviewPromptManagerTest {
 
     @Suppress("MaxLineLength")
     @Test
+    fun `markPendingReviewPrompt should not mark a pending prompt when there is no active user`() {
+        reviewPromptManager.markPendingReviewPrompt()
+        setEligibleUserState()
+        assertFalse(reviewPromptManager.shouldPromptForAppReview())
+    }
+
+    @Suppress("MaxLineLength")
+    @Test
     fun `shouldPromptForAppReview should return true if autofill is enabled, actions are met, and prompt is pending`() {
         setEligibleUserState()
         reviewPromptManager.markPendingReviewPrompt()

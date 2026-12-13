@@ -620,7 +620,7 @@ class VaultViewModel @Inject constructor(
             state.viewState is VaultState.ViewState.Content &&
             state.dialog == null &&
             !state.hasShownDecryptionFailureAlert &&
-            !authRepository.needsKdfUpdateToMinimums() &&
+            !needsKdfUpdateToMinimums() &&
             !shouldShowThirdPartyBrowserAutofillDialog() &&
             reviewPromptManager.shouldPromptForAppReview()
 
