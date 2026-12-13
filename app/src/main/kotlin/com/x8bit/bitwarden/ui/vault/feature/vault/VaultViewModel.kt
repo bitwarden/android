@@ -619,7 +619,6 @@ class VaultViewModel @Inject constructor(
         specialCircumstanceManager.specialCircumstance == null &&
             state.viewState is VaultState.ViewState.Content &&
             state.dialog == null &&
-            !state.hasShownDecryptionFailureAlert &&
             !needsKdfUpdateToMinimums() &&
             !shouldShowThirdPartyBrowserAutofillDialog() &&
             reviewPromptManager.shouldPromptForAppReview()

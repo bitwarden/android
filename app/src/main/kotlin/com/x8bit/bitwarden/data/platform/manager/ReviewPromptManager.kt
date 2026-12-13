@@ -26,6 +26,11 @@ interface ReviewPromptManager {
 
     /**
      * Records that an in-app review prompt attempt has been initiated and clears any pending state.
+     *
+     * This must be called before the prompt is launched, because Google Play does not report
+     * whether the review sheet was shown. An attempt therefore counts against the limit even if
+     * Play's quota suppresses the sheet or the launch is skipped because the activity is no longer
+     * resumed.
      */
     fun recordReviewPromptAttempt()
 

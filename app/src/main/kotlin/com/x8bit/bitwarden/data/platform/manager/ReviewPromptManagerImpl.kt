@@ -29,8 +29,8 @@ class ReviewPromptManagerImpl(
     private val accessibilityEnabledManager: AccessibilityEnabledManager,
     private val clock: Clock,
 ) : ReviewPromptManager {
-    private var pendingReviewPromptUserId: String? = null
-    private var pendingReviewPromptExpiresAt: Instant? = null
+    @Volatile
+    private var pendingReviewPrompt: PendingReviewPrompt? = null
 
     private val isMinimumAddActionsMet: Boolean
         get() = settingsDiskSource.getAddCipherActionCount().orZero() >= ADD_ACTION_REQUIREMENT
@@ -74,13 +74,14 @@ class ReviewPromptManagerImpl(
 
     override fun markPendingReviewPrompt() {
         val activeUserId = authDiskSource.userState?.activeUserId ?: return
-        pendingReviewPromptUserId = activeUserId
-        pendingReviewPromptExpiresAt = clock.instant().plus(PENDING_REVIEW_PROMPT_TTL)
+        pendingReviewPrompt = PendingReviewPrompt(
+            userId = activeUserId,
+            expiresAt = clock.instant().plus(PENDING_REVIEW_PROMPT_TTL),
+        )
     }
 
     override fun recordReviewPromptAttempt() {
-        pendingReviewPromptUserId = null
-        pendingReviewPromptExpiresAt = null
+        pendingReviewPrompt = null
         val currentAttempts = settingsDiskSource.reviewPromptAttemptCount.orZero()
         settingsDiskSource.reviewPromptAttemptCount = currentAttempts + 1
         settingsDiskSource.reviewPromptLastAttemptTime = clock.instant()
@@ -97,10 +98,9 @@ class ReviewPromptManagerImpl(
     }
 
     private fun hasValidPendingReviewPrompt(activeUserId: String): Boolean {
-        val expiresAt = pendingReviewPromptExpiresAt ?: return false
-        if (pendingReviewPromptUserId != activeUserId || clock.instant().isAfter(expiresAt)) {
-            pendingReviewPromptUserId = null
-            pendingReviewPromptExpiresAt = null
+        val pending = pendingReviewPrompt ?: return false
+        if (pending.userId != activeUserId || clock.instant().isAfter(pending.expiresAt)) {
+            pendingReviewPrompt = null
             return false
         }
         return true
@@ -114,3 +114,11 @@ class ReviewPromptManagerImpl(
         return !clock.instant().isBefore(cooldownEnd)
     }
 }
+
+/**
+ * A pending in-app review prompt for [userId] that is valid until [expiresAt].
+ */
+private data class PendingReviewPrompt(
+    val userId: String,
+    val expiresAt: Instant,
+)
