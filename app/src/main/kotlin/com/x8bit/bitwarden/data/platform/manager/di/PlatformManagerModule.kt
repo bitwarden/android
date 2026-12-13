@@ -412,11 +412,13 @@ object PlatformManagerModule {
         settingsDiskSource: SettingsDiskSource,
         autofillEnabledManager: AutofillEnabledManager,
         accessibilityEnabledManager: AccessibilityEnabledManager,
+        clock: Clock,
     ): ReviewPromptManager = ReviewPromptManagerImpl(
         authDiskSource = authDiskSource,
         settingsDiskSource = settingsDiskSource,
         autofillEnabledManager = autofillEnabledManager,
         accessibilityEnabledManager = accessibilityEnabledManager,
+        clock = clock,
     )
 
     @Provides

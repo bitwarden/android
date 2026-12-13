@@ -113,6 +113,16 @@ interface SettingsDiskSource : FlightRecorderDiskSource {
     var browserAutofillDialogReshowTime: Instant?
 
     /**
+     * The time at which an in-app review prompt was last attempted on the device.
+     */
+    var reviewPromptLastAttemptTime: Instant?
+
+    /**
+     * The total number of in-app review prompt attempts made on the device.
+     */
+    var reviewPromptAttemptCount: Int?
+
+    /**
      * Whether the user has opted out of the autofill banner on the vault ("Don't remind me
      * again"). This applies to every account on the device.
      */

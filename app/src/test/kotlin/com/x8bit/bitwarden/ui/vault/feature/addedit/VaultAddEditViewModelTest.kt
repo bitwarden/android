@@ -51,6 +51,7 @@ import com.x8bit.bitwarden.data.credentials.model.createMockCreateCredentialRequ
 import com.x8bit.bitwarden.data.platform.manager.FeatureFlagManager
 import com.x8bit.bitwarden.data.platform.manager.FirstTimeActionManager
 import com.x8bit.bitwarden.data.platform.manager.PolicyManager
+import com.x8bit.bitwarden.data.platform.manager.ReviewPromptManager
 import com.x8bit.bitwarden.data.platform.manager.SpecialCircumstanceManager
 import com.x8bit.bitwarden.data.platform.manager.SpecialCircumstanceManagerImpl
 import com.x8bit.bitwarden.data.platform.manager.clipboard.BitwardenClipboardManager
@@ -230,6 +231,9 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
     private val environmentRepository = FakeEnvironmentRepository()
     private val premiumStateManager: PremiumStateManager = mockk {
         every { isInAppUpgradeAvailable() } returns false
+    }
+    private val reviewPromptManager: ReviewPromptManager = mockk {
+        every { markPendingReviewPrompt() } just runs
     }
     private val mutableCardScannerFlow = MutableStateFlow(false)
     private val mutableCardScanResultFlow = bufferedMutableSharedFlow<CardScanResult>()
@@ -903,6 +907,7 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
             }
             coVerify(exactly = 1) {
                 vaultRepository.createCipherInOrganization(any(), any())
+                reviewPromptManager.markPendingReviewPrompt()
             }
         }
 
@@ -959,6 +964,9 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
             assertNull(specialCircumstanceManager.specialCircumstance)
             coVerify(exactly = 1) {
                 vaultRepository.createCipherInOrganization(any(), any())
+            }
+            verify(exactly = 0) {
+                reviewPromptManager.markPendingReviewPrompt()
             }
         }
 
@@ -1488,6 +1496,7 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
                     data = BitwardenSnackbarData(BitwardenString.card_saved.asText()),
                     relay = SnackbarRelay.CIPHER_UPDATED,
                 )
+                reviewPromptManager.markPendingReviewPrompt()
             }
         }
 
@@ -6374,6 +6383,7 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
             firstTimeActionManager = firstTimeActionManager,
             environmentRepository = environmentRepository,
             premiumStateManager = premiumStateManager,
+            reviewPromptManager = reviewPromptManager,
         )
 
     private fun createVaultData(

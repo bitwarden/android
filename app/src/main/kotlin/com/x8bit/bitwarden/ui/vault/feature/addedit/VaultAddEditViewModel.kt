@@ -42,6 +42,7 @@ import com.x8bit.bitwarden.data.credentials.model.UserVerificationRequirement
 import com.x8bit.bitwarden.data.platform.manager.FeatureFlagManager
 import com.x8bit.bitwarden.data.platform.manager.FirstTimeActionManager
 import com.x8bit.bitwarden.data.platform.manager.PolicyManager
+import com.x8bit.bitwarden.data.platform.manager.ReviewPromptManager
 import com.x8bit.bitwarden.data.platform.manager.SpecialCircumstanceManager
 import com.x8bit.bitwarden.data.platform.manager.clipboard.BitwardenClipboardManager
 import com.x8bit.bitwarden.data.platform.manager.event.OrganizationEventManager
@@ -154,6 +155,7 @@ class VaultAddEditViewModel @AssistedInject constructor(
     private val firstTimeActionManager: FirstTimeActionManager,
     private val environmentRepository: EnvironmentRepository,
     private val premiumStateManager: PremiumStateManager,
+    private val reviewPromptManager: ReviewPromptManager,
 ) : BaseViewModel<VaultAddEditState, VaultAddEditEvent, VaultAddEditAction>(
     // We load the state from the savedStateHandle for testing purposes.
     initialState = savedStateHandle[KEY_STATE]
@@ -2060,6 +2062,7 @@ class VaultAddEditViewModel @AssistedInject constructor(
                 } else {
                     // The destination VaultItemViewModel doesn't exist yet, so it shows the
                     // snackbar itself once created, using the showCreatedSnackbar nav arg.
+                    reviewPromptManager.markPendingReviewPrompt()
                     sendEvent(
                         event = VaultAddEditEvent.CloseAndNavigateToVaultItem(
                             cipherId = result.cipherId,
@@ -2096,6 +2099,9 @@ class VaultAddEditViewModel @AssistedInject constructor(
                 if (state.shouldExitOnSave) {
                     sendEvent(event = VaultAddEditEvent.ExitApp)
                 } else {
+                    if (state.shouldClearSpecialCircumstance) {
+                        reviewPromptManager.markPendingReviewPrompt()
+                    }
                     snackbarRelayManager.sendSnackbarData(
                         data = BitwardenSnackbarData(state.savedSnackbarMessage),
                         relay = SnackbarRelay.CIPHER_UPDATED,

@@ -13,7 +13,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -73,11 +72,6 @@ import com.x8bit.bitwarden.ui.vault.model.VaultAddEditType
 import com.x8bit.bitwarden.ui.vault.model.VaultItemListingType
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import kotlin.time.Duration.Companion.milliseconds
-
-private const val APP_REVIEW_DELAY = 3000L
 
 /**
  * The vault screen for the application.
@@ -117,15 +111,6 @@ fun VaultScreen(
             }
 
             else -> Unit
-        }
-    }
-    val scope = rememberCoroutineScope()
-    val launchPrompt = remember {
-        {
-            scope.launch {
-                delay(APP_REVIEW_DELAY.milliseconds)
-                appReviewManager.promptForReview()
-            }
         }
     }
     EventsEffect(viewModel = viewModel) { event ->
@@ -173,7 +158,7 @@ fun VaultScreen(
             VaultEvent.NavigateToSetupBrowserAutofill -> onNavigateToSetupBrowserAutofill()
             is VaultEvent.ShowSnackbar -> snackbarHostState.showSnackbar(event.data)
             VaultEvent.PromptForAppReview -> {
-                launchPrompt.invoke()
+                appReviewManager.promptForReview()
             }
 
             VaultEvent.NavigateToAddFolder -> {

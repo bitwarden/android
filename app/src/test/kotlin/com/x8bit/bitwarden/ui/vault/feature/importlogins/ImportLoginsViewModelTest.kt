@@ -9,6 +9,7 @@ import com.bitwarden.ui.platform.manager.snackbar.SnackbarRelayManager
 import com.bitwarden.ui.platform.resource.BitwardenString
 import com.bitwarden.ui.util.asText
 import com.x8bit.bitwarden.data.platform.manager.FirstTimeActionManager
+import com.x8bit.bitwarden.data.platform.manager.ReviewPromptManager
 import com.x8bit.bitwarden.data.platform.repository.EnvironmentRepository
 import com.x8bit.bitwarden.data.vault.manager.model.SyncVaultDataResult
 import com.x8bit.bitwarden.data.vault.repository.VaultRepository
@@ -45,6 +46,10 @@ class ImportLoginsViewModelTest : BaseViewModelTest() {
 
     private val environmentRepository: EnvironmentRepository = mockk {
         every { environment } returns Environment.Prod.Us
+    }
+
+    private val reviewPromptManager: ReviewPromptManager = mockk {
+        every { markPendingReviewPrompt() } just runs
     }
 
     @BeforeEach
@@ -502,6 +507,7 @@ class ImportLoginsViewModelTest : BaseViewModelTest() {
                     data = expectedSnackbarData,
                     relay = SnackbarRelay.LOGINS_IMPORTED,
                 )
+                reviewPromptManager.markPendingReviewPrompt()
             }
         }
 
@@ -510,6 +516,7 @@ class ImportLoginsViewModelTest : BaseViewModelTest() {
         firstTimeActionManager = firstTimeActionManager,
         environmentRepository = environmentRepository,
         snackbarRelayManager = snackbarRelayManager,
+        reviewPromptManager = reviewPromptManager,
     )
 }
 

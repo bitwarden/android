@@ -2020,6 +2020,37 @@ class SettingsDiskSourceTest {
     }
 
     @Test
+    fun `reviewPromptLastAttemptTime should pull from and update SharedPreferences`() {
+        val key = "bwPreferencesStorage:reviewPromptLastAttemptTime"
+        val expectedMs = 22222L
+
+        assertNull(settingsDiskSource.reviewPromptLastAttemptTime)
+
+        fakeSharedPreferences.edit { putLong(key, expectedMs) }
+        assertEquals(
+            Instant.ofEpochMilli(expectedMs),
+            settingsDiskSource.reviewPromptLastAttemptTime,
+        )
+
+        val updatedMs = 33333L
+        settingsDiskSource.reviewPromptLastAttemptTime = Instant.ofEpochMilli(updatedMs)
+        assertEquals(updatedMs, fakeSharedPreferences.getLong(key, 0L))
+    }
+
+    @Test
+    fun `reviewPromptAttemptCount should pull from and update SharedPreferences`() {
+        val key = "bwPreferencesStorage:reviewPromptAttemptCount"
+
+        assertNull(settingsDiskSource.reviewPromptAttemptCount)
+
+        fakeSharedPreferences.edit { putInt(key, 1) }
+        assertEquals(1, settingsDiskSource.reviewPromptAttemptCount)
+
+        settingsDiskSource.reviewPromptAttemptCount = 2
+        assertEquals(2, fakeSharedPreferences.getInt(key, 0))
+    }
+
+    @Test
     fun `isAutofillBannerOptedOut should pull from and update SharedPreferences`() {
         val key = "bwPreferencesStorage:autofillBannerOptedOut"
         assertNull(settingsDiskSource.isAutofillBannerOptedOut)
