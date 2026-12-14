@@ -49,6 +49,7 @@ fun <T : Any> FlagKey<T>.ListItemContent(
     FlagKey.DesktopAutoType,
     FlagKey.P384Passkeys,
     FlagKey.P521Passkeys,
+    FlagKey.MlDsaPasskeys,
         -> {
         @Suppress("UNCHECKED_CAST")
         BooleanFlagItem(
@@ -125,4 +126,5 @@ private fun <T : Any> FlagKey<T>.getDisplayLabel(): String = when (this) {
     FlagKey.DesktopAutoType -> stringResource(BitwardenString.desktop_auto_type)
     FlagKey.P384Passkeys -> stringResource(BitwardenString.p384_passkeys)
     FlagKey.P521Passkeys -> stringResource(BitwardenString.p521_passkeys)
+    FlagKey.MlDsaPasskeys -> stringResource(BitwardenString.ml_dsa_passkeys)
 }

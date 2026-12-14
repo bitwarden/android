@@ -73,6 +73,7 @@
     <string name="desktop_auto_type">Desktop AutoType</string>
     <string name="p384_passkeys">P-384 Passkeys</string>
     <string name="p521_passkeys">P-521 Passkeys</string>
+    <string name="ml_dsa_passkeys">ML-DSA Passkeys</string>
 
     <!-- endregion Debug Menu -->
 </resources>
