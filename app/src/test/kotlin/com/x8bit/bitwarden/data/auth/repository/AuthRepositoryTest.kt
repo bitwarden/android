@@ -5,7 +5,6 @@ import com.bitwarden.auth.JitMasterPasswordRegistrationResponse
 import com.bitwarden.auth.PasswordPreloginResponse
 import com.bitwarden.auth.TdeRegistrationResponse
 import com.bitwarden.auth.UserMasterPasswordRegistrationResponse
-import com.bitwarden.core.AuthRequestMethod
 import com.bitwarden.core.AuthRequestResponse
 import com.bitwarden.core.InitUserCryptoMethod
 import com.bitwarden.core.MasterPasswordAuthenticationData
@@ -1490,7 +1489,7 @@ class AuthRepositoryTest {
                     kdf = SINGLE_USER_STATE_1.activeAccount.profile.toSdkParams(),
                     initUserCryptoMethod = InitUserCryptoMethod.AuthRequest(
                         requestPrivateKey = requestPrivateKey,
-                        method = AuthRequestMethod.UserKey(protectedUserKey = asymmetricalKey),
+                        protectedUserKey = asymmetricalKey,
                     ),
                     organizationKeys = orgKeys,
                 )
@@ -1509,7 +1508,7 @@ class AuthRepositoryTest {
                     kdf = SINGLE_USER_STATE_1.activeAccount.profile.toSdkParams(),
                     initUserCryptoMethod = InitUserCryptoMethod.AuthRequest(
                         requestPrivateKey = requestPrivateKey,
-                        method = AuthRequestMethod.UserKey(protectedUserKey = asymmetricalKey),
+                        protectedUserKey = asymmetricalKey,
                     ),
                     organizationKeys = orgKeys,
                 )
@@ -1540,7 +1539,7 @@ class AuthRepositoryTest {
                     kdf = SINGLE_USER_STATE_1.activeAccount.profile.toSdkParams(),
                     initUserCryptoMethod = InitUserCryptoMethod.AuthRequest(
                         requestPrivateKey = requestPrivateKey,
-                        method = AuthRequestMethod.UserKey(protectedUserKey = asymmetricKey),
+                        protectedUserKey = asymmetricKey,
                     ),
                     organizationKeys = orgKeys,
                 )
@@ -1560,7 +1559,7 @@ class AuthRepositoryTest {
                     kdf = SINGLE_USER_STATE_1.activeAccount.profile.toSdkParams(),
                     initUserCryptoMethod = InitUserCryptoMethod.AuthRequest(
                         requestPrivateKey = requestPrivateKey,
-                        method = AuthRequestMethod.UserKey(protectedUserKey = asymmetricKey),
+                        protectedUserKey = asymmetricKey,
                     ),
                     organizationKeys = orgKeys,
                 )
@@ -1594,7 +1593,7 @@ class AuthRepositoryTest {
                     kdf = SINGLE_USER_STATE_1.activeAccount.profile.toSdkParams(),
                     initUserCryptoMethod = InitUserCryptoMethod.AuthRequest(
                         requestPrivateKey = requestPrivateKey,
-                        method = AuthRequestMethod.UserKey(protectedUserKey = asymmetricalKey),
+                        protectedUserKey = asymmetricalKey,
                     ),
                     organizationKeys = orgKeys,
                 )
@@ -1614,7 +1613,7 @@ class AuthRepositoryTest {
                     kdf = SINGLE_USER_STATE_1.activeAccount.profile.toSdkParams(),
                     initUserCryptoMethod = InitUserCryptoMethod.AuthRequest(
                         requestPrivateKey = requestPrivateKey,
-                        method = AuthRequestMethod.UserKey(protectedUserKey = asymmetricalKey),
+                        protectedUserKey = asymmetricalKey,
                     ),
                     organizationKeys = orgKeys,
                 )
@@ -1644,7 +1643,7 @@ class AuthRepositoryTest {
                 kdf = SINGLE_USER_STATE_1.activeAccount.profile.toSdkParams(),
                 initUserCryptoMethod = InitUserCryptoMethod.AuthRequest(
                     requestPrivateKey = requestPrivateKey,
-                    method = AuthRequestMethod.UserKey(protectedUserKey = asymmetricalKey),
+                    protectedUserKey = asymmetricalKey,
                 ),
                 organizationKeys = orgKeys,
             )
@@ -1664,7 +1663,7 @@ class AuthRepositoryTest {
                 kdf = SINGLE_USER_STATE_1.activeAccount.profile.toSdkParams(),
                 initUserCryptoMethod = InitUserCryptoMethod.AuthRequest(
                     requestPrivateKey = requestPrivateKey,
-                    method = AuthRequestMethod.UserKey(protectedUserKey = asymmetricalKey),
+                    protectedUserKey = asymmetricalKey,
                 ),
                 organizationKeys = orgKeys,
             )
@@ -1698,7 +1697,7 @@ class AuthRepositoryTest {
                     kdf = SINGLE_USER_STATE_1.activeAccount.profile.toSdkParams(),
                     initUserCryptoMethod = InitUserCryptoMethod.AuthRequest(
                         requestPrivateKey = requestPrivateKey,
-                        method = AuthRequestMethod.UserKey(protectedUserKey = asymmetricalKey),
+                        protectedUserKey = asymmetricalKey,
                     ),
                     organizationKeys = orgKeys,
                 )
@@ -1718,7 +1717,7 @@ class AuthRepositoryTest {
                     kdf = SINGLE_USER_STATE_1.activeAccount.profile.toSdkParams(),
                     initUserCryptoMethod = InitUserCryptoMethod.AuthRequest(
                         requestPrivateKey = requestPrivateKey,
-                        method = AuthRequestMethod.UserKey(protectedUserKey = asymmetricalKey),
+                        protectedUserKey = asymmetricalKey,
                     ),
                     organizationKeys = orgKeys,
                 )
@@ -3326,9 +3325,7 @@ class AuthRepositoryTest {
                     kdf = ACCOUNT_1.profile.toSdkParams(),
                     initUserCryptoMethod = InitUserCryptoMethod.AuthRequest(
                         requestPrivateKey = DEVICE_REQUEST_PRIVATE_KEY,
-                        method = AuthRequestMethod.UserKey(
-                            protectedUserKey = DEVICE_ASYMMETRICAL_KEY,
-                        ),
+                        protectedUserKey = DEVICE_ASYMMETRICAL_KEY,
                     ),
                     organizationKeys = null,
                 )
@@ -3365,9 +3362,7 @@ class AuthRepositoryTest {
                     kdf = ACCOUNT_1.profile.toSdkParams(),
                     initUserCryptoMethod = InitUserCryptoMethod.AuthRequest(
                         requestPrivateKey = DEVICE_REQUEST_PRIVATE_KEY,
-                        method = AuthRequestMethod.UserKey(
-                            protectedUserKey = DEVICE_ASYMMETRICAL_KEY,
-                        ),
+                        protectedUserKey = DEVICE_ASYMMETRICAL_KEY,
                     ),
                     organizationKeys = null,
                 )
@@ -3508,9 +3503,7 @@ class AuthRepositoryTest {
                 kdf = SINGLE_USER_STATE_1.activeAccount.profile.toSdkParams(),
                 initUserCryptoMethod = InitUserCryptoMethod.AuthRequest(
                     requestPrivateKey = DEVICE_REQUEST_PRIVATE_KEY,
-                    method = AuthRequestMethod.UserKey(
-                        protectedUserKey = DEVICE_ASYMMETRICAL_KEY,
-                    ),
+                    protectedUserKey = DEVICE_ASYMMETRICAL_KEY,
                 ),
                 organizationKeys = null,
             )
@@ -4430,9 +4423,7 @@ class AuthRepositoryTest {
                     kdf = ACCOUNT_1.profile.toSdkParams(),
                     initUserCryptoMethod = InitUserCryptoMethod.AuthRequest(
                         requestPrivateKey = DEVICE_REQUEST_PRIVATE_KEY,
-                        method = AuthRequestMethod.UserKey(
-                            protectedUserKey = DEVICE_ASYMMETRICAL_KEY,
-                        ),
+                        protectedUserKey = DEVICE_ASYMMETRICAL_KEY,
                     ),
                     organizationKeys = null,
                 )
@@ -4469,9 +4460,7 @@ class AuthRepositoryTest {
                     kdf = ACCOUNT_1.profile.toSdkParams(),
                     initUserCryptoMethod = InitUserCryptoMethod.AuthRequest(
                         requestPrivateKey = DEVICE_REQUEST_PRIVATE_KEY,
-                        method = AuthRequestMethod.UserKey(
-                            protectedUserKey = DEVICE_ASYMMETRICAL_KEY,
-                        ),
+                        protectedUserKey = DEVICE_ASYMMETRICAL_KEY,
                     ),
                     organizationKeys = null,
                 )
@@ -4676,7 +4665,7 @@ class AuthRepositoryTest {
                     kdf = SINGLE_USER_STATE_1.activeAccount.profile.toSdkParams(),
                     initUserCryptoMethod = InitUserCryptoMethod.AuthRequest(
                         requestPrivateKey = pendingAuthRequest.requestPrivateKey,
-                        method = AuthRequestMethod.UserKey(protectedUserKey = authRequestKey),
+                        protectedUserKey = authRequestKey,
                     ),
                     organizationKeys = null,
                 )
@@ -4734,7 +4723,7 @@ class AuthRepositoryTest {
                     kdf = SINGLE_USER_STATE_1.activeAccount.profile.toSdkParams(),
                     initUserCryptoMethod = InitUserCryptoMethod.AuthRequest(
                         requestPrivateKey = pendingAuthRequest.requestPrivateKey,
-                        method = AuthRequestMethod.UserKey(protectedUserKey = authRequestKey),
+                        protectedUserKey = authRequestKey,
                     ),
                     organizationKeys = null,
                 )
