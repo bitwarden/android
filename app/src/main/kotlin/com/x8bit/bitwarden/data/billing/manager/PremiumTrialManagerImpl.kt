@@ -2,6 +2,7 @@ package com.x8bit.bitwarden.data.billing.manager
 
 import com.bitwarden.core.data.manager.dispatcher.DispatcherManager
 import com.bitwarden.core.data.manager.model.FlagKey
+import com.bitwarden.data.manager.appstate.AppStateManager
 import com.x8bit.bitwarden.data.auth.datasource.disk.AuthDiskSource
 import com.x8bit.bitwarden.data.auth.datasource.disk.model.UserStateJson
 import com.x8bit.bitwarden.data.billing.repository.model.PremiumTrialState
@@ -29,6 +30,7 @@ import java.time.temporal.ChronoUnit
 class PremiumTrialManagerImpl(
     private val authDiskSource: AuthDiskSource,
     private val featureFlagManager: FeatureFlagManager,
+    appStateManager: AppStateManager,
     private val clock: Clock,
     dispatcherManager: DispatcherManager,
 ) : PremiumTrialManager {
@@ -40,15 +42,20 @@ class PremiumTrialManagerImpl(
         combine(
             authDiskSource.userStateFlow,
             featureFlagManager.getFeatureFlagFlow(FlagKey.ReversePremiumTrial),
-        ) { userStateJson, isReversePremiumTrialEnabled ->
+            // The delays below do not count time the device spends asleep, so the timers are
+            // restarted each time the app changes foreground state.
+            appStateManager.appForegroundStateFlow,
+        ) { userStateJson, isReversePremiumTrialEnabled, appForegroundState ->
             // While the reverse Premium trial is turned off, the stored end date is ignored.
             userStateJson
                 .activePremiumTrialEndDate()
                 .takeIf { isReversePremiumTrialEnabled }
+                ?.let { it to appForegroundState }
         }
             .distinctUntilChanged()
-            .flatMapLatest { trialEndDate ->
-                trialEndDate
+            .flatMapLatest { trialEndDateAndState ->
+                trialEndDateAndState
+                    ?.first
                     ?.let { premiumTrialStateChangesFlow(trialEndDate = it) }
                     ?: flowOf(PremiumTrialState.None)
             }

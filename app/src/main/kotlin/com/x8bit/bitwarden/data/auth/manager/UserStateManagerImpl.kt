@@ -2,6 +2,7 @@ package com.x8bit.bitwarden.data.auth.manager
 
 import com.bitwarden.core.data.manager.dispatcher.DispatcherManager
 import com.bitwarden.core.data.manager.model.FlagKey
+import com.bitwarden.data.manager.appstate.AppStateManager
 import com.bitwarden.policies.Policy
 import com.bitwarden.policies.PolicyType
 import com.x8bit.bitwarden.data.auth.datasource.disk.AuthDiskSource
@@ -55,6 +56,7 @@ class UserStateManagerImpl(
     vaultLockManager: VaultLockManager,
     private val policyManager: PolicyManager,
     private val featureFlagManager: FeatureFlagManager,
+    appStateManager: AppStateManager,
     private val clock: Clock,
     dispatcherManager: DispatcherManager,
 ) : UserStateManager {
@@ -108,18 +110,23 @@ class UserStateManagerImpl(
     private val premiumTrialEndedFlow: Flow<Unit> = combine(
         authDiskSource.userStateFlow,
         isReversePremiumTrialEnabledFlow,
-    ) { userStateJson, isReversePremiumTrialEnabled ->
+        // The delay below does not count time the device spends asleep, so the timer is
+        // restarted each time the app changes foreground state.
+        appStateManager.appForegroundStateFlow,
+    ) { userStateJson, isReversePremiumTrialEnabled, appForegroundState ->
         userStateJson
             ?.accounts
             ?.values
             ?.mapNotNull { it.profile.premiumTrialEndDate }
             ?.takeIf { isReversePremiumTrialEnabled }
             .orEmpty()
-            .sorted()
+            .sorted() to appForegroundState
     }
         .distinctUntilChanged()
-        .flatMapLatest { trialEndDates ->
+        .flatMapLatest { (trialEndDates, _) ->
             flow {
+                // A trial that ended while the device slept has no delay left to wake on.
+                if (trialEndDates.any { !it.isAfter(clock.instant()) }) emit(Unit)
                 trialEndDates
                     .filter { it.isAfter(clock.instant()) }
                     .forEach { trialEndDate ->

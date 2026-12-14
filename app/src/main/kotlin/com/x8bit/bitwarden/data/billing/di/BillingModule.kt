@@ -2,6 +2,7 @@ package com.x8bit.bitwarden.data.billing.di
 
 import android.content.Context
 import com.bitwarden.core.data.manager.dispatcher.DispatcherManager
+import com.bitwarden.data.manager.appstate.AppStateManager
 import com.bitwarden.network.service.BillingService
 import com.x8bit.bitwarden.data.auth.datasource.disk.AuthDiskSource
 import com.x8bit.bitwarden.data.billing.manager.PlayBillingManager
@@ -81,11 +82,13 @@ object BillingModule {
     fun providePremiumTrialManager(
         authDiskSource: AuthDiskSource,
         featureFlagManager: FeatureFlagManager,
+        appStateManager: AppStateManager,
         clock: Clock,
         dispatcherManager: DispatcherManager,
     ): PremiumTrialManager = PremiumTrialManagerImpl(
         authDiskSource = authDiskSource,
         featureFlagManager = featureFlagManager,
+        appStateManager = appStateManager,
         clock = clock,
         dispatcherManager = dispatcherManager,
     )
