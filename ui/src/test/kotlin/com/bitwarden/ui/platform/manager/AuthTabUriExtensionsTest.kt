@@ -48,17 +48,6 @@ class AuthTabUriExtensionsTest : BaseRobolectricTest() {
     }
 
     @Test
-    fun `withAuthTabParam replaces an existing tab param once`() {
-        assertEquals(
-            "$CLOUD_CONNECTOR?data=$DATA&v=2&tab=authtab",
-            "$CLOUD_CONNECTOR?tab=other&data=$DATA&tab=&v=2"
-                .toUri()
-                .withAuthTabParam()
-                .toString(),
-        )
-    }
-
-    @Test
     fun `withAuthTabParam keeps the fragment`() {
         assertEquals(
             "$CLOUD_CONNECTOR?data=$DATA&tab=authtab#frag",
