@@ -536,17 +536,16 @@ class AddEditSendViewModel @AssistedInject constructor(
      */
     private fun AddEditSendState.ViewState.Content.requiredFieldErrorOrNull():
         AddEditSendState.DialogState.Error? {
-        // Whitespace-only text is intentionally allowed to match web behavior.
-        val isTextMissing = (selectedType as? AddEditSendState.ViewState.Content.SendType.Text)
-            ?.input
-            ?.isEmpty() == true
-        val isPasswordMissing = common.sendAuth is SendAuth.Password &&
-            common.passwordInput.isBlank() &&
-            !common.hasPassword
         val missingField = when {
             common.name.isBlank() -> BitwardenString.send_name
-            isTextMissing -> BitwardenString.text_to_share
-            isPasswordMissing -> BitwardenString.password
+            // Whitespace-only text is intentionally allowed to match web behavior.
+            selectedType is AddEditSendState.ViewState.Content.SendType.Text &&
+                selectedType.input.isEmpty() -> BitwardenString.text_to_share
+
+            common.sendAuth is SendAuth.Password &&
+                common.passwordInput.isBlank() &&
+                !common.hasPassword -> BitwardenString.password
+
             else -> return null
         }
         return AddEditSendState.DialogState.Error(
