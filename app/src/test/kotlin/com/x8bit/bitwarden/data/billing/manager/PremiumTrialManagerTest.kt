@@ -33,6 +33,7 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.ZoneOffset
 
+@Suppress("LargeClass")
 class PremiumTrialManagerTest {
 
     private val fixedClock: Clock = Clock.fixed(Instant.parse(FIXED_DATETIME), ZoneOffset.UTC)
