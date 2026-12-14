@@ -81,12 +81,20 @@ class FlagKeyTest {
             "pm-44455-account-setup-onboarding-on-sign-in",
         )
         assertEquals(
+            FlagKey.AutofillImprovements.keyName,
+            "pm-47903-mobile-autofill-improvements-v1",
+        )
+        assertEquals(
             FlagKey.AutofillOffBanner.keyName,
             "pm-42672-autofill-off-banner",
         )
         assertEquals(
             FlagKey.P384Passkeys.keyName,
             "p384-passkeys",
+        )
+        assertEquals(
+            FlagKey.P521Passkeys.keyName,
+            "p521-passkeys",
         )
         assertEquals(
             FlagKey.DesktopAutoType.keyName,
@@ -120,8 +128,10 @@ class FlagKeyTest {
                 FlagKey.SdkPreLogin,
                 FlagKey.SdkCipherOperations,
                 FlagKey.UpdatedOnboardingFlow,
+                FlagKey.AutofillImprovements,
                 FlagKey.AutofillOffBanner,
                 FlagKey.P384Passkeys,
+                FlagKey.P521Passkeys,
                 FlagKey.DesktopAutoType,
                 FlagKey.ReversePremiumTrial,
             ).all {

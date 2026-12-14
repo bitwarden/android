@@ -67,6 +67,12 @@ interface PremiumStateManager {
     fun isInAppUpgradeAvailable(): Boolean
 
     /**
+     * The web vault page where the active user can upgrade to Premium, for the current
+     * environment. Used when the in-app upgrade flow isn't available.
+     */
+    val webVaultUpgradeToPremiumUrl: String
+
+    /**
      * Marks the Premium upgrade banner as dismissed for the current user.
      */
     fun dismissPremiumUpgradeBanner()

@@ -372,7 +372,7 @@ A leitura será efetuada automaticamente.</string>
     <string name="pin">PIN</string>
     <string name="unlock">Desbloquear</string>
     <string name="thirty_minutes">30 minutos</string>
-    <string name="set_pin_description">O seu PIN deve ter pelo menos 4 caracteres. As suas definições de PIN serão repostas se terminar manualmente a sessão na app Bitwarden.</string>
+    <string name="set_pin_description">O PIN tem de ter pelo menos 4 caracteres. As definições do PIN serão repostas se terminar sessão manualmente na app Bitwarden.</string>
     <string name="logged_in_as_on">Sessão iniciada como %1$s em %2$s.</string>
     <string name="vault_locked_master_password">O seu cofre está bloqueado. Verifique a sua palavra-passe mestra para continuar.</string>
     <string name="vault_locked_pin">O seu cofre está bloqueado. Verifique o seu código PIN para continuar.</string>
@@ -1436,7 +1436,7 @@ Pretende mudar para esta conta?</string>
     <string name="use_this_username">Utilizar este nome de utilizador</string>
     <string name="create_login">Criar credencial</string>
     <string name="keep_unlocking_with_biometrics">Continuar a desbloquear com biometria</string>
-    <string name="weve_made_a_security_update">Fizemos uma atualização de segurança. Confirme novamente a sua biometria para continuar a utilizá-la para desbloquear o Bitwarden.</string>
+    <string name="confirm_your_biometrics_again_to_keep_using_them">Volte a confirmar a sua biometria para continuar a utilizá-la no desbloqueio do Bitwarden.</string>
     <string name="turn_off">Desativar</string>
     <string name="turn_off_biometric_question">Desativar a biometria?</string>
     <string name="unlocking_will_require_your_master_password">Para desbloquear, terá de introduzir a sua palavra-passe mestra. Pode voltar a ativar a biometria nas Definições.</string>
@@ -1448,4 +1448,5 @@ Pretende mudar para esta conta?</string>
     <string name="turn_on_in_x">Ativar em %1$s</string>
     <string name="having_trouble_get_help">Está com dificuldades? Obtenha ajuda</string>
     <string name="text_to_share_required">Texto a partilhar (obrigatório)</string>
+    <string name="invalid_app_pairing">Emparelhamento com a app inválido</string>
 </resources>
