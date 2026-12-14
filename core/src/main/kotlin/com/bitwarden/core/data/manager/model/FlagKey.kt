@@ -54,6 +54,7 @@ sealed class FlagKey<out T : Any> {
                 AutofillOffBanner,
                 DesktopAutoType,
                 P384Passkeys,
+                P521Passkeys,
             )
         }
     }
@@ -259,6 +260,15 @@ sealed class FlagKey<out T : Any> {
      */
     data object P384Passkeys : FlagKey<Boolean>() {
         override val keyName: String = "p384-passkeys"
+        override val defaultValue: Boolean = false
+    }
+
+    /**
+     * Data object holding the feature flag key for creating ES512 (P-521) passkeys through the
+     * SDK.
+     */
+    data object P521Passkeys : FlagKey<Boolean>() {
+        override val keyName: String = "p521-passkeys"
         override val defaultValue: Boolean = false
     }
 
