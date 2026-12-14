@@ -23,6 +23,7 @@ import com.x8bit.bitwarden.data.auth.repository.model.UserState
 import com.x8bit.bitwarden.data.auth.repository.model.VaultUnlockType
 import com.x8bit.bitwarden.data.auth.repository.model.createMockOrganization
 import com.x8bit.bitwarden.data.platform.manager.model.FirstTimeState
+import com.x8bit.bitwarden.data.platform.util.getDesktopAutotypePairingAppNameOrNull
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.createMockCipherView
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.createMockCollectionView
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.createMockFolderView
@@ -31,6 +32,7 @@ import com.x8bit.bitwarden.data.vault.datasource.sdk.model.createMockSdkFido2Cre
 import com.x8bit.bitwarden.ui.platform.manager.resource.ResourceManager
 import com.x8bit.bitwarden.ui.vault.feature.addedit.VaultAddEditState
 import com.x8bit.bitwarden.ui.vault.feature.addedit.model.UriItem
+import com.x8bit.bitwarden.ui.vault.feature.util.DesktopAppDisplay
 import com.x8bit.bitwarden.ui.vault.model.VaultAddEditType
 import com.x8bit.bitwarden.ui.vault.model.VaultCardBrand
 import com.x8bit.bitwarden.ui.vault.model.VaultCollection
@@ -64,11 +66,13 @@ class CipherViewExtensionsTest {
     fun setup() {
         mockkStatic(UUID::randomUUID)
         every { UUID.randomUUID().toString() } returns TEST_ID
+        mockkStatic(String::getDesktopAutotypePairingAppNameOrNull)
     }
 
     @AfterEach
     fun tearDown() {
         unmockkStatic(UUID::randomUUID)
+        unmockkStatic(String::getDesktopAutotypePairingAppNameOrNull)
     }
 
     @Test
@@ -84,6 +88,7 @@ class CipherViewExtensionsTest {
             clock = FIXED_CLOCK,
             canDelete = true,
             canAssignToCollections = true,
+            isDesktopAutoTypeEnabled = false,
         )
 
         assertEquals(
@@ -133,6 +138,7 @@ class CipherViewExtensionsTest {
             clock = FIXED_CLOCK,
             canDelete = true,
             canAssignToCollections = true,
+            isDesktopAutoTypeEnabled = false,
         )
 
         assertEquals(
@@ -189,6 +195,7 @@ class CipherViewExtensionsTest {
             clock = FIXED_CLOCK,
             canDelete = true,
             canAssignToCollections = true,
+            isDesktopAutoTypeEnabled = false,
         )
 
         assertEquals(
@@ -245,6 +252,7 @@ class CipherViewExtensionsTest {
             clock = FIXED_CLOCK,
             canDelete = true,
             canAssignToCollections = true,
+            isDesktopAutoTypeEnabled = false,
         )
 
         assertEquals(
@@ -272,10 +280,11 @@ class CipherViewExtensionsTest {
                 type = VaultAddEditState.ViewState.Content.ItemType.Login(
                     username = "username",
                     password = "password",
-                    uriList = listOf(
+                    uriList = persistentListOf(
                         UriItem(
                             id = TEST_ID,
                             uri = "www.example.com",
+                            desktopAppDisplay = null,
                             match = null,
                             checksum = null,
                         ),
@@ -288,6 +297,104 @@ class CipherViewExtensionsTest {
                 ),
             ),
             result,
+        )
+    }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `toViewState should map desktop app URIs to desktopAppDisplay when DesktopAutoType is enabled`() {
+        every {
+            VALID_DESKTOP_APP_URI.getDesktopAutotypePairingAppNameOrNull()
+        } returns "Notepad"
+        every { INVALID_DESKTOP_APP_URI.getDesktopAutotypePairingAppNameOrNull() } returns null
+        val cipherView = DEFAULT_LOGIN_CIPHER_VIEW.copy(
+            login = DEFAULT_LOGIN_CIPHER_VIEW.login?.copy(uris = DESKTOP_APP_LOGIN_URI_VIEWS),
+        )
+
+        val result = cipherView.toViewState(
+            isClone = false,
+            isPremium = false,
+            isIndividualVaultDisabled = false,
+            totpData = null,
+            resourceManager = resourceManager,
+            clock = FIXED_CLOCK,
+            canDelete = true,
+            canAssignToCollections = true,
+            isDesktopAutoTypeEnabled = true,
+        )
+
+        assertEquals(
+            persistentListOf(
+                UriItem(
+                    id = TEST_ID,
+                    uri = "www.example.com",
+                    desktopAppDisplay = null,
+                    match = null,
+                    checksum = null,
+                ),
+                UriItem(
+                    id = TEST_ID,
+                    uri = VALID_DESKTOP_APP_URI,
+                    desktopAppDisplay = DesktopAppDisplay(
+                        name = "Notepad".asText(),
+                        isValid = true,
+                    ),
+                    match = null,
+                    checksum = null,
+                ),
+                UriItem(
+                    id = TEST_ID,
+                    uri = INVALID_DESKTOP_APP_URI,
+                    desktopAppDisplay = DesktopAppDisplay(
+                        name = BitwardenString.invalid_app_pairing.asText(),
+                        isValid = false,
+                    ),
+                    match = null,
+                    checksum = null,
+                ),
+            ),
+            (result as VaultAddEditState.ViewState.Content)
+                .let { it.type as VaultAddEditState.ViewState.Content.ItemType.Login }
+                .uriList,
+        )
+    }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `toViewState should not map desktop app URIs to desktopAppDisplay when DesktopAutoType is disabled`() {
+        every {
+            VALID_DESKTOP_APP_URI.getDesktopAutotypePairingAppNameOrNull()
+        } returns "Notepad"
+        every { INVALID_DESKTOP_APP_URI.getDesktopAutotypePairingAppNameOrNull() } returns null
+        val cipherView = DEFAULT_LOGIN_CIPHER_VIEW.copy(
+            login = DEFAULT_LOGIN_CIPHER_VIEW.login?.copy(uris = DESKTOP_APP_LOGIN_URI_VIEWS),
+        )
+
+        val result = cipherView.toViewState(
+            isClone = false,
+            isPremium = false,
+            isIndividualVaultDisabled = false,
+            totpData = null,
+            resourceManager = resourceManager,
+            clock = FIXED_CLOCK,
+            canDelete = true,
+            canAssignToCollections = true,
+            isDesktopAutoTypeEnabled = false,
+        )
+
+        assertEquals(
+            DESKTOP_APP_LOGIN_URI_VIEWS.map {
+                UriItem(
+                    id = TEST_ID,
+                    uri = it.uri,
+                    desktopAppDisplay = null,
+                    match = null,
+                    checksum = null,
+                )
+            },
+            (result as VaultAddEditState.ViewState.Content)
+                .let { it.type as VaultAddEditState.ViewState.Content.ItemType.Login }
+                .uriList,
         )
     }
 
@@ -307,6 +414,7 @@ class CipherViewExtensionsTest {
             clock = FIXED_CLOCK,
             canDelete = true,
             canAssignToCollections = true,
+            isDesktopAutoTypeEnabled = false,
         )
 
         assertEquals(
@@ -334,10 +442,11 @@ class CipherViewExtensionsTest {
                 type = VaultAddEditState.ViewState.Content.ItemType.Login(
                     username = "username",
                     password = "password",
-                    uriList = listOf(
+                    uriList = persistentListOf(
                         UriItem(
                             id = TEST_ID,
                             uri = "www.example.com",
+                            desktopAppDisplay = null,
                             match = null,
                             checksum = null,
                         ),
@@ -366,6 +475,7 @@ class CipherViewExtensionsTest {
             clock = FIXED_CLOCK,
             canDelete = true,
             canAssignToCollections = true,
+            isDesktopAutoTypeEnabled = false,
         )
 
         assertEquals(
@@ -404,6 +514,7 @@ class CipherViewExtensionsTest {
             clock = FIXED_CLOCK,
             canDelete = true,
             canAssignToCollections = true,
+            isDesktopAutoTypeEnabled = false,
         )
 
         assertEquals(
@@ -451,6 +562,7 @@ class CipherViewExtensionsTest {
             clock = FIXED_CLOCK,
             canDelete = true,
             canAssignToCollections = true,
+            isDesktopAutoTypeEnabled = false,
         )
 
         assertEquals(
@@ -503,6 +615,7 @@ class CipherViewExtensionsTest {
             clock = FIXED_CLOCK,
             canDelete = true,
             canAssignToCollections = true,
+            isDesktopAutoTypeEnabled = false,
         )
 
         assertEquals(
@@ -541,6 +654,7 @@ class CipherViewExtensionsTest {
             clock = FIXED_CLOCK,
             canDelete = true,
             canAssignToCollections = true,
+            isDesktopAutoTypeEnabled = false,
         )
 
         assertEquals(
@@ -583,6 +697,7 @@ class CipherViewExtensionsTest {
             clock = FIXED_CLOCK,
             canDelete = true,
             canAssignToCollections = true,
+            isDesktopAutoTypeEnabled = false,
         )
 
         assertEquals(
@@ -1013,6 +1128,15 @@ private val DEFAULT_IDENTITY_CIPHER_VIEW: CipherView = DEFAULT_BASE_CIPHER_VIEW.
         passportNumber = null,
         licenseNumber = null,
     ),
+)
+
+private const val VALID_DESKTOP_APP_URI: String = "desktopapp://autotype?valid"
+private const val INVALID_DESKTOP_APP_URI: String = "desktopapp://invalid"
+
+private val DESKTOP_APP_LOGIN_URI_VIEWS: List<LoginUriView> = listOf(
+    LoginUriView(uri = "www.example.com", match = null, uriChecksum = null),
+    LoginUriView(uri = VALID_DESKTOP_APP_URI, match = null, uriChecksum = null),
+    LoginUriView(uri = INVALID_DESKTOP_APP_URI, match = null, uriChecksum = null),
 )
 
 private val DEFAULT_LOGIN_CIPHER_VIEW: CipherView = DEFAULT_BASE_CIPHER_VIEW.copy(

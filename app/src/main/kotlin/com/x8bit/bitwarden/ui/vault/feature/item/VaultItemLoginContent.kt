@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -32,6 +33,7 @@ import com.bitwarden.ui.platform.components.text.BitwardenClickableText
 import com.bitwarden.ui.platform.resource.BitwardenDrawable
 import com.bitwarden.ui.platform.resource.BitwardenString
 import com.bitwarden.ui.platform.theme.BitwardenTheme
+import com.x8bit.bitwarden.ui.platform.components.footer.DesktopAppsFooter
 import com.x8bit.bitwarden.ui.vault.feature.item.component.itemHeader
 import com.x8bit.bitwarden.ui.vault.feature.item.component.vaultItemAttachments
 import com.x8bit.bitwarden.ui.vault.feature.item.component.vaultItemCustomFields
@@ -40,6 +42,8 @@ import com.x8bit.bitwarden.ui.vault.feature.item.component.vaultItemNotes
 import com.x8bit.bitwarden.ui.vault.feature.item.handlers.VaultCommonItemTypeHandlers
 import com.x8bit.bitwarden.ui.vault.feature.item.handlers.VaultLoginItemTypeHandlers
 import com.x8bit.bitwarden.ui.vault.feature.item.model.TotpCodeItemData
+import com.x8bit.bitwarden.ui.vault.feature.util.DESKTOP_APP_AUTOFILL_HELP_URL
+import kotlinx.collections.immutable.ImmutableList
 
 private const val AUTH_CODE_SPACING_INTERVAL = 3
 
@@ -156,36 +160,10 @@ fun VaultItemLoginContent(
             }
         }
 
-        loginItemState.uris.takeUnless { it.isEmpty() }?.let { uris ->
-            item(key = "urisHeader") {
-                Spacer(modifier = Modifier.height(height = 16.dp))
-                BitwardenListHeaderText(
-                    label = stringResource(id = BitwardenString.autofill_options),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .standardHorizontalMargin()
-                        .padding(horizontal = 16.dp)
-                        .animateItem(),
-                )
-                Spacer(modifier = Modifier.height(height = 8.dp))
-            }
-
-            itemsIndexed(
-                items = uris,
-                key = { index, _ -> "uri_$index" },
-            ) { index, uriData ->
-                UriField(
-                    uriData = uriData,
-                    onCopyUriClick = vaultLoginItemTypeHandlers.onCopyUriClick,
-                    onLaunchUriClick = vaultLoginItemTypeHandlers.onLaunchUriClick,
-                    cardStyle = uris.toListItemCardStyle(index = index, dividerPadding = 0.dp),
-                    modifier = Modifier
-                        .standardHorizontalMargin()
-                        .fillMaxWidth()
-                        .animateItem(),
-                )
-            }
-        }
+        urisSection(
+            uris = loginItemState.uris,
+            vaultLoginItemTypeHandlers = vaultLoginItemTypeHandlers,
+        )
 
         vaultItemNotes(
             notes = commonState.notes,
@@ -360,6 +338,59 @@ private fun TotpField(
     }
 }
 
+private fun LazyListScope.urisSection(
+    uris: ImmutableList<VaultItemState.ViewState.Content.ItemType.Login.UriData>,
+    vaultLoginItemTypeHandlers: VaultLoginItemTypeHandlers,
+) {
+    uris.takeUnless { it.isEmpty() }?.let { uris ->
+        item(key = "urisHeader") {
+            Spacer(modifier = Modifier.height(height = 16.dp))
+            BitwardenListHeaderText(
+                label = stringResource(id = BitwardenString.autofill_options),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .standardHorizontalMargin()
+                    .padding(horizontal = 16.dp)
+                    .animateItem(),
+            )
+            Spacer(modifier = Modifier.height(height = 8.dp))
+        }
+
+        itemsIndexed(
+            items = uris,
+            key = { index, _ -> "uri_$index" },
+        ) { index, uriData ->
+            UriField(
+                uriData = uriData,
+                onCopyUriClick = vaultLoginItemTypeHandlers.onCopyUriClick,
+                onLaunchUriClick = vaultLoginItemTypeHandlers.onLaunchUriClick,
+                cardStyle = uris.toListItemCardStyle(index = index, dividerPadding = 0.dp),
+                modifier = Modifier
+                    .standardHorizontalMargin()
+                    .fillMaxWidth()
+                    .animateItem(),
+            )
+        }
+
+        if (uris.any { it is VaultItemState.ViewState.Content.ItemType.Login.UriData.DesktopApp }) {
+            item(key = "desktop_apps_footer") {
+                Spacer(modifier = Modifier.height(height = 12.dp))
+                DesktopAppsFooter(
+                    onLearnMoreClick = {
+                        vaultLoginItemTypeHandlers.onLaunchUriClick(DESKTOP_APP_AUTOFILL_HELP_URL)
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .standardHorizontalMargin()
+                        .padding(horizontal = 12.dp)
+                        .animateItem()
+                        .testTag(tag = "DesktopAppsFooter"),
+                )
+            }
+        }
+    }
+}
+
 @Composable
 private fun UriField(
     uriData: VaultItemState.ViewState.Content.ItemType.Login.UriData,
@@ -368,37 +399,56 @@ private fun UriField(
     cardStyle: CardStyle,
     modifier: Modifier = Modifier,
 ) {
-    BitwardenTextField(
-        label = stringResource(id = BitwardenString.website_uri),
-        value = uriData.uri,
-        onValueChange = { },
-        readOnly = true,
-        singleLine = false,
-        actions = {
-            if (uriData.isLaunchable) {
-                BitwardenStandardIconButton(
-                    vectorIconRes = BitwardenDrawable.ic_external_link,
-                    contentDescription = stringResource(
-                        id = BitwardenString.external_link_format,
-                        formatArgs = arrayOf(stringResource(id = BitwardenString.launch)),
-                    ),
-                    onClick = { onLaunchUriClick(uriData.uri) },
-                    modifier = Modifier.testTag(tag = "LoginLaunchUriButton"),
-                )
-            }
-            if (uriData.isCopyable) {
-                BitwardenStandardIconButton(
-                    vectorIconRes = BitwardenDrawable.ic_copy,
-                    contentDescription = stringResource(id = BitwardenString.copy),
-                    onClick = { onCopyUriClick(uriData.uri) },
-                    modifier = Modifier.testTag(tag = "LoginCopyUriButton"),
-                )
-            }
-        },
-        textFieldTestTag = "LoginUriEntry",
-        cardStyle = cardStyle,
-        modifier = modifier,
-    )
+    when (uriData) {
+        is VaultItemState.ViewState.Content.ItemType.Login.UriData.Website -> {
+            BitwardenTextField(
+                label = stringResource(id = BitwardenString.website_uri),
+                value = uriData.uri,
+                onValueChange = { },
+                readOnly = true,
+                singleLine = false,
+                actions = {
+                    if (uriData.isLaunchable) {
+                        BitwardenStandardIconButton(
+                            vectorIconRes = BitwardenDrawable.ic_external_link,
+                            contentDescription = stringResource(
+                                id = BitwardenString.external_link_format,
+                                formatArgs = arrayOf(stringResource(id = BitwardenString.launch)),
+                            ),
+                            onClick = { onLaunchUriClick(uriData.uri) },
+                            modifier = Modifier.testTag(tag = "LoginLaunchUriButton"),
+                        )
+                    }
+                    if (uriData.isCopyable) {
+                        BitwardenStandardIconButton(
+                            vectorIconRes = BitwardenDrawable.ic_copy,
+                            contentDescription = stringResource(id = BitwardenString.copy),
+                            onClick = { onCopyUriClick(uriData.uri) },
+                            modifier = Modifier.testTag(tag = "LoginCopyUriButton"),
+                        )
+                    }
+                },
+                textFieldTestTag = "LoginUriEntry",
+                cardStyle = cardStyle,
+                modifier = modifier,
+            )
+        }
+
+        is VaultItemState.ViewState.Content.ItemType.Login.UriData.DesktopApp -> {
+            BitwardenTextField(
+                label = stringResource(id = BitwardenString.desktop_app),
+                value = uriData.appName(),
+                onValueChange = { },
+                readOnly = true,
+                singleLine = false,
+                supportingText = stringResource(id = BitwardenString.this_pairing_cant_be_read)
+                    .takeUnless { uriData.isValid },
+                textFieldTestTag = "LoginDesktopAppEntry",
+                cardStyle = cardStyle,
+                modifier = modifier,
+            )
+        }
+    }
 }
 
 @Composable
