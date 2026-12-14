@@ -48,7 +48,7 @@
     <string name="my_vault">Mein Tresor</string>
     <string name="name">Name</string>
     <string name="item_name_required">Eintragsname (erforderlich)</string>
-    <string name="send_name">Send name</string>
+    <string name="send_name">Send-Name</string>
     <string name="send_name_required">Send-Name (erforderlich)</string>
     <string name="no">Nein</string>
     <string name="notes">Notizen</string>
@@ -786,7 +786,7 @@ Möchtest du zu diesem Konto wechseln?</string>
     <string name="you_can_return_to_complete_this_step_anytime_from_account_security_in_settings">Du kannst diesen Schritt jederzeit in den Einstellungen unter Kontosicherheit abschließen.</string>
     <string name="confirm">Bestätigen</string>
     <string name="set_up_biometrics_or_choose_a_pin_code_to_quickly_access_your_vault_and_autofill_your_logins">Richte Biometrie ein oder lege einen PIN-Code fest, um schnell auf deinen Tresor zuzugreifen und deinen Zugangsdaten automatisch auszufüllen.</string>
-    <string name="set_up_biometrics_to_quickly_access_your_vault">Richte Biometrie ein, um schnell auf deinen Tresor zuzugreifen und deine Logins zu füllen. Gehe in die Einstellungen für zusätzliche Entsperr-Optionen.</string>
+    <string name="set_up_biometrics_to_quickly_access_your_vault">Richte Biometrie ein, um schnell auf deinen Tresor zuzugreifen und deine Zugangsdaten auszufüllen. Gehe in die Einstellungen für zusätzliche Entsperr-Optionen.</string>
     <string name="never_lose_access_to_your_vault">Verliere nie den Zugang zu deinem Tresor</string>
     <string name="the_best_way_to_make_sure_you_can_always_access_your_vault">Der beste Weg, um sicherzustellen, dass du immer auf deinen Tresor zugreifen kannst, ist, von Anfang an Sicherheitsvorkehrungen zu treffen.</string>
     <string name="one_of_the_best_ways_to_create_a_secure_and_memorable_password">Eine der besten Möglichkeiten, ein sicheres und einprägsames Passwort zu erstellen, ist die Verwendung einer Passphrase. \nHier erfährst du wie:</string>
@@ -1441,10 +1441,10 @@ Möchtest du zu diesem Konto wechseln?</string>
     <string name="unlocking_will_require_your_master_password">Zum Entsperren ist dein Master-Passwort erforderlich. Du kannst Biometrie in den Einstellungen wieder aktivieren.</string>
     <string name="set_up_autofill">Automatisches Ausfüllen einrichten</string>
     <string name="bitwarden_can_suggest_your_passwords_and_other_credentials">Bitwarden kann dir deine Passwörter und andere Zugangsdaten vorschlagen, wenn du dich bei Apps und Websites anmeldest.</string>
-    <string name="dont_remind_me_again">Don’t remind me again</string>
-    <string name="turn_on_autofill_in_x">Turn on autofill in %1$s</string>
-    <string name="x_needs_one_more_setting_before_bitwarden_can_fill_your_passwords">%1$s needs one more setting before Bitwarden can fill your passwords.</string>
-    <string name="turn_on_in_x">Turn on in %1$s</string>
-    <string name="having_trouble_get_help">Having trouble? Get help</string>
+    <string name="dont_remind_me_again">Mich nicht erneut erinnern</string>
+    <string name="turn_on_autofill_in_x">Auto-Ausfüllen in %1$s einschalten</string>
+    <string name="x_needs_one_more_setting_before_bitwarden_can_fill_your_passwords">%1$s benötigt noch eine weitere Einstellung, bevor Bitwarden deine Passwörter ausfüllen kann.</string>
+    <string name="turn_on_in_x">Einschalten in %1$s</string>
+    <string name="having_trouble_get_help">Hast du Probleme? Hole dir Hilfe</string>
     <string name="text_to_share_required">Text zum Teilen (erforderlich)</string>
 </resources>

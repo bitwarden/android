@@ -50,7 +50,10 @@ sealed class FlagKey<out T : Any> {
                 SdkPreLogin,
                 SdkCipherOperations,
                 UpdatedOnboardingFlow,
+                AutofillImprovements,
                 AutofillOffBanner,
+                DesktopAutoType,
+                P384Passkeys,
             )
         }
     }
@@ -231,12 +234,39 @@ sealed class FlagKey<out T : Any> {
     }
 
     /**
+     * Data object holding the feature flag key for the autofill improvements: the fixes for
+     * fields that are classified wrongly (and so filled wrongly), and saving a login that is
+     * split over more than one screen.
+     */
+    data object AutofillImprovements : FlagKey<Boolean>() {
+        override val keyName: String = "pm-47903-mobile-autofill-improvements-v1"
+        override val defaultValue: Boolean = false
+    }
+
+    /**
      * Data object holding the feature flag key for the autofill off banner, which prompts the
      * user on the vault and in Settings > Autofill when autofill or browser autofill is off.
      * When disabled, the previous flag-based autofill prompts and badges are used instead.
      */
     data object AutofillOffBanner : FlagKey<Boolean>() {
         override val keyName: String = "pm-42672-autofill-off-banner"
+        override val defaultValue: Boolean = false
+    }
+
+    /**
+     * Data object holding the feature flag key for creating ES384 (P-384) passkeys through the
+     * SDK.
+     */
+    data object P384Passkeys : FlagKey<Boolean>() {
+        override val keyName: String = "p384-passkeys"
+        override val defaultValue: Boolean = false
+    }
+
+    /**
+     * Data object holding the feature flag key for the Desktop Auto-Type feature.
+     */
+    data object DesktopAutoType : FlagKey<Boolean>() {
+        override val keyName: String = "windows-desktop-autotype-ga"
         override val defaultValue: Boolean = false
     }
 

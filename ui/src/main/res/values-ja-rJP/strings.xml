@@ -48,7 +48,7 @@
     <string name="my_vault">保管庫</string>
     <string name="name">名前</string>
     <string name="item_name_required">アイテム名 (必須)</string>
-    <string name="send_name">Send name</string>
+    <string name="send_name">Send 名</string>
     <string name="send_name_required">Send の名前 (必須)</string>
     <string name="no">いいえ</string>
     <string name="notes">メモ</string>
@@ -1432,10 +1432,10 @@
     <string name="unlocking_will_require_your_master_password">ロックを解除するにはマスターパスワードが必要です。設定で生体認証を再度有効にできます。</string>
     <string name="set_up_autofill">自動入力を設定</string>
     <string name="bitwarden_can_suggest_your_passwords_and_other_credentials">Bitwardenは、アプリやウェブサイトにサインインする際に、パスワードやその他の認証情報を提案できます。</string>
-    <string name="dont_remind_me_again">Don’t remind me again</string>
-    <string name="turn_on_autofill_in_x">Turn on autofill in %1$s</string>
-    <string name="x_needs_one_more_setting_before_bitwarden_can_fill_your_passwords">%1$s needs one more setting before Bitwarden can fill your passwords.</string>
-    <string name="turn_on_in_x">Turn on in %1$s</string>
-    <string name="having_trouble_get_help">Having trouble? Get help</string>
+    <string name="dont_remind_me_again">次回から通知しない</string>
+    <string name="turn_on_autofill_in_x">%1$s で自動入力をオンにする</string>
+    <string name="x_needs_one_more_setting_before_bitwarden_can_fill_your_passwords">%1$s は、Bitwarden があなたのパスワードを入力する前にもう一度設定する必要があります。</string>
+    <string name="turn_on_in_x">%1$s でオンにする</string>
+    <string name="having_trouble_get_help">問題がありますか？</string>
     <string name="text_to_share_required">共有するテキスト (必須)</string>
 </resources>

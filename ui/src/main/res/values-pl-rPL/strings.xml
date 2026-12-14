@@ -48,7 +48,7 @@
     <string name="my_vault">Sejf</string>
     <string name="name">Nazwa</string>
     <string name="item_name_required">Nazwa elementu (wymagane)</string>
-    <string name="send_name">Send name</string>
+    <string name="send_name">Nazwa wysyłki</string>
     <string name="send_name_required">Nazwa wysyłki (wymagane)</string>
     <string name="no">Nie</string>
     <string name="notes">Notatki</string>
@@ -1461,7 +1461,7 @@ Czy chcesz przełączyć się na to konto?</string>
     <string name="unlocking_will_require_your_master_password">Do odblokowania będzie wymagane hasło główne. W ułatwieniach możesz ponownie włączyć dane biometryczne.</string>
     <string name="set_up_autofill">Skonfiguruj autouzupełnianie</string>
     <string name="bitwarden_can_suggest_your_passwords_and_other_credentials">Bitwarden może sugerować hasła i inne poświadczenia podczas logowania do aplikacji i stron internetowych.</string>
-    <string name="dont_remind_me_again">Don’t remind me again</string>
+    <string name="dont_remind_me_again">Nie przypominaj ponownie</string>
     <string name="turn_on_autofill_in_x">Turn on autofill in %1$s</string>
     <string name="x_needs_one_more_setting_before_bitwarden_can_fill_your_passwords">%1$s needs one more setting before Bitwarden can fill your passwords.</string>
     <string name="turn_on_in_x">Turn on in %1$s</string>

@@ -48,7 +48,7 @@
     <string name="my_vault">Seyfim</string>
     <string name="name">Ad</string>
     <string name="item_name_required">Element adı (tələb olunur)</string>
-    <string name="send_name">Send name</string>
+    <string name="send_name">Send adı</string>
     <string name="send_name_required">Send adı (tələb olunur)</string>
     <string name="no">Xeyr</string>
     <string name="notes">Qeydlər</string>
@@ -298,7 +298,7 @@ Skan prosesi avtomatik baş tutacaq.</string>
     <string name="no_items_trash">Tullantı qutusunda heç bir element yoxdur.</string>
     <string name="autofill_accessibility_summary">Digər tətbiqlərdə və vebdə istifadəçi adı və parol xanalarının doldurulmasına kömək edin.</string>
     <string name="autofill_service_description">Bitwarden avto-doldurma xidməti, cihazınızdakı digər tətbiqlərə giriş məlumatlarını doldurmağa kömək edən Android Avto-doldurma Çərçivəsini istifadə edir.</string>
-    <string name="we_were_unable_to_automatically_open_the_autofill_settings">We were unable to automatically open the Android autofill settings menu for you. You can navigate to the autofill settings menu manually from Android Settings.</string>
+    <string name="we_were_unable_to_automatically_open_the_autofill_settings">Android avto-doldurma ayarları menyusunu sizin üçün avtomatik aça bilmədik. Avto-doldurma ayarlarını üçün \"Android Ayarları\"ndan manual olaraq tapa bilərsiniz.</string>
     <string name="custom_field_name">Özəl sahə adı</string>
     <string name="field_type_boolean">Boolean</string>
     <string name="field_type_hidden">Gizli</string>
@@ -786,7 +786,7 @@ Bu hesaba keçmək istəyirsiniz?</string>
     <string name="you_can_return_to_complete_this_step_anytime_from_account_security_in_settings">Bu addımı istənilən vaxt Ayarlardakı \"Hesab Təhlükəsizliyi\"ndən tamamlaya bilərsiniz.</string>
     <string name="confirm">Təsdiqlə</string>
     <string name="set_up_biometrics_or_choose_a_pin_code_to_quickly_access_your_vault_and_autofill_your_logins">Seyfinizə cəld erişmək və giriş məlumatlarınızı Avto-doldurmaq üçün biometrik qurun və ya bir PIN kodu seçin.</string>
-    <string name="set_up_biometrics_to_quickly_access_your_vault">Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.</string>
+    <string name="set_up_biometrics_to_quickly_access_your_vault">Seyfinizə cəld şəkildə erişmək və giriş məlumatlarınızı avto-doldurmaq üçün biometrik doğrulamanı qurun. Əlavə kilid açma seçənəkləri üçün Ayarlara gedin.</string>
     <string name="never_lose_access_to_your_vault">Seyfinizə erişimi heç vaxt itirməyin</string>
     <string name="the_best_way_to_make_sure_you_can_always_access_your_vault">Seyfinizə daim erişə bildiyinizə əmin olmağın ən yaxşı yolu başdan başlayaraq qoruma tədbiri almaqdır.</string>
     <string name="one_of_the_best_ways_to_create_a_secure_and_memorable_password">Güvənli və yaddaqalan parol yaratmağın ən yaxşı yollarından biri keçid ifadəsi istifadə etməkdir. \nİzahı:</string>
@@ -821,13 +821,13 @@ Bu hesaba keçmək istəyirsiniz?</string>
     <string name="there_was_an_issue_validating_the_registration_token">Qeydiyyat jetonu doğrulanarkən bir problem baş verdi.</string>
     <string name="turn_on_autofill">Avto-doldurmanı işə sal</string>
     <string name="autofill_setup">Avto-doldurma qurulumu</string>
-    <string name="choose_autofill_using_another_service_in_your_browser">Choose ‘Autofill using another service’ in your browser</string>
-    <string name="choose_autofill_using_another_service_in_your_browsers">Choose ‘Autofill using another service’ in your browsers</string>
+    <string name="choose_autofill_using_another_service_in_your_browser">Brauzerinizdə \"Başqa xidmət ilə avto-doldur\"u seçin</string>
+    <string name="choose_autofill_using_another_service_in_your_browsers">Brauzerlərinizdə \"Başqa xidmət ilə avto-doldur\"u seçin</string>
     <string name="turn_on_browser_autofill_integration">Brauzer avto-doldurma inteqrasiyasını işə sal</string>
     <string name="browser_requires_special_permissions_for_bitwarden_singular">Bitwarden-in parollarınızı avto-doldurması üçün xüsusi izinlər tələb edən brauzer istifadə edirsiniz.</string>
     <string name="browser_requires_special_permissions_for_bitwarden_plural">Bitwarden-in parollarınızı avto-doldurması üçün xüsusi izinlər tələb edən brauzerlər istifadə edirsiniz.</string>
     <string name="youre_using_a_browser_that_requires_special_permissions_singular">Bitwarden-in parollarınızı avto-doldurması üçün xüsusi izinlər tələb edən brauzer istifadə edirsiniz. Aşağıda tərcih etdiyiniz avto-doldurma inteqrasiyasını fəallaşdırın.</string>
-    <string name="youre_using_browsers_that_require_special_permissions_plural">You’re using browsers that require special permissions for Bitwarden to autofill your passwords. Enable your preferred autofill integration below.</string>
+    <string name="youre_using_browsers_that_require_special_permissions_plural">Bitwarden-in parollarınızı avto-doldurması üçün xüsusi izinlər tələb edən brauzerlər istifadə edirsiniz. Aşağıda tərcih etdiyiniz avto-doldurma inteqrasiyasını fəallaşdırın.</string>
     <string name="use_autofill_to_log_into_your_accounts">Tək toxunuşda hesablarınıza giriş etmək üçün avto-doldurmanı istifadə edin.</string>
     <string name="turn_on_later">Daha sonra işə sal</string>
     <string name="turn_on_autofill_later">Avto-doldurma daha sonra işə salınsın?</string>
@@ -1443,10 +1443,10 @@ fəaliyyəti yaxalamaq üçün sizə vaxt verəcək.</string>
     <string name="unlocking_will_require_your_master_password">Kilidi açmaq üçün ana parolunuzu istifadə edəcəksiniz. Ayarlarda biometriki təkrar işə sala bilərsiniz.</string>
     <string name="set_up_autofill">Avto-doldurmanı quraşdır</string>
     <string name="bitwarden_can_suggest_your_passwords_and_other_credentials">Bitwarden, tətbiqlərdə və veb-saytlarda hesabınıza daxil olduğunuz zaman parollarınızı və kimlik məlumatlarınızı təklif edə bilər.</string>
-    <string name="dont_remind_me_again">Don’t remind me again</string>
-    <string name="turn_on_autofill_in_x">Turn on autofill in %1$s</string>
-    <string name="x_needs_one_more_setting_before_bitwarden_can_fill_your_passwords">%1$s needs one more setting before Bitwarden can fill your passwords.</string>
-    <string name="turn_on_in_x">Turn on in %1$s</string>
-    <string name="having_trouble_get_help">Having trouble? Get help</string>
+    <string name="dont_remind_me_again">Təkrar xatırlatma</string>
+    <string name="turn_on_autofill_in_x">%1$s içində avto-doldurmanı işə sal</string>
+    <string name="x_needs_one_more_setting_before_bitwarden_can_fill_your_passwords">Bitwarden parollarınızı doldurmazdan əvvəl %1$s daha bir ayara ehtiyac duyur.</string>
+    <string name="turn_on_in_x">%1$s içində işə sal</string>
+    <string name="having_trouble_get_help">Çətinliyiniz var? Kömək alın</string>
     <string name="text_to_share_required">Paylaşılacaq mətn (tələb olunur)</string>
 </resources>

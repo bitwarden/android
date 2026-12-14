@@ -24,8 +24,12 @@ import com.bitwarden.vault.Attachment
 import com.bitwarden.vault.AttachmentEncryptResult
 import com.bitwarden.vault.AttachmentView
 import com.bitwarden.vault.Cipher
+import com.bitwarden.vault.CipherCreateRequest
+import com.bitwarden.vault.CipherEditRequest
 import com.bitwarden.vault.CipherListView
 import com.bitwarden.vault.CipherView
+import com.bitwarden.vault.CreateAttachmentRequest
+import com.bitwarden.vault.CreatedAttachment
 import com.bitwarden.vault.DecryptCipherListResult
 import com.bitwarden.vault.EncryptionContext
 import com.bitwarden.vault.Folder
@@ -37,6 +41,8 @@ import com.x8bit.bitwarden.data.vault.datasource.sdk.model.AuthenticateFido2Cred
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.DeriveKeyConnectorResult
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.InitializeCryptoResult
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.RegisterFido2CredentialRequest
+import com.x8bit.bitwarden.data.vault.datasource.sdk.model.SdkApiResult
+import com.x8bit.bitwarden.data.vault.datasource.sdk.model.UpdateCipherCollectionsResult
 import java.io.File
 import java.time.Instant
 
@@ -206,6 +212,107 @@ interface VaultSdkSource {
         userId: String,
         cipherView: CipherView,
     ): Result<EncryptionContext>
+
+    /**
+     * Creates the cipher described by [request] for the user with the given [userId], returning
+     * the created [CipherView], or the server's error, wrapped in a [Result].
+     */
+    suspend fun createCipher(
+        userId: String,
+        request: CipherCreateRequest,
+    ): Result<SdkApiResult<CipherView>>
+
+    /**
+     * Edits the cipher described by [request] for the user with the given [userId], returning
+     * the updated [CipherView], or the server's error, wrapped in a [Result].
+     */
+    suspend fun editCipher(
+        userId: String,
+        request: CipherEditRequest,
+    ): Result<SdkApiResult<CipherView>>
+
+    /**
+     * Permanently deletes the cipher with the given [cipherId] for the user with the given
+     * [userId].
+     */
+    suspend fun deleteCipher(
+        userId: String,
+        cipherId: String,
+    ): Result<Unit>
+
+    /**
+     * Moves the cipher with the given [cipherId] to the trash for the user with the given
+     * [userId].
+     */
+    suspend fun softDeleteCipher(
+        userId: String,
+        cipherId: String,
+    ): Result<Unit>
+
+    /**
+     * Restores the trashed cipher with the given [cipherId] for the user with the given
+     * [userId], returning the restored [CipherView] wrapped in a [Result].
+     */
+    suspend fun restoreCipher(
+        userId: String,
+        cipherId: String,
+    ): Result<CipherView>
+
+    /**
+     * Shares the given [cipherView] with the organization with the given [organizationId] and
+     * [collectionIds] for the user with the given [userId], returning the shared [CipherView]
+     * wrapped in a [Result].
+     */
+    suspend fun shareCipher(
+        userId: String,
+        cipherView: CipherView,
+        organizationId: String,
+        collectionIds: List<String>,
+    ): Result<CipherView>
+
+    /**
+     * Shares the given [cipherViews] with the organization with the given [organizationId] and
+     * [collectionIds] for the user with the given [userId], returning the shared ciphers wrapped
+     * in a [Result].
+     */
+    suspend fun shareCiphers(
+        userId: String,
+        cipherViews: List<CipherView>,
+        organizationId: String,
+        collectionIds: List<String>,
+    ): Result<List<CipherView>>
+
+    /**
+     * Sets the collections of the cipher with the given [cipherId] to [collectionIds] for the user
+     * with the given [userId], returning the [UpdateCipherCollectionsResult] wrapped in a [Result].
+     */
+    suspend fun updateCipherCollections(
+        userId: String,
+        cipherId: String,
+        collectionIds: List<String>,
+    ): Result<UpdateCipherCollectionsResult>
+
+    /**
+     * Registers an attachment for the cipher with the given [cipherId] for the user with the
+     * given [userId], returning where to upload the encrypted file wrapped in a [Result]. A
+     * server rejection is returned as an [SdkApiResult.Error].
+     */
+    suspend fun createAttachment(
+        userId: String,
+        cipherId: String,
+        request: CreateAttachmentRequest,
+    ): Result<SdkApiResult<CreatedAttachment>>
+
+    /**
+     * Deletes the attachment with the given [attachmentId] from the cipher with the given
+     * [cipherId] for the user with the given [userId], returning the updated [Cipher] wrapped in
+     * a [Result].
+     */
+    suspend fun deleteAttachment(
+        userId: String,
+        cipherId: String,
+        attachmentId: String,
+    ): Result<Cipher>
 
     /**
      * Decrypts a [Cipher] for the user with the given [userId], returning a [CipherView] wrapped

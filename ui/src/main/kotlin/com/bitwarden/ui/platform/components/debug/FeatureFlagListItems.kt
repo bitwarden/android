@@ -44,7 +44,10 @@ fun <T : Any> FlagKey<T>.ListItemContent(
     FlagKey.SdkPreLogin,
     FlagKey.SdkCipherOperations,
     FlagKey.UpdatedOnboardingFlow,
+    FlagKey.AutofillImprovements,
     FlagKey.AutofillOffBanner,
+    FlagKey.DesktopAutoType,
+    FlagKey.P384Passkeys,
         -> {
         @Suppress("UNCHECKED_CAST")
         BooleanFlagItem(
@@ -116,5 +119,8 @@ private fun <T : Any> FlagKey<T>.getDisplayLabel(): String = when (this) {
     FlagKey.SdkPreLogin -> stringResource(BitwardenString.sdk_pre_login)
     FlagKey.SdkCipherOperations -> stringResource(BitwardenString.sdk_cipher_operations)
     FlagKey.UpdatedOnboardingFlow -> stringResource(BitwardenString.updated_onboarding_flow)
+    FlagKey.AutofillImprovements -> stringResource(BitwardenString.autofill_improvements)
     FlagKey.AutofillOffBanner -> stringResource(BitwardenString.autofill_off_banner)
+    FlagKey.DesktopAutoType -> stringResource(BitwardenString.desktop_auto_type)
+    FlagKey.P384Passkeys -> stringResource(BitwardenString.p384_passkeys)
 }
