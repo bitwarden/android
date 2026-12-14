@@ -20,7 +20,7 @@ sealed class SendAuth : Parcelable {
     /**
      * The display text for the supporting component.
      */
-    abstract val supportingText: Text?
+    abstract val supportingText: Text
 
     /**
      * Anyone with the link can view the send.
@@ -60,7 +60,8 @@ sealed class SendAuth : Parcelable {
         override val text: Text
             get() = BitwardenString.anyone_with_password.asText()
 
-        override val supportingText: Text?
-            get() = null // Not used, password field shown instead
+        override val supportingText: Text
+            get() = BitwardenString
+                .individuals_will_need_to_enter_this_password_to_view_this_send.asText()
     }
 }
