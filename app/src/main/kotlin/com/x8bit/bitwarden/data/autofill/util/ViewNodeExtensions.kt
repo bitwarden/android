@@ -448,10 +448,18 @@ internal val AssistStructure.ViewNode.isUsernameFieldWithImprovements: Boolean
  * and id empty, so without this the field has no signal and no suggestion is offered when it is the
  * only login field in the structure. Only input fields are considered so that a plain `TextView`
  * label with the same description is not mistaken for the field itself.
+ *
+ * A content description is free text, so a password field can mention a username term too (for
+ * example "Email address password"). A field with a password input type, or a description that
+ * also contains a password term, is therefore not treated as a username here.
  */
 private val AssistStructure.ViewNode.hasUsernameContentDescription: Boolean
-    get() = isInputField &&
-        contentDescription?.toString()?.containsAnyTerms(SUPPORTED_RAW_USERNAME_HINTS) == true
+    get() {
+        if (!isInputField || inputType.isTextClassPasswordInputType) return false
+        val description = contentDescription?.toString() ?: return false
+        return description.containsAnyTerms(SUPPORTED_RAW_USERNAME_HINTS) &&
+            !description.containsAnyTerms(SUPPORTED_RAW_PASSWORD_HINTS)
+    }
 
 /**
  * Check whether this [AssistStructure.ViewNode] represents a card expiration month field.
