@@ -5,6 +5,8 @@ import com.bitwarden.core.data.manager.dispatcher.DispatcherManager
 import com.bitwarden.core.data.manager.dispatcher.FakeDispatcherManager
 import com.bitwarden.core.data.manager.model.FlagKey
 import com.bitwarden.data.datasource.disk.model.EnvironmentUrlDataJson
+import com.bitwarden.data.manager.appstate.FakeAppStateManager
+import com.bitwarden.data.manager.appstate.model.AppForegroundState
 import com.bitwarden.network.model.GetTokenResponseJson
 import com.bitwarden.network.model.KdfTypeJson
 import com.bitwarden.network.model.createMockOrganizationNetwork
@@ -70,6 +72,8 @@ class UserStateManagerTest {
         } answers { mutableReversePremiumTrialFlagFlow.value }
     }
 
+    private val fakeAppStateManager = FakeAppStateManager()
+
     private val userStateManager: UserStateManager = UserStateManagerImpl(
         authDiskSource = fakeAuthDiskSource,
         firstTimeActionManager = firstTimeActionManager,
@@ -77,6 +81,7 @@ class UserStateManagerTest {
         dispatcherManager = dispatcherManager,
         policyManager = policyManager,
         featureFlagManager = featureFlagManager,
+        appStateManager = fakeAppStateManager,
         clock = FIXED_CLOCK,
     )
 
@@ -346,6 +351,7 @@ class UserStateManagerTest {
                 ),
                 policyManager = policyManager,
                 featureFlagManager = featureFlagManager,
+                appStateManager = fakeAppStateManager,
                 clock = movingClock,
             )
 
@@ -361,6 +367,44 @@ class UserStateManagerTest {
             assertEquals(false, endedAccount?.isPremium)
             assertEquals(false, endedAccount?.isPremiumTrialActive)
             assertEquals(trialEndDate, endedAccount?.premiumTrialEndDate)
+        }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `userStateFlow should stop reporting Premium after a trial ended while the app was away`() =
+        runTest {
+            var now = FIXED_CLOCK.instant()
+            val movingClock = mockk<Clock> {
+                every { instant() } answers { now }
+            }
+            val trialEndDate = now.plusSeconds(60)
+            fakeAuthDiskSource.userState = SINGLE_USER_STATE_1.copy(
+                accounts = mapOf(
+                    USER_ID_1 to ACCOUNT_1.copy(
+                        profile = PROFILE_1.copy(premiumTrialEndDate = trialEndDate),
+                    ),
+                ),
+            )
+            fakeAppStateManager.appForegroundState = AppForegroundState.BACKGROUNDED
+            val manager = UserStateManagerImpl(
+                authDiskSource = fakeAuthDiskSource,
+                firstTimeActionManager = firstTimeActionManager,
+                vaultLockManager = vaultLockManager,
+                dispatcherManager = FakeDispatcherManager(
+                    unconfined = UnconfinedTestDispatcher(testScheduler),
+                ),
+                policyManager = policyManager,
+                featureFlagManager = featureFlagManager,
+                appStateManager = fakeAppStateManager,
+                clock = movingClock,
+            )
+            assertEquals(true, manager.userStateFlow.value?.activeAccount?.isPremium)
+
+            // The clock moves past the end without the test scheduler advancing, as when asleep.
+            now = trialEndDate.plusSeconds(1)
+            fakeAppStateManager.appForegroundState = AppForegroundState.FOREGROUNDED
+
+            assertEquals(false, manager.userStateFlow.value?.activeAccount?.isPremium)
         }
 
     @Test
@@ -381,6 +425,7 @@ class UserStateManagerTest {
             dispatcherManager = dispatcherManager,
             policyManager = policyManager,
             featureFlagManager = featureFlagManager,
+            appStateManager = fakeAppStateManager,
             clock = FIXED_CLOCK,
         )
 

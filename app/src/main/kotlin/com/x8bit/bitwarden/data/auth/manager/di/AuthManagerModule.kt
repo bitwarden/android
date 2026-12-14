@@ -231,6 +231,7 @@ object AuthManagerModule {
         vaultLockManager: VaultLockManager,
         policyManager: PolicyManager,
         featureFlagManager: FeatureFlagManager,
+        appStateManager: AppStateManager,
         clock: Clock,
         dispatcherManager: DispatcherManager,
     ): UserStateManager = UserStateManagerImpl(
@@ -239,6 +240,7 @@ object AuthManagerModule {
         vaultLockManager = vaultLockManager,
         policyManager = policyManager,
         featureFlagManager = featureFlagManager,
+        appStateManager = appStateManager,
         clock = clock,
         dispatcherManager = dispatcherManager,
     )
