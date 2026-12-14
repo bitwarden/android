@@ -10,6 +10,7 @@ import com.x8bit.bitwarden.data.auth.repository.model.PolicyInformation
 import com.x8bit.bitwarden.data.auth.repository.util.activeUserIdChangesFlow
 import com.x8bit.bitwarden.data.auth.repository.util.policyInformation
 import com.x8bit.bitwarden.data.platform.manager.model.EffectiveSendPolicy
+import com.x8bit.bitwarden.data.platform.manager.util.splitToDomains
 import com.x8bit.bitwarden.data.vault.repository.util.toSdkOrganizationPolicyContext
 import com.x8bit.bitwarden.data.vault.repository.util.toSdkPolicies
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -200,9 +201,7 @@ class PolicyManagerImpl(
  */
 private fun List<Pair<String, PolicyInformation.SendControls>>.mergeAllowedDomains(): String? =
     this
-        .flatMap { (_, sendControls) -> sendControls.allowedDomains.orEmpty().split(",") }
-        .map { it.trim() }
-        .filter { it.isNotBlank() }
+        .flatMap { (_, sendControls) -> sendControls.allowedDomains.splitToDomains() }
         .distinctBy { it.lowercase() }
         .takeIf { it.isNotEmpty() }
         ?.joinToString(separator = ",")
