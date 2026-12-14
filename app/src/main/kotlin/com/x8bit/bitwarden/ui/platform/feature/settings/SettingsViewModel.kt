@@ -34,6 +34,7 @@ import kotlinx.coroutines.flow.update
 /**
  * View model for the settings screen.
  */
+@Suppress("TooManyFunctions")
 @HiltViewModel(assistedFactory = SettingsViewModel.Factory::class)
 class SettingsViewModel @AssistedInject constructor(
     @Assisted isPreAuth: Boolean,
