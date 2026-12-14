@@ -13,17 +13,18 @@ import com.bitwarden.network.model.SendTypeJson
  * organizations' legacy policies remain in effect.
  *
  * @property allowedDomains The allowed recipient email domains, sourced from whichever
- * organization's active SendControls policy has the earliest revision date, if any. Currently
- * unused by the UI.
- * @property allowedSendTypes The types of Sends that are allowed to be created, sourced the same
- * way as [allowedDomains]. Currently unused by the UI.
+ * organization's active SendControls policy has the earliest revision date, if any.
+ * @property allowedSendTypes The types of Sends that are allowed to be created: the intersection
+ * of the allowed types across every active SendControls policy that sets them, or `null` when none
+ * does. When the intersection is empty, [disableSend] is `true`.
  * @property deletionHours The enforced number of hours until a Send is deleted, sourced the same
- * way as [allowedDomains]. Currently unused by the UI.
+ * way as [allowedDomains].
  * @property disableHideEmail Whether the ability to hide one's email address on a Send should be
  * disabled.
- * @property disableSend Whether the ability to create and edit Sends should be disabled.
+ * @property disableSend Whether the ability to create and edit Sends should be disabled, either
+ * because a policy disables Send or because the organizations' allowed Send types do not overlap.
  * @property whoCanAccess The access type Sends are restricted to, sourced the same way as
- * [allowedDomains]. Currently unused by the UI.
+ * [allowedDomains].
  */
 data class EffectiveSendPolicy(
     val allowedDomains: String?,

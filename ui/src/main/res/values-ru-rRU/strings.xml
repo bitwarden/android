@@ -795,7 +795,7 @@
     <string name="you_can_return_to_complete_this_step_anytime_from_account_security_in_settings">Вы можете вернуться к выполнению этого шага в любое время из раздела Безопасность аккаунта в Настройках.</string>
     <string name="confirm">Подтвердить</string>
     <string name="set_up_biometrics_or_choose_a_pin_code_to_quickly_access_your_vault_and_autofill_your_logins">Настройте биометрию или задайте PIN-код для быстрого доступа к хранилищу и автозаполнения логинов.</string>
-    <string name="set_up_biometrics_to_quickly_access_your_vault">Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.</string>
+    <string name="set_up_biometrics_to_quickly_access_your_vault">Настройте биометрическую аутентификацию, чтобы быстро получать доступ к своему хранилищу и автоматически заполнять логины. Перейдите в Настройки, чтобы ознакомиться с дополнительными вариантами разблокировки.</string>
     <string name="never_lose_access_to_your_vault">Никогда не теряйте доступ к своему хранилищу</string>
     <string name="the_best_way_to_make_sure_you_can_always_access_your_vault">Лучший способ убедиться, что вы всегда сможете получить доступ к своему хранилищу, — это настроить меры безопасности с самого начала.</string>
     <string name="one_of_the_best_ways_to_create_a_secure_and_memorable_password">Один из лучших способов создать надежный и запоминающийся пароль - использовать ключевую фразу. \nВот как:</string>
@@ -1456,7 +1456,7 @@
     <string name="use_this_username">Использовать это имя пользователя</string>
     <string name="create_login">Создать логин</string>
     <string name="keep_unlocking_with_biometrics">Продолжить использование разблокировки с помощью биометрии</string>
-    <string name="weve_made_a_security_update">Мы выпустили обновление, касающееся безопасности. Пожалуйста, подтвердите вашу биометрию еще раз, чтобы и дальше использовать ее для разблокировки Bitwarden.</string>
+    <string name="confirm_your_biometrics_again_to_keep_using_them">Повторно подтвердите свою биометрию, чтобы и дальше использовать ее для разблокировки Bitwarden.</string>
     <string name="turn_off">Отключить</string>
     <string name="turn_off_biometric_question">Отключить биометрию?</string>
     <string name="unlocking_will_require_your_master_password">Для разблокировки потребуется ваш мастер-пароль. Вы можете снова включить биометрию в настройках.</string>
@@ -1468,4 +1468,5 @@
     <string name="turn_on_in_x">Включить в %1$s</string>
     <string name="having_trouble_get_help">Проблемы? Получить помощь</string>
     <string name="text_to_share_required">Текст для обмена (обязательно)</string>
+    <string name="invalid_app_pairing">Неверное сопряжение приложения</string>
 </resources>

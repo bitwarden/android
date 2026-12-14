@@ -1435,7 +1435,7 @@ Möchtest du zu diesem Konto wechseln?</string>
     <string name="use_this_username">Diesen Benutzernamen verwenden</string>
     <string name="create_login">Zugangsdaten erstellen</string>
     <string name="keep_unlocking_with_biometrics">Weiterhin mit Biometrie entsperren</string>
-    <string name="weve_made_a_security_update">Wir haben eine Sicherheitsaktualisierung durchgeführt. Bitte bestätige deine biometrischen Daten erneut, um sie weiterhin zum Entsperren von Bitwarden nutzen zu können.</string>
+    <string name="confirm_your_biometrics_again_to_keep_using_them">Bestätige deine biometrischen Daten erneut, um sie weiterhin zum Entsperren von Bitwarden verwenden zu können.</string>
     <string name="turn_off">Deaktivieren</string>
     <string name="turn_off_biometric_question">Biometrie deaktivieren?</string>
     <string name="unlocking_will_require_your_master_password">Zum Entsperren ist dein Master-Passwort erforderlich. Du kannst Biometrie in den Einstellungen wieder aktivieren.</string>
@@ -1447,4 +1447,5 @@ Möchtest du zu diesem Konto wechseln?</string>
     <string name="turn_on_in_x">Einschalten in %1$s</string>
     <string name="having_trouble_get_help">Hast du Probleme? Hole dir Hilfe</string>
     <string name="text_to_share_required">Text zum Teilen (erforderlich)</string>
+    <string name="invalid_app_pairing">Invalid app pairing</string>
 </resources>

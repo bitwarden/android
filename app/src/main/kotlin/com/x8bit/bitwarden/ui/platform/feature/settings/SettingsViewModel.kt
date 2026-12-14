@@ -8,8 +8,10 @@ import com.bitwarden.ui.platform.resource.BitwardenDrawable
 import com.bitwarden.ui.platform.resource.BitwardenString
 import com.bitwarden.ui.util.Text
 import com.bitwarden.ui.util.asText
+import com.x8bit.bitwarden.data.auth.repository.AuthRepository
 import com.x8bit.bitwarden.data.billing.manager.PremiumStateManager
 import com.x8bit.bitwarden.data.billing.manager.UPGRADED_TO_PREMIUM_LEARN_MORE_URL
+import com.x8bit.bitwarden.data.billing.repository.util.isPremiumViewEligible
 import com.x8bit.bitwarden.data.platform.manager.FirstTimeActionManager
 import com.x8bit.bitwarden.data.platform.manager.SpecialCircumstanceManager
 import com.x8bit.bitwarden.data.platform.manager.model.SpecialCircumstance
@@ -33,6 +35,7 @@ class SettingsViewModel @AssistedInject constructor(
     @Assisted isPreAuth: Boolean,
     specialCircumstanceManager: SpecialCircumstanceManager,
     firstTimeActionManager: FirstTimeActionManager,
+    private val authRepository: AuthRepository,
     private val premiumStateManager: PremiumStateManager,
 ) : BaseViewModel<SettingsState, SettingsEvent, SettingsAction>(
     initialState = SettingsState(
@@ -176,6 +179,23 @@ class SettingsViewModel @AssistedInject constructor(
         mutableStateFlow.update { it.copy(isPlanRowEligible = action.isEligible) }
     }
 
+    private fun handlePlanClick() {
+        // Users the Plan screen shows as Premium, including lapsed subscribers, always go there
+        // to manage their subscription.
+        val isPremium = authRepository.userStateFlow.value?.activeAccount?.isPremium == true
+        val showsPremiumView = isPremium ||
+            premiumStateManager.subscriptionStatusStateFlow.value.isPremiumViewEligible()
+        if (showsPremiumView || premiumStateManager.isInAppUpgradeAvailable()) {
+            sendEvent(SettingsEvent.NavigatePlan)
+            return
+        }
+        // The Plan screen normally clears the badge, but it won't be shown in this case.
+        premiumStateManager.dismissPlanBadge()
+        sendEvent(
+            SettingsEvent.NavigateToUrl(url = premiumStateManager.webVaultUpgradeToPremiumUrl),
+        )
+    }
+
     private fun handleSettingsClick(action: SettingsAction.SettingsClick) {
         when (action.settings) {
             Settings.ACCOUNT_SECURITY -> {
@@ -194,9 +214,7 @@ class SettingsViewModel @AssistedInject constructor(
                 sendEvent(SettingsEvent.NavigateAppearance)
             }
 
-            Settings.PLAN -> {
-                sendEvent(SettingsEvent.NavigatePlan)
-            }
+            Settings.PLAN -> handlePlanClick()
 
             Settings.OTHER -> {
                 sendEvent(SettingsEvent.NavigateOther)

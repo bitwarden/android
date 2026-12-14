@@ -1456,7 +1456,7 @@ Chcete prepnúť na tento účet?</string>
     <string name="use_this_username">Použiť toto používateľské meno</string>
     <string name="create_login">Vytvoriť prihlasovacie údaje</string>
     <string name="keep_unlocking_with_biometrics">Naďalej odomykať pomocou biometrie</string>
-    <string name="weve_made_a_security_update">Vykonali sme bezpečnostnú aktualizáciu. Potvrďte svoje biometrické údaje ešte raz, aby ste ich mohli naďalej používať na odomknutie Bitwardenu.</string>
+    <string name="confirm_your_biometrics_again_to_keep_using_them">Znova potvrďte svoje biometrické údaje, aby ste ich mohli naďalej používať na odomknutie Bitwardenu.</string>
     <string name="turn_off">Vypnúť</string>
     <string name="turn_off_biometric_question">Vypnúť biometriu?</string>
     <string name="unlocking_will_require_your_master_password">Odomknutie bude vyžadovať vaše hlavné heslo. Biometriu môžete znova zapnúť v nastaveniach.</string>
@@ -1468,4 +1468,5 @@ Chcete prepnúť na tento účet?</string>
     <string name="turn_on_in_x">Zapnúť v %1$s</string>
     <string name="having_trouble_get_help">Máte problémy? Získajte pomoc</string>
     <string name="text_to_share_required">Text na zdieľanie (povinné)</string>
+    <string name="invalid_app_pairing">Neplatné spárovanie aplikácie</string>
 </resources>

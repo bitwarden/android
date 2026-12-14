@@ -1458,7 +1458,7 @@
     <string name="use_this_username">Використати це ім\'я користувача</string>
     <string name="create_login">Створити запис входу</string>
     <string name="keep_unlocking_with_biometrics">Надалі розблоковувати за допомогою біометрії</string>
-    <string name="weve_made_a_security_update">В нещодавньому оновленні вдосконалено безпеку. Підтвердьте свої біометричні дані ще раз, щоб і надалі використовувати їх для розблокування Bitwarden.</string>
+    <string name="confirm_your_biometrics_again_to_keep_using_them">Confirm your biometrics again to keep using them to unlock Bitwarden.</string>
     <string name="turn_off">Вимкнути</string>
     <string name="turn_off_biometric_question">Вимкнути біометрію?</string>
     <string name="unlocking_will_require_your_master_password">Для розблокування знадобиться ваш головний пароль. Ви можете знову ввімкнути біометрію в налаштуваннях.</string>
@@ -1470,4 +1470,5 @@
     <string name="turn_on_in_x">Turn on in %1$s</string>
     <string name="having_trouble_get_help">Having trouble? Get help</string>
     <string name="text_to_share_required">Текст для надсилання (обов\'язково)</string>
+    <string name="invalid_app_pairing">Invalid app pairing</string>
 </resources>
