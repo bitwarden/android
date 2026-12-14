@@ -21,6 +21,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
 import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
 
 class IntentManagerImplTest : BaseRobolectricTest() {
 
@@ -29,9 +31,14 @@ class IntentManagerImplTest : BaseRobolectricTest() {
     private val authTabIntent: AuthTabIntent = mockk(relaxed = true)
     private val customTabsIntent: CustomTabsIntent = mockk(relaxed = true)
 
+    private val fixedClock: Clock = Clock.fixed(
+        Instant.parse("2023-10-27T12:00:00Z"),
+        ZoneOffset.UTC,
+    )
+
     private val intentManager: IntentManager = IntentManagerImpl(
         activity = activity,
-        clock = Clock.systemUTC(),
+        clock = fixedClock,
         buildInfoManager = mockk(),
     )
 
