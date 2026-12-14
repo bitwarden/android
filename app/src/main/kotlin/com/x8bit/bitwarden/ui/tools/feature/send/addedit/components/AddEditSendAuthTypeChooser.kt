@@ -103,7 +103,7 @@ fun AddEditSendAuthTypeChooser(
                 }
                 onAuthTypeSelect(newAuth)
             },
-            supportingText = sendAuth.supportingText?.let { it() },
+            supportingText = sendAuth.supportingText(),
             insets = PaddingValues(top = 6.dp, bottom = 4.dp),
             cardStyle = if (sendAuth is SendAuth.None) {
                 CardStyle.Full

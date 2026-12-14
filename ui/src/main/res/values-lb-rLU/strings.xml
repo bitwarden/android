@@ -48,8 +48,8 @@
     <string name="my_vault">Mäin Tresor</string>
     <string name="name">Numm</string>
     <string name="item_name_required">Item name (required)</string>
-    <string name="send_name">Send name</string>
-    <string name="send_name_required">Send name (required)</string>
+    <string name="send_name">Send-Numm</string>
+    <string name="send_name_required">Send-Numm (erfuerderlech)</string>
     <string name="no">Nee</string>
     <string name="notes">Notizen</string>
     <string name="private_notes">Privat Notizen</string>
@@ -76,7 +76,7 @@
     <string name="account">Kont</string>
     <string name="account_created_success">Your new account has been created!</string>
     <string name="set_bitwarden_as_passkey_manager_description">Set Bitwarden as your passkey provider in device settings.</string>
-    <string name="avoid_ambiguous_characters">Zweedeiteg Zeechen evitéieren</string>
+    <string name="avoid_ambiguous_characters">Änlech Zeechen evitéieren</string>
     <string name="bitwarden_autofill_service">Bitwarden Auto-Ausfëllen Funktioun</string>
     <string name="change_master_password">Master-Passwuert änneren</string>
     <string name="close">Zoumaachen</string>
@@ -84,10 +84,10 @@
     <string name="continue_text">Virufueren</string>
     <string name="create_account">Kont erstellen</string>
     <string name="create_an_account">E Kont erstellen</string>
-    <string name="edit_item">Element beaarbechten</string>
+    <string name="edit_item">Element editéieren</string>
     <string name="edit_login">Edit login</string>
-    <string name="edit_card">Edit card</string>
-    <string name="edit_identity">Edit identity</string>
+    <string name="edit_card">Kaart editéieren</string>
+    <string name="edit_identity">Identitéit editéieren</string>
     <string name="edit_note">Edit note</string>
     <string name="edit_ssh_key">Edit SSH key</string>
     <string name="enter_email_for_hint">Gëff deng E-Mail-Adress vun dengem Kont an, fir den Hiweis fir däi Master-Passwuert ze kréien.</string>
@@ -117,8 +117,8 @@
         <item quantity="one">Master password must be at least %d character long.</item>
         <item quantity="other">Master password must be at least %d characters long.</item>
     </plurals>
-    <string name="min_numbers">Minimal Zifferen</string>
-    <string name="min_special">Minimal Sonderzeechen</string>
+    <string name="min_numbers">Min. Unzuel Zifferen</string>
+    <string name="min_special">Min. Unzuel Sonderzeechen</string>
     <string name="never">Ni</string>
     <string name="no_cards">There are no cards in your vault.</string>
     <string name="add_card">Kaart bäisetzen</string>
@@ -133,8 +133,8 @@
     <string name="no_ssh_keys">Et gëtt keng SSH-Schlëssel an dengem Tresor.</string>
     <string name="no_archives_title">Den Archiv ass eidel</string>
     <string name="no_archives_message">Fill your archive with items you don’t want to see in search results and autofill suggestions but might need someday.</string>
-    <string name="new_text_send">New text Send</string>
-    <string name="new_file_send">New file Send</string>
+    <string name="new_text_send">Neien Text-Send</string>
+    <string name="new_file_send">Neie Fichier-Send</string>
     <string name="no_username">Kee Benotzernumm</string>
     <string name="options">Optiounen</string>
     <string name="other">Aner</string>
@@ -165,8 +165,8 @@
     <string name="unlock_with_pin">Mam PIN-Code entspären</string>
     <string name="verification_code">Verifizéierungscode</string>
     <string name="view_login">View login</string>
-    <string name="view_card">View card</string>
-    <string name="view_identity">View identity</string>
+    <string name="view_card">Kaart uweisen</string>
+    <string name="view_identity">Identitéit uweisen</string>
     <string name="view_note">View note</string>
     <string name="view_ssh_key">View SSH key</string>
     <string name="web_vault">Bitwarden Web-Tresor</string>
@@ -181,33 +181,33 @@
     <string name="autofill_verb">Automatescht Ausfëllen</string>
     <string name="autofill_or_view">Do you want to autofill or view this item?</string>
     <string name="search_x" comment="%1$s is a placeholder for the type of item being searched for (e.g. Logins).">Search %1$s</string>
-    <string name="learn_org">Learn about organizations</string>
-    <string name="authenticator_app_title">Authentificator-App</string>
+    <string name="learn_org">Méi iwwer Organisatiounen erfueren</string>
+    <string name="authenticator_app_title">Authenticator-App</string>
     <string name="enter_verification_code_app">Enter the 6 digit verification code from your authenticator app.</string>
     <string name="enter_verification_code_email">Enter the 6 digit verification code that was emailed to %1$s.</string>
     <string name="enter_verification_code_new_device">We don’t recognize this device. Enter the code sent to your email to verify your identity.</string>
     <string name="recovery_code_title">Recovery code</string>
     <string name="remember">Remember</string>
     <string name="remember_email">Remember email</string>
-    <string name="send_verification_code_again">Resend code</string>
+    <string name="send_verification_code_again">Code erëm schécken</string>
     <string name="verification_email_not_sent">Could not send verification email. Try again.</string>
     <string name="verification_email_sent">Verification email sent</string>
     <string name="yubi_key_instruction">To continue, hold your Yubico security key against the back of the device or insert it into your device’s USB port, then touch its button.</string>
     <string name="yubi_key_title">Yubico security key</string>
-    <string name="add_new_attachment">Add new attachment</string>
+    <string name="add_new_attachment">Neien Unhang bäisetzen</string>
     <string name="attachments">Unhäng</string>
     <string name="unable_to_download_file">Fichier konnt net erofgeluede ginn.</string>
     <string name="downloading">Gëtt erofgelueden…</string>
     <string name="attachment_large_warning">This file is <annotation emphasis="bold"><annotation arg="0">%1$s</annotation></annotation>. Would you like to download it?</string>
     <string name="authenticator_key">Authenticator key</string>
-    <string name="verification_code_totp">Verification code (TOTP)</string>
+    <string name="verification_code_totp">Verifizéierungscode (TOTP)</string>
     <string name="authenticator_key_added">Authenticator key added.</string>
     <string name="authenticator_key_read_error">Cannot read authenticator key.</string>
     <string name="point_your_camera_at_the_qr_code">Point your camera at the QR Code.
 Scanning will happen automatically.</string>
     <string name="copy_totp">TOTP kopéieren</string>
     <string name="copy_totp_automatically_description">If a login has an authenticator key, copy the TOTP verification code to your clipboard when you autofill the login.</string>
-    <string name="copy_totp_automatically">Copy TOTP automatically</string>
+    <string name="copy_totp_automatically">TOTP automatesch kopéieren</string>
     <string name="attachment_deleted">Unhang ewechgeholl</string>
     <string name="attachments_are_a_premium_feature">Attachments are a Premium feature. Your current plan does not include access to this feature.</string>
     <string name="choose_file">Choose file</string>
@@ -225,7 +225,7 @@ Scanning will happen automatically.</string>
     <string name="custom_environment">Custom environment</string>
     <string name="custom_environment_footer">For advanced users. You can specify the base URL of each service independently.</string>
     <string name="environment_saved">The environment URLs have been saved.</string>
-    <string name="identity_url">Identity server URL</string>
+    <string name="identity_url">URL vum Identitéitsserver</string>
     <string name="self_hosted_environment">Self-hosted environment</string>
     <string name="self_hosted_environment_footer">Specify the base URL of your on-premise hosted Bitwarden installation.</string>
     <string name="server_url">Server URL</string>
@@ -241,16 +241,16 @@ Scanning will happen automatically.</string>
     <string name="type_card">Kaart</string>
     <string name="type_identity">Identitéit</string>
     <string name="type_login">Zougangsdaten</string>
-    <string name="type_secure_note">Secure note</string>
-    <string name="address1">Address 1</string>
-    <string name="address2">Address 2</string>
-    <string name="address3">Address 3</string>
+    <string name="type_secure_note">Sécher Notiz</string>
+    <string name="address1">Adress 1</string>
+    <string name="address2">Adress 2</string>
+    <string name="address3">Adress 3</string>
     <string name="april">April</string>
     <string name="august">August</string>
     <string name="brand">Brand</string>
     <string name="card_details">Card Details</string>
     <string name="card_scanned">Card scanned</string>
-    <string name="cardholder_name">Cardholder name</string>
+    <string name="cardholder_name">Numm vum Kaartebesëtzer</string>
     <string name="city_town">City / Town</string>
     <string name="company">Company</string>
     <string name="country">Land</string>
@@ -290,7 +290,7 @@ Scanning will happen automatically.</string>
     <string name="icons_url">URL vum Icon-Server</string>
     <string name="vault_is_locked">Vault is locked</string>
     <string name="go_to_my_vault">Go to my vault</string>
-    <string name="collections">Collections</string>
+    <string name="collections">Kollektiounen</string>
     <string name="shared_folders">Shared folders</string>
     <string name="no_items_collection">There are no items in this collection.</string>
     <string name="there_are_no_items_in_this_shared_folder">There are no items in this shared folder.</string>
@@ -306,7 +306,7 @@ Scanning will happen automatically.</string>
     <string name="field_type_text">Text</string>
     <string name="select_type_field">What type of custom field do you want to add?</string>
     <string name="remove">Ewechhuelen</string>
-    <string name="add_website">Add website</string>
+    <string name="add_website">Websäit bäisetzen</string>
     <string name="base_domain">Basis-Domain</string>
     <string name="default_text">Default (%1$s)</string>
     <string name="exact">Exact</string>
@@ -322,24 +322,24 @@ Scanning will happen automatically.</string>
     <string name="password_updated">Password updated: %1$s</string>
     <string name="last_edited">Last edited: %1$s</string>
     <string name="invalid_email">Invalid email address.</string>
-    <string name="cards">Cards</string>
+    <string name="cards">Kaarten</string>
     <string name="identities">Identities</string>
     <string name="identification">Identification</string>
     <string name="logins">Logins</string>
-    <string name="secure_notes">Secure notes</string>
+    <string name="secure_notes">Sécher Notizen</string>
     <string name="personal_details">Personal Details</string>
     <string name="contact_info">Contact Info</string>
-    <string name="check_password_for_data_breaches">Check password for data breaches</string>
+    <string name="check_password_for_data_breaches">Passwuert op Datevollen iwwerpréiwen</string>
     <plurals name="password_exposed">
         <item quantity="one">This password has been exposed %d time in data breaches. You should change it.</item>
         <item quantity="other">This password has been exposed %d times in data breaches. You should change it.</item>
     </plurals>
     <string name="password_safe">This password was not found in any known data breaches. It should be safe to use.</string>
-    <string name="identity_name">Identity name</string>
+    <string name="identity_name">Identitéitsnumm</string>
     <string name="value">Value</string>
     <string name="password_history">Password history</string>
     <string name="password_history_count"><annotation link="passwordHistory">Password history: <annotation arg="0">%1$s</annotation></annotation></string>
-    <string name="types">Types</string>
+    <string name="types">Typpen</string>
     <string name="no_passwords_to_list">No passwords to list.</string>
     <string name="search_file_sends">Search file Sends</string>
     <string name="search_text_sends">Search text Sends</string>
@@ -347,20 +347,20 @@ Scanning will happen automatically.</string>
     <string name="move_down">Move down</string>
     <string name="move_up">Move Up</string>
     <string name="owner">Owner</string>
-    <string name="no_collections_to_list">There are no collections to list.</string>
+    <string name="no_collections_to_list">Keng Kollektioun virhanden.</string>
     <string name="there_are_no_shared_folders_to_list">There are no shared folders to list.</string>
-    <string name="moved_item_to_org">%1$s moved to %2$s.</string>
+    <string name="moved_item_to_org">%1$s no %2$s verréckelt.</string>
     <string name="select_one_collection">You must select at least one collection.</string>
     <string name="you_must_select_at_least_one_shared_folder">You must select at least one shared folder.</string>
     <string name="share">Share</string>
-    <string name="move_to_organization">Move to Organization</string>
-    <string name="no_orgs_to_list">No organizations to list.</string>
+    <string name="move_to_organization">An Organisaioun verréckelen</string>
+    <string name="no_orgs_to_list">Keng Organisatioun virhanden.</string>
     <string name="move_to_org_desc">Choose an organization that you wish to move this item to. Moving to an organization transfers ownership of the item to that organization. You will no longer be the direct owner of this item once it has been moved.</string>
     <string name="no_vaults_to_list">No vaults to list.</string>
     <string name="move_to_vault_desc">Choose a vault that you wish to move this item to. Moving to another vault transfers ownership of the item to that organization. You will no longer be the direct owner of this item once it has been moved.</string>
-    <string name="number_of_words">Number of words</string>
+    <string name="number_of_words">Unzuel vu Wierder</string>
     <string name="passphrase">Passphrase</string>
-    <string name="word_separator">Word separator</string>
+    <string name="word_separator">Wuerttrennzeechen</string>
     <string name="clear">Clear</string>
     <string name="open_calendar">open calendar</string>
     <string name="generator">Generator</string>
@@ -397,8 +397,8 @@ Scanning will happen automatically.</string>
     <string name="turn_on_fill_assist">Turn on fill assist</string>
     <string name="fill_assist_improves_autofill_accuracy_on_supported_sites">Fill assist improves autofill accuracy on supported sites by using site specific rules.</string>
     <string name="on_restart">On app restart</string>
-    <string name="capitalize">Capitalize</string>
-    <string name="include_number">Include number</string>
+    <string name="capitalize">Ufanksbuschtaf grouss</string>
+    <string name="include_number">Zifferen aschléissen</string>
     <string name="download">Eroflueden</string>
     <string name="download_file">Download file</string>
     <string name="login_expired">Your login session has expired.</string>
@@ -443,7 +443,7 @@ Scanning will happen automatically.</string>
     <string name="set_master_password">Set master password</string>
     <string name="master_password_policy_in_effect">One or more organization policies require your master password to meet the following requirements:</string>
     <string name="policy_in_effect_min_complexity">Minimum complexity score of %1$s</string>
-    <string name="policy_in_effect_min_length">Minimum length of %1$s</string>
+    <string name="policy_in_effect_min_length">Mindestlängt vu(n) %1$s</string>
     <string name="policy_in_effect_uppercase">Contain one or more uppercase characters</string>
     <string name="policy_in_effect_lowercase">Contain one or more lowercase characters</string>
     <string name="policy_in_effect_numbers">Contain one or more numbers</string>
@@ -478,7 +478,7 @@ Scanning will happen automatically.</string>
     <string name="specific_people">Specific people</string>
     <string name="specific_people_verification_info">After sharing this Send link, individuals will need to verify their email with a code to view this Send</string>
     <string name="anyone_with_password">Anyone with a password set by you</string>
-    <string name="add_email">Add email</string>
+    <string name="add_email">E-Mail bäisetzen</string>
     <string name="pending_delete">Pending deletion</string>
     <string name="expired">Expired</string>
     <string name="expires_at">Expires at %s</string>
@@ -498,10 +498,10 @@ Scanning will happen automatically.</string>
     <string name="send_link">Send-Link</string>
     <string name="search_sends">Search Sends</string>
     <string name="edit_send">Edit Send</string>
-    <string name="edit_file_send">Edit file Send</string>
-    <string name="edit_text_send">Edit text Send</string>
-    <string name="add_file_send">New file Send</string>
-    <string name="add_text_send">New text Send</string>
+    <string name="edit_file_send">Ficher-Send editéieren</string>
+    <string name="edit_text_send">Text-Send editéieren</string>
+    <string name="add_file_send">Neie Fichier-Send</string>
+    <string name="add_text_send">Neien Text-Send</string>
     <string name="are_you_sure_delete_send">Are you sure you want to delete this Send?</string>
     <string name="send_deleted">Send geläscht</string>
     <string name="send_updated">Send aktualiséiert</string>
@@ -567,9 +567,9 @@ Scanning will happen automatically.</string>
     <string name="delete_account_explanation">Your account and all vault data will be erased and unrecoverable. Are you sure you want to continue?</string>
     <string name="your_account_has_been_permanently_deleted">Your account has been permanently deleted</string>
     <string name="invalid_verification_code">Invalid verification code</string>
-    <string name="send_code">Send code</string>
+    <string name="send_code">Code schécken</string>
     <string name="sending">Sending</string>
-    <string name="resend_code">Resend code</string>
+    <string name="resend_code">Code erëm schécken</string>
     <string name="a_verification_code_was_sent_to_your_email">A verification code was sent to your email</string>
     <string name="submit_crash_logs">Submit crash logs</string>
     <string name="expand">expand</string>
@@ -593,7 +593,7 @@ Scanning will happen automatically.</string>
     <string name="authenticator_key_help">Authenticator key help</string>
     <string name="enter_key_manually">Schlëssel manuell aginn</string>
     <string name="add_totp">Add TOTP</string>
-    <string name="set_up_authenticator_key">Set up authenticator key</string>
+    <string name="set_up_authenticator_key">Authenticator-Schlëssel ariichten</string>
     <string name="once_the_key_is_successfully_entered">Once the key is successfully entered,
 select Add TOTP to store the key safely</string>
     <string name="never_lock_warning">Setting your lock options to “Never” keeps your vault available to anyone with access to your device. If you use this option, you should ensure that you keep your device properly protected.</string>
@@ -616,9 +616,9 @@ select Add TOTP to store the key safely</string>
     <string name="account_access_requests">Account access requests</string>
     <string name="no_thanks">No thanks</string>
     <string name="confirm_access_attempt_for_x">Confirm access attempt for %1$s</string>
-    <string name="username_type">Username type</string>
-    <string name="plus_addressed_email">Plus addressed email</string>
-    <string name="catch_all_email">Catch-all email</string>
+    <string name="username_type">Benotzernummtyp</string>
+    <string name="plus_addressed_email">Plus-adresséiert E-Mail-Adress</string>
+    <string name="catch_all_email">Catch-All E-Mail-Adress</string>
     <string name="forwarded_email_alias">Forwarded email alias</string>
     <string name="random_word">Zoufällegt Wuert</string>
     <string name="email_required_parenthesis">E-Mail-Adress (erfuerderlech)</string>
@@ -631,7 +631,7 @@ select Add TOTP to store the key safely</string>
     <string name="api_access_token">API-Zougangstoken</string>
     <string name="are_you_sure_you_want_to_overwrite_the_current_username">Bass du sécher, datt s du den aktuelle Benotzernumm iwwerschreiwe wëlls?</string>
     <string name="generate_username">Benotzernumm generéieren</string>
-    <string name="plus_addressed_email_description">Use your email provider’s subaddress capabilities</string>
+    <string name="plus_addressed_email_description">Benotz d\'Ënneradresséierungsfunktioun vun dengem E-Mail-Provider</string>
     <string name="catch_all_email_description">Use your domain’s configured catch-all inbox.</string>
     <string name="forwarded_email_description">Generate an email alias with an external forwarding service.</string>
     <string name="accessibility_service_disclosure">Accessibility Service Disclosure</string>
@@ -655,7 +655,7 @@ Do you want to switch to this account?</string>
     <string name="request_sent_to_your_device">Request sent to your device</string>
     <string name="approve_this_request_in_your_bitwarden_account_on_another_unlocked_device_or_in_the_web_app">Approve this request in your Bitwarden account on another unlocked device or in the web app. Account access requests must be turned on in Settings.</string>
     <string name="make_sure_the_fingerprint_phrase_matches_the_one_below_before_approving">Make sure the Fingerprint phrase matches the one below before approving.</string>
-    <string name="resend_notification">Resend notification</string>
+    <string name="resend_notification">Notifikatioun erëm schécken</string>
     <string name="view_all_login_options">View all log in options</string>
     <string name="pending_access_requests">Pending access requests</string>
     <string name="decline_all_requests">Decline all requests</string>
@@ -674,7 +674,7 @@ Do you want to switch to this account?</string>
     <string name="password_found_in_a_data_breach_alert_description">Password found in a data breach. Use a unique password to protect your account. Are you sure you want to use an exposed password?</string>
     <string name="weak_and_exposed_master_password">Weak and Exposed Master Password</string>
     <string name="weak_password_identified_and_found_in_a_data_breach_alert_description">Weak password identified and found in a data breach. Use a strong and unique password to protect your account. Are you sure you want to use this password?</string>
-    <string name="there_are_no_items_that_match_the_search">There are no items that match the search</string>
+    <string name="there_are_no_items_that_match_the_search">Et gëtt keng Elementer, déi mat der Sich iwwereneestëmmen</string>
     <string name="self_hosted">Self-hosted</string>
     <string name="region">Region</string>
     <string name="update_weak_master_password_warning">Your master password does not meet one or more of your organization policies. In order to access the vault, you must update your master password now. Proceeding will log you out of your current session, requiring you to log back in. Active sessions on other devices may continue to remain active for up to one hour.</string>
@@ -706,20 +706,20 @@ Do you want to switch to this account?</string>
     <string name="log_in_with_device">Log in with device</string>
     <string name="logging_in_on">Logging in on</string>
     <string name="logging_in_on_with_colon">Logging in on:</string>
-    <string name="vault">Vault</string>
+    <string name="vault">Tresor</string>
     <string name="select_vault">Select vault</string>
-    <string name="appearance">Appearance</string>
-    <string name="account_security">Account security</string>
+    <string name="appearance">Ausgesinn</string>
+    <string name="account_security">Kontesécherheet</string>
     <string name="bitwarden_help_center">Bitwarden help center</string>
     <string name="sync_now">Sync now</string>
-    <string name="unlock_options">Unlock options</string>
-    <string name="session_timeout">Session timeout</string>
-    <string name="session_timeout_action">Session timeout action</string>
+    <string name="unlock_options">Entspäroptiounen</string>
+    <string name="session_timeout">Sessiouns-Timeout</string>
+    <string name="session_timeout_action">Aktioun bei Sessiouns-Timeout</string>
     <string name="account_fingerprint_phrase">Account fingerprint phrase</string>
     <string name="passkey_management_explanation_long">Use Bitwarden to save new passkeys and log in with passkeys stored in your vault.</string>
     <string name="autofill_services_explanation_long">Allow Bitwarden to use your saved login information to sign in to other apps on your device.</string>
     <string name="use_inline_autofill_explanation_long">Choose how your autofill suggestions will appear when you sign in to other apps on your device.</string>
-    <string name="additional_options">Additional options</string>
+    <string name="additional_options">Weider Optiounen</string>
     <string name="continue_to_web_app">Continue to web app?</string>
     <string name="continue_to_x">Continue to %1$s?</string>
     <string name="continue_to_help_center">Continue to Help center?</string>
@@ -818,7 +818,7 @@ Do you want to switch to this account?</string>
     <string name="please_restart_registration_or_try_logging_in">Please restart registration or try logging in. You may already have an account.</string>
     <string name="restart_registration">Restart registration</string>
     <string name="authenticator_sync">Authenticator Sync</string>
-    <string name="allow_bitwarden_authenticator_syncing">Allow authenticator syncing</string>
+    <string name="allow_bitwarden_authenticator_syncing">Authenticator-Synchronisatioun zouloossen</string>
     <string name="there_was_an_issue_validating_the_registration_token">There was an issue validating the registration token.</string>
     <string name="turn_on_autofill">Turn on autofill</string>
     <string name="autofill_setup">Autofill setup</string>
@@ -838,13 +838,13 @@ Do you want to switch to this account?</string>
     <string name="youre_all_set">You’re all set!</string>
     <string name="error_connecting_with_the_duo_service_use_a_different_two_step_login_method_or_contact_duo_for_assistance">Error connecting with the Duo service. Use a different two-step login method or contact Duo for assistance.</string>
     <string name="master_password_hint_not_specified">Master-Passwuert-Hiweis</string>
-    <string name="new_master_password_hint">New master password hint</string>
+    <string name="new_master_password_hint">Neien Hiweis fir d\'Master-Passwuert</string>
     <string name="get_started">Get started</string>
     <string name="save_and_protect_your_data">Save and protect your data</string>
     <string name="the_vault_protects_more_than_just_passwords">The vault protects more than just passwords. Store secure logins, IDs, cards and notes securely here.</string>
     <string name="add_login">Add login</string>
-    <string name="share_files_and_data_securely_with_anyone_on_any_platform">Share files and data securely with anyone, on any platform. Your information will remain end-to-end encrypted while limiting exposure.</string>
-    <string name="send_sensitive_information_safely">Send sensitive information, safely</string>
+    <string name="share_files_and_data_securely_with_anyone_on_any_platform">Deel Fichieren an Date sécher mat jidderengem op all Plattform. Deng Informatioune bleiwen Enn-zu-Enn-Verschlësselt, wärend d\'Verbreedung begrenzt gëtt.</string>
+    <string name="send_sensitive_information_safely">Sensibel Informatiounen sécher verschécken</string>
     <string name="import_saved_logins">Import saved logins</string>
     <string name="use_a_computer_to_import_logins">Use a computer to import logins from an existing password manager</string>
     <string name="you_can_return_to_complete_this_step_anytime_from_settings">You can return to complete this step anytime in Vault Settings.</string>
@@ -876,7 +876,7 @@ Do you want to switch to this account?</string>
     <string name="import_help">import help</string>
     <string name="save_the_exported_file_somewhere_on_your_computer_you_can_find_easily"><annotation emphasis="bold">Save the exported file</annotation> somewhere on your computer you can find easily.</string>
     <string name="this_is_not_a_recognized_bitwarden_server_you_may_need_to_check_with_your_provider_or_update_your_server">This is not a recognized Bitwarden server. You may need to check with your provider or update your server.</string>
-    <string name="syncing_logins_loading_message">Syncing logins…</string>
+    <string name="syncing_logins_loading_message">Synchroniséier Zougangsdaten…</string>
     <string name="download_the_browser_extension">Download the browser extension</string>
     <string name="go_to_bitwarden_com_download_to_integrate_bitwarden_into_browser">Go to bitwarden.com/download to integrate Bitwarden into your favorite browser for a seamless experience.</string>
     <string name="use_the_web_app">Use the web app</string>
@@ -920,7 +920,7 @@ Do you want to switch to this account?</string>
     <string name="copy_address">Copy address</string>
     <string name="biometrics_no_longer_supported_title">Biometrics are no longer supported on this device</string>
     <string name="biometrics_no_longer_supported">You’ve been logged out because your device’s biometrics don’t meet the latest security requirements. To update settings, log in once again or contact your administrator for access.</string>
-    <string name="choose_three_or_four_random_words">Choose three or four random words</string>
+    <string name="choose_three_or_four_random_words">Wiel dräi oder véier zoufälleg Wierder aus</string>
     <string name="pick_three_or_four_random_unrelated_words">Pick three or four random, unrelated words that you can easily remember. Think of <annotation emphasis="bold">objects, places, or things</annotation> you like.</string>
     <string name="combine_those_words_together">Combine those words together</string>
     <string name="put_the_words_together_in_any_order_to_form_your_passphrase">Put the words together in any order to form your passphrase. <annotation emphasis="bold">Use hyphens, spaces, or leave them as one long word</annotation>—your choice!</string>
@@ -956,7 +956,7 @@ Do you want to switch to this account?</string>
     <string name="coachmark_6_of_6">6 OF 6</string>
     <string name="use_these_options_to_adjust_your_password_to_your_account_requirements">Benotz dës Optiounen, fir däi Passwuert un d\'Ufuerderunge vun denger Kont-Websäit unzepassen.</string>
     <string name="after_you_save_your_new_password_to_bitwarden_don_t_forget_to_update_it_on_your_account_website">Nodeems du däin neit Passwuert a Bitwarden gespäichert hues, vergiess net, et op denger Konto-Websäit z\'aktualiséieren.</string>
-    <string name="verify_your_identity">Verify your identity</string>
+    <string name="verify_your_identity">Verifizéier deng Identitéit</string>
     <string name="error_loading_certificate">Error loading certificate</string>
     <string name="certificate_alias">Certificate alias</string>
     <string name="import_certificate">Import certificate</string>
@@ -1036,9 +1036,9 @@ Do you want to switch to this account?</string>
     <string name="cannot_delete_your_account">Cannot delete your account</string>
     <string name="cannot_delete_your_account_explanation">This action cannot be completed because your account is owned by an organization. Contact your organization administrator for additional details.</string>
     <string name="this_account_will_soon_be_deleted_log_in_at_x_to_continue_using_bitwarden">This account will soon be deleted. Log in at %1$s to continue using Bitwarden.</string>
-    <string name="view_file_send">View file Send</string>
-    <string name="view_text_send">View text Send</string>
-    <string name="delete_send">Delete Send</string>
+    <string name="view_file_send">Ficher-Send uweisen</string>
+    <string name="view_text_send">Text-Send uweisen</string>
+    <string name="delete_send">Send läschen</string>
     <string name="missing_send_resync_your_vault">Missing Send re-sync your vault</string>
     <string name="use_dynamic_colors">Use dynamic colors</string>
     <string name="use_dynamic_colors_question">Use dynamic colors?</string>
@@ -1228,7 +1228,7 @@ Do you want to switch to this account?</string>
     <string name="unable_to_unarchive_selected_item">Unable to unarchive selected item.</string>
     <string name="archiving">Archiving</string>
     <string name="unarchiving">Unarchiving</string>
-    <string name="item_moved_to_archived">Item moved to archive</string>
+    <string name="item_moved_to_archived">Element an d\'Archiv verréckelt</string>
     <string name="item_moved_to_vault">Item moved to vault</string>
     <string name="archiving_items_is_a_premium_feature">Archiving items is a Premium feature. Your current plan does not include access to this feature.</string>
     <string name="totp_is_a_premium_feature">Authenticator key (TOTP) is a Premium feature. Your current plan does not include access to this feature.</string>
@@ -1244,12 +1244,12 @@ Do you want to switch to this account?</string>
     <string name="this_item_is_archived">This item is archived.</string>
     <string name="introducing_archive">Introducing archive</string>
     <string name="keep_items_you_dont_need_right_now_safe_but_out_sight">Keep items you don’t need right now safe but out of sight.</string>
-    <string name="go_to_archive">Go to archive</string>
+    <string name="go_to_archive">Bei d\'Archiv goen</string>
     <string name="this_item_is_archived_saving_changes_will_restore_it_to_your_vault">This item is archived. Saving changes will restore it to your vault.</string>
     <string name="your_premium_subscription_ended">Your Premium subscription ended</string>
     <string name="to_regain_access_to_your_archive_restart_your_premium_subscription">To regain access to your archive, restart your Premium subscription. If you edit details for an archived item before restarting, it’ll be moved back into your vault.</string>
     <string name="restart_premium">Restart Premium</string>
-    <string name="items_transferred">Items transferred</string>
+    <string name="items_transferred">Elementer ginn iwwerdroen</string>
     <string name="updated_master_password">Updated master password</string>
     <string name="invalid_email_addresses">Invalid email addresses</string>
     <string name="one_or_more_email_addresses_are_incorrect">One or more email addresses are incorrect. Please review and try again.</string>
@@ -1436,7 +1436,7 @@ Do you want to switch to this account?</string>
     <string name="use_this_username">Use this username</string>
     <string name="create_login">Create login</string>
     <string name="keep_unlocking_with_biometrics">Keep unlocking with biometrics</string>
-    <string name="weve_made_a_security_update">We’ve made a security update. Confirm your biometrics again to keep using them to unlock Bitwarden.</string>
+    <string name="confirm_your_biometrics_again_to_keep_using_them">Confirm your biometrics again to keep using them to unlock Bitwarden.</string>
     <string name="turn_off">Turn off</string>
     <string name="turn_off_biometric_question">Turn off biometrics?</string>
     <string name="unlocking_will_require_your_master_password">Unlocking will require your master password. You can turn biometrics back on in Settings.</string>
@@ -1448,4 +1448,5 @@ Do you want to switch to this account?</string>
     <string name="turn_on_in_x">Turn on in %1$s</string>
     <string name="having_trouble_get_help">Having trouble? Get help</string>
     <string name="text_to_share_required">Text to share (required)</string>
+    <string name="invalid_app_pairing">Invalid app pairing</string>
 </resources>

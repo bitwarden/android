@@ -1436,7 +1436,7 @@ Vill du byta till det här kontot?</string>
     <string name="use_this_username">Använd det här användarnamnet</string>
     <string name="create_login">Skapa inloggning</string>
     <string name="keep_unlocking_with_biometrics">Behåll upplåsning med biometri</string>
-    <string name="weve_made_a_security_update">Vi har gjort en säkerhetsuppdatering. Bekräfta din biometri igen för att fortsätta använda den för att låsa upp Bitwarden.</string>
+    <string name="confirm_your_biometrics_again_to_keep_using_them">Confirm your biometrics again to keep using them to unlock Bitwarden.</string>
     <string name="turn_off">Stäng av</string>
     <string name="turn_off_biometric_question">Stänga av biometri?</string>
     <string name="unlocking_will_require_your_master_password">Upplåsning kräver ditt huvudlösenord. Du kan aktivera biometri igen i Inställningar.</string>
@@ -1448,4 +1448,5 @@ Vill du byta till det här kontot?</string>
     <string name="turn_on_in_x">Turn on in %1$s</string>
     <string name="having_trouble_get_help">Having trouble? Get help</string>
     <string name="text_to_share_required">Text att dela (krävs)</string>
+    <string name="invalid_app_pairing">Invalid app pairing</string>
 </resources>
