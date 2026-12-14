@@ -8,6 +8,9 @@ import android.os.Build
 import android.os.PersistableBundle
 import androidx.compose.ui.text.AnnotatedString
 import androidx.core.content.getSystemService
+import com.bitwarden.authenticator.data.platform.manager.FeatureFlagManager
+import com.bitwarden.core.data.manager.haptic.HapticManager
+import com.bitwarden.core.data.manager.model.FlagKey
 import com.bitwarden.core.data.manager.toast.ToastManager
 import com.bitwarden.core.util.isBuildVersionAtLeast
 import com.bitwarden.ui.platform.base.util.toAnnotatedString
@@ -17,9 +20,11 @@ import com.bitwarden.ui.util.Text
 /**
  * Default implementation of the [BitwardenClipboardManager] interface.
  */
-class BitwardenClipboardManagerImpl(
+internal class BitwardenClipboardManagerImpl(
     private val context: Context,
     private val toastManager: ToastManager,
+    private val hapticManager: HapticManager,
+    private val featureFlagManager: FeatureFlagManager,
 ) : BitwardenClipboardManager {
     private val clipboardManager: ClipboardManager = requireNotNull(context.getSystemService())
 
@@ -28,6 +33,7 @@ class BitwardenClipboardManagerImpl(
         isSensitive: Boolean,
         toastDescriptorOverride: String?,
     ) {
+        @Suppress("UsePropertyAccessSyntax")
         clipboardManager.setPrimaryClip(
             ClipData
                 .newPlainText("", text)
@@ -44,6 +50,9 @@ class BitwardenClipboardManagerImpl(
                     }
                 },
         )
+        if (featureFlagManager.getFeatureFlag(key = FlagKey.CopyHaptics)) {
+            hapticManager.triggerHaptic()
+        }
         if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.S_V2) {
             toastManager.show(
                 message = context.resources.getString(

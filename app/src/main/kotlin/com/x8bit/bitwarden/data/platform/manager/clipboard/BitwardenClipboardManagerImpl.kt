@@ -12,11 +12,14 @@ import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkManager
 import com.bitwarden.annotation.OmitFromCoverage
+import com.bitwarden.core.data.manager.haptic.HapticManager
+import com.bitwarden.core.data.manager.model.FlagKey
 import com.bitwarden.core.data.manager.toast.ToastManager
 import com.bitwarden.core.util.isBuildVersionAtLeast
 import com.bitwarden.ui.platform.base.util.toAnnotatedString
 import com.bitwarden.ui.platform.resource.BitwardenString
 import com.bitwarden.ui.util.Text
+import com.x8bit.bitwarden.data.platform.manager.FeatureFlagManager
 import com.x8bit.bitwarden.data.platform.repository.SettingsRepository
 import java.util.concurrent.TimeUnit
 
@@ -24,10 +27,12 @@ import java.util.concurrent.TimeUnit
  * Default implementation of the [BitwardenClipboardManager] interface.
  */
 @OmitFromCoverage
-class BitwardenClipboardManagerImpl(
+internal class BitwardenClipboardManagerImpl(
     private val context: Context,
     private val settingsRepository: SettingsRepository,
     private val toastManager: ToastManager,
+    private val hapticManager: HapticManager,
+    private val featureFlagManager: FeatureFlagManager,
 ) : BitwardenClipboardManager {
     private val clipboardManager: ClipboardManager = requireNotNull(context.getSystemService())
 
@@ -39,6 +44,7 @@ class BitwardenClipboardManagerImpl(
         isSensitive: Boolean,
         toastDescriptorOverride: String?,
     ) {
+        @Suppress("UsePropertyAccessSyntax")
         clipboardManager.setPrimaryClip(
             ClipData
                 .newPlainText("", text)
@@ -55,6 +61,9 @@ class BitwardenClipboardManagerImpl(
                     }
                 },
         )
+        if (featureFlagManager.getFeatureFlag(key = FlagKey.CopyHaptics)) {
+            hapticManager.triggerHaptic()
+        }
         if (!isBuildVersionAtLeast(version = Build.VERSION_CODES.TIRAMISU)) {
             val descriptor = toastDescriptorOverride
                 ?.let { context.resources.getString(BitwardenString.value_has_been_copied, it) }

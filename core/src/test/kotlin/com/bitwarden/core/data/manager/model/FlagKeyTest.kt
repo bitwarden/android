@@ -100,6 +100,10 @@ class FlagKeyTest {
             FlagKey.DesktopAutoType.keyName,
             "windows-desktop-autotype-ga",
         )
+        assertEquals(
+            FlagKey.CopyHaptics.keyName,
+            "pm-47730-copy-haptics",
+        )
     }
 
     @Test
@@ -129,6 +133,7 @@ class FlagKeyTest {
                 FlagKey.P384Passkeys,
                 FlagKey.P521Passkeys,
                 FlagKey.DesktopAutoType,
+                FlagKey.CopyHaptics,
             ).all {
                 !it.defaultValue
             },
