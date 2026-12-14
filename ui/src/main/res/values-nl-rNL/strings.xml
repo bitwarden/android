@@ -1436,7 +1436,7 @@ Wil je naar dit account wisselen?</string>
     <string name="use_this_username">Deze gebruikersnaam gebruiken</string>
     <string name="create_login">Login aanmaken</string>
     <string name="keep_unlocking_with_biometrics">Blijf ontgrendelen met biometrische gegevens</string>
-    <string name="weve_made_a_security_update">We hebben een beveiligingsupdate gemaakt. Bevestig je biometrische gegevens opnieuw om deze te blijven gebruiken om Bitwarden te ontgrendelen.</string>
+    <string name="confirm_your_biometrics_again_to_keep_using_them">Bevestig je biometrische gegevens opnieuw om ze voor het ontgrendelen van Bitwarden te blijven gebruiken.</string>
     <string name="turn_off">Uitschakelen</string>
     <string name="turn_off_biometric_question">Biometrie uitschakelen?</string>
     <string name="unlocking_will_require_your_master_password">Ontgrendelen vereist je hoofdwachtwoord. Je kunt biometrie weer inschakelen in Instellingen.</string>
@@ -1448,4 +1448,5 @@ Wil je naar dit account wisselen?</string>
     <string name="turn_on_in_x">Inschakelen in %1$s</string>
     <string name="having_trouble_get_help">Heb je problemen? Krijg hulp</string>
     <string name="text_to_share_required">Tekst om te delen (verplicht)</string>
+    <string name="invalid_app_pairing">Ongeldige app-pairing</string>
 </resources>

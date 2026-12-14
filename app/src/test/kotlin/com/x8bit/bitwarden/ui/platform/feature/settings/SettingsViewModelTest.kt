@@ -2,7 +2,11 @@ package com.x8bit.bitwarden.ui.platform.feature.settings
 
 import app.cash.turbine.test
 import com.bitwarden.ui.platform.base.BaseViewModelTest
+import com.x8bit.bitwarden.data.auth.repository.AuthRepository
+import com.x8bit.bitwarden.data.auth.repository.model.UserState
 import com.x8bit.bitwarden.data.billing.manager.PremiumStateManager
+import com.x8bit.bitwarden.data.billing.repository.model.PremiumSubscriptionStatus
+import com.x8bit.bitwarden.data.billing.repository.model.SubscriptionStatusState
 import com.x8bit.bitwarden.data.platform.manager.FirstTimeActionManager
 import com.x8bit.bitwarden.data.platform.manager.SpecialCircumstanceManager
 import com.x8bit.bitwarden.data.platform.manager.model.SpecialCircumstance
@@ -38,6 +42,15 @@ class SettingsViewModelTest : BaseViewModelTest() {
     private val mutableUpgradedToPremiumCardEligibleFlow = MutableStateFlow(false)
     private val mutableIsSelfHostedFlow = MutableStateFlow(false)
     private val mutableShouldShowPlanBadgeFlow = MutableStateFlow(false)
+    private val mutableSubscriptionStatusStateFlow = MutableStateFlow<SubscriptionStatusState>(
+        SubscriptionStatusState.NoSubscription,
+    )
+    private val mutableUserStateFlow = MutableStateFlow<UserState?>(
+        createUserState(isPremium = false),
+    )
+    private val authRepository: AuthRepository = mockk {
+        every { userStateFlow } returns mutableUserStateFlow
+    }
     private val premiumStateManager: PremiumStateManager = mockk(relaxed = true) {
         every { isPlanRowEligibleFlow } returns mutablePlanRowEligibleFlow
         every {
@@ -45,6 +58,8 @@ class SettingsViewModelTest : BaseViewModelTest() {
         } returns mutableUpgradedToPremiumCardEligibleFlow
         every { isSelfHostedFlow } returns mutableIsSelfHostedFlow
         every { shouldShowPlanBadgeFlow } returns mutableShouldShowPlanBadgeFlow
+        every { subscriptionStatusStateFlow } returns mutableSubscriptionStatusStateFlow
+        every { webVaultUpgradeToPremiumUrl } returns WEB_VAULT_UPGRADE_URL
     }
 
     @Test
@@ -111,15 +126,77 @@ class SettingsViewModelTest : BaseViewModelTest() {
     }
 
     @Test
-    fun `on SettingsClick with PLAN should emit NavigatePlan`() =
+    fun `on SettingsClick with PLAN for Premium user should emit NavigatePlan`() = runTest {
+        mutableUserStateFlow.value = createUserState(isPremium = true)
+        every { premiumStateManager.isInAppUpgradeAvailable() } returns false
+        val viewModel = createViewModel()
+        viewModel.eventFlow.test {
+            viewModel.trySendAction(SettingsAction.SettingsClick(Settings.PLAN))
+            assertEquals(SettingsEvent.NavigatePlan, awaitItem())
+        }
+        verify(exactly = 0) { premiumStateManager.dismissPlanBadge() }
+    }
+
+    @Test
+    fun `on SettingsClick with PLAN for lapsed subscriber should emit NavigatePlan`() = runTest {
+        mutableSubscriptionStatusStateFlow.value = SubscriptionStatusState.Available(
+            status = PremiumSubscriptionStatus.EXPIRED,
+        )
+        every { premiumStateManager.isInAppUpgradeAvailable() } returns false
+        val viewModel = createViewModel()
+        viewModel.eventFlow.test {
+            viewModel.trySendAction(SettingsAction.SettingsClick(Settings.PLAN))
+            assertEquals(SettingsEvent.NavigatePlan, awaitItem())
+        }
+        verify(exactly = 0) { premiumStateManager.dismissPlanBadge() }
+    }
+
+    @Test
+    fun `on SettingsClick with PLAN for non-Premium ACTIVE subscriber should emit NavigateToUrl`() =
         runTest {
+            mutableSubscriptionStatusStateFlow.value = SubscriptionStatusState.Available(
+                status = PremiumSubscriptionStatus.ACTIVE,
+            )
+            every { premiumStateManager.isInAppUpgradeAvailable() } returns false
             val viewModel = createViewModel()
             viewModel.eventFlow.test {
-                viewModel.trySendAction(
-                    SettingsAction.SettingsClick(Settings.PLAN),
+                viewModel.trySendAction(SettingsAction.SettingsClick(Settings.PLAN))
+                assertEquals(
+                    SettingsEvent.NavigateToUrl(
+                        url = WEB_VAULT_UPGRADE_URL,
+                    ),
+                    awaitItem(),
                 )
+            }
+        }
+
+    @Test
+    fun `on SettingsClick with PLAN with in-app upgrade available should emit NavigatePlan`() =
+        runTest {
+            every { premiumStateManager.isInAppUpgradeAvailable() } returns true
+            val viewModel = createViewModel()
+            viewModel.eventFlow.test {
+                viewModel.trySendAction(SettingsAction.SettingsClick(Settings.PLAN))
                 assertEquals(SettingsEvent.NavigatePlan, awaitItem())
             }
+            verify(exactly = 0) { premiumStateManager.dismissPlanBadge() }
+        }
+
+    @Test
+    fun `on SettingsClick with PLAN without in-app upgrade should emit NavigateToUrl`() =
+        runTest {
+            every { premiumStateManager.isInAppUpgradeAvailable() } returns false
+            val viewModel = createViewModel()
+            viewModel.eventFlow.test {
+                viewModel.trySendAction(SettingsAction.SettingsClick(Settings.PLAN))
+                assertEquals(
+                    SettingsEvent.NavigateToUrl(
+                        url = WEB_VAULT_UPGRADE_URL,
+                    ),
+                    awaitItem(),
+                )
+            }
+            verify(exactly = 1) { premiumStateManager.dismissPlanBadge() }
         }
 
     @Test
@@ -397,8 +474,13 @@ class SettingsViewModelTest : BaseViewModelTest() {
         isPreAuth = isPreAuth,
         firstTimeActionManager = firstTimeManager,
         specialCircumstanceManager = specialCircumstanceManager,
+        authRepository = authRepository,
         premiumStateManager = premiumStateManager,
     )
+}
+
+private fun createUserState(isPremium: Boolean): UserState = mockk {
+    every { activeAccount.isPremium } returns isPremium
 }
 
 private val DEFAULT_STATE = SettingsState(
@@ -409,3 +491,6 @@ private val DEFAULT_STATE = SettingsState(
     showPlanBadge = false,
     isPlanRowEligible = false,
 )
+
+private const val WEB_VAULT_UPGRADE_URL: String =
+    "https://vault.bitwarden.com/#/settings/subscription/premium?callToAction=upgradeToPremium"

@@ -30,9 +30,12 @@ import com.bitwarden.network.model.createMockLogin
 import com.bitwarden.network.service.CiphersService
 import com.bitwarden.network.service.DownloadService
 import com.bitwarden.vault.Attachment
+import com.bitwarden.vault.AttachmentFileUploadType
 import com.bitwarden.vault.AttachmentView
 import com.bitwarden.vault.Cipher
 import com.bitwarden.vault.CipherView
+import com.bitwarden.vault.CreateAttachmentRequest
+import com.bitwarden.vault.CreatedAttachment
 import com.bitwarden.vault.EditCipherException
 import com.bitwarden.vault.EncryptionContext
 import com.x8bit.bitwarden.data.auth.datasource.disk.model.AccountJson
@@ -49,6 +52,7 @@ import com.x8bit.bitwarden.data.platform.manager.model.SyncCipherUpsertData
 import com.x8bit.bitwarden.data.vault.datasource.disk.VaultDiskSource
 import com.x8bit.bitwarden.data.vault.datasource.sdk.VaultSdkSource
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.SdkApiResult
+import com.x8bit.bitwarden.data.vault.datasource.sdk.model.UpdateCipherCollectionsResult
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.createMockAttachmentView
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.createMockCipherView
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.createMockEncryptionContext
@@ -65,6 +69,7 @@ import com.x8bit.bitwarden.data.vault.repository.model.RestoreCipherResult
 import com.x8bit.bitwarden.data.vault.repository.model.ShareCipherResult
 import com.x8bit.bitwarden.data.vault.repository.model.UnarchiveCipherResult
 import com.x8bit.bitwarden.data.vault.repository.model.UpdateCipherResult
+import com.x8bit.bitwarden.data.vault.repository.util.toAttachmentJsonResponse
 import com.x8bit.bitwarden.data.vault.repository.util.toCipherCreateRequest
 import com.x8bit.bitwarden.data.vault.repository.util.toCipherEditRequest
 import com.x8bit.bitwarden.data.vault.repository.util.toEncryptedNetworkCipher
@@ -82,6 +87,7 @@ import io.mockk.mockkStatic
 import io.mockk.runs
 import io.mockk.unmockkConstructor
 import io.mockk.unmockkStatic
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
 import okhttp3.ResponseBody
@@ -90,6 +96,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
 import java.io.File
 import java.io.InputStream
 import java.time.Clock
@@ -383,6 +390,184 @@ class CipherManagerTest {
                 ),
                 result,
             )
+        }
+
+    @Test
+    @Suppress("MaxLineLength")
+    fun `hardDeleteCipher with SdkCipherOperations enabled should delete through the SDK without writing to disk`() =
+        runTest {
+            every { featureFlagManager.getFeatureFlag(FlagKey.SdkCipherOperations) } returns true
+            fakeAuthDiskSource.userState = MOCK_USER_STATE
+            coEvery {
+                vaultSdkSource.deleteCipher(userId = "mockId-1", cipherId = "mockId-1")
+            } returns Unit.asSuccess()
+
+            val result = cipherManager.hardDeleteCipher(cipherId = "mockId-1")
+
+            assertEquals(DeleteCipherResult.Success, result)
+            coVerify(exactly = 0) {
+                ciphersService.hardDeleteCipher(any())
+                vaultDiskSource.deleteCipher(any(), any())
+            }
+        }
+
+    @Test
+    @Suppress("MaxLineLength")
+    fun `hardDeleteCipher with SdkCipherOperations enabled and an SDK failure should return Error`() =
+        runTest {
+            every { featureFlagManager.getFeatureFlag(FlagKey.SdkCipherOperations) } returns true
+            fakeAuthDiskSource.userState = MOCK_USER_STATE
+            val error = IllegalStateException("SDK failure")
+            coEvery {
+                vaultSdkSource.deleteCipher(userId = "mockId-1", cipherId = "mockId-1")
+            } returns error.asFailure()
+
+            val result = cipherManager.hardDeleteCipher(cipherId = "mockId-1")
+
+            assertEquals(DeleteCipherResult.Error(error = error), result)
+        }
+
+    @Test
+    @Suppress("MaxLineLength")
+    fun `softDeleteCipher with SdkCipherOperations enabled should trash it through the SDK without writing to disk`() =
+        runTest {
+            every { featureFlagManager.getFeatureFlag(FlagKey.SdkCipherOperations) } returns true
+            fakeAuthDiskSource.userState = MOCK_USER_STATE
+            coEvery {
+                vaultSdkSource.softDeleteCipher(userId = "mockId-1", cipherId = "mockId-1")
+            } returns Unit.asSuccess()
+
+            val result = cipherManager.softDeleteCipher(
+                cipherId = "mockId-1",
+                cipherView = createMockCipherView(number = 1),
+            )
+
+            assertEquals(DeleteCipherResult.Success, result)
+            coVerify(exactly = 0) {
+                vaultSdkSource.editCipher(any(), any())
+                ciphersService.softDeleteCipher(any())
+                vaultDiskSource.saveCipher(any(), any())
+            }
+        }
+
+    @Test
+    @Suppress("MaxLineLength")
+    fun `restoreCipher with SdkCipherOperations enabled should restore through the SDK without writing to disk`() =
+        runTest {
+            every { featureFlagManager.getFeatureFlag(FlagKey.SdkCipherOperations) } returns true
+            fakeAuthDiskSource.userState = MOCK_USER_STATE
+            val cipherView = createMockCipherView(number = 1)
+            coEvery {
+                vaultSdkSource.restoreCipher(userId = "mockId-1", cipherId = "mockId-1")
+            } returns cipherView.asSuccess()
+
+            val result = cipherManager.restoreCipher(cipherId = "mockId-1", cipherView = cipherView)
+
+            assertEquals(RestoreCipherResult.Success, result)
+            coVerify(exactly = 0) {
+                ciphersService.restoreCipher(any())
+                vaultDiskSource.saveCipher(any(), any())
+            }
+        }
+
+    @Test
+    @Suppress("MaxLineLength")
+    fun `shareCipher with SdkCipherOperations enabled should share through the SDK without writing to disk`() =
+        runTest {
+            every { featureFlagManager.getFeatureFlag(FlagKey.SdkCipherOperations) } returns true
+            fakeAuthDiskSource.userState = MOCK_USER_STATE
+            val cipherView = createMockCipherView(number = 1).copy(attachments = null)
+            val collectionIds = listOf("mockCollectionId-1")
+            coEvery {
+                vaultSdkSource.shareCipher(
+                    userId = "mockId-1",
+                    cipherView = cipherView,
+                    organizationId = "mockOrganizationId-1",
+                    collectionIds = collectionIds,
+                )
+            } returns cipherView.asSuccess()
+
+            val result = cipherManager.shareCipher(
+                cipherId = "mockId-1",
+                organizationId = "mockOrganizationId-1",
+                cipherView = cipherView,
+                collectionIds = collectionIds,
+            )
+
+            assertEquals(ShareCipherResult.Success, result)
+            coVerify(exactly = 0) {
+                ciphersService.shareCipher(any(), any())
+                vaultDiskSource.saveCipher(any(), any())
+            }
+        }
+
+    @Test
+    @Suppress("MaxLineLength")
+    fun `updateCipherCollections with SdkCipherOperations enabled should update through the SDK without writing to disk`() =
+        runTest {
+            every { featureFlagManager.getFeatureFlag(FlagKey.SdkCipherOperations) } returns true
+            fakeAuthDiskSource.userState = MOCK_USER_STATE
+            val collectionIds = listOf("mockCollectionId-1")
+            coEvery {
+                vaultSdkSource.updateCipherCollections(
+                    userId = "mockId-1",
+                    cipherId = "mockId-1",
+                    collectionIds = collectionIds,
+                )
+            } returns UpdateCipherCollectionsResult
+                .Updated(cipherView = createMockCipherView(number = 1))
+                .asSuccess()
+
+            val result = cipherManager.updateCipherCollections(
+                cipherId = "mockId-1",
+                collectionIds = collectionIds,
+            )
+
+            assertEquals(ShareCipherResult.Success, result)
+            coVerify(exactly = 0) {
+                vaultDiskSource.saveCipher(any(), any())
+                vaultDiskSource.deleteCipher(any(), any())
+            }
+        }
+
+    @Test
+    @Suppress("MaxLineLength")
+    fun `updateCipherCollections with SdkCipherOperations enabled and no longer accessible should delete it from disk`() =
+        runTest {
+            every { featureFlagManager.getFeatureFlag(FlagKey.SdkCipherOperations) } returns true
+            fakeAuthDiskSource.userState = MOCK_USER_STATE
+            coEvery {
+                vaultSdkSource.updateCipherCollections(any(), any(), any())
+            } returns UpdateCipherCollectionsResult.NoLongerAccessible.asSuccess()
+            coEvery { vaultDiskSource.deleteCipher("mockId-1", "mockId-1") } just runs
+
+            val result = cipherManager.updateCipherCollections(
+                cipherId = "mockId-1",
+                collectionIds = emptyList(),
+            )
+
+            assertEquals(ShareCipherResult.Success, result)
+            coVerify(exactly = 1) { vaultDiskSource.deleteCipher("mockId-1", "mockId-1") }
+        }
+
+    @Test
+    @Suppress("MaxLineLength")
+    fun `updateCipherCollections with SdkCipherOperations enabled and another SDK failure should return Error`() =
+        runTest {
+            every { featureFlagManager.getFeatureFlag(FlagKey.SdkCipherOperations) } returns true
+            fakeAuthDiskSource.userState = MOCK_USER_STATE
+            val error = IllegalStateException("SDK failure")
+            coEvery {
+                vaultSdkSource.updateCipherCollections(any(), any(), any())
+            } returns error.asFailure()
+
+            val result = cipherManager.updateCipherCollections(
+                cipherId = "mockId-1",
+                collectionIds = emptyList(),
+            )
+
+            assertEquals(ShareCipherResult.Error(error = error), result)
+            coVerify(exactly = 0) { vaultDiskSource.deleteCipher(any(), any()) }
         }
 
     @Test
@@ -1277,6 +1462,54 @@ class CipherManagerTest {
             )
         }
 
+    @Test
+    @Suppress("MaxLineLength")
+    fun `deleteCipherAttachment with SdkCipherOperations enabled should delete through the SDK without writing to disk`() =
+        runTest {
+            every { featureFlagManager.getFeatureFlag(FlagKey.SdkCipherOperations) } returns true
+            fakeAuthDiskSource.userState = MOCK_USER_STATE
+            coEvery {
+                vaultSdkSource.deleteAttachment(
+                    userId = "mockId-1",
+                    cipherId = "mockId-1",
+                    attachmentId = "mockId-1",
+                )
+            } returns createMockSdkCipher(number = 1, clock = clock).asSuccess()
+
+            val result = cipherManager.deleteCipherAttachment(
+                cipherId = "mockId-1",
+                attachmentId = "mockId-1",
+                cipherView = createMockCipherView(number = 1),
+            )
+
+            assertEquals(DeleteAttachmentResult.Success, result)
+            coVerify(exactly = 0) {
+                ciphersService.deleteCipherAttachment(any(), any())
+                vaultSdkSource.encryptCipher(any(), any())
+                vaultDiskSource.saveCipher(any(), any())
+            }
+        }
+
+    @Test
+    @Suppress("MaxLineLength")
+    fun `deleteCipherAttachment with SdkCipherOperations enabled and an SDK failure should return Error`() =
+        runTest {
+            every { featureFlagManager.getFeatureFlag(FlagKey.SdkCipherOperations) } returns true
+            fakeAuthDiskSource.userState = MOCK_USER_STATE
+            val error = IllegalStateException("SDK failure")
+            coEvery {
+                vaultSdkSource.deleteAttachment(any(), any(), any())
+            } returns error.asFailure()
+
+            val result = cipherManager.deleteCipherAttachment(
+                cipherId = "mockId-1",
+                attachmentId = "mockId-1",
+                cipherView = createMockCipherView(number = 1),
+            )
+
+            assertEquals(DeleteAttachmentResult.Error(error = error), result)
+        }
+
     @Suppress("MaxLineLength")
     @Test
     fun `deleteCipherAttachment with ciphersService deleteCipherAttachment failure should return DeleteAttachmentResult Error`() =
@@ -2153,6 +2386,379 @@ class CipherManagerTest {
             )
 
             assertEquals(CreateAttachmentResult.Error(error = error), result)
+        }
+
+    @Test
+    @Suppress("MaxLineLength")
+    fun `createAttachment with SdkCipherOperations enabled should register through the SDK and upload the file without writing to disk`() =
+        runTest {
+            every { featureFlagManager.getFeatureFlag(FlagKey.SdkCipherOperations) } returns true
+            fakeAuthDiskSource.userState = MOCK_USER_STATE
+            val userId = "mockId-1"
+            val cipherId = "cipherId-1"
+            val mockUri = setupMockUri(url = "www.test.com")
+            val mockCipherView = createMockCipherView(number = 1)
+            val mockCipher = createMockSdkCipher(number = 1, clock = clock)
+            val mockFile = File.createTempFile("mockFile", "temp")
+            val encryptedFile = File("${mockFile.absolutePath}.enc")
+            val createdAttachment = CreatedAttachment(
+                attachmentId = "mockId-1",
+                uploadUrl = "mockUrl-1",
+                fileUploadType = AttachmentFileUploadType.DIRECT,
+                cipher = mockCipher,
+            )
+            coEvery {
+                vaultSdkSource.encryptCipher(userId = userId, cipherView = mockCipherView)
+            } returns createMockEncryptionContext(number = 1, cipher = mockCipher).asSuccess()
+            coEvery { fileManager.writeUriToCache(fileUri = mockUri) } returns mockFile.asSuccess()
+            coEvery {
+                vaultSdkSource.encryptAttachment(
+                    userId = userId,
+                    cipher = mockCipher,
+                    attachmentView = AttachmentView(
+                        id = null,
+                        url = null,
+                        size = "1",
+                        sizeName = null,
+                        fileName = "mockFileName-1",
+                        key = null,
+                    ),
+                    decryptedFilePath = mockFile.absolutePath,
+                    encryptedFilePath = encryptedFile.absolutePath,
+                )
+            } returns createMockSdkAttachment(number = 1).asSuccess()
+            coEvery {
+                vaultSdkSource.createAttachment(
+                    userId = userId,
+                    cipherId = cipherId,
+                    request = CreateAttachmentRequest(
+                        key = "mockKey-1",
+                        fileName = "mockFileName-1",
+                        fileSize = 1UL,
+                        lastKnownRevisionDate = mockCipher.revisionDate,
+                    ),
+                )
+            } returns SdkApiResult.Success(data = createdAttachment).asSuccess()
+            coEvery {
+                ciphersService.uploadAttachment(
+                    attachment = createdAttachment.toAttachmentJsonResponse(userId = userId),
+                    encryptedFile = encryptedFile,
+                )
+            } returns createMockCipher(number = 1).asSuccess()
+            coEvery {
+                vaultSdkSource.decryptCipher(
+                    userId = userId,
+                    cipher = mockCipher.copy(collectionIds = mockCipherView.collectionIds),
+                )
+            } returns mockCipherView.asSuccess()
+
+            val result = cipherManager.createAttachment(
+                cipherId = cipherId,
+                cipherView = mockCipherView,
+                fileSizeBytes = "1",
+                fileName = "mockFileName-1",
+                fileUri = mockUri,
+            )
+
+            assertEquals(CreateAttachmentResult.Success(cipherView = mockCipherView), result)
+            coVerify(exactly = 0) {
+                ciphersService.createAttachment(any(), any())
+                vaultDiskSource.saveCipher(any(), any())
+                vaultSdkSource.deleteAttachment(any(), any(), any())
+            }
+        }
+
+    @Test
+    @Suppress("MaxLineLength")
+    fun `createAttachment with SdkCipherOperations enabled and an upload failure should delete the registered attachment`() =
+        runTest {
+            every { featureFlagManager.getFeatureFlag(FlagKey.SdkCipherOperations) } returns true
+            fakeAuthDiskSource.userState = MOCK_USER_STATE
+            val userId = "mockId-1"
+            val cipherId = "cipherId-1"
+            val mockUri = setupMockUri(url = "www.test.com")
+            val mockCipherView = createMockCipherView(number = 1)
+            val mockCipher = createMockSdkCipher(number = 1, clock = clock)
+            val mockFile = File.createTempFile("mockFile", "temp")
+            val error = Throwable("upload failed")
+            val createdAttachment = CreatedAttachment(
+                attachmentId = "mockId-1",
+                uploadUrl = "mockUrl-1",
+                fileUploadType = AttachmentFileUploadType.DIRECT,
+                cipher = mockCipher,
+            )
+            coEvery {
+                vaultSdkSource.encryptCipher(userId = userId, cipherView = mockCipherView)
+            } returns createMockEncryptionContext(number = 1, cipher = mockCipher).asSuccess()
+            coEvery { fileManager.writeUriToCache(fileUri = mockUri) } returns mockFile.asSuccess()
+            coEvery {
+                vaultSdkSource.encryptAttachment(any(), any(), any(), any(), any())
+            } returns createMockSdkAttachment(number = 1).asSuccess()
+            coEvery {
+                vaultSdkSource.createAttachment(userId = userId, cipherId = cipherId, request = any())
+            } returns SdkApiResult.Success(data = createdAttachment).asSuccess()
+            coEvery {
+                ciphersService.uploadAttachment(attachment = any(), encryptedFile = any())
+            } returns error.asFailure()
+            coEvery {
+                vaultSdkSource.deleteAttachment(
+                    userId = userId,
+                    cipherId = cipherId,
+                    attachmentId = "mockId-1",
+                )
+            } returns mockCipher.asSuccess()
+
+            val result = cipherManager.createAttachment(
+                cipherId = cipherId,
+                cipherView = mockCipherView,
+                fileSizeBytes = "1",
+                fileName = "mockFileName-1",
+                fileUri = mockUri,
+            )
+
+            assertEquals(CreateAttachmentResult.Error(error = error), result)
+            coVerify(exactly = 1) {
+                vaultSdkSource.deleteAttachment(
+                    userId = userId,
+                    cipherId = cipherId,
+                    attachmentId = "mockId-1",
+                )
+            }
+            coVerify(exactly = 1) { fileManager.delete(mockFile, File("${mockFile.absolutePath}.enc")) }
+        }
+
+    @Test
+    @Suppress("MaxLineLength")
+    fun `createAttachment with SdkCipherOperations enabled and a failed cleanup should remove the attachment from the stored cipher`() =
+        runTest {
+            every { featureFlagManager.getFeatureFlag(FlagKey.SdkCipherOperations) } returns true
+            fakeAuthDiskSource.userState = MOCK_USER_STATE
+            val userId = "mockId-1"
+            val cipherId = "cipherId-1"
+            val mockUri = setupMockUri(url = "www.test.com")
+            val mockCipherView = createMockCipherView(number = 1)
+            val mockCipher = createMockSdkCipher(number = 1, clock = clock)
+            val mockFile = File.createTempFile("mockFile", "temp")
+            val createdAttachment = CreatedAttachment(
+                attachmentId = "mockId-1",
+                uploadUrl = "mockUrl-1",
+                fileUploadType = AttachmentFileUploadType.DIRECT,
+                cipher = mockCipher,
+            )
+            val uploadError = Throwable("offline")
+            val keptAttachment = createMockAttachment(number = 2)
+            val storedCipher = createMockCipher(
+                number = 1,
+                attachments = listOf(createMockAttachment(number = 1), keptAttachment),
+            )
+            coEvery {
+                vaultSdkSource.encryptCipher(userId = userId, cipherView = mockCipherView)
+            } returns createMockEncryptionContext(number = 1, cipher = mockCipher).asSuccess()
+            coEvery { fileManager.writeUriToCache(fileUri = mockUri) } returns mockFile.asSuccess()
+            coEvery {
+                vaultSdkSource.encryptAttachment(any(), any(), any(), any(), any())
+            } returns createMockSdkAttachment(number = 1).asSuccess()
+            coEvery {
+                vaultSdkSource.createAttachment(userId = userId, cipherId = cipherId, request = any())
+            } returns SdkApiResult.Success(data = createdAttachment).asSuccess()
+            coEvery {
+                ciphersService.uploadAttachment(attachment = any(), encryptedFile = any())
+            } returns uploadError.asFailure()
+            coEvery {
+                vaultSdkSource.deleteAttachment(
+                    userId = userId,
+                    cipherId = cipherId,
+                    attachmentId = "mockId-1",
+                )
+            } returns IllegalStateException("offline").asFailure()
+            coEvery {
+                vaultDiskSource.getCipher(userId = userId, cipherId = cipherId)
+            } returns storedCipher
+            coEvery { vaultDiskSource.saveCipher(any(), any()) } just runs
+
+            val result = cipherManager.createAttachment(
+                cipherId = cipherId,
+                cipherView = mockCipherView,
+                fileSizeBytes = "1",
+                fileName = "mockFileName-1",
+                fileUri = mockUri,
+            )
+
+            assertEquals(CreateAttachmentResult.Error(error = uploadError), result)
+            coVerify(exactly = 1) {
+                vaultDiskSource.saveCipher(
+                    userId = userId,
+                    cipher = storedCipher.copy(attachments = listOf(keptAttachment)),
+                )
+            }
+        }
+
+    @Test
+    @Suppress("MaxLineLength")
+    fun `createAttachment with SdkCipherOperations enabled and a cancelled upload should delete the files and the registered attachment and rethrow`() =
+        runTest {
+            every { featureFlagManager.getFeatureFlag(FlagKey.SdkCipherOperations) } returns true
+            fakeAuthDiskSource.userState = MOCK_USER_STATE
+            val userId = "mockId-1"
+            val cipherId = "cipherId-1"
+            val mockUri = setupMockUri(url = "www.test.com")
+            val mockCipherView = createMockCipherView(number = 1)
+            val mockCipher = createMockSdkCipher(number = 1, clock = clock)
+            val mockFile = File.createTempFile("mockFile", "temp")
+            val createdAttachment = CreatedAttachment(
+                attachmentId = "mockId-1",
+                uploadUrl = "mockUrl-1",
+                fileUploadType = AttachmentFileUploadType.DIRECT,
+                cipher = mockCipher,
+            )
+            coEvery {
+                vaultSdkSource.encryptCipher(userId = userId, cipherView = mockCipherView)
+            } returns createMockEncryptionContext(number = 1, cipher = mockCipher).asSuccess()
+            coEvery { fileManager.writeUriToCache(fileUri = mockUri) } returns mockFile.asSuccess()
+            coEvery {
+                vaultSdkSource.encryptAttachment(any(), any(), any(), any(), any())
+            } returns createMockSdkAttachment(number = 1).asSuccess()
+            coEvery {
+                vaultSdkSource.createAttachment(userId = userId, cipherId = cipherId, request = any())
+            } returns SdkApiResult.Success(data = createdAttachment).asSuccess()
+            coEvery {
+                ciphersService.uploadAttachment(attachment = any(), encryptedFile = any())
+            } throws CancellationException()
+            coEvery {
+                vaultSdkSource.deleteAttachment(
+                    userId = userId,
+                    cipherId = cipherId,
+                    attachmentId = "mockId-1",
+                )
+            } returns mockCipher.asSuccess()
+
+            assertThrows<CancellationException> {
+                cipherManager.createAttachment(
+                    cipherId = cipherId,
+                    cipherView = mockCipherView,
+                    fileSizeBytes = "1",
+                    fileName = "mockFileName-1",
+                    fileUri = mockUri,
+                )
+            }
+
+            coVerify(exactly = 1) {
+                fileManager.delete(mockFile, File("${mockFile.absolutePath}.enc"))
+            }
+            coVerify(exactly = 1) {
+                vaultSdkSource.deleteAttachment(
+                    userId = userId,
+                    cipherId = cipherId,
+                    attachmentId = "mockId-1",
+                )
+            }
+        }
+
+    @Test
+    @Suppress("MaxLineLength")
+    fun `createAttachment with SdkCipherOperations enabled and a rejected request should return the server message`() =
+        runTest {
+            every { featureFlagManager.getFeatureFlag(FlagKey.SdkCipherOperations) } returns true
+            fakeAuthDiskSource.userState = MOCK_USER_STATE
+            val userId = "mockId-1"
+            val mockUri = setupMockUri(url = "www.test.com")
+            val mockCipherView = createMockCipherView(number = 1)
+            val mockFile = File.createTempFile("mockFile", "temp")
+            coEvery {
+                vaultSdkSource.encryptCipher(userId = userId, cipherView = mockCipherView)
+            } returns createMockEncryptionContext(number = 1).asSuccess()
+            coEvery { fileManager.writeUriToCache(fileUri = mockUri) } returns mockFile.asSuccess()
+            coEvery {
+                vaultSdkSource.encryptAttachment(any(), any(), any(), any(), any())
+            } returns createMockSdkAttachment(number = 1).asSuccess()
+            coEvery {
+                vaultSdkSource.createAttachment(userId = userId, cipherId = any(), request = any())
+            } returns SdkApiResult
+                .Error(
+                    errorResponse = SdkInvalidJsonResponse(message = "The cipher is out of date."),
+                )
+                .asSuccess()
+
+            val result = cipherManager.createAttachment(
+                cipherId = "cipherId-1",
+                cipherView = mockCipherView,
+                fileSizeBytes = "1",
+                fileName = "mockFileName-1",
+                fileUri = mockUri,
+            )
+
+            assertEquals(
+                "The cipher is out of date.",
+                (result as CreateAttachmentResult.Error).message,
+            )
+            coVerify(exactly = 0) {
+                ciphersService.uploadAttachment(any(), any())
+                vaultSdkSource.deleteAttachment(any(), any(), any())
+            }
+        }
+
+    @Test
+    @Suppress("MaxLineLength")
+    fun `createAttachment with SdkCipherOperations enabled and a cipher without a key should save it through the SDK first`() =
+        runTest {
+            every { featureFlagManager.getFeatureFlag(FlagKey.SdkCipherOperations) } returns true
+            fakeAuthDiskSource.userState = MOCK_USER_STATE
+            val userId = "mockId-1"
+            val cipherId = "cipherId-1"
+            val mockUri = setupMockUri(url = "www.test.com")
+            val keylessCipherView = createMockCipherView(number = 1).copy(key = null)
+            val migratedCipherView = createMockCipherView(number = 1)
+            val mockCipher = createMockSdkCipher(number = 1, clock = clock)
+            val mockFile = File.createTempFile("mockFile", "temp")
+            val createdAttachment = CreatedAttachment(
+                attachmentId = "mockId-1",
+                uploadUrl = "mockUrl-1",
+                fileUploadType = AttachmentFileUploadType.DIRECT,
+                cipher = mockCipher,
+            )
+            coEvery {
+                vaultSdkSource.encryptCipher(userId = userId, cipherView = keylessCipherView)
+            } returns createMockEncryptionContext(number = 1, cipher = mockCipher).asSuccess()
+            coEvery {
+                vaultSdkSource.editCipher(userId = userId, request = any())
+            } returns SdkApiResult.Success(data = migratedCipherView).asSuccess()
+            coEvery {
+                vaultSdkSource.encryptCipher(userId = userId, cipherView = migratedCipherView)
+            } returns createMockEncryptionContext(number = 1, cipher = mockCipher).asSuccess()
+            coEvery { fileManager.writeUriToCache(fileUri = mockUri) } returns mockFile.asSuccess()
+            coEvery {
+                vaultSdkSource.encryptAttachment(any(), any(), any(), any(), any())
+            } returns createMockSdkAttachment(number = 1).asSuccess()
+            coEvery {
+                vaultSdkSource.createAttachment(userId = userId, cipherId = cipherId, request = any())
+            } returns SdkApiResult.Success(data = createdAttachment).asSuccess()
+            coEvery {
+                ciphersService.uploadAttachment(attachment = any(), encryptedFile = any())
+            } returns createMockCipher(number = 1).asSuccess()
+            coEvery {
+                vaultSdkSource.decryptCipher(
+                    userId = userId,
+                    cipher = mockCipher.copy(collectionIds = keylessCipherView.collectionIds),
+                )
+            } returns migratedCipherView.asSuccess()
+
+            val result = cipherManager.createAttachment(
+                cipherId = cipherId,
+                cipherView = keylessCipherView,
+                fileSizeBytes = "1",
+                fileName = "mockFileName-1",
+                fileUri = mockUri,
+            )
+
+            assertEquals(CreateAttachmentResult.Success(cipherView = migratedCipherView), result)
+            coVerify(ordering = Ordering.ORDERED) {
+                vaultSdkSource.editCipher(userId = userId, request = any())
+                vaultSdkSource.encryptAttachment(any(), any(), any(), any(), any())
+            }
+            coVerify(exactly = 0) {
+                ciphersService.updateCipher(any(), any())
+                vaultDiskSource.saveCipher(any(), any())
+            }
         }
 
     @Suppress("MaxLineLength")
