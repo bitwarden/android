@@ -4,6 +4,8 @@ import app.cash.turbine.test
 import com.bitwarden.core.data.manager.dispatcher.FakeDispatcherManager
 import com.bitwarden.core.data.manager.model.FlagKey
 import com.bitwarden.data.datasource.disk.model.EnvironmentUrlDataJson
+import com.bitwarden.data.manager.appstate.FakeAppStateManager
+import com.bitwarden.data.manager.appstate.model.AppForegroundState
 import com.x8bit.bitwarden.data.auth.datasource.disk.model.AccountJson
 import com.x8bit.bitwarden.data.auth.datasource.disk.model.UserStateJson
 import com.x8bit.bitwarden.data.auth.datasource.disk.util.FakeAuthDiskSource
@@ -47,6 +49,8 @@ class PremiumTrialManagerTest {
         } returns mutableReversePremiumTrialFlagFlow
     }
 
+    private val fakeAppStateManager = FakeAppStateManager()
+
     private val dispatcherManager = FakeDispatcherManager()
 
     private fun createManager(
@@ -55,6 +59,7 @@ class PremiumTrialManagerTest {
         authDiskSource = fakeAuthDiskSource,
         settingsDiskSource = fakeSettingsDiskSource,
         featureFlagManager = featureFlagManager,
+        appStateManager = fakeAppStateManager,
         clock = clock,
         dispatcherManager = dispatcherManager,
     )
@@ -201,6 +206,7 @@ class PremiumTrialManagerTest {
             authDiskSource = fakeAuthDiskSource,
             settingsDiskSource = fakeSettingsDiskSource,
             featureFlagManager = featureFlagManager,
+            appStateManager = fakeAppStateManager,
             clock = movingClock,
             dispatcherManager = FakeDispatcherManager(
                 unconfined = UnconfinedTestDispatcher(testScheduler),
@@ -333,6 +339,45 @@ class PremiumTrialManagerTest {
             manager.shouldShowPremiumTrialWelcomeFlow.test {
                 assertFalse(awaitItem())
             }
+        }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `premiumTrialStateFlow should recompute when the app returns to the foreground`() =
+        runTest {
+            var now = fixedClock.instant()
+            val movingClock = mockk<Clock> {
+                every { instant() } answers { now }
+                every { zone } returns ZoneOffset.UTC
+            }
+            val trialEndDate = now.plus(Duration.ofHours(36))
+            fakeAuthDiskSource.userState = userStateJsonWith(
+                account = createAccountJson(premiumTrialEndDate = trialEndDate),
+            )
+            fakeAppStateManager.appForegroundState = AppForegroundState.BACKGROUNDED
+            val manager = PremiumTrialManagerImpl(
+                authDiskSource = fakeAuthDiskSource,
+                settingsDiskSource = fakeSettingsDiskSource,
+                featureFlagManager = featureFlagManager,
+                appStateManager = fakeAppStateManager,
+                clock = movingClock,
+                dispatcherManager = FakeDispatcherManager(
+                    unconfined = UnconfinedTestDispatcher(testScheduler),
+                ),
+            )
+            assertEquals(
+                PremiumTrialState.Active(endDate = trialEndDate, daysRemaining = 2),
+                manager.premiumTrialStateFlow.value,
+            )
+
+            // The clock moves past the end without the test scheduler advancing, as when asleep.
+            now = trialEndDate.plusSeconds(1)
+            fakeAppStateManager.appForegroundState = AppForegroundState.FOREGROUNDED
+
+            assertEquals(
+                PremiumTrialState.Ended(endDate = trialEndDate),
+                manager.premiumTrialStateFlow.value,
+            )
         }
 }
 
