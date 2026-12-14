@@ -1435,7 +1435,7 @@ Você deseja alternar para esta conta?</string>
     <string name="use_this_username">Usar este nome de usuário</string>
     <string name="create_login">Criar login</string>
     <string name="keep_unlocking_with_biometrics">Desbloquear com biometria</string>
-    <string name="weve_made_a_security_update">Fizemos uma atualização de segurança. Confirme seus dados biométricos novamente para continuar usando-os para desbloquear o Bitwarden.</string>
+    <string name="confirm_your_biometrics_again_to_keep_using_them">Confirme sua biometria novamente para continuar usando-a para desbloquear o Bitwarden.</string>
     <string name="turn_off">Desativar</string>
     <string name="turn_off_biometric_question">Desativar biometria?</string>
     <string name="unlocking_will_require_your_master_password">O desbloqueio exigirá a sua senha principal. Você pode ativar os dados biométricos de volta nas Configurações.</string>
@@ -1447,4 +1447,5 @@ Você deseja alternar para esta conta?</string>
     <string name="turn_on_in_x">Ligar em %1$s</string>
     <string name="having_trouble_get_help">Está tendo problemas? Obtenha ajuda</string>
     <string name="text_to_share_required">Texto para compartilhar (obrigatório)</string>
+    <string name="invalid_app_pairing">Invalid app pairing</string>
 </resources>

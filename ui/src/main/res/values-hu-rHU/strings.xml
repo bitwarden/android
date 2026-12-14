@@ -1435,7 +1435,7 @@ Do you want to switch to this account?</string>
     <string name="use_this_username">Felhasználónév használata</string>
     <string name="create_login">Bejelentkezés létrehozása</string>
     <string name="keep_unlocking_with_biometrics">Feloldás folytatása biometrikus adatokkal</string>
-    <string name="weve_made_a_security_update">Biztonsági frissítés történt. Erősítsük meg újra a biometrikus adatokat, hogy továbbra is használjuk azokat a Bitwarden feloldásához.</string>
+    <string name="confirm_your_biometrics_again_to_keep_using_them">Confirm your biometrics again to keep using them to unlock Bitwarden.</string>
     <string name="turn_off">Kikapcsolás</string>
     <string name="turn_off_biometric_question">Biometria kikapcsolása?</string>
     <string name="unlocking_will_require_your_master_password">A feloldáshoz a mesterjelszóra lesz szükség. A biometrikus adatokat a Beállításokban kapcsolhatjuk vissza.</string>
@@ -1447,4 +1447,5 @@ Do you want to switch to this account?</string>
     <string name="turn_on_in_x">Turn on in %1$s</string>
     <string name="having_trouble_get_help">Having trouble? Get help</string>
     <string name="text_to_share_required">Megosztandó szöveg (szükséges)</string>
+    <string name="invalid_app_pairing">Invalid app pairing</string>
 </resources>

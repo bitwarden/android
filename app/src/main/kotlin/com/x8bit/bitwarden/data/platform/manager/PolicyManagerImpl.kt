@@ -1,6 +1,7 @@
 package com.x8bit.bitwarden.data.platform.manager
 
 import com.bitwarden.core.data.manager.model.FlagKey
+import com.bitwarden.network.model.SendTypeJson
 import com.bitwarden.policies.OrganizationUserPolicyContext
 import com.bitwarden.policies.Policy
 import com.bitwarden.policies.PolicyType
@@ -139,7 +140,9 @@ class PolicyManagerImpl(
      * relevant type. When [isSendControlsEnabled] is `false`, this is equivalent to the legacy
      * DisableSend/SendOptions logic. When `true`, an organization's active SendControls policy
      * (if any) takes precedence over that same organization's legacy DisableSend/SendOptions
-     * policies, while other organizations' legacy policies remain in effect.
+     * policies, while other organizations' legacy policies remain in effect. Allowed Send types
+     * are the intersection across the SendControls policies that set them, and Send is disabled
+     * when that intersection is empty.
      */
     private fun resolveEffectiveSendPolicy(
         disableSendPolicies: List<Policy>,
@@ -177,16 +180,35 @@ class PolicyManagerImpl(
             .mapNotNull { it.policyInformation as? PolicyInformation.SendOptions }
 
         val firstSendControls = decodedSendControls.firstOrNull()?.second
+        val allowedSendTypes = decodedSendControls
+            .map { it.second }
+            .intersectAllowedSendTypes()
 
         return EffectiveSendPolicy(
             allowedDomains = firstSendControls?.allowedDomains,
-            allowedSendTypes = firstSendControls?.allowedSendTypes,
+            allowedSendTypes = allowedSendTypes,
             deletionHours = firstSendControls?.deletionHours,
             disableHideEmail = decodedSendControls.any { it.second.disableHideEmail == true } ||
                 remainingSendOptions.any { it.shouldDisableHideEmail ?: false },
             disableSend = decodedSendControls.any { it.second.disableSend == true } ||
-                remainingDisableSendPolicies.any(),
+                remainingDisableSendPolicies.any() ||
+                allowedSendTypes?.isEmpty() == true,
             whoCanAccess = firstSendControls?.whoCanAccess,
         )
     }
+
+    /**
+     * Returns the Send types allowed by every policy that restricts Send types, preserving the
+     * [SendTypeJson] declaration order. Returns `null` when no policy restricts Send types, and an
+     * empty list when the restricting policies share no Send type. A policy whose allowed types
+     * are all unknown to this client decodes to an empty list and therefore allows no Send type.
+     */
+    private fun List<PolicyInformation.SendControls>.intersectAllowedSendTypes():
+        List<SendTypeJson>? =
+        this
+            .mapNotNull { it.allowedSendTypes }
+            .takeIf { it.isNotEmpty() }
+            ?.let { restrictions ->
+                SendTypeJson.entries.filter { type -> restrictions.all { type in it } }
+            }
 }
