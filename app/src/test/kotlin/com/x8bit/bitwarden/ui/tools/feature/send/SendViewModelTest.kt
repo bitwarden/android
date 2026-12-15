@@ -6,6 +6,7 @@ import com.bitwarden.core.data.repository.model.DataState
 import com.bitwarden.core.data.repository.util.bufferedMutableSharedFlow
 import com.bitwarden.data.repository.model.Environment
 import com.bitwarden.data.repository.util.baseWebSendUrl
+import com.bitwarden.network.model.SendAccessTypeJson
 import com.bitwarden.network.model.SendTypeJson
 import com.bitwarden.ui.platform.base.BaseViewModelTest
 import com.bitwarden.ui.platform.components.snackbar.model.BitwardenSnackbarData
@@ -731,7 +732,12 @@ class SendViewModelTest : BaseViewModelTest() {
             val viewModel = createViewModel(state = DEFAULT_STATE.copy(dialogState = dialogState))
             val viewState = mockk<SendState.ViewState.Content>()
             val sendData = mockk<SendData> {
-                every { toViewState(Environment.Prod.Us.baseWebSendUrl) } returns viewState
+                every {
+                    toViewState(
+                        baseWebSendUrl = Environment.Prod.Us.baseWebSendUrl,
+                        policyDisablesRemovePassword = false,
+                    )
+                } returns viewState
             }
 
             viewModel.eventFlow.test {
@@ -757,7 +763,12 @@ class SendViewModelTest : BaseViewModelTest() {
         val viewModel = createViewModel(state = DEFAULT_STATE.copy(dialogState = dialogState))
         val viewState = mockk<SendState.ViewState.Content>()
         val sendData = mockk<SendData> {
-            every { toViewState(Environment.Prod.Us.baseWebSendUrl) } returns viewState
+            every {
+                toViewState(
+                    baseWebSendUrl = Environment.Prod.Us.baseWebSendUrl,
+                    policyDisablesRemovePassword = false,
+                )
+            } returns viewState
         }
 
         viewModel.eventFlow.test {
@@ -809,12 +820,52 @@ class SendViewModelTest : BaseViewModelTest() {
         }
 
     @Test
+    fun `send policy update should rebuild the view state`() {
+        val viewState = mockk<SendState.ViewState.Content>()
+        val restrictedViewState = mockk<SendState.ViewState.Content>()
+        val sendData = mockk<SendData> {
+            every {
+                toViewState(
+                    baseWebSendUrl = Environment.Prod.Us.baseWebSendUrl,
+                    policyDisablesRemovePassword = false,
+                )
+            } returns viewState
+            every {
+                toViewState(
+                    baseWebSendUrl = Environment.Prod.Us.baseWebSendUrl,
+                    policyDisablesRemovePassword = true,
+                )
+            } returns restrictedViewState
+        }
+        mutableSendDataFlow.value = DataState.Loaded(sendData)
+        val viewModel = createViewModel()
+        assertEquals(DEFAULT_STATE.copy(viewState = viewState), viewModel.stateFlow.value)
+
+        mutableEffectiveSendPolicyFlow.value = DEFAULT_EFFECTIVE_SEND_POLICY.copy(
+            whoCanAccess = SendAccessTypeJson.PASSWORD_PROTECTED,
+        )
+
+        assertEquals(
+            DEFAULT_STATE.copy(
+                viewState = restrictedViewState,
+                policyDisablesRemovePassword = true,
+            ),
+            viewModel.stateFlow.value,
+        )
+    }
+
+    @Test
     fun `VaultRepository SendData Pending should update view state`() {
         val dialogState = SendState.DialogState.Loading(BitwardenString.syncing.asText())
         val viewModel = createViewModel(state = DEFAULT_STATE.copy(dialogState = dialogState))
         val viewState = mockk<SendState.ViewState.Content>()
         val sendData = mockk<SendData> {
-            every { toViewState(Environment.Prod.Us.baseWebSendUrl) } returns viewState
+            every {
+                toViewState(
+                    baseWebSendUrl = Environment.Prod.Us.baseWebSendUrl,
+                    policyDisablesRemovePassword = false,
+                )
+            } returns viewState
         }
 
         mutableSendDataFlow.value = DataState.Pending(sendData)
@@ -967,6 +1018,7 @@ private val DEFAULT_STATE: SendState = SendState(
     viewState = SendState.ViewState.Loading,
     dialogState = null,
     isPullToRefreshSettingEnabled = false,
+    policyDisablesRemovePassword = false,
     policyDisablesSend = false,
     singleAllowedSendType = null,
     isRefreshing = false,

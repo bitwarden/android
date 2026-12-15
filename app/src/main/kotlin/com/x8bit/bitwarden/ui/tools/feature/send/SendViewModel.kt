@@ -74,6 +74,7 @@ class SendViewModel @Inject constructor(
                 viewState = SendState.ViewState.Loading,
                 dialogState = null,
                 isPullToRefreshSettingEnabled = settingsRepo.getPullToRefreshEnabledFlow().value,
+                policyDisablesRemovePassword = effectiveSendPolicy.disablesRemovePassword,
                 policyDisablesSend = effectiveSendPolicy.disableSend,
                 singleAllowedSendType = effectiveSendPolicy.singleAllowedSendType,
                 isRefreshing = false,
@@ -276,6 +277,7 @@ class SendViewModel @Inject constructor(
                             .data
                             ?.toViewState(
                                 baseWebSendUrl = environmentRepo.environment.baseWebSendUrl,
+                                policyDisablesRemovePassword = state.policyDisablesRemovePassword,
                             )
                             ?: SendState.ViewState.Error(
                                 message = BitwardenString.generic_error_message.asText(),
@@ -294,6 +296,7 @@ class SendViewModel @Inject constructor(
                     it.copy(
                         viewState = data.toViewState(
                             baseWebSendUrl = environmentRepo.environment.baseWebSendUrl,
+                            policyDisablesRemovePassword = it.policyDisablesRemovePassword,
                         ),
                         dialogState = null,
                         isRefreshing = false,
@@ -312,6 +315,7 @@ class SendViewModel @Inject constructor(
                     it.copy(
                         viewState = dataState.data.toViewState(
                             baseWebSendUrl = environmentRepo.environment.baseWebSendUrl,
+                            policyDisablesRemovePassword = it.policyDisablesRemovePassword,
                         ),
                     )
                 }
@@ -320,11 +324,24 @@ class SendViewModel @Inject constructor(
     }
 
     private fun handlePolicyUpdateReceive(action: SendAction.Internal.PolicyUpdateReceive) {
+        val policyDisablesRemovePassword = action.effectiveSendPolicy.disablesRemovePassword
         mutableStateFlow.update {
             it.copy(
+                policyDisablesRemovePassword = policyDisablesRemovePassword,
                 policyDisablesSend = action.effectiveSendPolicy.disableSend,
                 singleAllowedSendType = action.effectiveSendPolicy.singleAllowedSendType,
             )
+        }
+        // The overflow actions depend on the policy, so the items are rebuilt from the latest data.
+        vaultRepo.sendDataStateFlow.value.data?.let { data ->
+            mutableStateFlow.update {
+                it.copy(
+                    viewState = data.toViewState(
+                        baseWebSendUrl = environmentRepo.environment.baseWebSendUrl,
+                        policyDisablesRemovePassword = policyDisablesRemovePassword,
+                    ),
+                )
+            }
         }
     }
 
@@ -525,6 +542,7 @@ data class SendState(
     val viewState: ViewState,
     val dialogState: DialogState?,
     private val isPullToRefreshSettingEnabled: Boolean,
+    val policyDisablesRemovePassword: Boolean,
     val policyDisablesSend: Boolean,
     val singleAllowedSendType: SendItemType?,
     val isRefreshing: Boolean,

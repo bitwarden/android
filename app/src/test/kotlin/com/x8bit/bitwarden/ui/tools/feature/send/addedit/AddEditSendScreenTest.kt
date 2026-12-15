@@ -448,6 +448,23 @@ class AddEditSendScreenTest : BitwardenComposeTest() {
     }
 
     @Test
+    fun `overflow remove password button should be hidden when policy restricts who can access`() {
+        mutableStateFlow.value = DEFAULT_STATE.copy(
+            addEditSendType = AddEditSendType.EditItem(sendItemId = "sendId"),
+            isSendControlsEnabled = true,
+            whoCanAccess = SendAccessTypeJson.PASSWORD_PROTECTED,
+        )
+
+        composeTestRule
+            .onNodeWithContentDescription("More options")
+            .performClick()
+
+        composeTestRule
+            .onNodeWithText("Remove password")
+            .assertDoesNotExist()
+    }
+
+    @Test
     fun `on overflow remove password button click should send RemovePasswordClick`() {
         mutableStateFlow.value = DEFAULT_STATE.copy(
             addEditSendType = AddEditSendType.EditItem(sendItemId = "sendId"),
