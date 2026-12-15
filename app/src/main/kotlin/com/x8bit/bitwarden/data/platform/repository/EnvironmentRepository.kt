@@ -1,6 +1,8 @@
 package com.x8bit.bitwarden.data.platform.repository
 
+import com.bitwarden.data.datasource.disk.model.EnvironmentUrlDataJson
 import com.bitwarden.data.repository.model.Environment
+import com.x8bit.bitwarden.data.platform.manager.model.ValidateClientSettingsResult
 import kotlinx.coroutines.flow.StateFlow
 
 /**
@@ -32,4 +34,11 @@ interface EnvironmentRepository {
      * returns boolean indicates if the load was successful
      */
     fun loadEnvironmentForEmail(userEmail: String): Boolean
+
+    /**
+     * Validates that the [environmentUrlData] is valid for an mTLS configuration.
+     */
+    suspend fun validateClientSettings(
+        environmentUrlData: EnvironmentUrlDataJson,
+    ): ValidateClientSettingsResult
 }

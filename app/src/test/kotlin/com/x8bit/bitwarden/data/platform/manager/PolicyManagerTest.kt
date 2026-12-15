@@ -819,9 +819,8 @@ class PolicyManagerTest {
         )
     }
 
-    @Suppress("MaxLineLength")
     @Test
-    fun `getEffectiveSendPolicy should source new fields by revision date rather than list order`() {
+    fun `getEffectiveSendPolicy should source passthrough fields by revision date`() {
         mutableSendControlsFlagFlow.value = true
         setUpSendPolicies(
             sendControlsPolicies = listOf(
@@ -831,7 +830,7 @@ class PolicyManagerTest {
                     organizationId = "mockId-2",
                     enabled = true,
                     type = PolicyType.SEND_CONTROLS,
-                    data = """{"allowedDomains":"later.example.com"}""",
+                    data = """{"deletionHours":48}""",
                     revisionDate = Instant.parse("2026-06-01T00:00:00Z"),
                 ),
                 createMockSdkPolicy(
@@ -839,16 +838,71 @@ class PolicyManagerTest {
                     organizationId = "mockId-1",
                     enabled = true,
                     type = PolicyType.SEND_CONTROLS,
-                    data = """{"allowedDomains":"earlier.example.com"}""",
+                    data = """{"deletionHours":24}""",
                     revisionDate = Instant.parse("2026-01-01T00:00:00Z"),
                 ),
             ),
         )
 
         assertEquals(
-            "earlier.example.com",
+            24,
+            policyManager.getEffectiveSendPolicy().deletionHours,
+        )
+    }
+
+    @Test
+    fun `getEffectiveSendPolicy should merge allowedDomains across SendControls policies`() {
+        mutableSendControlsFlagFlow.value = true
+        setUpSendPolicies(
+            sendControlsPolicies = listOf(
+                createMockSdkPolicy(
+                    number = 2,
+                    organizationId = "mockId-2",
+                    enabled = true,
+                    type = PolicyType.SEND_CONTROLS,
+                    data = """{"allowedDomains":"later.example.com, Shared.example.com"}""",
+                    revisionDate = Instant.parse("2026-06-01T00:00:00Z"),
+                ),
+                createMockSdkPolicy(
+                    number = 1,
+                    organizationId = "mockId-1",
+                    enabled = true,
+                    type = PolicyType.SEND_CONTROLS,
+                    data = """{"allowedDomains":"earlier.example.com,shared.example.com,"}""",
+                    revisionDate = Instant.parse("2026-01-01T00:00:00Z"),
+                ),
+                createMockSdkPolicy(
+                    number = 3,
+                    organizationId = "mockId-3",
+                    enabled = true,
+                    type = PolicyType.SEND_CONTROLS,
+                    data = """{"disableHideEmail":true}""",
+                    revisionDate = Instant.parse("2026-03-01T00:00:00Z"),
+                ),
+            ),
+        )
+
+        assertEquals(
+            "earlier.example.com,shared.example.com,later.example.com",
             policyManager.getEffectiveSendPolicy().allowedDomains,
         )
+    }
+
+    @Test
+    fun `getEffectiveSendPolicy should return null allowedDomains when all entries are blank`() {
+        mutableSendControlsFlagFlow.value = true
+        setUpSendPolicies(
+            sendControlsPolicies = listOf(
+                createMockSdkPolicy(
+                    organizationId = "mockId-1",
+                    enabled = true,
+                    type = PolicyType.SEND_CONTROLS,
+                    data = """{"allowedDomains":" , "}""",
+                ),
+            ),
+        )
+
+        assertNull(policyManager.getEffectiveSendPolicy().allowedDomains)
     }
 
     @Test

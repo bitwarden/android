@@ -41,12 +41,14 @@ import com.bitwarden.ui.util.isProgressBar
 import com.bitwarden.ui.util.onFirstNodeWithTextAfterScroll
 import com.bitwarden.ui.util.onNodeWithContentDescriptionAfterScroll
 import com.bitwarden.ui.util.onNodeWithTextAfterScroll
+import com.bitwarden.ui.util.performCustomAccessibilityAction
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.createMockCipherView
 import com.x8bit.bitwarden.ui.platform.base.BitwardenComposeTest
 import com.x8bit.bitwarden.ui.platform.feature.vaultunlocked.VaultUnlockedGraph
 import com.x8bit.bitwarden.ui.platform.model.FeatureFlagsState
 import com.x8bit.bitwarden.ui.vault.feature.item.model.TotpCodeItemData
 import com.x8bit.bitwarden.ui.vault.feature.item.model.VaultItemLocation
+import com.x8bit.bitwarden.ui.vault.feature.util.DESKTOP_APP_AUTOFILL_HELP_URL
 import com.x8bit.bitwarden.ui.vault.model.VaultAddEditType
 import com.x8bit.bitwarden.ui.vault.model.VaultBankAccountType
 import com.x8bit.bitwarden.ui.vault.model.VaultCardBrand
@@ -2322,7 +2324,7 @@ class VaultItemScreenTest : BitwardenComposeTest() {
                     type = VaultItemState.ViewState.Content.ItemType.Login(
                         username = username,
                         passwordData = null,
-                        uris = emptyList(),
+                        uris = persistentListOf(),
                         passwordRevisionDate = null,
                         isPremiumUser = true,
                         canViewTotpCode = true,
@@ -2592,7 +2594,7 @@ class VaultItemScreenTest : BitwardenComposeTest() {
 
     @Test
     fun `in login state, launch uri button should be displayed according to state`() {
-        val uriData = VaultItemState.ViewState.Content.ItemType.Login.UriData(
+        val uriData = VaultItemState.ViewState.Content.ItemType.Login.UriData.Website(
             uri = "www.example.com",
             isCopyable = true,
             isLaunchable = true,
@@ -2601,7 +2603,7 @@ class VaultItemScreenTest : BitwardenComposeTest() {
             currentState.copy(
                 viewState = EMPTY_LOGIN_VIEW_STATE.copy(
                     type = EMPTY_LOGIN_TYPE.copy(
-                        uris = listOf(uriData),
+                        uris = persistentListOf(uriData),
                     ),
                 ),
             )
@@ -2615,7 +2617,7 @@ class VaultItemScreenTest : BitwardenComposeTest() {
 
         mutableStateFlow.update { currentState ->
             updateLoginType(currentState) {
-                copy(uris = listOf(uriData.copy(isLaunchable = false)))
+                copy(uris = persistentListOf(uriData.copy(isLaunchable = false)))
             }
         }
 
@@ -2628,7 +2630,7 @@ class VaultItemScreenTest : BitwardenComposeTest() {
 
     @Test
     fun `in login state, copy uri button should be displayed according to state`() {
-        val uriData = VaultItemState.ViewState.Content.ItemType.Login.UriData(
+        val uriData = VaultItemState.ViewState.Content.ItemType.Login.UriData.Website(
             uri = "www.example.com",
             isCopyable = true,
             isLaunchable = true,
@@ -2637,7 +2639,7 @@ class VaultItemScreenTest : BitwardenComposeTest() {
             currentState.copy(
                 viewState = EMPTY_LOGIN_VIEW_STATE.copy(
                     type = EMPTY_LOGIN_TYPE.copy(
-                        uris = listOf(uriData),
+                        uris = persistentListOf(uriData),
                     ),
                 ),
             )
@@ -2650,7 +2652,9 @@ class VaultItemScreenTest : BitwardenComposeTest() {
             .assertIsDisplayed()
 
         mutableStateFlow.update { currentState ->
-            updateLoginType(currentState) { copy(uris = listOf(uriData.copy(isCopyable = false))) }
+            updateLoginType(currentState) {
+                copy(uris = persistentListOf(uriData.copy(isCopyable = false)))
+            }
         }
 
         composeTestRule
@@ -2662,7 +2666,7 @@ class VaultItemScreenTest : BitwardenComposeTest() {
 
     @Test
     fun `in login state, on launch URI click should send LaunchClick`() {
-        val uriData = VaultItemState.ViewState.Content.ItemType.Login.UriData(
+        val uriData = VaultItemState.ViewState.Content.ItemType.Login.UriData.Website(
             uri = "www.example.com",
             isCopyable = true,
             isLaunchable = true,
@@ -2671,7 +2675,7 @@ class VaultItemScreenTest : BitwardenComposeTest() {
             currentState.copy(
                 viewState = EMPTY_LOGIN_VIEW_STATE.copy(
                     type = EMPTY_LOGIN_TYPE.copy(
-                        uris = listOf(uriData),
+                        uris = persistentListOf(uriData),
                     ),
                 ),
             )
@@ -2690,7 +2694,7 @@ class VaultItemScreenTest : BitwardenComposeTest() {
 
     @Test
     fun `in login state, on copy URI click should send CopyUriClick`() {
-        val uriData = VaultItemState.ViewState.Content.ItemType.Login.UriData(
+        val uriData = VaultItemState.ViewState.Content.ItemType.Login.UriData.Website(
             uri = "www.example.com",
             isCopyable = true,
             isLaunchable = true,
@@ -2699,7 +2703,7 @@ class VaultItemScreenTest : BitwardenComposeTest() {
             currentState.copy(
                 viewState = EMPTY_LOGIN_VIEW_STATE.copy(
                     type = EMPTY_LOGIN_TYPE.copy(
-                        uris = listOf(uriData),
+                        uris = persistentListOf(uriData),
                     ),
                 ),
             )
@@ -2713,6 +2717,72 @@ class VaultItemScreenTest : BitwardenComposeTest() {
 
         verify {
             viewModel.trySendAction(VaultItemAction.ItemType.Login.CopyUriClick(uriData.uri))
+        }
+    }
+
+    @Test
+    fun `in login state, desktop app uri should display app name without copy or launch`() {
+        mutableStateFlow.update { currentState ->
+            currentState.copy(
+                viewState = EMPTY_LOGIN_VIEW_STATE.copy(
+                    type = EMPTY_LOGIN_TYPE.copy(
+                        uris = persistentListOf(
+                            VaultItemState.ViewState.Content.ItemType.Login.UriData.DesktopApp(
+                                appName = "Notepad".asText(),
+                                isValid = true,
+                            ),
+                        ),
+                    ),
+                ),
+            )
+        }
+
+        composeTestRule
+            .onNodeWithTextAfterScroll("Notepad")
+            .assertIsDisplayed()
+        composeTestRule
+            .onNodeWithText("Desktop app")
+            .assertIsDisplayed()
+        composeTestRule
+            .onNodeWithTextAfterScroll(DESKTOP_APP_SUPPORTING_TEXT)
+            .assertIsDisplayed()
+        composeTestRule
+            .onNodeWithTextAfterScroll("Notepad")
+            .onChildren()
+            .filterToOne(hasContentDescription("Copy"))
+            .assertDoesNotExist()
+        composeTestRule
+            .onNodeWithTextAfterScroll("Notepad")
+            .onChildren()
+            .filterToOne(hasContentDescription("Launch, External link"))
+            .assertDoesNotExist()
+    }
+
+    @Test
+    fun `in login state, desktop app learn more click should send LaunchClick with help url`() {
+        mutableStateFlow.update { currentState ->
+            currentState.copy(
+                viewState = EMPTY_LOGIN_VIEW_STATE.copy(
+                    type = EMPTY_LOGIN_TYPE.copy(
+                        uris = persistentListOf(
+                            VaultItemState.ViewState.Content.ItemType.Login.UriData.DesktopApp(
+                                appName = "Notepad".asText(),
+                                isValid = true,
+                            ),
+                        ),
+                    ),
+                ),
+            )
+        }
+
+        composeTestRule
+            .onNodeWithTextAfterScroll(DESKTOP_APP_SUPPORTING_TEXT)
+            .performCustomAccessibilityAction(label = "Learn more, External link")
+
+        verify {
+            viewModel.trySendAction(
+                VaultItemAction.ItemType.Login.LaunchClick(DESKTOP_APP_AUTOFILL_HELP_URL),
+            )
         }
     }
 
@@ -2789,7 +2859,7 @@ class VaultItemScreenTest : BitwardenComposeTest() {
         composeTestRule.onNodeWithTextAfterScroll("www.example.com").assertIsDisplayed()
 
         mutableStateFlow.update { currentState ->
-            updateLoginType(currentState) { copy(uris = emptyList()) }
+            updateLoginType(currentState) { copy(uris = persistentListOf()) }
         }
 
         composeTestRule.assertScrollableNodeDoesNotExist("AUTOFILL OPTIONS")
@@ -4437,8 +4507,8 @@ private val DEFAULT_LOGIN: VaultItemState.ViewState.Content.ItemType.Login =
             isVisible = false,
             canViewPassword = true,
         ),
-        uris = listOf(
-            VaultItemState.ViewState.Content.ItemType.Login.UriData(
+        uris = persistentListOf(
+            VaultItemState.ViewState.Content.ItemType.Login.UriData.Website(
                 uri = "www.example.com",
                 isCopyable = true,
                 isLaunchable = true,
@@ -4534,7 +4604,7 @@ private val EMPTY_LOGIN_TYPE: VaultItemState.ViewState.Content.ItemType.Login =
     VaultItemState.ViewState.Content.ItemType.Login(
         username = null,
         passwordData = null,
-        uris = emptyList(),
+        uris = persistentListOf(),
         passwordRevisionDate = null,
         totpCodeItemData = null,
         isPremiumUser = true,
@@ -4704,3 +4774,6 @@ private val DEFAULT_VIEW_STATES = listOf(
     DEFAULT_SECURE_NOTE_VIEW_STATE,
     DEFAULT_SSH_KEY_VIEW_STATE,
 )
+
+private const val DESKTOP_APP_SUPPORTING_TEXT: String =
+    "Desktop app autofill can only be used on the Bitwarden desktop app. Learn more"

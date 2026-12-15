@@ -716,6 +716,7 @@ class SearchTypeDataExtensionsTest {
         val result = sends.toViewState(
             searchTerm = "",
             baseWebSendUrl = "www,test.com",
+            policyDisablesRemovePassword = false,
             clock = clock,
         )
 
@@ -742,6 +743,7 @@ class SearchTypeDataExtensionsTest {
             val result = sends.toViewState(
                 searchTerm = "mock",
                 baseWebSendUrl = "https://vault.bitwarden.com/#/send/",
+                policyDisablesRemovePassword = false,
                 clock = clock,
             )
 
@@ -764,6 +766,7 @@ class SearchTypeDataExtensionsTest {
         val result = emptyList<SendView>().toViewState(
             searchTerm = "a",
             baseWebSendUrl = "www,test.com",
+            policyDisablesRemovePassword = false,
             clock = clock,
         )
 

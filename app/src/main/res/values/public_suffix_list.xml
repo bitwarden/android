@@ -7818,6 +7818,7 @@
         <item>deed.page</item>
         <item>myfritz.link</item>
         <item>myfritz.net</item>
+        <item>frame.awenusercontent.com</item>
         <item>ecommerce-shop.pl</item>
         <item>b-data.io</item>
         <item>balena-devices.com</item>
@@ -8001,9 +8002,13 @@
         <item>prod.enter.pro</item>
         <item>convex.app</item>
         <item>convex.cloud</item>
+        <item>ap-southeast-2.convex.cloud</item>
+        <item>ca-central-1.convex.cloud</item>
         <item>eu-west-1.convex.cloud</item>
         <item>us-east-1.convex.cloud</item>
         <item>convex.site</item>
+        <item>ap-southeast-2.convex.site</item>
+        <item>ca-central-1.convex.site</item>
         <item>eu-west-1.convex.site</item>
         <item>us-east-1.convex.site</item>
         <item>ac.ru</item>
@@ -8023,6 +8028,7 @@
         <item>static-access.net</item>
         <item>craft.me</item>
         <item>realm.cz</item>
+        <item>hosting.agentlab.run</item>
         <item>ctfd.io</item>
         <item>crbts.app</item>
         <item>cfolks.pl</item>
@@ -8688,6 +8694,7 @@
         <item>freemyip.com</item>
         <item>freshasite.com</item>
         <item>wien.funkfeuer.at</item>
+        <item>thefusebase.app</item>
         <item>fusebase.site</item>
         <item>daemon.asia</item>
         <item>dix.asia</item>
@@ -8891,6 +8898,8 @@
         <item>hepforge.org</item>
         <item>onhercules.app</item>
         <item>hercules-dev.com</item>
+        <item>is.here.io</item>
+        <item>here-apps.io</item>
         <item>here.now</item>
         <item>herokuapp.com</item>
         <item>heyflow.page</item>
@@ -9118,6 +9127,11 @@
         <item>co.de</item>
         <item>lambforge.app</item>
         <item>lancert.dev</item>
+        <item>smithbox.dev</item>
+        <item>apac.smithbox.dev</item>
+        <item>aws.smithbox.dev</item>
+        <item>azure.smithbox.dev</item>
+        <item>eu.smithbox.dev</item>
         <item>shiptoday.app</item>
         <item>shiptoday.build</item>
         <item>laravel.cloud</item>
@@ -9205,6 +9219,7 @@
         <item>barsy.uk</item>
         <item>barsy.co.uk</item>
         <item>barsyonline.co.uk</item>
+        <item>lumi.ing</item>
         <item>luyani.app</item>
         <item>luyani.net</item>
         <item>mymagic.page</item>
@@ -9372,6 +9387,7 @@
         <item>net.ru</item>
         <item>org.ru</item>
         <item>pp.ru</item>
+        <item>mydoo.page</item>
         <item>my.be</item>
         <item>mythex.app</item>
         <item>hostedpi.com</item>
@@ -9430,6 +9446,7 @@
         <item>kr.object.private.ncpstorage.com</item>
         <item>needle.run</item>
         <item>co.site</item>
+        <item>neolo.app</item>
         <item>cloud.nospamproxy.com</item>
         <item>o365.cloud.nospamproxy.com</item>
         <item>netlib.re</item>
@@ -9955,6 +9972,7 @@
         <item>my.at</item>
         <item>my.de</item>
         <item>nx.gw</item>
+        <item>on.spaceapp.dev</item>
         <item>grok.me</item>
         <item>spawnbase.app</item>
         <item>customer.speedpartner.de</item>
@@ -10133,6 +10151,7 @@
         <item>org.yt</item>
         <item>rs.ba</item>
         <item>bielsko.pl</item>
+        <item>unrent.page</item>
         <item>urown.cloud</item>
         <item>dnsupdate.info</item>
         <item>us.org</item>
@@ -10148,6 +10167,9 @@
         <item>vercel.run</item>
         <item>now.sh</item>
         <item>2038.io</item>
+        <item>vesence.app</item>
+        <item>eu.vesence.app</item>
+        <item>us.vesence.app</item>
         <item>vibekit.page</item>
         <item>v-info.info</item>
         <item>visordeploy.com</item>
@@ -10204,6 +10226,7 @@
         <item>wixstudio.io</item>
         <item>wix.run</item>
         <item>messwithdns.com</item>
+        <item>wolkie.dev</item>
         <item>woltlab-demo.com</item>
         <item>myforum.community</item>
         <item>community-pro.de</item>
@@ -10236,6 +10259,7 @@
         <item>c-om.us</item>
         <item>official.academy</item>
         <item>yolasite.com</item>
+        <item>usercontent.me</item>
         <item>loc.cc</item>
         <item>ynh.fr</item>
         <item>nohost.me</item>
@@ -10560,6 +10584,7 @@
         <item>wd.crm.dev</item>
         <item>we.crm.dev</item>
         <item>wf.crm.dev</item>
+        <item>sbox.sh</item>
         <item>snowflake.app</item>
         <item>privatelink.snowflake.app</item>
         <item>stolos.io</item>

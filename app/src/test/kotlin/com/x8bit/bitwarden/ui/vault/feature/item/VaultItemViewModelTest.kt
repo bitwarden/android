@@ -146,8 +146,15 @@ class VaultItemViewModelTest : BaseViewModelTest() {
         every { premiumTrialStateFlow } returns mutablePremiumTrialStateFlow
     }
     private val mutableVfo1FoundationFlagFlow = MutableStateFlow(true)
+    private val mutableDesktopAutoTypeFlagFlow = MutableStateFlow(false)
     private val featureFlagManager: FeatureFlagManager = mockk {
         every { getFeatureFlagFlow(FlagKey.Vfo1Foundation) } returns mutableVfo1FoundationFlagFlow
+        every {
+            getFeatureFlagFlow(FlagKey.DesktopAutoType)
+        } returns mutableDesktopAutoTypeFlagFlow
+        every {
+            getFeatureFlag(FlagKey.DesktopAutoType)
+        } answers { mutableDesktopAutoTypeFlagFlow.value }
     }
 
     @BeforeEach
@@ -412,6 +419,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                         relatedLocations = persistentListOf(),
                         hasOrganizations = true,
                         isInAppUpgradeAvailable = false,
+                        isDesktopAutoTypeEnabled = false,
                     )
                 } returns DEFAULT_VIEW_STATE
                 mutableVaultItemFlow.value = DataState.Loaded(data = cipherView)
@@ -457,6 +465,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
                     isInAppUpgradeAvailable = false,
+                    isDesktopAutoTypeEnabled = false,
                 )
             } returns DEFAULT_VIEW_STATE
             mutableVaultItemFlow.value = DataState.Loaded(data = cipherView)
@@ -504,6 +513,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                         relatedLocations = persistentListOf(),
                         hasOrganizations = true,
                         isInAppUpgradeAvailable = false,
+                        isDesktopAutoTypeEnabled = false,
                     )
                 } returns DEFAULT_VIEW_STATE
                 mutableVaultItemFlow.value = DataState.Loaded(data = cipherView)
@@ -558,6 +568,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                         relatedLocations = persistentListOf(),
                         hasOrganizations = true,
                         isInAppUpgradeAvailable = false,
+                        isDesktopAutoTypeEnabled = false,
                     )
                 } returns DEFAULT_VIEW_STATE.copy(
                     common = DEFAULT_COMMON.copy(
@@ -605,6 +616,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                         relatedLocations = persistentListOf(),
                         hasOrganizations = true,
                         isInAppUpgradeAvailable = false,
+                        isDesktopAutoTypeEnabled = false,
                     )
                 } returns DEFAULT_VIEW_STATE.copy(
                     common = DEFAULT_COMMON.copy(
@@ -662,6 +674,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                         relatedLocations = persistentListOf(),
                         hasOrganizations = true,
                         isInAppUpgradeAvailable = false,
+                        isDesktopAutoTypeEnabled = false,
                     )
                 } returns DEFAULT_VIEW_STATE.copy(
                     common = DEFAULT_COMMON.copy(
@@ -724,6 +737,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                         relatedLocations = persistentListOf(),
                         hasOrganizations = true,
                         isInAppUpgradeAvailable = false,
+                        isDesktopAutoTypeEnabled = false,
                     )
                 } returns DEFAULT_VIEW_STATE
 
@@ -768,6 +782,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
                     isInAppUpgradeAvailable = false,
+                    isDesktopAutoTypeEnabled = false,
                 )
             } returns loginState
 
@@ -805,6 +820,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                         relatedLocations = persistentListOf(),
                         hasOrganizations = true,
                         isInAppUpgradeAvailable = false,
+                        isDesktopAutoTypeEnabled = false,
                     )
                 } returns DEFAULT_VIEW_STATE
                 mutableVaultItemFlow.value = DataState.Loaded(data = mockCipherView)
@@ -855,6 +871,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                         relatedLocations = persistentListOf(),
                         hasOrganizations = true,
                         isInAppUpgradeAvailable = false,
+                        isDesktopAutoTypeEnabled = false,
                     )
                 } returns DEFAULT_VIEW_STATE
                 mutableVaultItemFlow.value = DataState.Loaded(data = mockCipherView)
@@ -903,6 +920,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                         relatedLocations = persistentListOf(),
                         hasOrganizations = true,
                         isInAppUpgradeAvailable = false,
+                        isDesktopAutoTypeEnabled = false,
                     )
                 } returns DEFAULT_VIEW_STATE
                 mutableVaultItemFlow.value = DataState.Loaded(data = mockCipherView)
@@ -962,6 +980,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                         relatedLocations = persistentListOf(),
                         hasOrganizations = true,
                         isInAppUpgradeAvailable = false,
+                        isDesktopAutoTypeEnabled = false,
                     )
                 } returns loginViewState
                 mutableVaultItemFlow.value = DataState.Loaded(data = mockCipherView)
@@ -1015,6 +1034,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                         relatedLocations = persistentListOf(),
                         hasOrganizations = true,
                         isInAppUpgradeAvailable = false,
+                        isDesktopAutoTypeEnabled = false,
                     )
                 } returns viewState
                 mutableVaultItemFlow.value = DataState.Loaded(data = mockCipherView)
@@ -1060,6 +1080,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                         relatedLocations = persistentListOf(),
                         hasOrganizations = true,
                         isInAppUpgradeAvailable = false,
+                        isDesktopAutoTypeEnabled = false,
                     )
                 } returns DEFAULT_VIEW_STATE
                 mutableVaultItemFlow.value = DataState.Loaded(data = mockCipherView)
@@ -1110,6 +1131,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
                     isInAppUpgradeAvailable = false,
+                    isDesktopAutoTypeEnabled = false,
                 )
             } returns DEFAULT_VIEW_STATE
             mutableVaultItemFlow.value = DataState.Loaded(data = mockCipherView)
@@ -1157,6 +1179,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
                     isInAppUpgradeAvailable = false,
+                    isDesktopAutoTypeEnabled = false,
                 )
             } returns DEFAULT_VIEW_STATE
             mutableVaultItemFlow.value = DataState.Loaded(data = mockCipherView)
@@ -1209,6 +1232,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
                     isInAppUpgradeAvailable = false,
+                    isDesktopAutoTypeEnabled = false,
                 )
             } returns loginViewState
             mutableVaultItemFlow.value = DataState.Loaded(data = mockCipherView)
@@ -1234,6 +1258,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                         relatedLocations = persistentListOf(),
                         hasOrganizations = true,
                         isInAppUpgradeAvailable = false,
+                        isDesktopAutoTypeEnabled = false,
                     )
                 }
                 assertEquals(
@@ -1276,6 +1301,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
                     isInAppUpgradeAvailable = false,
+                    isDesktopAutoTypeEnabled = false,
                 )
             } returns createViewState()
             every { clipboardManager.setText(text = field) } just runs
@@ -1302,6 +1328,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
                     isInAppUpgradeAvailable = false,
+                    isDesktopAutoTypeEnabled = false,
                 )
                 organizationEventManager.trackEvent(
                     event = OrganizationEvent.CipherClientCopiedHiddenField(
@@ -1357,6 +1384,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
                     isInAppUpgradeAvailable = false,
+                    isDesktopAutoTypeEnabled = false,
                 )
             } returns loginViewState
             mutableVaultItemFlow.value = DataState.Loaded(data = mockCipherView)
@@ -1396,6 +1424,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
                     isInAppUpgradeAvailable = false,
+                    isDesktopAutoTypeEnabled = false,
                 )
                 organizationEventManager.trackEvent(
                     event = OrganizationEvent.CipherClientToggledHiddenFieldVisible(
@@ -1422,6 +1451,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
                     isInAppUpgradeAvailable = false,
+                    isDesktopAutoTypeEnabled = false,
                 )
             } returns DEFAULT_VIEW_STATE
             mutableVaultItemFlow.value = DataState.Loaded(data = mockCipherView)
@@ -1462,6 +1492,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
                     isInAppUpgradeAvailable = false,
+                    isDesktopAutoTypeEnabled = false,
                 )
             } returns loginViewState
             mutableVaultItemFlow.value = DataState.Loaded(data = mockCipherView)
@@ -1497,6 +1528,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
                     isInAppUpgradeAvailable = false,
+                    isDesktopAutoTypeEnabled = false,
                 )
             }
         }
@@ -1518,6 +1550,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
                     isInAppUpgradeAvailable = false,
+                    isDesktopAutoTypeEnabled = false,
                 )
             } returns DEFAULT_VIEW_STATE
             mutableVaultItemFlow.value = DataState.Loaded(data = mockCipherView)
@@ -1557,6 +1590,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
                     isInAppUpgradeAvailable = false,
+                    isDesktopAutoTypeEnabled = false,
                 )
             } returns DEFAULT_VIEW_STATE
             mutableVaultItemFlow.value = DataState.Loaded(data = mockCipherView)
@@ -1606,6 +1640,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                         relatedLocations = persistentListOf(),
                         hasOrganizations = true,
                         isInAppUpgradeAvailable = false,
+                        isDesktopAutoTypeEnabled = false,
                     )
                 } returns loginViewState
                 mutableVaultItemFlow.value = DataState.Loaded(data = mockCipherView)
@@ -1678,6 +1713,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                         relatedLocations = persistentListOf(),
                         hasOrganizations = true,
                         isInAppUpgradeAvailable = false,
+                        isDesktopAutoTypeEnabled = false,
                     )
                 } returns loginViewState
                 mutableVaultItemFlow.value = DataState.Loaded(data = mockCipherView)
@@ -1852,6 +1888,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
                     isInAppUpgradeAvailable = false,
+                    isDesktopAutoTypeEnabled = false,
                 )
             } returns DEFAULT_VIEW_STATE
 
@@ -1900,6 +1937,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
                     isInAppUpgradeAvailable = false,
+                    isDesktopAutoTypeEnabled = false,
                 )
             } returns DEFAULT_VIEW_STATE
             mutableVaultItemFlow.value = DataState.Loaded(data = mockCipherView)
@@ -1951,6 +1989,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
                     isInAppUpgradeAvailable = false,
+                    isDesktopAutoTypeEnabled = false,
                 )
             }
             coVerify(exactly = 1) {
@@ -1974,6 +2013,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
                     isInAppUpgradeAvailable = false,
+                    isDesktopAutoTypeEnabled = false,
                 )
             } returns createViewState()
             mutableVaultItemFlow.value = DataState.Loaded(data = mockCipherView)
@@ -2002,6 +2042,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
                     isInAppUpgradeAvailable = false,
+                    isDesktopAutoTypeEnabled = false,
                 )
             }
         }
@@ -2060,6 +2101,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
                     isInAppUpgradeAvailable = false,
+                    isDesktopAutoTypeEnabled = false,
                 )
             } returns createViewState()
             mutableVaultItemFlow.value = DataState.Loaded(data = mockCipherView)
@@ -2088,6 +2130,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
                     isInAppUpgradeAvailable = false,
+                    isDesktopAutoTypeEnabled = false,
                 )
             }
         }
@@ -2132,6 +2175,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
                     isInAppUpgradeAvailable = false,
+                    isDesktopAutoTypeEnabled = false,
                 )
             } returns createViewState()
             mutableVaultItemFlow.value = DataState.Loaded(data = mockCipherView)
@@ -2161,6 +2205,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
                     isInAppUpgradeAvailable = false,
+                    isDesktopAutoTypeEnabled = false,
                 )
             }
         }
@@ -2183,6 +2228,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
                     isInAppUpgradeAvailable = false,
+                    isDesktopAutoTypeEnabled = false,
                 )
             } returns loginViewState
             mutableVaultItemFlow.value = DataState.Loaded(data = mockCipherView)
@@ -2221,6 +2267,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
                     isInAppUpgradeAvailable = false,
+                    isDesktopAutoTypeEnabled = false,
                 )
                 organizationEventManager.trackEvent(
                     event = OrganizationEvent.CipherClientToggledPasswordVisible(
@@ -2271,6 +2318,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
                     isInAppUpgradeAvailable = false,
+                    isDesktopAutoTypeEnabled = false,
                 )
             } returns createViewState(type = cardTypeWithFormattedNumber)
             mutableVaultItemFlow.value = DataState.Loaded(data = mockCipherView)
@@ -2300,6 +2348,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
                     isInAppUpgradeAvailable = false,
+                    isDesktopAutoTypeEnabled = false,
                 )
             }
         }
@@ -2322,6 +2371,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                         relatedLocations = persistentListOf(),
                         hasOrganizations = true,
                         isInAppUpgradeAvailable = false,
+                        isDesktopAutoTypeEnabled = false,
                     )
                 } returns createViewState(type = DEFAULT_CARD_TYPE)
                 mutableVaultItemFlow.value = DataState.Loaded(data = mockCipherView)
@@ -2352,6 +2402,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                         relatedLocations = persistentListOf(),
                         hasOrganizations = true,
                         isInAppUpgradeAvailable = false,
+                        isDesktopAutoTypeEnabled = false,
                     )
                 }
             }
@@ -2372,6 +2423,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
                     isInAppUpgradeAvailable = false,
+                    isDesktopAutoTypeEnabled = false,
                 )
             } returns createViewState(type = DEFAULT_CARD_TYPE)
             mutableVaultItemFlow.value = DataState.Loaded(data = mockCipherView)
@@ -2399,6 +2451,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
                     isInAppUpgradeAvailable = false,
+                    isDesktopAutoTypeEnabled = false,
                 )
             }
         }
@@ -2420,6 +2473,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
                     isInAppUpgradeAvailable = false,
+                    isDesktopAutoTypeEnabled = false,
                 )
             } returns createViewState(type = DEFAULT_CARD_TYPE)
             mutableVaultItemFlow.value = DataState.Loaded(data = mockCipherView)
@@ -2450,6 +2504,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
                     isInAppUpgradeAvailable = false,
+                    isDesktopAutoTypeEnabled = false,
                 )
             }
         }
@@ -2484,6 +2539,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
                     isInAppUpgradeAvailable = false,
+                    isDesktopAutoTypeEnabled = false,
                 )
             } returns SSH_KEY_VIEW_STATE
             mutableVaultItemFlow.value = DataState.Loaded(data = mockCipherView)
@@ -2519,6 +2575,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
                     isInAppUpgradeAvailable = false,
+                    isDesktopAutoTypeEnabled = false,
                 )
             } returns sshKeyViewState
             mutableVaultItemFlow.value = DataState.Loaded(data = mockCipherView)
@@ -2554,6 +2611,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
                     isInAppUpgradeAvailable = false,
+                    isDesktopAutoTypeEnabled = false,
                 )
             }
         }
@@ -2574,6 +2632,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
                     isInAppUpgradeAvailable = false,
+                    isDesktopAutoTypeEnabled = false,
                 )
             } returns createViewState(type = DEFAULT_SSH_KEY_TYPE)
             mutableVaultItemFlow.value = DataState.Loaded(data = mockCipherView)
@@ -2607,6 +2666,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
                     isInAppUpgradeAvailable = false,
+                    isDesktopAutoTypeEnabled = false,
                 )
             } returns SSH_KEY_VIEW_STATE
             mutableVaultItemFlow.value = DataState.Loaded(data = mockCipherView)
@@ -2650,6 +2710,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
                     isInAppUpgradeAvailable = false,
+                    isDesktopAutoTypeEnabled = false,
                 )
             } returns IDENTITY_VIEW_STATE
             mutableVaultItemFlow.value = DataState.Loaded(data = mockCipherView)
@@ -2790,6 +2851,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
                     isInAppUpgradeAvailable = false,
+                    isDesktopAutoTypeEnabled = false,
                 )
             } returns BANK_ACCOUNT_VIEW_STATE
             mutableVaultItemFlow.value = DataState.Loaded(data = mockCipherView)
@@ -3071,6 +3133,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
                     isInAppUpgradeAvailable = false,
+                    isDesktopAutoTypeEnabled = false,
                 )
             } returns viewState
             val newViewModel = createViewModel(
@@ -3107,6 +3170,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
                     isInAppUpgradeAvailable = false,
+                    isDesktopAutoTypeEnabled = false,
                 )
             } returns DRIVERS_LICENSE_VIEW_STATE
             mutableVaultItemFlow.value = DataState.Loaded(data = mockCipherView)
@@ -3286,6 +3350,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
                     isInAppUpgradeAvailable = false,
+                    isDesktopAutoTypeEnabled = false,
                 )
             } returns viewState
             val newViewModel = createViewModel(
@@ -3322,6 +3387,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
                     isInAppUpgradeAvailable = false,
+                    isDesktopAutoTypeEnabled = false,
                 )
             } returns PASSPORT_VIEW_STATE
             mutableVaultItemFlow.value = DataState.Loaded(data = mockCipherView)
@@ -3557,6 +3623,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
                     isInAppUpgradeAvailable = false,
+                    isDesktopAutoTypeEnabled = false,
                 )
             } returns viewState
             val newViewModel = createViewModel(
@@ -3617,6 +3684,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     ),
                     hasOrganizations = true,
                     isInAppUpgradeAvailable = false,
+                    isDesktopAutoTypeEnabled = false,
                 )
             } returns viewState
             mutableUserStateFlow.value = DEFAULT_USER_STATE.copy(
@@ -3683,6 +3751,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     ),
                     hasOrganizations = true,
                     isInAppUpgradeAvailable = false,
+                    isDesktopAutoTypeEnabled = false,
                 )
             } returns viewStateOn
             every {
@@ -3706,6 +3775,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     ),
                     hasOrganizations = true,
                     isInAppUpgradeAvailable = false,
+                    isDesktopAutoTypeEnabled = false,
                 )
             } returns viewStateOff
             mutableUserStateFlow.value = DEFAULT_USER_STATE.copy(
@@ -3750,6 +3820,104 @@ class VaultItemViewModelTest : BaseViewModelTest() {
 
         @Test
         @Suppress("MaxLineLength")
+        fun `DesktopAutoType flag update should re-derive the ViewState with the latest flag value`() {
+            val viewStateDisabled = mockk<VaultItemState.ViewState> {
+                every { asContentOrNull() } returns null
+            }
+            val viewStateEnabled = mockk<VaultItemState.ViewState>()
+            every { mockCipherView.organizationId } returns "mockOrganizationId"
+            every { mockCipherView.collectionIds } returns listOf("mockId-1")
+            every { mockCipherView.folderId } returns "mockId-1"
+            every {
+                mockCipherView.toViewState(
+                    previousState = null,
+                    isPremiumUser = true,
+                    totpCodeItemData = null,
+                    canDelete = true,
+                    canRestore = false,
+                    canAssignToCollections = true,
+                    canEdit = true,
+                    baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                    isIconLoadingDisabled = false,
+                    relatedLocations = persistentListOf(
+                        VaultItemLocation.Organization("mockOrganizationName"),
+                        VaultItemLocation.Collection(
+                            name = "mockName-1",
+                            icon = BitwardenDrawable.ic_shared_folder,
+                        ),
+                        VaultItemLocation.Folder("mockName-1"),
+                    ),
+                    hasOrganizations = true,
+                    isInAppUpgradeAvailable = false,
+                    isDesktopAutoTypeEnabled = false,
+                )
+            } returns viewStateDisabled
+            every {
+                mockCipherView.toViewState(
+                    previousState = null,
+                    isPremiumUser = true,
+                    totpCodeItemData = null,
+                    canDelete = true,
+                    canRestore = false,
+                    canAssignToCollections = true,
+                    canEdit = true,
+                    baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                    isIconLoadingDisabled = false,
+                    relatedLocations = persistentListOf(
+                        VaultItemLocation.Organization("mockOrganizationName"),
+                        VaultItemLocation.Collection(
+                            name = "mockName-1",
+                            icon = BitwardenDrawable.ic_shared_folder,
+                        ),
+                        VaultItemLocation.Folder("mockName-1"),
+                    ),
+                    hasOrganizations = true,
+                    isInAppUpgradeAvailable = false,
+                    isDesktopAutoTypeEnabled = true,
+                )
+            } returns viewStateEnabled
+            mutableUserStateFlow.value = DEFAULT_USER_STATE.copy(
+                accounts = listOf(
+                    DEFAULT_USER_ACCOUNT.copy(
+                        organizations = listOf(
+                            createMockOrganization(
+                                number = 1,
+                                id = "mockOrganizationId",
+                                name = "mockOrganizationName",
+                                role = OrganizationType.OWNER,
+                                keyConnectorUrl = null,
+                                userIsClaimedByOrganization = true,
+                            ),
+                        ),
+                    ),
+                ),
+            )
+
+            val viewModel = createViewModel(state = null)
+
+            mutableVaultItemFlow.value = DataState.Loaded(data = mockCipherView)
+            mutableCollectionsStateFlow.value = DataState.Loaded(
+                listOf(createMockCollectionView(number = 1)),
+            )
+            mutableFoldersStateFlow.value = DataState.Loaded(
+                listOf(createMockFolderView(number = 1)),
+            )
+
+            assertEquals(
+                DEFAULT_STATE.copy(viewState = viewStateDisabled),
+                viewModel.stateFlow.value,
+            )
+
+            mutableDesktopAutoTypeFlagFlow.value = true
+
+            assertEquals(
+                DEFAULT_STATE.copy(viewState = viewStateEnabled),
+                viewModel.stateFlow.value,
+            )
+        }
+
+        @Test
+        @Suppress("MaxLineLength")
         fun `on VaultDataReceive with Loaded and nonnull false permission data should update the ViewState with cipher permissions`() {
             val viewState = mockk<VaultItemState.ViewState>()
             every { mockCipherView.organizationId } returns "mockOrganizationId"
@@ -3779,6 +3947,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     ),
                     hasOrganizations = true,
                     isInAppUpgradeAvailable = false,
+                    isDesktopAutoTypeEnabled = false,
                 )
             } returns viewState
             mutableUserStateFlow.value = DEFAULT_USER_STATE.copy(
@@ -3844,6 +4013,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     ),
                     hasOrganizations = true,
                     isInAppUpgradeAvailable = false,
+                    isDesktopAutoTypeEnabled = false,
                 )
             } returns viewState
             mutableUserStateFlow.value = DEFAULT_USER_STATE.copy(
@@ -3913,6 +4083,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
                     isInAppUpgradeAvailable = false,
+                    isDesktopAutoTypeEnabled = false,
                 )
             } returns viewState
             val viewModel = createViewModel(state = null)
@@ -3960,6 +4131,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
                     isInAppUpgradeAvailable = false,
+                    isDesktopAutoTypeEnabled = false,
                 )
             } returns viewState
             val viewModel = createViewModel(state = null)
@@ -4002,6 +4174,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
                     isInAppUpgradeAvailable = false,
+                    isDesktopAutoTypeEnabled = false,
                 )
             } returns viewState
             val viewModel = createViewModel(state = null)
@@ -4162,8 +4335,8 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     isVisible = false,
                     canViewPassword = true,
                 ),
-                uris = listOf(
-                    VaultItemState.ViewState.Content.ItemType.Login.UriData(
+                uris = persistentListOf(
+                    VaultItemState.ViewState.Content.ItemType.Login.UriData.Website(
                         uri = "www.example.com",
                         isCopyable = true,
                         isLaunchable = true,
