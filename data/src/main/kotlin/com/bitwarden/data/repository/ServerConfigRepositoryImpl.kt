@@ -33,7 +33,10 @@ internal class ServerConfigRepositoryImpl(
             initialValue = configDiskSource.serverConfig,
         )
 
-    override suspend fun getServerConfig(forceRefresh: Boolean): ServerConfig? {
+    override suspend fun getServerConfig(
+        forceRefresh: Boolean,
+        isAuthenticated: Boolean,
+    ): ServerConfig? {
         val localConfig = configDiskSource.serverConfig
         val needsRefresh = localConfig == null ||
             clock.instant().isAfter(
@@ -43,8 +46,12 @@ internal class ServerConfigRepositoryImpl(
             )
 
         if (needsRefresh || forceRefresh) {
-            configService
-                .getConfig()
+            val configResult = if (isAuthenticated) {
+                configService.getAuthenticatedConfig()
+            } else {
+                configService.getUnauthenticatedConfig()
+            }
+            configResult
                 .onSuccess { configResponse ->
                     val serverConfig = ServerConfig(
                         lastSync = clock.instant().toEpochMilli(),

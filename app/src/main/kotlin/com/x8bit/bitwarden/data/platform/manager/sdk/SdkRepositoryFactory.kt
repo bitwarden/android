@@ -30,8 +30,12 @@ interface SdkRepositoryFactory {
 
     /**
      * Retrieves or creates a [ClientSettings] for use with the Bitwarden SDK.
+     *
+     * When the given [userId] belongs to a known account, the settings use that account's own
+     * environment, which is not affected by the environment currently selected (ex: when choosing
+     * a server for another account). Otherwise the currently selected environment is used.
      */
-    fun getClientSettings(): ClientSettings
+    fun getClientSettings(userId: String?): ClientSettings
 
     /**
      * Retrieves or creates a [ServerCommunicationConfigRepository] for use with the Bitwarden SDK.

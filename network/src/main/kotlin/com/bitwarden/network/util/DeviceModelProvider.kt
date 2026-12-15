@@ -12,5 +12,5 @@ internal class DeviceModelProvider {
     /**
      * Device model.
      */
-    val deviceModel: String = Build.MODEL
+    val deviceModel: String get() = Build.MODEL
 }

@@ -677,13 +677,19 @@ class AuthRepositoryTest {
                 accountTokens = ACCOUNT_TOKENS_1,
             )
             coEvery {
-                identityService.refreshTokenSynchronously(REFRESH_TOKEN)
+                identityService.refreshTokenSynchronously(
+                    userId = USER_ID_1,
+                    refreshToken = REFRESH_TOKEN,
+                )
             } returns Throwable("Fail").asFailure()
 
             assertTrue(repository.refreshAccessTokenSynchronously(USER_ID_1).isFailure)
 
             coVerify(exactly = 1) {
-                identityService.refreshTokenSynchronously(REFRESH_TOKEN)
+                identityService.refreshTokenSynchronously(
+                    userId = USER_ID_1,
+                    refreshToken = REFRESH_TOKEN,
+                )
             }
         }
 
@@ -697,13 +703,19 @@ class AuthRepositoryTest {
                 accountTokens = ACCOUNT_TOKENS_1,
             )
             coEvery {
-                identityService.refreshTokenSynchronously(REFRESH_TOKEN)
+                identityService.refreshTokenSynchronously(
+                    userId = USER_ID_1,
+                    refreshToken = REFRESH_TOKEN,
+                )
             } returns RefreshTokenResponseJson.Error(error = "invalid_grant").asSuccess()
 
             assertTrue(repository.refreshAccessTokenSynchronously(USER_ID_1).isFailure)
 
             coVerify(exactly = 1) {
-                identityService.refreshTokenSynchronously(REFRESH_TOKEN)
+                identityService.refreshTokenSynchronously(
+                    userId = USER_ID_1,
+                    refreshToken = REFRESH_TOKEN,
+                )
                 userLogoutManager.softLogout(userId = USER_ID_1, reason = LogoutReason.InvalidGrant)
             }
         }
@@ -718,13 +730,19 @@ class AuthRepositoryTest {
                 accountTokens = ACCOUNT_TOKENS_1,
             )
             coEvery {
-                identityService.refreshTokenSynchronously(REFRESH_TOKEN)
+                identityService.refreshTokenSynchronously(
+                    userId = USER_ID_1,
+                    refreshToken = REFRESH_TOKEN,
+                )
             } returns RefreshTokenResponseJson.Forbidden(error = Throwable("Fail!")).asSuccess()
 
             assertTrue(repository.refreshAccessTokenSynchronously(USER_ID_1).isFailure)
 
             coVerify(exactly = 1) {
-                identityService.refreshTokenSynchronously(REFRESH_TOKEN)
+                identityService.refreshTokenSynchronously(
+                    userId = USER_ID_1,
+                    refreshToken = REFRESH_TOKEN,
+                )
                 userLogoutManager.softLogout(
                     userId = USER_ID_1,
                     reason = LogoutReason.RefreshForbidden,
@@ -742,13 +760,19 @@ class AuthRepositoryTest {
                 accountTokens = ACCOUNT_TOKENS_1,
             )
             coEvery {
-                identityService.refreshTokenSynchronously(REFRESH_TOKEN)
+                identityService.refreshTokenSynchronously(
+                    userId = USER_ID_1,
+                    refreshToken = REFRESH_TOKEN,
+                )
             } returns RefreshTokenResponseJson.Unauthorized(error = Throwable("Fail!")).asSuccess()
 
             assertTrue(repository.refreshAccessTokenSynchronously(USER_ID_1).isFailure)
 
             coVerify(exactly = 1) {
-                identityService.refreshTokenSynchronously(REFRESH_TOKEN)
+                identityService.refreshTokenSynchronously(
+                    userId = USER_ID_1,
+                    refreshToken = REFRESH_TOKEN,
+                )
                 userLogoutManager.softLogout(
                     userId = USER_ID_1,
                     reason = LogoutReason.RefreshUnauthorized,
@@ -769,7 +793,10 @@ class AuthRepositoryTest {
         )
         fakeAuthDiskSource.userState = SINGLE_USER_STATE_1
         coEvery {
-            identityService.refreshTokenSynchronously(REFRESH_TOKEN)
+            identityService.refreshTokenSynchronously(
+                userId = USER_ID_1,
+                refreshToken = REFRESH_TOKEN,
+            )
         } returns REFRESH_TOKEN_RESPONSE_JSON.asSuccess()
 
         val result = repository.refreshAccessTokenSynchronously(USER_ID_1)
@@ -780,7 +807,10 @@ class AuthRepositoryTest {
             accountTokens = updatedAccountTokens,
         )
         coVerify(exactly = 1) {
-            identityService.refreshTokenSynchronously(REFRESH_TOKEN)
+            identityService.refreshTokenSynchronously(
+                userId = USER_ID_1,
+                refreshToken = REFRESH_TOKEN,
+            )
         }
     }
 

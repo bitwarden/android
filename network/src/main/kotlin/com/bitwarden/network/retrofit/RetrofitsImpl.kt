@@ -7,6 +7,7 @@ import com.bitwarden.network.interceptor.BaseUrlInterceptors
 import com.bitwarden.network.interceptor.CookieInterceptor
 import com.bitwarden.network.interceptor.DeviceIdentifierInterceptor
 import com.bitwarden.network.interceptor.HeadersInterceptor
+import com.bitwarden.network.interceptor.OwnerBaseUrlInterceptor
 import com.bitwarden.network.interceptor.PermissionInterceptor
 import com.bitwarden.network.ssl.CertificateProvider
 import com.bitwarden.network.ssl.configureSsl
@@ -38,13 +39,13 @@ internal class RetrofitsImpl(
 
     override val authenticatedApiRetrofit: Retrofit by lazy {
         createAuthenticatedRetrofit(
-            baseUrlInterceptor = baseUrlInterceptors.apiInterceptor,
+            baseUrlInterceptor = baseUrlInterceptors.authenticatedApiInterceptor,
         )
     }
 
     override val authenticatedEventsRetrofit: Retrofit by lazy {
         createAuthenticatedRetrofit(
-            baseUrlInterceptor = baseUrlInterceptors.eventsInterceptor,
+            baseUrlInterceptor = baseUrlInterceptors.authenticatedEventsInterceptor,
         )
     }
 
@@ -62,6 +63,10 @@ internal class RetrofitsImpl(
         createUnauthenticatedRetrofit(
             baseUrlInterceptor = baseUrlInterceptors.identityInterceptor,
         )
+    }
+
+    override val unauthenticatedFullUrlRetrofit: Retrofit by lazy {
+        createUnauthenticatedRetrofit(baseUrlInterceptor = null)
     }
 
     //endregion Unauthenticated Retrofits
@@ -143,7 +148,7 @@ internal class RetrofitsImpl(
     }
 
     private fun createAuthenticatedRetrofit(
-        baseUrlInterceptor: BaseUrlInterceptor,
+        baseUrlInterceptor: OwnerBaseUrlInterceptor,
     ): Retrofit =
         baseRetrofit
             .newBuilder()
@@ -151,6 +156,7 @@ internal class RetrofitsImpl(
                 authenticatedOkHttpClient
                     .newBuilder()
                     .addInterceptor(deviceIdentifierInterceptor)
+                    // Must come after the auth token is added so it can be routed by its owner.
                     .addInterceptor(baseUrlInterceptor)
                     .addInterceptor(loggingInterceptor)
                     .addInterceptor(permissionInterceptor)
@@ -159,7 +165,7 @@ internal class RetrofitsImpl(
             .build()
 
     private fun createUnauthenticatedRetrofit(
-        baseUrlInterceptor: BaseUrlInterceptor,
+        baseUrlInterceptor: BaseUrlInterceptor?,
     ): Retrofit =
         baseRetrofit
             .newBuilder()
@@ -167,7 +173,7 @@ internal class RetrofitsImpl(
                 baseOkHttpClient
                     .newBuilder()
                     .addInterceptor(deviceIdentifierInterceptor)
-                    .addInterceptor(baseUrlInterceptor)
+                    .apply { baseUrlInterceptor?.let { addInterceptor(it) } }
                     .addInterceptor(loggingInterceptor)
                     .addInterceptor(permissionInterceptor)
                     .build(),

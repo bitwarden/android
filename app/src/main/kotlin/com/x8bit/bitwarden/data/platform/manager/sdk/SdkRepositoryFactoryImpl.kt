@@ -58,16 +58,24 @@ class SdkRepositoryFactoryImpl(
             authDiskSource = authDiskSource,
         )
 
-    override fun getClientSettings(): ClientSettings =
-        ClientSettings(
-            identityUrl = serviceClientConfig.baseUrlsProvider.getBaseIdentityUrl(),
-            apiUrl = serviceClientConfig.baseUrlsProvider.getBaseApiUrl(),
+    override fun getClientSettings(userId: String?): ClientSettings {
+        val baseUrlsProvider = serviceClientConfig.baseUrlsProvider
+        // A user's client is cached and may make requests with that user's token, so it must
+        // always target the user's own environment rather than whichever one is selected now.
+        return ClientSettings(
+            identityUrl = userId
+                ?.let { baseUrlsProvider.getBaseIdentityUrl(userId = it) }
+                ?: baseUrlsProvider.getBaseIdentityUrl(),
+            apiUrl = userId
+                ?.let { baseUrlsProvider.getBaseApiUrl(userId = it) }
+                ?: baseUrlsProvider.getBaseApiUrl(),
             userAgent = serviceClientConfig.clientData.userAgent,
             deviceType = DeviceType.ANDROID,
             deviceIdentifier = serviceClientConfig.appIdProvider.uniqueAppId,
             bitwardenClientVersion = serviceClientConfig.clientData.clientVersion,
             bitwardenPackageType = null,
         )
+    }
 
     override fun getServerCommunicationConfigRepository(): ServerCommunicationConfigRepository =
         ServerCommunicationConfigRepositoryImpl(

@@ -15,5 +15,8 @@ object BaseUrlsProviderImpl : BaseUrlsProvider {
     override fun getBaseApiUrl(): String = Environment.Prod.Us.baseApiUrl
     override fun getBaseIdentityUrl(): String = Environment.Prod.Us.baseIdentityUrl
     override fun getBaseEventsUrl(): String = Environment.Prod.Us.baseEventsUrl
+    override fun getBaseApiUrl(userId: String): String? = null
+    override fun getBaseIdentityUrl(userId: String): String? = null
+    override fun getBaseEventsUrl(userId: String): String? = null
     override fun getBaseFillAssistUrl(): String? = null
 }

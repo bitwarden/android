@@ -672,7 +672,7 @@ internal class AuthRepositoryImpl(
             ?.refreshToken
             ?: return IllegalStateException("Must be logged in.").asFailure()
         return identityService
-            .refreshTokenSynchronously(refreshToken)
+            .refreshTokenSynchronously(userId = userId, refreshToken = refreshToken)
             .flatMap { refreshTokenResponse ->
                 // Check to make sure the user is still logged in after making the request
                 authDiskSource

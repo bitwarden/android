@@ -33,13 +33,24 @@ class NetworkConfigManagerImpl(
         @OptIn(FlowPreview::class)
         combine(
             environmentRepository.environmentStateFlow,
-            authRepository.userStateFlow.map { it?.activeUserId }.distinctUntilChanged(),
-        ) { _, _ -> }
+            authRepository
+                .userStateFlow
+                .map { userState -> userState?.activeAccount?.let { it.userId to it.environment } }
+                .distinctUntilChanged(),
+        ) { selectedEnvironment, activeUser ->
+            // Only fetch the config as the active user when the selected environment is that
+            // user's own. This is not the case before signing in or while choosing a server for
+            // another account, where the active user's credentials must not be sent.
+            activeUser?.second == selectedEnvironment
+        }
             .debounce(timeoutMillis = ENVIRONMENT_DEBOUNCE_TIMEOUT_MS)
-            .onEach { _ ->
+            .onEach { isAuthenticated ->
                 // This updates the stored service configuration by performing a network request.
                 // We debounce it to avoid rapid repeated requests.
-                serverConfigRepository.getServerConfig(forceRefresh = true)
+                serverConfigRepository.getServerConfig(
+                    forceRefresh = true,
+                    isAuthenticated = isAuthenticated,
+                )
             }
             .launchIn(collectionScope)
         bitwardenServiceClient.setRefreshTokenProvider(authRepository)

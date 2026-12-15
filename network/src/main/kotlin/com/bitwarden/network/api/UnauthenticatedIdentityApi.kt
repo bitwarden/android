@@ -5,13 +5,11 @@ import com.bitwarden.network.model.NetworkResult
 import com.bitwarden.network.model.PreLoginRequestJson
 import com.bitwarden.network.model.PreLoginResponseJson
 import com.bitwarden.network.model.PrevalidateSsoResponseJson
-import com.bitwarden.network.model.RefreshTokenResponseJson
 import com.bitwarden.network.model.RegisterFinishRequestJson
 import com.bitwarden.network.model.RegisterResponseJson
 import com.bitwarden.network.model.SendVerificationEmailRequestJson
 import com.bitwarden.network.model.VerifyEmailTokenRequestJson
 import kotlinx.serialization.json.JsonPrimitive
-import retrofit2.Call
 import retrofit2.http.Body
 import retrofit2.http.Field
 import retrofit2.http.FormUrlEncoded
@@ -51,18 +49,6 @@ internal interface UnauthenticatedIdentityApi {
     suspend fun prevalidateSso(
         @Query("domainHint") organizationIdentifier: String,
     ): NetworkResult<PrevalidateSsoResponseJson.Success>
-
-    /**
-     * This call needs to be synchronous so we need it to return a [Call] directly. The identity
-     * service will wrap it up for us.
-     */
-    @POST("/connect/token")
-    @FormUrlEncoded
-    fun refreshTokenCall(
-        @Field(value = "client_id") clientId: String,
-        @Field(value = "refresh_token") refreshToken: String,
-        @Field(value = "grant_type") grantType: String,
-    ): Call<RefreshTokenResponseJson.Success>
 
     @POST("/accounts/prelogin")
     suspend fun preLogin(@Body body: PreLoginRequestJson): NetworkResult<PreLoginResponseJson>

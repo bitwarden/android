@@ -19,7 +19,10 @@ class FakeServerConfigRepository : ServerConfigRepository {
 
     private val mutableServerConfigFlow = MutableStateFlow<ServerConfig?>(SERVER_CONFIG)
 
-    override suspend fun getServerConfig(forceRefresh: Boolean): ServerConfig? {
+    override suspend fun getServerConfig(
+        forceRefresh: Boolean,
+        isAuthenticated: Boolean,
+    ): ServerConfig? {
         if (forceRefresh) {
             return SERVER_CONFIG
         }

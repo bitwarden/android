@@ -1,7 +1,8 @@
 package com.bitwarden.network.service
 
 import com.bitwarden.core.data.util.asSuccess
-import com.bitwarden.network.api.ConfigApi
+import com.bitwarden.network.api.AuthenticatedConfigApi
+import com.bitwarden.network.api.UnauthenticatedConfigApi
 import com.bitwarden.network.base.BaseServiceTest
 import com.bitwarden.network.model.ConfigResponseJson
 import kotlinx.coroutines.test.runTest
@@ -13,13 +14,23 @@ import retrofit2.create
 
 class ConfigServiceTest : BaseServiceTest() {
 
-    private val api: ConfigApi = retrofit.create()
-    private val service = ConfigServiceImpl(api)
+    private val unauthenticatedApi: UnauthenticatedConfigApi = retrofit.create()
+    private val authenticatedApi: AuthenticatedConfigApi = retrofit.create()
+    private val service = ConfigServiceImpl(
+        unauthenticatedConfigApi = unauthenticatedApi,
+        authenticatedConfigApi = authenticatedApi,
+    )
 
     @Test
-    fun `getConfig should call ConfigApi`() = runTest {
+    fun `getUnauthenticatedConfig should call UnauthenticatedConfigApi`() = runTest {
         server.enqueue(MockResponse().setBody(CONFIG_RESPONSE_JSON))
-        assertEquals(CONFIG_RESPONSE.asSuccess(), service.getConfig())
+        assertEquals(CONFIG_RESPONSE.asSuccess(), service.getUnauthenticatedConfig())
+    }
+
+    @Test
+    fun `getAuthenticatedConfig should call AuthenticatedConfigApi`() = runTest {
+        server.enqueue(MockResponse().setBody(CONFIG_RESPONSE_JSON))
+        assertEquals(CONFIG_RESPONSE.asSuccess(), service.getAuthenticatedConfig())
     }
 }
 
