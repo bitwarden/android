@@ -98,6 +98,7 @@ import com.x8bit.bitwarden.ui.vault.feature.addedit.model.UriItem
 import com.x8bit.bitwarden.ui.vault.feature.addedit.util.createMockPasskeyAttestationOptions
 import com.x8bit.bitwarden.ui.vault.feature.addedit.util.toDefaultAddTypeContent
 import com.x8bit.bitwarden.ui.vault.feature.addedit.util.toViewState
+import com.x8bit.bitwarden.ui.vault.feature.util.DesktopAppDisplay
 import com.x8bit.bitwarden.ui.vault.model.VaultAddEditType
 import com.x8bit.bitwarden.ui.vault.model.VaultBankAccountType
 import com.x8bit.bitwarden.ui.vault.model.VaultCardBrand
@@ -117,6 +118,8 @@ import io.mockk.runs
 import io.mockk.unmockkObject
 import io.mockk.unmockkStatic
 import io.mockk.verify
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -244,11 +247,16 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
         every { cardScanResultFlow } returns mutableCardScanResultFlow
     }
     private val mutableVfo1FoundationFlow = MutableStateFlow(true)
+    private val mutableDesktopAutoTypeFlow = MutableStateFlow(false)
     private val featureFlagManager: FeatureFlagManager = mockk {
         every { getFeatureFlag(FlagKey.CardScanner) } answers { mutableCardScannerFlow.value }
         every { getFeatureFlagFlow(FlagKey.CardScanner) } returns mutableCardScannerFlow
         every { getFeatureFlag(FlagKey.Vfo1Foundation) } answers { mutableVfo1FoundationFlow.value }
         every { getFeatureFlagFlow(FlagKey.Vfo1Foundation) } returns mutableVfo1FoundationFlow
+        every {
+            getFeatureFlag(FlagKey.DesktopAutoType)
+        } answers { mutableDesktopAutoTypeFlow.value }
+        every { getFeatureFlagFlow(FlagKey.DesktopAutoType) } returns mutableDesktopAutoTypeFlow
     }
     private val buildInfoManager: BuildInfoManager = mockk {
         every { isFdroid } returns false
@@ -293,6 +301,48 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
             hasPremium = true,
             isCardScannerEnabled = false,
             isVfo1FoundationEnabled = true,
+            isDesktopAutoTypeEnabled = false,
+        )
+        val viewModel = createAddVaultItemViewModel(
+            savedStateHandle = createSavedStateHandleWithState(state = null),
+            route = VaultUnlockedGraph.VaultAddEditRoute(
+                vaultAddEditType = VaultAddEditType.AddItem(),
+                vaultItemCipherType = VaultItemCipherType.LOGIN,
+            ),
+        )
+        viewModel.stateFlow.test {
+            assertEquals(
+                expectedState,
+                awaitItem(),
+            )
+        }
+        verify {
+            policyManager.getActivePolicies(type = PolicyType.ORGANIZATION_DATA_OWNERSHIP)
+        }
+    }
+
+    @Test
+    fun `initial state should reflect the DesktopAutoType flag when enabled`() = runTest {
+        mutableDesktopAutoTypeFlow.value = true
+        val expectedState = VaultAddEditState(
+            vaultAddEditType = VaultAddEditType.AddItem(),
+            cipherType = VaultItemCipherType.LOGIN,
+            viewState = VaultAddEditState.ViewState.Content(
+                common = VaultAddEditState.ViewState.Content.Common(),
+                isIndividualVaultDisabled = false,
+                type = VaultAddEditState.ViewState.Content.ItemType.Login(),
+            ),
+            dialog = null,
+            bottomSheetState = null,
+            totpData = null,
+            shouldShowCloseButton = true,
+            shouldExitOnSave = false,
+            shouldShowCoachMarkTour = false,
+            defaultUriMatchType = UriMatchTypeModel.EXACT,
+            hasPremium = true,
+            isCardScannerEnabled = false,
+            isVfo1FoundationEnabled = true,
+            isDesktopAutoTypeEnabled = true,
         )
         val viewModel = createAddVaultItemViewModel(
             savedStateHandle = createSavedStateHandleWithState(state = null),
@@ -396,6 +446,7 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
                 hasPremium = true,
                 isCardScannerEnabled = false,
                 isVfo1FoundationEnabled = true,
+                isDesktopAutoTypeEnabled = false,
             ),
             viewModel.stateFlow.value,
         )
@@ -443,6 +494,164 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
             )
         }
 
+    @Suppress("MaxLineLength")
+    @Test
+    fun `DesktopAutoTypeFlagUpdateReceive should update the state and re-derive the edit content state with the latest flag value`() =
+        runTest {
+            val cipherListView = createMockCipherListView(number = 1)
+            val cipherView = createMockCipherView(number = 1)
+            val vaultAddEditType = VaultAddEditType.EditItem(DEFAULT_ITEM_ID)
+            val uriItem = UriItem(
+                id = "uriId",
+                uri = DESKTOP_APP_PAIRING_URI,
+                desktopAppDisplay = null,
+                match = null,
+                checksum = null,
+            )
+            val typeDisabled = VaultAddEditState.ViewState.Content.ItemType.Login(
+                uriList = persistentListOf(uriItem),
+            )
+            val typeEnabled = VaultAddEditState.ViewState.Content.ItemType.Login(
+                uriList = persistentListOf(
+                    uriItem.copy(
+                        desktopAppDisplay = DesktopAppDisplay(
+                            name = "Notepad".asText(),
+                            isValid = true,
+                        ),
+                    ),
+                ),
+            )
+            val commonContentViewState = createCommonContentViewState(
+                name = "mockName-1",
+                originalCipher = cipherView,
+            )
+            coEvery {
+                vaultRepository.getCipher("mockId-1")
+            } returns GetCipherResult.Success(cipherView)
+            every {
+                cipherView.toViewState(
+                    isClone = false,
+                    isPremium = true,
+                    isIndividualVaultDisabled = false,
+                    totpData = null,
+                    resourceManager = resourceManager,
+                    clock = fixedClock,
+                    canDelete = any(),
+                    canAssignToCollections = any(),
+                    isDesktopAutoTypeEnabled = false,
+                )
+            } returns createVaultAddItemState(
+                vaultAddEditType = vaultAddEditType,
+                commonContentViewState = commonContentViewState,
+                typeContentViewState = typeDisabled,
+            )
+                .viewState
+            every {
+                cipherView.toViewState(
+                    isClone = false,
+                    isPremium = true,
+                    isIndividualVaultDisabled = false,
+                    totpData = null,
+                    resourceManager = resourceManager,
+                    clock = fixedClock,
+                    canDelete = any(),
+                    canAssignToCollections = any(),
+                    isDesktopAutoTypeEnabled = true,
+                )
+            } returns createVaultAddItemState(
+                vaultAddEditType = vaultAddEditType,
+                commonContentViewState = commonContentViewState,
+                typeContentViewState = typeEnabled,
+            )
+                .viewState
+            mutableVaultDataFlow.value = DataState.Loaded(
+                data = createVaultData(cipherListView = cipherListView),
+            )
+            val viewModel = createAddVaultItemViewModel(
+                savedStateHandle = createSavedStateHandleWithState(state = null),
+                route = VaultUnlockedGraph.VaultAddEditRoute(
+                    vaultAddEditType = vaultAddEditType,
+                    vaultItemCipherType = VaultItemCipherType.LOGIN,
+                ),
+            )
+
+            assertFalse(viewModel.stateFlow.value.isDesktopAutoTypeEnabled)
+            assertEquals(
+                typeDisabled,
+                (viewModel.stateFlow.value.viewState as VaultAddEditState.ViewState.Content).type,
+            )
+
+            mutableDesktopAutoTypeFlow.value = true
+
+            assertTrue(viewModel.stateFlow.value.isDesktopAutoTypeEnabled)
+            assertEquals(
+                typeEnabled,
+                (viewModel.stateFlow.value.viewState as VaultAddEditState.ViewState.Content).type,
+            )
+        }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `DesktopAutoTypeFlagUpdateReceive with the current flag value should not re-derive the content state`() =
+        runTest {
+            val cipherListView = createMockCipherListView(number = 1)
+            val cipherView = createMockCipherView(number = 1)
+            val vaultAddEditType = VaultAddEditType.EditItem(DEFAULT_ITEM_ID)
+            coEvery {
+                vaultRepository.getCipher("mockId-1")
+            } returns GetCipherResult.Success(cipherView)
+            every {
+                cipherView.toViewState(
+                    isClone = false,
+                    isPremium = true,
+                    isIndividualVaultDisabled = false,
+                    totpData = null,
+                    resourceManager = resourceManager,
+                    clock = fixedClock,
+                    canDelete = any(),
+                    canAssignToCollections = any(),
+                    isDesktopAutoTypeEnabled = false,
+                )
+            } returns createVaultAddItemState(
+                vaultAddEditType = vaultAddEditType,
+                commonContentViewState = createCommonContentViewState(
+                    name = "mockName-1",
+                    originalCipher = cipherView,
+                ),
+            )
+                .viewState
+            mutableVaultDataFlow.value = DataState.Loaded(
+                data = createVaultData(cipherListView = cipherListView),
+            )
+            val viewModel = createAddVaultItemViewModel(
+                savedStateHandle = createSavedStateHandleWithState(state = null),
+                route = VaultUnlockedGraph.VaultAddEditRoute(
+                    vaultAddEditType = vaultAddEditType,
+                    vaultItemCipherType = VaultItemCipherType.LOGIN,
+                ),
+            )
+            val initialState = viewModel.stateFlow.value
+
+            viewModel.trySendAction(
+                VaultAddEditAction.Internal.DesktopAutoTypeFlagUpdateReceive(isEnabled = false),
+            )
+
+            assertEquals(initialState, viewModel.stateFlow.value)
+            verify(exactly = 1) {
+                cipherView.toViewState(
+                    isClone = any(),
+                    isPremium = any(),
+                    isIndividualVaultDisabled = any(),
+                    totpData = any(),
+                    resourceManager = any(),
+                    clock = any(),
+                    canDelete = any(),
+                    canAssignToCollections = any(),
+                    isDesktopAutoTypeEnabled = any(),
+                )
+            }
+        }
+
     @Test
     fun `initial add state should be correct when autofill selection`() = runTest {
         val autofillSelectionData = AutofillSelectionData(
@@ -458,7 +667,6 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
             isIndividualVaultDisabled = false,
         )
         val vaultAddEditType = VaultAddEditType.AddItem()
-        val vaultItemCipherType = VaultItemCipherType.LOGIN
         val initState = createVaultAddItemState(
             vaultAddEditType = vaultAddEditType,
             commonContentViewState = autofillContentState.common,
@@ -488,7 +696,6 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
         )
         val autofillContentState = autofillSaveItem.toDefaultAddTypeContent(false)
         val vaultAddEditType = VaultAddEditType.AddItem()
-        val vaultItemCipherType = VaultItemCipherType.LOGIN
         val initState = createVaultAddItemState(
             vaultAddEditType = vaultAddEditType,
             commonContentViewState = autofillContentState.common,
@@ -525,7 +732,6 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
             isIndividualVaultDisabled = false,
         )
         val vaultAddEditType = VaultAddEditType.AddItem()
-        val vaultItemCipherType = VaultItemCipherType.LOGIN
         val initState = createVaultAddItemState(
             vaultAddEditType = vaultAddEditType,
             commonContentViewState = fido2ContentState.common,
@@ -796,10 +1002,11 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
                     typeContentViewState = createLoginTypeContentViewState(
                         username = "mockUsername-1",
                         password = "mockPassword-1",
-                        uri = listOf(
+                        uri = persistentListOf(
                             UriItem(
                                 id = "testId",
                                 uri = "www.mockuri1.com",
+                                desktopAppDisplay = null,
                                 match = UriMatchType.HOST,
                                 checksum = "mockUriChecksum-1",
                             ),
@@ -866,10 +1073,11 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
                     typeContentViewState = createLoginTypeContentViewState(
                         username = "mockUsername-1",
                         password = "mockPassword-1",
-                        uri = listOf(
+                        uri = persistentListOf(
                             UriItem(
                                 id = "testId",
                                 uri = "www.mockuri1.com",
+                                desktopAppDisplay = null,
                                 match = UriMatchType.HOST,
                                 checksum = "mockUriChecksum-1",
                             ),
@@ -1561,6 +1769,7 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
                     clock = fixedClock,
                     canDelete = true,
                     canAssignToCollections = true,
+                    isDesktopAutoTypeEnabled = false,
                 )
             } returns stateWithName.viewState
 
@@ -1587,6 +1796,7 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
                     clock = fixedClock,
                     canDelete = true,
                     canAssignToCollections = true,
+                    isDesktopAutoTypeEnabled = false,
                 )
             }
         }
@@ -1631,6 +1841,7 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
                     clock = fixedClock,
                     canDelete = true,
                     canAssignToCollections = true,
+                    isDesktopAutoTypeEnabled = false,
                 )
             } returns stateWithName.viewState
 
@@ -1658,6 +1869,7 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
                     clock = fixedClock,
                     canDelete = true,
                     canAssignToCollections = true,
+                    isDesktopAutoTypeEnabled = false,
                 )
             }
         }
@@ -1702,6 +1914,7 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
                     clock = fixedClock,
                     canDelete = true,
                     canAssignToCollections = true,
+                    isDesktopAutoTypeEnabled = false,
                 )
             } returns stateWithName.viewState
 
@@ -1729,6 +1942,7 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
                     clock = fixedClock,
                     canDelete = true,
                     canAssignToCollections = true,
+                    isDesktopAutoTypeEnabled = false,
                 )
             }
         }
@@ -1773,6 +1987,7 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
                     clock = fixedClock,
                     canDelete = true,
                     canAssignToCollections = true,
+                    isDesktopAutoTypeEnabled = false,
                 )
             } returns stateWithName.viewState
 
@@ -1800,6 +2015,7 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
                     clock = fixedClock,
                     canDelete = true,
                     canAssignToCollections = true,
+                    isDesktopAutoTypeEnabled = false,
                 )
             }
         }
@@ -1969,6 +2185,7 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
                     clock = fixedClock,
                     canDelete = true,
                     canAssignToCollections = true,
+                    isDesktopAutoTypeEnabled = false,
                 )
             } returns stateWithName.viewState
             mutableVaultDataFlow.value = DataState.Loaded(
@@ -2000,6 +2217,7 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
                     clock = fixedClock,
                     canDelete = true,
                     canAssignToCollections = true,
+                    isDesktopAutoTypeEnabled = false,
                 )
                 vaultRepository.updateCipher(DEFAULT_ITEM_ID, any())
             }
@@ -2081,6 +2299,7 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
                     clock = fixedClock,
                     canDelete = true,
                     canAssignToCollections = true,
+                    isDesktopAutoTypeEnabled = false,
                 )
             } returns stateWithName.viewState
             val error = Throwable("Oh dang.")
@@ -2146,6 +2365,7 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
                     clock = fixedClock,
                     canDelete = true,
                     canAssignToCollections = true,
+                    isDesktopAutoTypeEnabled = false,
                 )
             } returns stateWithName.viewState
             coEvery {
@@ -2185,7 +2405,6 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
                 fido2Credentials = createMockSdkFido2CredentialList(number = 1),
             )
             val mockFido2CredentialRequest = createMockCreateCredentialRequest(number = 1)
-            val vaultAddEditType = VaultAddEditType.EditItem(DEFAULT_ITEM_ID)
             val stateWithName = createVaultAddItemState(
                 commonContentViewState = createCommonContentViewState(
                     name = cipherView.name,
@@ -2216,6 +2435,7 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
                     clock = fixedClock,
                     canDelete = true,
                     canAssignToCollections = true,
+                    isDesktopAutoTypeEnabled = false,
                 )
             } returns stateWithName.viewState
             mutableVaultDataFlow.value = DataState.Loaded(
@@ -2283,6 +2503,7 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
                 clock = fixedClock,
                 canDelete = true,
                 canAssignToCollections = true,
+                isDesktopAutoTypeEnabled = false,
             )
         } returns stateWithName.viewState
         every { bitwardenCredentialManager.isUserVerified } returns true
@@ -2351,6 +2572,7 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
                     clock = fixedClock,
                     canDelete = true,
                     canAssignToCollections = true,
+                    isDesktopAutoTypeEnabled = false,
                 )
             } returns stateWithName.viewState
             every { bitwardenCredentialManager.isUserVerified } returns false
@@ -2592,10 +2814,11 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
                 typeContentViewState = createLoginTypeContentViewState(
                     username = "mockUsername-1",
                     password = "mockPassword-1",
-                    uri = listOf(
+                    uri = persistentListOf(
                         UriItem(
                             id = "testId",
                             uri = "www.mockuri1.com",
+                            desktopAppDisplay = null,
                             match = UriMatchType.HOST,
                             checksum = "mockUriChecksum-1",
                         ),
@@ -2696,10 +2919,11 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
                 typeContentViewState = createLoginTypeContentViewState(
                     username = "mockUsername-1",
                     password = "mockPassword-1",
-                    uri = listOf(
+                    uri = persistentListOf(
                         UriItem(
                             id = "testId",
                             uri = "www.mockuri1.com",
+                            desktopAppDisplay = null,
                             match = UriMatchType.HOST,
                             checksum = "mockUriChecksum-1",
                         ),
@@ -2782,10 +3006,11 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
                     typeContentViewState = createLoginTypeContentViewState(
                         username = "mockUsername-1",
                         password = "mockPassword-1",
-                        uri = listOf(
+                        uri = persistentListOf(
                             UriItem(
                                 id = "testId",
                                 uri = "www.mockuri1.com",
+                                desktopAppDisplay = null,
                                 match = UriMatchType.HOST,
                                 checksum = "mockUriChecksum-1",
                             ),
@@ -2887,10 +3112,11 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
                 typeContentViewState = createLoginTypeContentViewState(
                     username = "mockUsername-1",
                     password = "mockPassword-1",
-                    uri = listOf(
+                    uri = persistentListOf(
                         UriItem(
                             id = "testId",
                             uri = "www.mockuri1.com",
+                            desktopAppDisplay = null,
                             match = UriMatchType.HOST,
                             checksum = "mockUriChecksum-1",
                         ),
@@ -2972,10 +3198,11 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
                     typeContentViewState = createLoginTypeContentViewState(
                         username = "mockUsername-1",
                         password = "mockPassword-1",
-                        uri = listOf(
+                        uri = persistentListOf(
                             UriItem(
                                 id = "testId",
                                 uri = "www.mockuri1.com",
+                                desktopAppDisplay = null,
                                 match = UriMatchType.HOST,
                                 checksum = "mockUriChecksum-1",
                             ),
@@ -3217,6 +3444,16 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
         }
 
         @Test
+        fun `DesktopAppLearnMoreClick should emit NavigateToDesktopAppLearnMore`() = runTest {
+            viewModel.eventFlow.test {
+                viewModel.trySendAction(
+                    VaultAddEditAction.ItemType.LoginType.DesktopAppLearnMoreClick,
+                )
+                assertEquals(VaultAddEditEvent.NavigateToDesktopAppLearnMore, awaitItem())
+            }
+        }
+
+        @Test
         fun `ClearTotpKeyClick call should clear the totp code`() {
             val viewModel = createAddVaultItemViewModel(
                 savedStateHandle = createSavedStateHandleWithState(
@@ -3290,8 +3527,14 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
                 savedStateHandle = createSavedStateHandleWithState(
                     state = createVaultAddItemState(
                         typeContentViewState = createLoginTypeContentViewState(
-                            uri = listOf(
-                                UriItem(id = "testID", uri = null, match = null, checksum = null),
+                            uri = persistentListOf(
+                                UriItem(
+                                    id = "testID",
+                                    uri = null,
+                                    desktopAppDisplay = null,
+                                    match = null,
+                                    checksum = null,
+                                ),
                             ),
                         ),
                     ),
@@ -3302,8 +3545,14 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
                     common = createCommonContentViewState(),
                     isIndividualVaultDisabled = false,
                     type = createLoginTypeContentViewState(
-                        uri = listOf(
-                            UriItem(id = "testID", uri = "Test", match = null, checksum = null),
+                        uri = persistentListOf(
+                            UriItem(
+                                id = "testID",
+                                uri = "Test",
+                                desktopAppDisplay = null,
+                                match = null,
+                                checksum = null,
+                            ),
                         ),
                     ),
                 ),
@@ -3311,7 +3560,13 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
 
             viewModel.trySendAction(
                 VaultAddEditAction.ItemType.LoginType.UriValueChange(
-                    uriItem = UriItem(id = "testID", uri = "Test", match = null, checksum = null),
+                    uriItem = UriItem(
+                        id = "testID",
+                        uri = "Test",
+                        desktopAppDisplay = null,
+                        match = null,
+                        checksum = null,
+                    ),
                 ),
             )
 
@@ -3324,8 +3579,14 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
                 savedStateHandle = createSavedStateHandleWithState(
                     state = createVaultAddItemState(
                         typeContentViewState = createLoginTypeContentViewState(
-                            uri = listOf(
-                                UriItem(id = "testID", uri = null, match = null, checksum = null),
+                            uri = persistentListOf(
+                                UriItem(
+                                    id = "testID",
+                                    uri = null,
+                                    desktopAppDisplay = null,
+                                    match = null,
+                                    checksum = null,
+                                ),
                             ),
                         ),
                     ),
@@ -3337,14 +3598,20 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
                     common = createCommonContentViewState(),
                     isIndividualVaultDisabled = false,
                     type = createLoginTypeContentViewState(
-                        uri = listOf(),
+                        uri = persistentListOf(),
                     ),
                 ),
             )
 
             viewModel.trySendAction(
                 VaultAddEditAction.ItemType.LoginType.RemoveUriClick(
-                    uriItem = UriItem(id = "testID", uri = null, match = null, checksum = null),
+                    uriItem = UriItem(
+                        id = "testID",
+                        uri = null,
+                        desktopAppDisplay = null,
+                        match = null,
+                        checksum = null,
+                    ),
                 ),
             )
 
@@ -3360,9 +3627,21 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
 
             val expectedState = createVaultAddItemState(
                 typeContentViewState = createLoginTypeContentViewState().copy(
-                    uriList = listOf(
-                        UriItem(id = "testId", uri = "", match = null, checksum = null),
-                        UriItem(id = "testId2", uri = "", match = null, checksum = null),
+                    uriList = persistentListOf(
+                        UriItem(
+                            id = "testId",
+                            uri = "",
+                            desktopAppDisplay = null,
+                            match = null,
+                            checksum = null,
+                        ),
+                        UriItem(
+                            id = "testId2",
+                            uri = "",
+                            desktopAppDisplay = null,
+                            match = null,
+                            checksum = null,
+                        ),
                     ),
                 ),
             )
@@ -6300,6 +6579,7 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
             hasPremium = hasPremium,
             isCardScannerEnabled = false,
             isVfo1FoundationEnabled = true,
+            isDesktopAutoTypeEnabled = false,
         )
 
     @Suppress("LongParameterList")
@@ -6343,8 +6623,14 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
     private fun createLoginTypeContentViewState(
         username: String = "",
         password: String = "",
-        uri: List<UriItem> = listOf(
-            UriItem(id = "testId", uri = "", match = null, checksum = null),
+        uri: ImmutableList<UriItem> = persistentListOf(
+            UriItem(
+                id = "testId",
+                uri = "",
+                desktopAppDisplay = null,
+                match = null,
+                checksum = null,
+            ),
         ),
         totpCode: String? = null,
         canViewPassword: Boolean = true,
@@ -6643,3 +6929,10 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
 private const val TEST_ID = "testId"
 
 private const val DEFAULT_ITEM_ID: String = "mockId-1"
+
+private const val DESKTOP_APP_PAIRING_URI: String =
+    "desktopapp://autotype?version=1.0.0&data=" +
+        "eyJtZXRhZGF0YSI6eyJzY2hlbWFWZXJzaW9uIjp7Im1ham9yIjoxLCJtaW5vciI6MCwicGF0Y2giOjB9LCJwYWly" +
+        "aW5nVGltZXN0YW1wIjoxNzAwMDAwMDAwfSwiYXBwRGF0YSI6eyJuYW1lIjoiTm90ZXBhZCIsIm5vcm1hbGl6ZWRQ" +
+        "YXRoIjoiQzpcXFdpbmRvd3NcXG5vdGVwYWQuZXhlIn0sImNsaWVudERhdGEiOnsicGFja2FnaW5nVHlwZSI6Indp" +
+        "bmRvd3MtbXNpeCJ9fQ"

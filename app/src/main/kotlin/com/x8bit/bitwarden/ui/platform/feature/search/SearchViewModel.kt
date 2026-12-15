@@ -155,6 +155,9 @@ class SearchViewModel @AssistedInject constructor(
                 hasMasterPassword = activeAccount.hasMasterPassword,
                 isPremium = activeAccount.isPremium,
                 restrictItemTypesPolicyOrgIds = persistentListOf(),
+                policyDisablesRemovePassword = policyManager
+                    .getEffectiveSendPolicy()
+                    .disablesRemovePassword,
             )
         },
 ) {
@@ -186,6 +189,12 @@ class SearchViewModel @AssistedInject constructor(
             .getActivePoliciesFlow(type = PolicyType.RESTRICTED_ITEM_TYPES)
             .map { policies -> policies.map { it.organizationId } }
             .map { SearchAction.Internal.RestrictItemTypesPolicyUpdateReceive(it) }
+            .onEach(::sendAction)
+            .launchIn(viewModelScope)
+
+        policyManager
+            .getEffectiveSendPolicyFlow()
+            .map { SearchAction.Internal.SendPolicyUpdateReceive(it.disablesRemovePassword) }
             .onEach(::sendAction)
             .launchIn(viewModelScope)
 
@@ -768,6 +777,10 @@ class SearchViewModel @AssistedInject constructor(
                 handlePremiumTrialStateReceive(action)
             }
 
+            is SearchAction.Internal.SendPolicyUpdateReceive -> {
+                handleSendPolicyUpdateReceive(action)
+            }
+
             is SearchAction.Internal.DecryptCipherErrorReceive -> {
                 handleDecryptCipherErrorReceive(action)
             }
@@ -1050,6 +1063,15 @@ class SearchViewModel @AssistedInject constructor(
         }
     }
 
+    private fun handleSendPolicyUpdateReceive(
+        action: SearchAction.Internal.SendPolicyUpdateReceive,
+    ) {
+        mutableStateFlow.update {
+            it.copy(policyDisablesRemovePassword = action.policyDisablesRemovePassword)
+        }
+        recalculateViewState()
+    }
+
     private fun vaultErrorReceive(vaultData: DataState.Error<VaultData>) {
         vaultData
             .data
@@ -1165,6 +1187,7 @@ class SearchViewModel @AssistedInject constructor(
                             .toViewState(
                                 searchTerm = state.searchTerm,
                                 baseWebSendUrl = state.baseWebSendUrl,
+                                policyDisablesRemovePassword = state.policyDisablesRemovePassword,
                                 clock = clock,
                             )
                     }
@@ -1221,6 +1244,7 @@ data class SearchState(
     val hasMasterPassword: Boolean,
     val isPremium: Boolean,
     val restrictItemTypesPolicyOrgIds: ImmutableList<String>,
+    val policyDisablesRemovePassword: Boolean,
     val isVfo1FoundationEnabled: Boolean = false,
     val isPremiumTrialActive: Boolean = false,
 ) : Parcelable {
@@ -1646,6 +1670,13 @@ sealed class SearchAction {
          */
         data class RestrictItemTypesPolicyUpdateReceive(
             val restrictItemTypesPolicyOrdIds: List<String>,
+        ) : Internal()
+
+        /**
+         * Indicates that an update to the effective Send policy has been received.
+         */
+        data class SendPolicyUpdateReceive(
+            val policyDisablesRemovePassword: Boolean,
         ) : Internal()
 
         /**

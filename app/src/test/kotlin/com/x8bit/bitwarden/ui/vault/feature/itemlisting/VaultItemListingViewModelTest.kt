@@ -24,6 +24,7 @@ import com.bitwarden.core.data.util.asSuccess
 import com.bitwarden.data.repository.model.Environment
 import com.bitwarden.data.repository.util.baseIconUrl
 import com.bitwarden.data.repository.util.baseWebSendUrl
+import com.bitwarden.network.model.SendAccessTypeJson
 import com.bitwarden.policies.Policy
 import com.bitwarden.policies.PolicyType
 import com.bitwarden.send.SendType
@@ -119,6 +120,7 @@ import com.x8bit.bitwarden.ui.vault.components.model.CreateVaultItemType
 import com.x8bit.bitwarden.ui.vault.feature.addedit.util.createMockPasskeyAttestationOptions
 import com.x8bit.bitwarden.ui.vault.feature.itemlisting.model.ListingItemOverflowAction
 import com.x8bit.bitwarden.ui.vault.feature.itemlisting.util.createMockDisplayItemForCipher
+import com.x8bit.bitwarden.ui.vault.feature.itemlisting.util.createMockDisplayItemForSend
 import com.x8bit.bitwarden.ui.vault.feature.vault.model.VaultFilterType
 import com.x8bit.bitwarden.ui.vault.feature.vault.util.toAccountSummaries
 import com.x8bit.bitwarden.ui.vault.feature.vault.util.toAccountSummary
@@ -141,7 +143,6 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runTest
@@ -223,9 +224,10 @@ class VaultItemListingViewModelTest : BaseViewModelTest() {
         )
     private val mutableActivePoliciesFlow: MutableStateFlow<List<Policy>> =
         MutableStateFlow(emptyList())
+    private val mutableEffectiveSendPolicyFlow = MutableStateFlow(DEFAULT_EFFECTIVE_SEND_POLICY)
     private val policyManager: PolicyManager = mockk {
-        every { getEffectiveSendPolicy() } returns DEFAULT_EFFECTIVE_SEND_POLICY
-        every { getEffectiveSendPolicyFlow() } returns emptyFlow()
+        every { getEffectiveSendPolicy() } answers { mutableEffectiveSendPolicyFlow.value }
+        every { getEffectiveSendPolicyFlow() } returns mutableEffectiveSendPolicyFlow
         every {
             getActivePoliciesFlow(type = PolicyType.RESTRICTED_ITEM_TYPES)
         } returns mutableActivePoliciesFlow
@@ -3370,6 +3372,100 @@ class VaultItemListingViewModelTest : BaseViewModelTest() {
                 ),
                 viewModel.stateFlow.value,
             )
+        }
+
+    @Test
+    fun `send policy update should hide the remove password action`() =
+        runTest {
+            val dataState = DataState.Loaded(
+                data = VaultData(
+                    decryptCipherListResult = createMockDecryptCipherListResult(
+                        number = 1,
+                        successes = emptyList(),
+                    ),
+                    folderViewList = emptyList(),
+                    collectionViewList = emptyList(),
+                    sendViewList = listOf(createMockSendView(number = 1, hasPassword = true)),
+                ),
+            )
+            val viewModel = createVaultItemListingViewModel(
+                vaultItemListingType = VaultItemListingType.SendFile,
+            )
+            val displayItem = createMockDisplayItemForSend(number = 1)
+                .copy(subtitle = "Oct 27, 2023, 12:00\u202FPM")
+            val expectedState = createVaultItemListingState(
+                itemListingType = VaultItemListingState.ItemListingType.Send.SendFile,
+                viewState = VaultItemListingState.ViewState.Content(
+                    displayItemList = listOf(displayItem),
+                    displayFolderList = emptyList(),
+                    displayCollectionList = emptyList(),
+                ),
+            )
+            mutableVaultDataStateFlow.tryEmit(value = dataState)
+            assertEquals(expectedState, viewModel.stateFlow.value)
+
+            mutableEffectiveSendPolicyFlow.value = DEFAULT_EFFECTIVE_SEND_POLICY.copy(
+                whoCanAccess = SendAccessTypeJson.PASSWORD_PROTECTED,
+            )
+
+            assertEquals(
+                expectedState.copy(
+                    policyDisablesRemovePassword = true,
+                    viewState = VaultItemListingState.ViewState.Content(
+                        displayItemList = listOf(
+                            displayItem.copy(
+                                overflowOptions = displayItem.overflowOptions.filterNot {
+                                    it is ListingItemOverflowAction.SendAction.RemovePasswordClick
+                                },
+                            ),
+                        ),
+                        displayFolderList = emptyList(),
+                        displayCollectionList = emptyList(),
+                    ),
+                ),
+                viewModel.stateFlow.value,
+            )
+        }
+
+    @Test
+    fun `send policy update should not rebuild autofill filtered vault listing`() =
+        runTest {
+            setupMockUri()
+            val cipherView1 = createMockCipherListView(number = 1)
+            val cipherView2 = createMockCipherListView(number = 2)
+            mockFilteredCiphers = listOf(cipherView1)
+            specialCircumstanceManager.specialCircumstance =
+                SpecialCircumstance.AutofillSelection(
+                    autofillSelectionData = AutofillSelectionData(
+                        type = AutofillSelectionData.Type.LOGIN,
+                        framework = AutofillSelectionData.Framework.AUTOFILL,
+                        uri = "https://www.test.com",
+                    ),
+                    shouldFinishWhenComplete = true,
+                )
+            val viewModel = createVaultItemListingViewModel()
+            mutableVaultDataStateFlow.value = DataState.Loaded(
+                data = VaultData(
+                    decryptCipherListResult = createMockDecryptCipherListResult(
+                        number = 1,
+                        successes = listOf(cipherView1, cipherView2),
+                    ),
+                    folderViewList = emptyList(),
+                    collectionViewList = emptyList(),
+                    sendViewList = emptyList(),
+                ),
+            )
+            val filteredViewState = viewModel.stateFlow.value.viewState
+
+            mutableEffectiveSendPolicyFlow.value = DEFAULT_EFFECTIVE_SEND_POLICY.copy(
+                whoCanAccess = SendAccessTypeJson.PASSWORD_PROTECTED,
+            )
+
+            assertEquals(
+                filteredViewState,
+                viewModel.stateFlow.value.viewState,
+            )
+            assertTrue(viewModel.stateFlow.value.policyDisablesRemovePassword)
         }
 
     @Suppress("MaxLineLength")
@@ -6851,6 +6947,7 @@ class VaultItemListingViewModelTest : BaseViewModelTest() {
             dialogState = dialogState,
             totpData = null,
             autofillSelectionData = null,
+            policyDisablesRemovePassword = false,
             policyDisablesSend = false,
             hasMasterPassword = true,
             createCredentialRequest = null,

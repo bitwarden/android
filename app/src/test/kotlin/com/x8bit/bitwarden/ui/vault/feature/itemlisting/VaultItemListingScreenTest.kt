@@ -2778,6 +2778,7 @@ private val DEFAULT_STATE = VaultItemListingState(
     baseIconUrl = Environment.Prod.Us.baseIconUrl,
     isPullToRefreshSettingEnabled = false,
     dialogState = null,
+    policyDisablesRemovePassword = false,
     policyDisablesSend = false,
     hasMasterPassword = true,
     isPremium = false,
