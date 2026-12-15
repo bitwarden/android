@@ -141,7 +141,11 @@ fun AddEditSendScreen(
                                     viewModel.trySendAction(AddEditSendAction.RemovePasswordClick)
                                 },
                             )
-                                .takeIf { state.hasPassword && !state.policyDisablesSend },
+                                .takeIf {
+                                    state.hasPassword &&
+                                        !state.policyDisablesSend &&
+                                        state.enforcedWhoCanAccess == null
+                                },
                             OverflowMenuItemData(
                                 text = stringResource(id = BitwardenString.copy_link),
                                 onClick = {

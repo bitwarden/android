@@ -50,7 +50,11 @@ class SendDataExtensionsTest {
     fun `toViewState should return Empty when SendData is empty`() {
         val sendData = SendData(emptyList())
 
-        val result = sendData.toViewState(DEFAULT_BASE_URL, fixedClock)
+        val result = sendData.toViewState(
+            baseWebSendUrl = DEFAULT_BASE_URL,
+            policyDisablesRemovePassword = false,
+            clock = fixedClock,
+        )
 
         assertEquals(SendState.ViewState.Empty, result)
     }
@@ -71,13 +75,23 @@ class SendDataExtensionsTest {
         every { textSendView.toLabelIcons(any()) } returns DEFAULT_SEND_STATUS_ICONS
         every { fileSendView.toLabelIcons(any()) } returns DEFAULT_SEND_STATUS_ICONS
         every {
-            textSendView.toOverflowActions(DEFAULT_BASE_URL)
+            textSendView.toOverflowActions(
+                baseWebSendUrl = DEFAULT_BASE_URL,
+                policyDisablesRemovePassword = false,
+            )
         } returns TEXT_SEND_OVERFLOW_ACTIONS
         every {
-            fileSendView.toOverflowActions(DEFAULT_BASE_URL)
+            fileSendView.toOverflowActions(
+                baseWebSendUrl = DEFAULT_BASE_URL,
+                policyDisablesRemovePassword = false,
+            )
         } returns FILE_SEND_OVERFLOW_ACTIONS
 
-        val result = sendData.toViewState(DEFAULT_BASE_URL, fixedClock)
+        val result = sendData.toViewState(
+            baseWebSendUrl = DEFAULT_BASE_URL,
+            policyDisablesRemovePassword = false,
+            clock = fixedClock,
+        )
 
         assertEquals(
             SendState.ViewState.Content(

@@ -1,17 +1,17 @@
 package com.x8bit.bitwarden.data.platform.manager
 
 import android.content.Context
-import android.net.Uri
 import android.security.KeyChain
 import android.security.KeyChainException
-import androidx.annotation.VisibleForTesting
 import androidx.annotation.WorkerThread
 import androidx.core.net.toUri
+import com.bitwarden.core.data.manager.dispatcher.DispatcherManager
 import com.bitwarden.core.data.repository.error.MissingPropertyException
+import com.x8bit.bitwarden.data.platform.datasource.disk.EnvironmentDiskSource
 import com.x8bit.bitwarden.data.platform.datasource.disk.model.MutualTlsCertificate
 import com.x8bit.bitwarden.data.platform.datasource.disk.model.MutualTlsKeyHost
 import com.x8bit.bitwarden.data.platform.manager.model.ImportPrivateKeyResult
-import com.x8bit.bitwarden.data.platform.repository.EnvironmentRepository
+import kotlinx.coroutines.withContext
 import timber.log.Timber
 import java.io.IOException
 import java.net.Socket
@@ -29,48 +29,31 @@ import java.security.cert.X509Certificate
  * Default implementation of [CertificateManager].
  */
 @Suppress("TooManyFunctions")
-class CertificateManagerImpl(
+internal class CertificateManagerImpl(
     private val context: Context,
-    private val environmentRepository: EnvironmentRepository,
+    private val environmentDiskSource: EnvironmentDiskSource,
+    private val dispatcherManager: DispatcherManager,
 ) : CertificateManager {
 
-    /*
-        This property must only be accessed from a background thread. Accessing this property from
-        the main thread will result in an exception being thrown when retrieving the mutual TLS
-        certificate from [KeyManager].
-     */
-    @VisibleForTesting(otherwise = VisibleForTesting.PRIVATE)
-    @get:WorkerThread
-    internal val mutualTlsCertificate: MutualTlsCertificate?
-        get() {
-            val keyUri = getKeyUri()
-                ?: return null
-
-            val host = MutualTlsKeyHost
-                .entries
-                .find { it.name == keyUri.authority }
-                ?: return null
-
-            val alias = keyUri.path
-                ?.trim('/')
-                ?.takeUnless { it.isEmpty() }
-                ?: return null
-
-            return getMutualTlsCertificateChain(
-                alias = alias,
-                host = host,
-            )
+    override suspend fun getMutualTlsCertificate(): MutualTlsCertificate? =
+        withContext(context = dispatcherManager.io) {
+            mutualTlsCertificate
         }
+
+    override suspend fun getMutualTlsCertificate(
+        keyUri: String,
+    ): MutualTlsCertificate? = withContext(context = dispatcherManager.io) {
+        getInternalMutualTlsCertificate(keyUri = keyUri)
+    }
 
     override fun getMutualTlsKeyAliases(): List<String> = androidKeyStore.aliases().toList()
 
     @Suppress("LongMethod", "CyclomaticComplexMethod")
-    @WorkerThread
-    override fun importMutualTlsCertificate(
+    override suspend fun importMutualTlsCertificate(
         key: ByteArray,
         alias: String,
         password: String,
-    ): ImportPrivateKeyResult {
+    ): ImportPrivateKeyResult = withContext(context = dispatcherManager.io) {
         // Step 1: Load PKCS12 bytes into a KeyStore.
         val pkcs12KeyStore: KeyStore = key
             .inputStream()
@@ -81,10 +64,10 @@ class CertificateManagerImpl(
                         .also { it.load(stream, password.toCharArray()) }
                 } catch (e: KeyStoreException) {
                     Timber.e(e, "Failed to load PKCS12 bytes")
-                    return ImportPrivateKeyResult.Error.UnsupportedKey(throwable = e)
+                    return@withContext ImportPrivateKeyResult.Error.UnsupportedKey(throwable = e)
                 } catch (e: IOException) {
                     Timber.e(e, "Format or password error while loading PKCS12 bytes")
-                    return when (e.cause) {
+                    return@withContext when (e.cause) {
                         is UnrecoverableKeyException -> {
                             ImportPrivateKeyResult.Error.UnrecoverableKey(throwable = e)
                         }
@@ -95,10 +78,12 @@ class CertificateManagerImpl(
                     }
                 } catch (e: CertificateException) {
                     Timber.e(e, "Unable to load certificate chain")
-                    return ImportPrivateKeyResult.Error.InvalidCertificateChain(throwable = e)
+                    return@withContext ImportPrivateKeyResult.Error.InvalidCertificateChain(
+                        throwable = e,
+                    )
                 } catch (e: NoSuchAlgorithmException) {
                     Timber.e(e, "Cryptographic algorithm not supported")
-                    return ImportPrivateKeyResult.Error.UnsupportedKey(throwable = e)
+                    return@withContext ImportPrivateKeyResult.Error.UnsupportedKey(throwable = e)
                 }
             }
 
@@ -106,7 +91,7 @@ class CertificateManagerImpl(
         val internalAlias = pkcs12KeyStore.aliases()
             ?.takeIf { it.hasMoreElements() }
             ?.nextElement()
-            ?: return ImportPrivateKeyResult.Error.UnsupportedKey(
+            ?: return@withContext ImportPrivateKeyResult.Error.UnsupportedKey(
                 throwable = MissingPropertyException("Internal Alias"),
             )
 
@@ -115,32 +100,30 @@ class CertificateManagerImpl(
         val privateKey = try {
             pkcs12KeyStore
                 .getKey(internalAlias, password.toCharArray())
-                ?: return ImportPrivateKeyResult.Error.UnrecoverableKey(
+                ?: return@withContext ImportPrivateKeyResult.Error.UnrecoverableKey(
                     throwable = MissingPropertyException("Private Key"),
                 )
         } catch (e: UnrecoverableKeyException) {
             Timber.e(e, "Failed to get private key")
-            return ImportPrivateKeyResult.Error.UnrecoverableKey(throwable = e)
+            return@withContext ImportPrivateKeyResult.Error.UnrecoverableKey(throwable = e)
         }
 
         val certChain: Array<Certificate> = pkcs12KeyStore
             .getCertificateChain(internalAlias)
             ?.takeUnless { it.isEmpty() }
-            ?: return ImportPrivateKeyResult.Error.InvalidCertificateChain(
-                throwable = MissingPropertyException("Certificate Chain"),
+            ?: return@withContext ImportPrivateKeyResult.Error.InvalidCertificateChain(
+                throwable = MissingPropertyException(propertyName = "Certificate Chain"),
             )
 
         // Step 4: Store the private key and X.509 certificate in the AndroidKeyStore if the alias
         // does not exists.
-        with(androidKeyStore) {
-            try {
-                setKeyEntry(alias, privateKey, null, certChain)
-            } catch (e: KeyStoreException) {
-                Timber.e(e, "Failed to import key into Android KeyStore")
-                return ImportPrivateKeyResult.Error.KeyStoreOperationFailed(throwable = e)
-            }
+        try {
+            androidKeyStore.setKeyEntry(alias, privateKey, null, certChain)
+        } catch (e: KeyStoreException) {
+            Timber.e(t = e, message = "Failed to import key into Android KeyStore")
+            return@withContext ImportPrivateKeyResult.Error.KeyStoreOperationFailed(throwable = e)
         }
-        return ImportPrivateKeyResult.Success(alias)
+        ImportPrivateKeyResult.Success(alias = alias)
     }
 
     override fun removeMutualTlsKey(
@@ -168,11 +151,37 @@ class CertificateManagerImpl(
     @WorkerThread
     override fun getPrivateKey(alias: String?): PrivateKey? = mutualTlsCertificate?.privateKey
 
-    private fun getKeyUri(): Uri? = environmentRepository
-        .environment
-        .environmentUrlData
-        .keyUri
-        ?.toUri()
+    /**
+     * This property must only be accessed from a background thread. Accessing this property from
+     * the main thread will result in an exception being thrown when retrieving the mutual TLS
+     * certificate from the KeyManager.
+     */
+    @get:WorkerThread
+    private val mutualTlsCertificate: MutualTlsCertificate?
+        get() = environmentDiskSource
+            .preAuthEnvironmentUrlData
+            ?.keyUri
+            ?.let { getInternalMutualTlsCertificate(keyUri = it) }
+
+    @WorkerThread
+    private fun getInternalMutualTlsCertificate(keyUri: String): MutualTlsCertificate? {
+        val uri = keyUri.toUri()
+
+        val host = MutualTlsKeyHost
+            .entries
+            .find { it.name == uri.authority }
+            ?: return null
+
+        val alias = uri.path
+            ?.trim('/')
+            ?.takeUnless { it.isEmpty() }
+            ?: return null
+
+        return getMutualTlsCertificateChain(
+            alias = alias,
+            host = host,
+        )
+    }
 
     private fun removeKeyFromAndroidKeyStore(alias: String) {
         try {

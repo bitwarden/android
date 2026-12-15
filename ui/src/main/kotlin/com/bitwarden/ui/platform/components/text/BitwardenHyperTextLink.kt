@@ -32,6 +32,7 @@ fun BitwardenHyperTextLink(
     style: TextStyle = BitwardenTheme.typography.labelMedium,
     color: Color = BitwardenTheme.colorScheme.text.secondary,
     isExternalLink: Boolean = false,
+    textAlign: TextAlign = TextAlign.Center,
 ) {
     val formattedAccessibilityString = if (isExternalLink) {
         stringResource(
@@ -54,7 +55,7 @@ fun BitwardenHyperTextLink(
         ),
         style = style,
         color = color,
-        textAlign = TextAlign.Center,
+        textAlign = textAlign,
         modifier = modifier
             .semantics {
                 customActions = listOf(

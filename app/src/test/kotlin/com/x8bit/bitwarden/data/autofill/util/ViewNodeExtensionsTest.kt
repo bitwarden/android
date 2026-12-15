@@ -658,6 +658,30 @@ class ViewNodeExtensionsTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `toAutofillView should return Login Password for a password with an email description`() {
+        // Setup: a password field whose description also contains a username term
+        val expected = AutofillView.Login.Password(
+            data = autofillViewData,
+        )
+        setupUnsupportedInputFieldViewNode()
+        every { viewNode.className } returns "android.widget.EditText"
+        every { any<Int>().isPasswordInputType } returns true
+        every { any<Int>().isTextClassPasswordInputType } returns true
+        every { any<Int>().isUsernameInputType } returns false
+        every { viewNode.contentDescription } returns "Email address password"
+
+        // Test
+        val actual = viewNode.toAutofillView(
+            parentWebsite = null,
+            isIdentityAutofillEnabled = false,
+            isAutofillImprovementsEnabled = true,
+        )
+
+        // Verify
+        assertEquals(expected, actual)
+    }
+
     @Suppress("MaxLineLength")
     @Test
     fun `toAutofillView should return Unused for a password input type with no text class when improved`() {
@@ -959,6 +983,42 @@ class ViewNodeExtensionsTest {
         every { viewNode.htmlInfo.isUsernameField() } returns false
         every { viewNode.htmlInfo.isInputField } returns false
         every { viewNode.contentDescription } returns "Username"
+
+        // Test
+        val actual = viewNode.isUsernameFieldWithImprovements
+
+        // Verify
+        assertFalse(actual)
+    }
+
+    @Test
+    fun `isUsernameFieldWithImprovements returns false for password type with email description`() {
+        // Setup: the password input type wins over a username term in the content description
+        every { viewNode.idEntry } returns null
+        every { viewNode.hint } returns null
+        every { viewNode.htmlInfo.isUsernameField() } returns false
+        every { viewNode.htmlInfo.isInputField } returns true
+        every { any<Int>().isUsernameInputType } returns false
+        every { any<Int>().isTextClassPasswordInputType } returns true
+        every { viewNode.contentDescription } returns "Email address"
+
+        // Test
+        val actual = viewNode.isUsernameFieldWithImprovements
+
+        // Verify
+        assertFalse(actual)
+    }
+
+    @Test
+    fun `isUsernameFieldWithImprovements returns false for a description with a password term`() {
+        // Setup: a description such as "Email address password" labels a password field
+        every { viewNode.idEntry } returns null
+        every { viewNode.hint } returns null
+        every { viewNode.htmlInfo.isUsernameField() } returns false
+        every { viewNode.htmlInfo.isInputField } returns true
+        every { any<Int>().isUsernameInputType } returns false
+        every { any<Int>().isTextClassPasswordInputType } returns false
+        every { viewNode.contentDescription } returns "Email address password"
 
         // Test
         val actual = viewNode.isUsernameFieldWithImprovements
