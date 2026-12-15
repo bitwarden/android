@@ -18,4 +18,10 @@ data class UserDecryptionJson(
 
     @SerialName("v2UpgradeToken")
     val v2UpgradeToken: V2UpgradeTokenJson?,
+
+    @SerialName("webAuthnPrfOptions")
+    val webAuthnPrfOptions: List<WebAuthnPrfUnlockOption>?,
+
+    @SerialName("userKeyId")
+    val userKeyId: String?,
 )

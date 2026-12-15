@@ -12,10 +12,13 @@ import com.bitwarden.core.InitUserCryptoRequest
 import com.bitwarden.core.ReinitUserCryptoRequest
 import com.bitwarden.core.UpdateKdfResponse
 import com.bitwarden.core.UpdatePasswordResponse
+import com.bitwarden.core.WrappedAccountCryptographicState
 import com.bitwarden.core.data.manager.dispatcher.DispatcherManager
 import com.bitwarden.core.data.util.asFailure
 import com.bitwarden.crypto.Kdf
 import com.bitwarden.crypto.TrustDeviceResponse
+import com.bitwarden.cryptosynchandler.CryptoSyncData
+import com.bitwarden.cryptosynchandler.CryptoSyncUserDecryption
 import com.bitwarden.exporters.Account
 import com.bitwarden.exporters.ExportFormat
 import com.bitwarden.fido.Fido2CredentialAutofillView
@@ -879,5 +882,20 @@ class VaultSdkSourceImpl(
         getClient(userId = userId)
             .crypto()
             .makeUpdateKdf(password = password, kdf = kdf)
+    }
+
+    override suspend fun onSync(
+        userId: String,
+        syncUserDecryption: CryptoSyncUserDecryption?,
+        accountCryptographicState: WrappedAccountCryptographicState?,
+    ): Result<Unit> = runCatchingWithLogs {
+        getClient(userId = userId)
+            .cryptoSyncHandler()
+            .onSync(
+                data = CryptoSyncData(
+                    userDecryption = syncUserDecryption,
+                    accountCryptographicState = accountCryptographicState,
+                ),
+            )
     }
 }
