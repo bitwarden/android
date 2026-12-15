@@ -1435,7 +1435,7 @@ Bu hesaba geçmek ister misiniz?</string>
     <string name="use_this_username">Bu kullanıcı adını kullan</string>
     <string name="create_login">Hesap oluştur</string>
     <string name="keep_unlocking_with_biometrics">Kilidi biyometri ile açmaya devam edin</string>
-    <string name="weve_made_a_security_update">Bir güvenlik güncellemesi yaptık. Bitwarden kilidini açmak için biyometri kullanmaya devam etmek isterseniz biyometrinizi doğrulayın.</string>
+    <string name="confirm_your_biometrics_again_to_keep_using_them">Confirm your biometrics again to keep using them to unlock Bitwarden.</string>
     <string name="turn_off">Devre dışı bırak</string>
     <string name="turn_off_biometric_question">Biyometri devre dışı bırakılsın mı?</string>
     <string name="unlocking_will_require_your_master_password">Kilidi açmak için ana parolanızı kullanmanız gerekecek. İstediğiniz zaman Ayarlar menüsünden biyometriyi yeniden etkinleştirebilirsiniz.</string>
@@ -1447,4 +1447,5 @@ Bu hesaba geçmek ister misiniz?</string>
     <string name="turn_on_in_x">Turn on in %1$s</string>
     <string name="having_trouble_get_help">Having trouble? Get help</string>
     <string name="text_to_share_required">Paylaşılacak metin (gerekli)</string>
+    <string name="invalid_app_pairing">Invalid app pairing</string>
 </resources>

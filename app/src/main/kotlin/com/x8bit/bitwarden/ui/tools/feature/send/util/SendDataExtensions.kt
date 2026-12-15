@@ -10,19 +10,29 @@ import java.time.format.FormatStyle
 
 /**
  * Transforms [SendData] into [SendState.ViewState].
+ *
+ * @param baseWebSendUrl The base URL used to build each Send's sharable link.
+ * @param policyDisablesRemovePassword Whether a policy prevents removing a Send's password.
+ * @param clock The clock used to format dates.
  */
 fun SendData.toViewState(
     baseWebSendUrl: String,
+    policyDisablesRemovePassword: Boolean,
     clock: Clock = Clock.systemDefaultZone(),
 ): SendState.ViewState =
     this
         .sendViewList
         .takeUnless { it.isEmpty() }
-        ?.toSendContent(baseWebSendUrl, clock)
+        ?.toSendContent(
+            baseWebSendUrl = baseWebSendUrl,
+            policyDisablesRemovePassword = policyDisablesRemovePassword,
+            clock = clock,
+        )
         ?: SendState.ViewState.Empty
 
 private fun List<SendView>.toSendContent(
     baseWebSendUrl: String,
+    policyDisablesRemovePassword: Boolean,
     clock: Clock,
 ): SendState.ViewState.Content {
     return SendState.ViewState.Content(
@@ -46,7 +56,10 @@ private fun List<SendView>.toSendContent(
                     iconList = sendView.toLabelIcons(),
                     shareUrl = sendView.toSendUrl(baseWebSendUrl),
                     hasPassword = sendView.hasPassword,
-                    overflowItems = sendView.toOverflowActions(baseWebSendUrl),
+                    overflowItems = sendView.toOverflowActions(
+                        baseWebSendUrl = baseWebSendUrl,
+                        policyDisablesRemovePassword = policyDisablesRemovePassword,
+                    ),
                 )
             },
     )

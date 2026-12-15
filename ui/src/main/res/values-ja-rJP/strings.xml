@@ -1426,7 +1426,7 @@
     <string name="use_this_username">このユーザー名を使用する</string>
     <string name="create_login">ログイン情報の作成</string>
     <string name="keep_unlocking_with_biometrics">生体認証でロック解除を続ける</string>
-    <string name="weve_made_a_security_update">セキュリティを更新しました。生体認証を再度確認して、Bitwarden のロックを解除してください。</string>
+    <string name="confirm_your_biometrics_again_to_keep_using_them">Bitwarden のロック解除に生体認証を引き続き使用するには、生体認証を再度確認してください。</string>
     <string name="turn_off">オフにする</string>
     <string name="turn_off_biometric_question">生体認証をオフにしますか？</string>
     <string name="unlocking_will_require_your_master_password">ロックを解除するにはマスターパスワードが必要です。設定で生体認証を再度有効にできます。</string>
@@ -1438,4 +1438,5 @@
     <string name="turn_on_in_x">%1$s でオンにする</string>
     <string name="having_trouble_get_help">問題がありますか？</string>
     <string name="text_to_share_required">共有するテキスト (必須)</string>
+    <string name="invalid_app_pairing">不正なアプリペアリングです</string>
 </resources>

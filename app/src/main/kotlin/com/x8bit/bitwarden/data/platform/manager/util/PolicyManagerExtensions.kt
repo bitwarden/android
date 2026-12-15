@@ -54,3 +54,16 @@ inline fun <reified T : PolicyInformation> getPolicyType(): PolicyType =
 fun PolicyManager.hasRestrictItemTypes(): Boolean =
     getActivePolicies(type = PolicyType.RESTRICTED_ITEM_TYPES)
         .any { it.enabled }
+
+/**
+ * Splits this comma-separated policy value into trimmed, non-blank domains.
+ *
+ * Returns an empty list when no domain is configured, which includes a value that holds nothing
+ * usable such as `","`. An empty result is treated as no restriction rather than as a restriction
+ * nothing can satisfy, since the latter would block saving with no way for the user to recover.
+ */
+fun String?.splitToDomains(): List<String> = this
+    ?.split(",")
+    ?.map { it.trim() }
+    ?.filter { it.isNotBlank() }
+    .orEmpty()

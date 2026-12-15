@@ -20,8 +20,8 @@ import com.bitwarden.fido.Fido2CredentialAutofillView
 import com.bitwarden.fido.Origin
 import com.bitwarden.fido.UnverifiedAssetLink
 import com.bitwarden.sdk.Fido2CredentialStore
+import com.bitwarden.ui.platform.base.util.isValidUri
 import com.bitwarden.ui.platform.base.util.prefixHttpsIfNecessary
-import com.bitwarden.ui.platform.base.util.prefixHttpsIfNecessaryOrNull
 import com.bitwarden.ui.platform.base.util.toAndroidAppUriString
 import com.bitwarden.vault.CipherListView
 import com.bitwarden.vault.CipherView
@@ -114,7 +114,7 @@ class BitwardenCredentialManagerImpl(
         val sdkOrigin = if (!origin.isNullOrEmpty()) {
             Origin.Web(origin)
         } else {
-            val hostUrl = getOriginUrlFromAssertionOptionsOrNull(request.requestJson)
+            val relyingPartyId = getRelyingPartyIdFromAssertionOptionsOrNull(request.requestJson)
                 ?: return Fido2CredentialAssertionResult.Error.MissingHostUrl
             Origin.Android(
                 UnverifiedAssetLink(
@@ -122,8 +122,8 @@ class BitwardenCredentialManagerImpl(
                     sha256CertFingerprint = callingAppInfo
                         .getSignatureFingerprintAsHexString()
                         .orEmpty(),
-                    host = hostUrl,
-                    assetLinkUrl = hostUrl.toDigitalAssetLinkUrl(),
+                    host = relyingPartyId,
+                    assetLinkUrl = relyingPartyId.toDigitalAssetLinkUrl(),
                 ),
             )
         }
@@ -302,7 +302,7 @@ class BitwardenCredentialManagerImpl(
     ): Fido2RegisterCredentialResult {
         val clientData = ClientData.DefaultWithExtraData(callingAppInfo.packageName)
 
-        val host = getOriginUrlFromAttestationOptionsOrNull(
+        val relyingPartyId = getRelyingPartyIdFromAttestationOptionsOrNull(
             requestJson = createPublicKeyCredentialRequest.requestJson,
         )
             ?: return Fido2RegisterCredentialResult.Error.MissingHostUrl
@@ -315,8 +315,8 @@ class BitwardenCredentialManagerImpl(
             UnverifiedAssetLink(
                 packageName = callingAppInfo.packageName,
                 sha256CertFingerprint = signatureFingerprint,
-                host = host,
-                assetLinkUrl = host.toDigitalAssetLinkUrl(),
+                host = relyingPartyId,
+                assetLinkUrl = relyingPartyId.toDigitalAssetLinkUrl(),
             ),
         )
 
@@ -427,23 +427,36 @@ class BitwardenCredentialManagerImpl(
             )
     }
 
-    private fun getOriginUrlFromAssertionOptionsOrNull(requestJson: String) =
+    /**
+     * Returns the relying party ID as-is (without a scheme), since the SDK compares the asset
+     * link host directly against the relying party ID.
+     */
+    private fun getRelyingPartyIdFromAssertionOptionsOrNull(requestJson: String): String? =
         getPasskeyAssertionOptionsOrNull(requestJson)
             ?.relyingPartyId
-            ?.prefixHttpsIfNecessaryOrNull()
+            ?.takeIf { it.isNotBlank() && it.isValidUri() }
 
-    private fun getOriginUrlFromAttestationOptionsOrNull(requestJson: String) =
+    /**
+     * Returns the relying party ID as-is (without a scheme), since the SDK compares the asset
+     * link host directly against the relying party ID.
+     */
+    private fun getRelyingPartyIdFromAttestationOptionsOrNull(requestJson: String): String? =
         getPasskeyAttestationOptionsOrNull(requestJson)
             ?.relyingParty
             ?.id
-            ?.prefixHttpsIfNecessaryOrNull()
+            ?.takeIf { it.isNotBlank() && it.isValidUri() }
 
-    private fun String.toDigitalAssetLinkUrl(): String =
-        when {
-            this.endsWith(DAL_ROUTE) -> this
-            this.endsWith("/") -> "$this$DAL_ROUTE"
-            else -> "$this/$DAL_ROUTE"
+    /**
+     * Builds the Digital Asset Links URL for a relying party ID.
+     */
+    private fun String.toDigitalAssetLinkUrl(): String {
+        val hostUrl = this.prefixHttpsIfNecessary()
+        return when {
+            hostUrl.endsWith(DAL_ROUTE) -> hostUrl
+            hostUrl.endsWith("/") -> "$hostUrl$DAL_ROUTE"
+            else -> "$hostUrl/$DAL_ROUTE"
         }
+    }
 }
 
 private const val MAX_AUTHENTICATION_ATTEMPTS = 5

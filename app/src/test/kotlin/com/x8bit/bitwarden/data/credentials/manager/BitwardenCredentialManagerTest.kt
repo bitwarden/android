@@ -294,6 +294,43 @@ class BitwardenCredentialManagerTest {
             assertTrue(slot.captured.isUserVerificationSupported)
         }
 
+    // The SDK (passkey-rs >= 0.6) requires the asset link host to equal the relying party ID or
+    // be a dot-separated subdomain of it. A host with a scheme (e.g. "https://bitwarden.com")
+    // is rejected with OriginRpMissmatch.
+    @Suppress("MaxLineLength")
+    @Test
+    fun `registerFido2Credential should use bare relying party ID as asset link host when calling app is unprivileged`() =
+        runTest {
+            val slot = slot<RegisterFido2CredentialRequest>()
+
+            every { json.encodeToString<Fido2AttestationResponse>(any(), any()) } returns ""
+            every {
+                json.encodeToString<PasskeyAttestationOptions>(any())
+            } returns DEFAULT_FIDO2_CREATE_REQUEST_JSON
+            every { mockCallingAppInfo.isOriginPopulated() } returns false
+            every { mockCreatePublicKeyCredentialRequest.origin } returns null
+            coEvery {
+                mockVaultSdkSource.registerFido2Credential(
+                    request = capture(slot),
+                    fido2CredentialStore = any(),
+                )
+            } returns createMockPublicKeyAttestationResponse(number = 1).asSuccess()
+
+            bitwardenCredentialManager.registerFido2Credential(
+                userId = "mockUserId",
+                createPublicKeyCredentialRequest = mockCreatePublicKeyCredentialRequest,
+                selectedCipherView = createMockCipherView(number = 1),
+                callingAppInfo = mockCallingAppInfo,
+            )
+
+            val assetLink = (slot.captured.origin as Origin.Android).v1
+            assertEquals(DEFAULT_HOST, assetLink.host)
+            assertEquals(
+                "https://$DEFAULT_HOST/.well-known/assetlinks.json",
+                assetLink.assetLinkUrl,
+            )
+        }
+
     @Test
     fun `registerFido2Credential should wrap request in webauthn json object`() =
         runTest {
@@ -681,12 +718,45 @@ class BitwardenCredentialManagerTest {
                     UnverifiedAssetLink(
                         DEFAULT_PACKAGE_NAME,
                         DEFAULT_CERT_FINGERPRINT,
-                        "https://${mockAssertionOptions.relyingPartyId!!}",
+                        mockAssertionOptions.relyingPartyId!!,
                         @Suppress("MaxLineLength")
                         "https://${mockAssertionOptions.relyingPartyId}/.well-known/assetlinks.json",
                     ),
                 ),
                 requestCaptureSlot.captured.origin,
+            )
+        }
+
+    // The SDK (passkey-rs >= 0.6) requires the asset link host to equal the relying party ID or
+    // be a dot-separated subdomain of it. A host with a scheme (e.g. "https://bitwarden.com")
+    // is rejected with OriginRpMissmatch.
+    @Suppress("MaxLineLength")
+    @Test
+    fun `authenticateFido2Credential should use bare relying party ID as asset link host when calling app is unprivileged`() =
+        runTest {
+            val relyingPartyId = createMockPasskeyAssertionOptions(number = 1).relyingPartyId!!
+            val requestCaptureSlot = slot<AuthenticateFido2CredentialRequest>()
+
+            coEvery {
+                mockVaultSdkSource.authenticateFido2Credential(
+                    request = capture(requestCaptureSlot),
+                    fido2CredentialStore = any(),
+                )
+            } returns createMockPublicKeyAssertionResponse(number = 1).asSuccess()
+
+            bitwardenCredentialManager.authenticateFido2Credential(
+                userId = "activeUserId",
+                request = mockGetPublicKeyCredentialOption,
+                selectedCipherView = createMockCipherView(number = 1),
+                callingAppInfo = mockCallingAppInfo,
+                origin = null,
+            )
+
+            val assetLink = (requestCaptureSlot.captured.origin as Origin.Android).v1
+            assertEquals(relyingPartyId, assetLink.host)
+            assertEquals(
+                "https://$relyingPartyId/.well-known/assetlinks.json",
+                assetLink.assetLinkUrl,
             )
         }
 
@@ -1500,7 +1570,7 @@ private val DEFAULT_ANDROID_ORIGIN = Origin.Android(
     UnverifiedAssetLink(
         packageName = DEFAULT_PACKAGE_NAME,
         sha256CertFingerprint = DEFAULT_CERT_FINGERPRINT,
-        host = "https://$DEFAULT_HOST",
+        host = DEFAULT_HOST,
         assetLinkUrl = "https://$DEFAULT_HOST/.well-known/assetlinks.json",
     ),
 )

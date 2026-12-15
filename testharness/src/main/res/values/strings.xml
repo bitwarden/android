@@ -5,7 +5,8 @@
     <string name="autofill">Autofill</string>
     <string name="credential_manager">Credential Manager</string>
     <string name="autofill_testing">Autofill Testing</string>
-    <string name="autofill_coming_soon">Autofill testing functionality coming soon</string>
+    <string name="autofill_open_view_form">Open View-based form</string>
+    <string name="autofill_view_form_title">View-based login form</string>
     <string name="credential_manager_flows">Credential Manager Flows</string>
     <string name="create_password">Create Password</string>
     <string name="get_password">Get Password</string>

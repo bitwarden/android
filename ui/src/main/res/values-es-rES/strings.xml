@@ -48,7 +48,7 @@
     <string name="my_vault">Mi caja fuerte</string>
     <string name="name">Nombre</string>
     <string name="item_name_required">Nombre del item (requerido)</string>
-    <string name="send_name">Send name</string>
+    <string name="send_name">Nombre del Send</string>
     <string name="send_name_required">Enviar nombre (requerido)</string>
     <string name="no">No</string>
     <string name="notes">Notas</string>
@@ -298,7 +298,7 @@ El escaneo se realizará automáticamente.</string>
     <string name="no_items_trash">No hay elementos en la papelera.</string>
     <string name="autofill_accessibility_summary">Ayuda a rellenar los campos de nombre de usuario y contraseña en otras aplicaciones y en la web.</string>
     <string name="autofill_service_description">El servicio de autocompletar de Bitwarden utiliza el Marco de Autocompletar de Android para ayudarte a completar información de inicios de sesión en otras aplicaciones en tu dispositivo.</string>
-    <string name="we_were_unable_to_automatically_open_the_autofill_settings">We were unable to automatically open the Android autofill settings menu for you. You can navigate to the autofill settings menu manually from Android Settings.</string>
+    <string name="we_were_unable_to_automatically_open_the_autofill_settings">No hemos podido abrir automáticamente el menú de ajustes de autocompletado de Android. Puedes ir a él manualmente desde los Ajustes de Android.</string>
     <string name="custom_field_name">Nombre del campo personalizado</string>
     <string name="field_type_boolean">Booleano</string>
     <string name="field_type_hidden">Oculto</string>
@@ -572,8 +572,8 @@ El escaneo se realizará automáticamente.</string>
     <string name="resend_code">Reenviar código</string>
     <string name="a_verification_code_was_sent_to_your_email">Se ha enviado un código de verificación a tu correo electrónico</string>
     <string name="submit_crash_logs">Enviar registros de fallos</string>
-    <string name="expand">expand</string>
-    <string name="collapse">collapse</string>
+    <string name="expand">expandir</string>
+    <string name="collapse">contraer</string>
     <string name="uppercase_ato_z">Mayúsculas (A a la Z)</string>
     <string name="lowercase_ato_z">Minúsculas (A a la Z)</string>
     <string name="numbers_zero_to_nine">Números (0 al 9)</string>
@@ -601,21 +601,21 @@ seleccione Agregar TOTP para almacenar la clave de forma segura</string>
     <string name="generic_error_message">No hemos podido procesar su solicitud. Por favor, inténtelo de nuevo o contáctenos.</string>
     <string name="allow_screen_capture">Permitir captura de pantalla</string>
     <string name="are_you_sure_you_want_to_enable_screen_capture">¿Estás seguro de que quieres activar captura de pantalla?</string>
-    <string name="access_requested">Access requested</string>
-    <string name="account_access_requested">Account access requested</string>
-    <string name="are_you_trying_to_access_your_account">Are you trying to access your account?</string>
-    <string name="access_attempt_by_x_on_y">Access attempt by %1$s on %2$s</string>
+    <string name="access_requested">Acceso solicitado</string>
+    <string name="account_access_requested">Acceso a la cuenta solicitado</string>
+    <string name="are_you_trying_to_access_your_account">¿Estás intentando acceder a tu cuenta?</string>
+    <string name="access_attempt_by_x_on_y">Intento de acceso de %1$s en %2$s</string>
     <string name="device_type">Tipo de dispositivo</string>
     <string name="ip_address">Dirección IP</string>
     <string name="time">Hora</string>
     <string name="select_time">Seleccionar hora</string>
     <string name="switch_input_mode">Cambiar modo de entrada</string>
-    <string name="confirm_access">Confirm access</string>
-    <string name="deny_access">Deny access</string>
-    <string name="access_denied">Access denied</string>
-    <string name="account_access_requests">Account access requests</string>
+    <string name="confirm_access">Confirmar acceso</string>
+    <string name="deny_access">Denegar acceso</string>
+    <string name="access_denied">Acceso denegado</string>
+    <string name="account_access_requests">Solicitudes de acceso a la cuenta</string>
     <string name="no_thanks">No, gracias</string>
-    <string name="confirm_access_attempt_for_x">Confirm access attempt for %1$s</string>
+    <string name="confirm_access_attempt_for_x">Confirmar intento de acceso para %1$s</string>
     <string name="username_type">Tipo de nombre de usuario</string>
     <string name="plus_addressed_email">Dirección adicional de correo electrónico</string>
     <string name="catch_all_email">Captura todos los correos</string>
@@ -642,22 +642,22 @@ seleccione Agregar TOTP para almacenar la clave de forma segura</string>
     <string name="i_understand">Entiendo</string>
     <string name="accept">Aceptar</string>
     <string name="decline">Rechazar</string>
-    <string name="access_request_has_already_expired">Access request has already expired.</string>
-    <string name="access_attempt_from_x_do_you_want_to_switch_to_this_account">Access attempt from:
+    <string name="access_request_has_already_expired">La solicitud de acceso ya ha caducado.</string>
+    <string name="access_attempt_from_x_do_you_want_to_switch_to_this_account">Intento de acceso desde:
 %1$s
-Do you want to switch to this account?</string>
+¿Quieres cambiar a esta cuenta?</string>
     <string name="new_to_bitwarden">¿Nuevo en Bitwarden?</string>
     <string name="get_master_passwordword_hint">Obtener pista de contraseña maestra</string>
     <string name="logging_in_as_x_on_y">Iniciando sesión como %1$s en %2$s</string>
     <string name="not_you">¿No eres tú?</string>
     <string name="log_in_with_master_password">Iniciar sesión con contraseña maestra</string>
     <string name="log_in_initiated">Inicio de sesión en proceso</string>
-    <string name="request_sent_to_your_device">Request sent to your device</string>
-    <string name="approve_this_request_in_your_bitwarden_account_on_another_unlocked_device_or_in_the_web_app">Approve this request in your Bitwarden account on another unlocked device or in the web app. Account access requests must be turned on in Settings.</string>
-    <string name="make_sure_the_fingerprint_phrase_matches_the_one_below_before_approving">Make sure the Fingerprint phrase matches the one below before approving.</string>
+    <string name="request_sent_to_your_device">Solicitud enviada a tu dispositivo</string>
+    <string name="approve_this_request_in_your_bitwarden_account_on_another_unlocked_device_or_in_the_web_app">Aprueba esta solicitud en tu cuenta de Bitwarden desde otro dispositivo desbloqueado o desde la aplicación web. Las solicitudes de acceso a la cuenta deben estar activadas en Ajustes.</string>
+    <string name="make_sure_the_fingerprint_phrase_matches_the_one_below_before_approving">Antes de aprobar, asegúrate de que la frase de huella digital coincide con la de abajo.</string>
     <string name="resend_notification">Enviar nueva notificación</string>
     <string name="view_all_login_options">Ver todas las opciones de inicio de sesión</string>
-    <string name="pending_access_requests">Pending access requests</string>
+    <string name="pending_access_requests">Solicitudes de acceso pendientes</string>
     <string name="decline_all_requests">Rechazar todas las solicitudes</string>
     <string name="are_you_sure_you_want_to_decline_all_pending_log_in_requests">¿Está seguro de que desea rechazar todas las solicitudes de inicio de sesión pendientes?</string>
     <string name="no_pending_requests">No hay solicitudes pendientes</string>
@@ -690,8 +690,8 @@ Do you want to switch to this account?</string>
 ¿Deseas continuar clonando este elemento?</string>
     <string name="master_password_re_prompt_help">Ayuda de volver a pedir contraseña maestra</string>
     <string name="admin_approval_requested">Aprobación del administrador solicitada</string>
-    <string name="your_request_has_been_sent_to_your_admin_you_will_receive_an_email_once_approved">Your request has been sent to your admin. You will receive an email once approved.</string>
-    <string name="your_admin_may_ask_you_to_confirm_this_fingerprint_phrase">Your admin may ask you to confirm this Fingerprint phrase.</string>
+    <string name="your_request_has_been_sent_to_your_admin_you_will_receive_an_email_once_approved">Tu solicitud se ha enviado a tu administrador. Recibirás un correo electrónico cuando se apruebe.</string>
+    <string name="your_admin_may_ask_you_to_confirm_this_fingerprint_phrase">Es posible que tu administrador te pida que confirmes esta frase de huella digital.</string>
     <string name="block_auto_fill">Bloquear autocompletado</string>
     <string name="no_uris_blocked">No hay URIs bloqueadas</string>
     <string name="auto_fill_will_not_be_offered_for_these_ur_is">Autocompletar no se ofrecerá para estas URIs.</string>
@@ -702,7 +702,7 @@ Do you want to switch to this account?</string>
     <string name="format_x_separate_multiple_ur_is_with_a_comma">Formato: %1$s. Separar múltiples URIs con una coma.</string>
     <string name="invalid_uri">URI no válida</string>
     <string name="the_urix_is_already_blocked">El URI %1$s ya está bloqueada</string>
-    <string name="access_approved">Access approved</string>
+    <string name="access_approved">Acceso aprobado</string>
     <string name="need_another_option_view_all_login_options">¿Necesitas otra opción? <annotation link="viewAll">Ver todas las opciones de inicio de sesión</annotation></string>
     <string name="log_in_with_device">Iniciar sesión con el dispositivo</string>
     <string name="logging_in_on">Iniciando sesión en</string>
@@ -788,7 +788,7 @@ Do you want to switch to this account?</string>
     <string name="you_can_return_to_complete_this_step_anytime_from_account_security_in_settings">Puedes volver a completar este paso en cualquier momento desde Seguridad de la cuenta en Ajustes.</string>
     <string name="confirm">Confirmar</string>
     <string name="set_up_biometrics_or_choose_a_pin_code_to_quickly_access_your_vault_and_autofill_your_logins">Configura la biometría o elige un código PIN para acceder rápidamente a tu caja fuerte y Autocompletar tus inicios de sesión.</string>
-    <string name="set_up_biometrics_to_quickly_access_your_vault">Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.</string>
+    <string name="set_up_biometrics_to_quickly_access_your_vault">Configura la biometría para acceder rápidamente a tu caja fuerte y autocompletar tus inicios de sesión. Ve a Ajustes para ver más opciones de desbloqueo.</string>
     <string name="never_lose_access_to_your_vault">Nunca pierdas acceso a tu caja fuerte</string>
     <string name="the_best_way_to_make_sure_you_can_always_access_your_vault">La mejor manera de asegurarte de que siempre puedas acceder a tu caja fuerte es establecer medidas de seguridad desde el principio.</string>
     <string name="one_of_the_best_ways_to_create_a_secure_and_memorable_password">Una de las mejores formas de crear una contraseña segura y fácil de recordar es utilizar una frase de contraseña. \nA continuación te explicamos cómo hacerlo:</string>
@@ -823,13 +823,13 @@ Do you want to switch to this account?</string>
     <string name="there_was_an_issue_validating_the_registration_token">Se ha producido un problema al validar el token de registro.</string>
     <string name="turn_on_autofill">Activar autocompletado</string>
     <string name="autofill_setup">Configuración del autocompletado</string>
-    <string name="choose_autofill_using_another_service_in_your_browser">Choose ‘Autofill using another service’ in your browser</string>
-    <string name="choose_autofill_using_another_service_in_your_browsers">Choose ‘Autofill using another service’ in your browsers</string>
+    <string name="choose_autofill_using_another_service_in_your_browser">Elige «Autocompletar con otro servicio» en tu navegador</string>
+    <string name="choose_autofill_using_another_service_in_your_browsers">Elige «Autocompletar con otro servicio» en tus navegadores</string>
     <string name="turn_on_browser_autofill_integration">Activar la integración del autocompletado del navegador</string>
     <string name="browser_requires_special_permissions_for_bitwarden_singular">Estás utilizando un navegador que requiere permisos especiales para que Bitwarden pueda autocompletar tus contraseñas.</string>
     <string name="browser_requires_special_permissions_for_bitwarden_plural">Estás utilizando navegadores que requieren permisos especiales para que Bitwarden pueda autocompletar tus contraseñas.</string>
     <string name="youre_using_a_browser_that_requires_special_permissions_singular">Estás utilizando un navegador que requiere permisos especiales para que Bitwarden pueda autocompletar tus contraseñas. Activa tu integración de autocompletado preferida a continuación.</string>
-    <string name="youre_using_browsers_that_require_special_permissions_plural">You’re using browsers that require special permissions for Bitwarden to autofill your passwords. Enable your preferred autofill integration below.</string>
+    <string name="youre_using_browsers_that_require_special_permissions_plural">Usas navegadores que necesitan permisos especiales para que Bitwarden autocomplete tus contraseñas. Activa abajo la integración de autocompletado que prefieras.</string>
     <string name="use_autofill_to_log_into_your_accounts">Utiliza el autocompletado para iniciar sesión en tus cuentas con un solo toque.</string>
     <string name="turn_on_later">Activar más tarde</string>
     <string name="turn_on_autofill_later">¿Activar autocompletado más tarde?</string>
@@ -1236,7 +1236,7 @@ cualquier problema.</string>
     <string name="archiving_items_is_a_premium_feature">El archivado de elementos es una funcionalidad Premium. Tu plan actual no incluye acceso a esta función.</string>
     <string name="totp_is_a_premium_feature">La clave de autenticador (TOTP) es una función Premium. Tu plan actual no incluye acceso a esta función.</string>
     <string name="upgrade_to_premium">Mejorar a premium</string>
-    <string name="explore_premium">Explore Premium</string>
+    <string name="explore_premium">Descubrir Premium</string>
     <string name="plan">Plan</string>
     <string name="to_manage_your_premium_subscription_youll_need_to_login_to_your_web_vault_on_a_computer">Para administrar tu suscripción Premium, tendrás que iniciar sesión en tu caja fuerte web en un ordenador.</string>
     <string name="unlock_advanced_security_features">Desbloquea características de seguridad avanzadas</string>
@@ -1437,18 +1437,19 @@ cualquier problema.</string>
     <string name="use_this_passphrase">Usa esta frase de contraseña</string>
     <string name="use_this_password">Usa esta contraseña</string>
     <string name="use_this_username">Usar este nombre de usuario</string>
-    <string name="create_login">Create login</string>
-    <string name="keep_unlocking_with_biometrics">Keep unlocking with biometrics</string>
-    <string name="weve_made_a_security_update">We’ve made a security update. Confirm your biometrics again to keep using them to unlock Bitwarden.</string>
-    <string name="turn_off">Turn off</string>
-    <string name="turn_off_biometric_question">Turn off biometrics?</string>
-    <string name="unlocking_will_require_your_master_password">Unlocking will require your master password. You can turn biometrics back on in Settings.</string>
+    <string name="create_login">Crear inicio de sesión</string>
+    <string name="keep_unlocking_with_biometrics">Seguir desbloqueando con biometría</string>
+    <string name="confirm_your_biometrics_again_to_keep_using_them">Confirm your biometrics again to keep using them to unlock Bitwarden.</string>
+    <string name="turn_off">Desactivar</string>
+    <string name="turn_off_biometric_question">¿Desactivar la biometría?</string>
+    <string name="unlocking_will_require_your_master_password">Para desbloquear necesitarás tu contraseña maestra. Puedes volver a activar la biometría en Ajustes.</string>
     <string name="set_up_autofill">Configurar autorrelleno</string>
     <string name="bitwarden_can_suggest_your_passwords_and_other_credentials">Bitwarden puede sugerir tus contraseñas y otras credenciales cuando inicies sesión en aplicaciones y sitios web.</string>
-    <string name="dont_remind_me_again">Don’t remind me again</string>
-    <string name="turn_on_autofill_in_x">Turn on autofill in %1$s</string>
-    <string name="x_needs_one_more_setting_before_bitwarden_can_fill_your_passwords">%1$s needs one more setting before Bitwarden can fill your passwords.</string>
-    <string name="turn_on_in_x">Turn on in %1$s</string>
-    <string name="having_trouble_get_help">Having trouble? Get help</string>
-    <string name="text_to_share_required">Text to share (required)</string>
+    <string name="dont_remind_me_again">No volver a recordármelo</string>
+    <string name="turn_on_autofill_in_x">Activar el autocompletado en %1$s</string>
+    <string name="x_needs_one_more_setting_before_bitwarden_can_fill_your_passwords">%1$s necesita un ajuste más para que Bitwarden pueda rellenar tus contraseñas.</string>
+    <string name="turn_on_in_x">Activar en %1$s</string>
+    <string name="having_trouble_get_help">¿Tienes problemas? Obtén ayuda</string>
+    <string name="text_to_share_required">Texto para compartir (obligatorio)</string>
+    <string name="invalid_app_pairing">Invalid app pairing</string>
 </resources>

@@ -1438,7 +1438,7 @@
     <string name="use_this_username">Използване на това потребителско име</string>
     <string name="create_login">Създаване на запис за вписване</string>
     <string name="keep_unlocking_with_biometrics">Продължаване на отключването с биометрични данни</string>
-    <string name="weve_made_a_security_update">Обновихме сигурността. Потвърдете биометричните си данни, за да продължите да ги използвате за отключване на Битуорден.</string>
+    <string name="confirm_your_biometrics_again_to_keep_using_them">Потвърдете биометричните си данни отново, за да продължите да ги използвате за отключване на Битуорден.</string>
     <string name="turn_off">Изключване</string>
     <string name="turn_off_biometric_question">Изключване на биометричните данни?</string>
     <string name="unlocking_will_require_your_master_password">Отключването ще изисква главната парола. Можете да включите биометричните данни отново в Настройките.</string>
@@ -1450,4 +1450,5 @@
     <string name="turn_on_in_x">Включване в %1$s</string>
     <string name="having_trouble_get_help">Изпитвате ли затруднения? Получете помощ</string>
     <string name="text_to_share_required">Текст за споделяне (задължително)</string>
+    <string name="invalid_app_pairing">Неправилно сдвояване на приложението</string>
 </resources>

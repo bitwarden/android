@@ -354,6 +354,28 @@ class PremiumStateManagerTest {
     }
 
     @Test
+    fun `webVaultUpgradeToPremiumUrl should use the US web vault for the US environment`() {
+        fakeEnvironmentRepository.environment = Environment.Prod.Us
+        val manager = createManager()
+        assertEquals(
+            "https://vault.bitwarden.com/#/settings/subscription/premium" +
+                "?callToAction=upgradeToPremium",
+            manager.webVaultUpgradeToPremiumUrl,
+        )
+    }
+
+    @Test
+    fun `webVaultUpgradeToPremiumUrl should follow the current environment`() {
+        val manager = createManager()
+        fakeEnvironmentRepository.environment = Environment.Prod.Eu
+        assertEquals(
+            "https://vault.bitwarden.eu/#/settings/subscription/premium" +
+                "?callToAction=upgradeToPremium",
+            manager.webVaultUpgradeToPremiumUrl,
+        )
+    }
+
+    @Test
     fun `isSelfHosted should return false on cloud environment regardless of flag`() {
         fakeEnvironmentRepository.environment = Environment.Prod.Us
         val manager = createManager()

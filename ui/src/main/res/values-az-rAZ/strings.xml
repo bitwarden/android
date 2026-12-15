@@ -1437,7 +1437,7 @@ fəaliyyəti yaxalamaq üçün sizə vaxt verəcək.</string>
     <string name="use_this_username">Bu istifadəçi adını istifadə et</string>
     <string name="create_login">Giriş yarat</string>
     <string name="keep_unlocking_with_biometrics">Kilidi biometriklə açmağa davam et</string>
-    <string name="weve_made_a_security_update">Biz bir təhlükəsizlik güncəlləməsi həyata keçirdik. Bitwarden kilidini biometriklə açmaq istəyirsinizsə, biometrik məlumatlarınızı yenidən təsdiqləməlisiniz.</string>
+    <string name="confirm_your_biometrics_again_to_keep_using_them">Confirm your biometrics again to keep using them to unlock Bitwarden.</string>
     <string name="turn_off">Söndür</string>
     <string name="turn_off_biometric_question">Biometrik söndürülsün?</string>
     <string name="unlocking_will_require_your_master_password">Kilidi açmaq üçün ana parolunuzu istifadə edəcəksiniz. Ayarlarda biometriki təkrar işə sala bilərsiniz.</string>
@@ -1449,4 +1449,5 @@ fəaliyyəti yaxalamaq üçün sizə vaxt verəcək.</string>
     <string name="turn_on_in_x">%1$s içində işə sal</string>
     <string name="having_trouble_get_help">Çətinliyiniz var? Kömək alın</string>
     <string name="text_to_share_required">Paylaşılacaq mətn (tələb olunur)</string>
+    <string name="invalid_app_pairing">Invalid app pairing</string>
 </resources>

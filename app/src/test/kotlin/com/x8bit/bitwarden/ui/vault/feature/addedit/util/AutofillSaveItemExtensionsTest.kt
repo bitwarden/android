@@ -10,6 +10,7 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
+import kotlinx.collections.immutable.persistentListOf
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -65,10 +66,11 @@ class AutofillSaveItemExtensionsTest {
                 type = VaultAddEditState.ViewState.Content.ItemType.Login(
                     username = "username",
                     password = "password",
-                    uriList = listOf(
+                    uriList = persistentListOf(
                         UriItem(
                             id = "uuid",
                             uri = "https://www.test.com",
+                            desktopAppDisplay = null,
                             match = null,
                             checksum = null,
                         ),

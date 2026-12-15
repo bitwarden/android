@@ -649,7 +649,7 @@ Skanowanie nastąpi automatycznie.</string>
     <string name="i_understand">Rozumiem</string>
     <string name="accept">Akceptuj</string>
     <string name="decline">Odrzuć</string>
-    <string name="access_request_has_already_expired">Prośba już wygasła.</string>
+    <string name="access_request_has_already_expired">Prośba logowania już wygasła.</string>
     <string name="access_attempt_from_x_do_you_want_to_switch_to_this_account">Próba logowania z:
 %1$s
 Czy chcesz przełączyć się na to konto?</string>
@@ -664,7 +664,7 @@ Czy chcesz przełączyć się na to konto?</string>
     <string name="make_sure_the_fingerprint_phrase_matches_the_one_below_before_approving">Upewnij się, że identyfikator jest zgodny.</string>
     <string name="resend_notification">Wyślij ponownie powiadomienie</string>
     <string name="view_all_login_options">Zobacz wszystkie sposoby logowania</string>
-    <string name="pending_access_requests">Oczekujące prośby</string>
+    <string name="pending_access_requests">Oczekujące prośby logowania</string>
     <string name="decline_all_requests">Odrzuć wszystkie prośby</string>
     <string name="are_you_sure_you_want_to_decline_all_pending_log_in_requests">Czy na pewno chcesz odrzucić wszystkie oczekujące prośby logowania?</string>
     <string name="no_pending_requests">Brak oczekujących próśb</string>
@@ -696,8 +696,8 @@ Czy chcesz przełączyć się na to konto?</string>
     <string name="the_passkey_will_not_be_copied_to_the_cloned_item_do_you_want_to_continue_cloning_this_item">Klucz dostępu nie zostanie skopiowany do sklonowanego elementu. Czy chcesz kontynuować klonowanie elementu?</string>
     <string name="master_password_re_prompt_help">Pomoc dotycząca potwierdzania hasłem głównym</string>
     <string name="admin_approval_requested">Wymagane potwierdzenie administratora</string>
-    <string name="your_request_has_been_sent_to_your_admin_you_will_receive_an_email_once_approved">Your request has been sent to your admin. You will receive an email once approved.</string>
-    <string name="your_admin_may_ask_you_to_confirm_this_fingerprint_phrase">Your admin may ask you to confirm this Fingerprint phrase.</string>
+    <string name="your_request_has_been_sent_to_your_admin_you_will_receive_an_email_once_approved">Prośba została wysłana do administratora. Po potwierdzeniu otrzymasz wiadomość.</string>
+    <string name="your_admin_may_ask_you_to_confirm_this_fingerprint_phrase">Administrator może zapytać Cię o unikalny identyfikator konta.</string>
     <string name="block_auto_fill">Blokuj autouzupełnianie</string>
     <string name="no_uris_blocked">Brak zablokowanych URI</string>
     <string name="auto_fill_will_not_be_offered_for_these_ur_is">Autouzupełnianie będzie zablokowane dla tych URI.</string>
@@ -708,7 +708,7 @@ Czy chcesz przełączyć się na to konto?</string>
     <string name="format_x_separate_multiple_ur_is_with_a_comma">Format: %1$s. Oddziel wiele URI przecinkiem.</string>
     <string name="invalid_uri">URI jest nieprawidłowy</string>
     <string name="the_urix_is_already_blocked">URI %1$s jest już zablokowany</string>
-    <string name="access_approved">Access approved</string>
+    <string name="access_approved">Dostęp został potwierdzony</string>
     <string name="need_another_option_view_all_login_options">Potrzebujesz innej opcji? <annotation link="viewAll">Pokaż wszystkie metody logowania</annotation></string>
     <string name="log_in_with_device">Zaloguj się za pomocą urządzenia</string>
     <string name="logging_in_on">Serwer</string>
@@ -794,7 +794,7 @@ Czy chcesz przełączyć się na to konto?</string>
     <string name="you_can_return_to_complete_this_step_anytime_from_account_security_in_settings">Możesz powrócić do wykonania tego kroku w dowolnym momencie z poziomu opcji bezpieczeństwa konta w ustawieniach.</string>
     <string name="confirm">Potwierdź</string>
     <string name="set_up_biometrics_or_choose_a_pin_code_to_quickly_access_your_vault_and_autofill_your_logins">Skonfiguruj biometrię lub ustaw kod PIN, aby szybko uzyskać dostęp do sejfu i automatycznie uzupełniać dane logowania.</string>
-    <string name="set_up_biometrics_to_quickly_access_your_vault">Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.</string>
+    <string name="set_up_biometrics_to_quickly_access_your_vault">Skonfiguruj biometrię, aby uzyskać szybki dostęp do sejfu i uzupełniać dane logowania. Przejdź do ustawień, aby włączyć dodatkowe opcje odblokowania.</string>
     <string name="never_lose_access_to_your_vault">Nie strać dostępu do sejfu</string>
     <string name="the_best_way_to_make_sure_you_can_always_access_your_vault">Najlepszym sposobem zapewnienia dostępu do sejfu jest konfiguracja zabezpieczeń od początku.</string>
     <string name="one_of_the_best_ways_to_create_a_secure_and_memorable_password">Jednym z najlepszych sposobów na utworzenie bezpiecznego i łatwego do zapamiętania hasła jest użycie hasła wyrazowego.\nJak to zrobić:</string>
@@ -837,7 +837,7 @@ Czy chcesz przełączyć się na to konto?</string>
     <string name="browser_requires_special_permissions_for_bitwarden_singular">Używasz przeglądarki, która wymaga specjalnych uprawnień, aby Bitwarden mógł uzupełniać hasła.</string>
     <string name="browser_requires_special_permissions_for_bitwarden_plural">Używasz przeglądarek, które wymagają specjalnych uprawnień, aby Bitwarden mógł uzupełniać hasła.</string>
     <string name="youre_using_a_browser_that_requires_special_permissions_singular">Używasz przeglądarki, która wymaga specjalnych uprawnień, aby Bitwarden mógł uzupełniać hasła. Włącz autouzupełnianie poniżej.</string>
-    <string name="youre_using_browsers_that_require_special_permissions_plural">You’re using browsers that require special permissions for Bitwarden to autofill your passwords. Enable your preferred autofill integration below.</string>
+    <string name="youre_using_browsers_that_require_special_permissions_plural">Twoja przeglądarka wymaga dodatkowej konfiguracji, zanim Bitwarden będzie mógł uzupełniać Twoje hasła. Włącz autouzupełnianie poniżej.</string>
     <string name="use_autofill_to_log_into_your_accounts">Użyj autouzupełniania, aby zalogować się na swoje konta jednym dotknięciem.</string>
     <string name="turn_on_later">Włącz później</string>
     <string name="turn_on_autofill_later">Włączyć autouzupełnianie później?</string>
@@ -1455,16 +1455,17 @@ Czy chcesz przełączyć się na to konto?</string>
     <string name="use_this_username">Użyj tej nazwy użytkownika</string>
     <string name="create_login">Utwórz dane logowania</string>
     <string name="keep_unlocking_with_biometrics">Zachowaj odblokowanie biometrią</string>
-    <string name="weve_made_a_security_update">Wprowadziliśmy aktualizację zabezpieczeń. Potwierdź dane biometryczne, aby móc nadal z nich korzystać.</string>
+    <string name="confirm_your_biometrics_again_to_keep_using_them">Potwierdź dane biometryczne, aby móc nadal z nich korzystać.</string>
     <string name="turn_off">Wyłącz</string>
     <string name="turn_off_biometric_question">Wyłączyć biometrię?</string>
     <string name="unlocking_will_require_your_master_password">Do odblokowania będzie wymagane hasło główne. W ułatwieniach możesz ponownie włączyć dane biometryczne.</string>
     <string name="set_up_autofill">Skonfiguruj autouzupełnianie</string>
     <string name="bitwarden_can_suggest_your_passwords_and_other_credentials">Bitwarden może sugerować hasła i inne poświadczenia podczas logowania do aplikacji i stron internetowych.</string>
     <string name="dont_remind_me_again">Nie przypominaj ponownie</string>
-    <string name="turn_on_autofill_in_x">Turn on autofill in %1$s</string>
-    <string name="x_needs_one_more_setting_before_bitwarden_can_fill_your_passwords">%1$s needs one more setting before Bitwarden can fill your passwords.</string>
-    <string name="turn_on_in_x">Turn on in %1$s</string>
-    <string name="having_trouble_get_help">Having trouble? Get help</string>
+    <string name="turn_on_autofill_in_x">Włącz autouzupełnianie w %1$s</string>
+    <string name="x_needs_one_more_setting_before_bitwarden_can_fill_your_passwords">Przeglądarka %1$s wymaga dodatkowej konfiguracji, zanim Bitwarden będzie mógł uzupełniać Twoje hasła.</string>
+    <string name="turn_on_in_x">Włącz w %1$s</string>
+    <string name="having_trouble_get_help">Masz problem? Uzyskaj pomoc</string>
     <string name="text_to_share_required">Tekst do udostępnienia (wymagane)</string>
+    <string name="invalid_app_pairing">Invalid app pairing</string>
 </resources>

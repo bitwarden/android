@@ -20,6 +20,8 @@ class FeatureFlagManagerImpl(
     override val sdkFeatureFlags: Map<String, Boolean>
         get() = mapOf(
             CIPHER_KEY_ENCRYPTION_KEY to serverConfigRepository.isCipherKeyEncryptionEnabled,
+            FlagKey.P384Passkeys.keyName to getFeatureFlag(key = FlagKey.P384Passkeys),
+            FlagKey.P521Passkeys.keyName to getFeatureFlag(key = FlagKey.P521Passkeys),
         )
 
     override fun <T : Any> getFeatureFlagFlow(key: FlagKey<T>): Flow<T> =

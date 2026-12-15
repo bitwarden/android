@@ -6,6 +6,7 @@ import com.x8bit.bitwarden.data.credentials.model.PasskeyAttestationOptions
 import com.x8bit.bitwarden.data.platform.util.toUriOrNull
 import com.x8bit.bitwarden.ui.vault.feature.addedit.VaultAddEditState
 import com.x8bit.bitwarden.ui.vault.feature.addedit.model.UriItem
+import kotlinx.collections.immutable.persistentListOf
 import java.util.UUID
 
 /**
@@ -16,7 +17,6 @@ fun CreateCredentialRequest.toDefaultAddTypeContent(
     attestationOptions: PasskeyAttestationOptions?,
     isIndividualVaultDisabled: Boolean,
 ): VaultAddEditState.ViewState.Content {
-
     val rpUri = providerRequest.callingRequest.origin
         ?.toUriOrNull()
         ?.toString()
@@ -47,10 +47,11 @@ fun CreateCredentialRequest.toDefaultAddTypeContent(
         type = VaultAddEditState.ViewState.Content.ItemType.Login(
             username = username,
             password = password,
-            uriList = listOf(
+            uriList = persistentListOf(
                 UriItem(
                     id = UUID.randomUUID().toString(),
                     uri = rpUri,
+                    desktopAppDisplay = null,
                     match = null,
                     checksum = null,
                 ),

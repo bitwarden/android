@@ -95,6 +95,40 @@ class DebugMenuFeatureFlagManagerTest {
             }
         }
 
+    @Test
+    fun `sdkFeatureFlags should apply debug overrides to matching flag keys`() {
+        every { mockFeatureFlagManager.sdkFeatureFlags } returns mapOf(
+            "enableCipherKeyEncryption" to true,
+            "p384-passkeys" to false,
+            "p521-passkeys" to false,
+        )
+        every { mockDebugMenuRepository.getFeatureFlag(FlagKey.P384Passkeys) } returns true
+        every { mockDebugMenuRepository.getFeatureFlag(FlagKey.P521Passkeys) } returns true
+
+        assertEquals(
+            mapOf(
+                "enableCipherKeyEncryption" to true,
+                "p384-passkeys" to true,
+                "p521-passkeys" to true,
+            ),
+            debugMenuFeatureFlagManager.sdkFeatureFlags,
+        )
+    }
+
+    @Test
+    fun `sdkFeatureFlags should use the default values when there is no debug override`() {
+        val defaultFlags = mapOf(
+            "enableCipherKeyEncryption" to true,
+            "p384-passkeys" to true,
+            "p521-passkeys" to true,
+        )
+        every { mockFeatureFlagManager.sdkFeatureFlags } returns defaultFlags
+        every { mockDebugMenuRepository.getFeatureFlag(FlagKey.P384Passkeys) } returns null
+        every { mockDebugMenuRepository.getFeatureFlag(FlagKey.P521Passkeys) } returns null
+
+        assertEquals(defaultFlags, debugMenuFeatureFlagManager.sdkFeatureFlags)
+    }
+
     @Suppress("MaxLineLength")
     @Test
     fun `when repository update flow emits the flow will refresh to the value from default manager if repo returns null`() =
