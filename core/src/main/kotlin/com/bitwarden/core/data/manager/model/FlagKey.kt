@@ -21,6 +21,7 @@ sealed class FlagKey<out T : Any> {
          */
         val activeAuthenticatorFlags: List<FlagKey<*>> by lazy {
             listOf(
+                CopyHaptics,
                 BitwardenAuthenticationEnabled,
             )
         }
@@ -55,6 +56,7 @@ sealed class FlagKey<out T : Any> {
                 DesktopAutoType,
                 P384Passkeys,
                 P521Passkeys,
+                CopyHaptics,
             )
         }
     }
@@ -277,6 +279,14 @@ sealed class FlagKey<out T : Any> {
      */
     data object DesktopAutoType : FlagKey<Boolean>() {
         override val keyName: String = "windows-desktop-autotype-ga"
+        override val defaultValue: Boolean = false
+    }
+
+    /**
+     * Data object holding the feature flag key for the Copy Haptics feature.
+     */
+    data object CopyHaptics : FlagKey<Boolean>() {
+        override val keyName: String = "pm-47730-copy-haptics"
         override val defaultValue: Boolean = false
     }
 

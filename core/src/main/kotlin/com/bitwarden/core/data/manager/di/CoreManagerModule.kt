@@ -10,6 +10,8 @@ import com.bitwarden.core.data.manager.encryption.EncryptionManager
 import com.bitwarden.core.data.manager.encryption.EncryptionManagerImpl
 import com.bitwarden.core.data.manager.encryption.KeystoreManager
 import com.bitwarden.core.data.manager.encryption.KeystoreManagerImpl
+import com.bitwarden.core.data.manager.haptic.HapticManager
+import com.bitwarden.core.data.manager.haptic.HapticManagerImpl
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -38,6 +40,14 @@ object CoreManagerModule {
         keystoreManager: KeystoreManager,
     ): EncryptionManager = EncryptionManagerImpl(
         keystoreManager = keystoreManager,
+    )
+
+    @Provides
+    @Singleton
+    fun provideHapticManager(
+        @ApplicationContext context: Context,
+    ): HapticManager = HapticManagerImpl(
+        context = context,
     )
 
     @Provides

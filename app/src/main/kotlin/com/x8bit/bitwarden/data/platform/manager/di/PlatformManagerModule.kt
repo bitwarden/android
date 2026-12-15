@@ -6,6 +6,7 @@ import androidx.core.content.getSystemService
 import com.bitwarden.core.data.manager.BuildInfoManager
 import com.bitwarden.core.data.manager.dispatcher.DispatcherManager
 import com.bitwarden.core.data.manager.dispatcher.DispatcherManagerImpl
+import com.bitwarden.core.data.manager.haptic.HapticManager
 import com.bitwarden.core.data.manager.realtime.RealtimeManager
 import com.bitwarden.core.data.manager.realtime.RealtimeManagerImpl
 import com.bitwarden.core.data.manager.toast.ToastManager
@@ -188,10 +189,14 @@ object PlatformManagerModule {
         @ApplicationContext context: Context,
         settingsRepository: SettingsRepository,
         toastManager: ToastManager,
+        hapticManager: HapticManager,
+        featureFlagManager: FeatureFlagManager,
     ): BitwardenClipboardManager = BitwardenClipboardManagerImpl(
         context = context,
         settingsRepository = settingsRepository,
         toastManager = toastManager,
+        hapticManager = hapticManager,
+        featureFlagManager = featureFlagManager,
     )
 
     @Provides
