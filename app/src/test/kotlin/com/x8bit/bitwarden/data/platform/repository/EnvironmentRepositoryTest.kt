@@ -1,8 +1,11 @@
 package com.x8bit.bitwarden.data.platform.repository
 
 import app.cash.turbine.test
+import com.bitwarden.api.base.ClientCertificate
 import com.bitwarden.core.data.manager.dispatcher.DispatcherManager
 import com.bitwarden.core.data.manager.dispatcher.FakeDispatcherManager
+import com.bitwarden.core.data.util.asFailure
+import com.bitwarden.core.data.util.asSuccess
 import com.bitwarden.data.datasource.disk.model.EnvironmentUrlDataJson
 import com.bitwarden.data.repository.model.Environment
 import com.bitwarden.data.repository.util.toEnvironmentUrls
@@ -10,6 +13,14 @@ import com.x8bit.bitwarden.data.auth.datasource.disk.model.AccountJson
 import com.x8bit.bitwarden.data.auth.datasource.disk.model.UserStateJson
 import com.x8bit.bitwarden.data.auth.datasource.disk.util.FakeAuthDiskSource
 import com.x8bit.bitwarden.data.platform.datasource.disk.FakeEnvironmentDiskSource
+import com.x8bit.bitwarden.data.platform.datasource.disk.model.MutualTlsCertificate
+import com.x8bit.bitwarden.data.platform.datasource.sdk.EnvironmentSdkSource
+import com.x8bit.bitwarden.data.platform.datasource.sdk.model.SdkValidateClientSettingsResult
+import com.x8bit.bitwarden.data.platform.manager.CertificateManager
+import com.x8bit.bitwarden.data.platform.manager.model.ValidateClientSettingsResult
+import com.x8bit.bitwarden.data.platform.manager.util.toClientCertificateOrNull
+import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkStatic
@@ -28,21 +39,31 @@ class EnvironmentRepositoryTest {
 
     private val fakeEnvironmentDiskSource = FakeEnvironmentDiskSource()
     private val fakeAuthDiskSource = FakeAuthDiskSource()
+    private val mockEnvironmentSdkSource = mockk<EnvironmentSdkSource>()
+    private val mockCertificateManager = mockk<CertificateManager>()
 
     private val repository: EnvironmentRepository = EnvironmentRepositoryImpl(
         environmentDiskSource = fakeEnvironmentDiskSource,
+        environmentSdkSource = mockEnvironmentSdkSource,
         authDiskSource = fakeAuthDiskSource,
+        certificateManager = mockCertificateManager,
         dispatcherManager = dispatcherManager,
     )
 
     @BeforeEach
     fun setUp() {
-        mockkStatic(EnvironmentUrlDataJson::toEnvironmentUrls)
+        mockkStatic(
+            EnvironmentUrlDataJson::toEnvironmentUrls,
+            MutualTlsCertificate::toClientCertificateOrNull,
+        )
     }
 
     @AfterEach
     fun tearDown() {
-        unmockkStatic(EnvironmentUrlDataJson::toEnvironmentUrls)
+        unmockkStatic(
+            EnvironmentUrlDataJson::toEnvironmentUrls,
+            MutualTlsCertificate::toClientCertificateOrNull,
+        )
     }
 
     @Test
@@ -200,6 +221,160 @@ class EnvironmentRepositoryTest {
         )
     }
 
+    @Suppress("MaxLineLength")
+    @Test
+    fun `validateClientSettings without a keyUri should validate without a client certificate and return Success`() =
+        runTest {
+            val environmentUrlData = ENVIRONMENT_URL_DATA.copy(keyUri = null)
+            coEvery {
+                mockEnvironmentSdkSource.validateClientSettings(
+                    clientCertificate = null,
+                    environmentUrlData = environmentUrlData,
+                )
+            } returns SdkValidateClientSettingsResult.Success.asSuccess()
+
+            assertEquals(
+                ValidateClientSettingsResult.Success,
+                repository.validateClientSettings(environmentUrlData = environmentUrlData),
+            )
+            coVerify(exactly = 0) { mockCertificateManager.getMutualTlsCertificate(keyUri = any()) }
+        }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `validateClientSettings with a keyUri should validate with the client certificate and return Success`() =
+        runTest {
+            val clientCertificate = setupMockClientCertificate()
+            coEvery {
+                mockEnvironmentSdkSource.validateClientSettings(
+                    clientCertificate = clientCertificate,
+                    environmentUrlData = ENVIRONMENT_URL_DATA,
+                )
+            } returns SdkValidateClientSettingsResult.Success.asSuccess()
+
+            assertEquals(
+                ValidateClientSettingsResult.Success,
+                repository.validateClientSettings(environmentUrlData = ENVIRONMENT_URL_DATA),
+            )
+            coVerify(exactly = 1) {
+                mockEnvironmentSdkSource.validateClientSettings(
+                    clientCertificate = clientCertificate,
+                    environmentUrlData = ENVIRONMENT_URL_DATA,
+                )
+            }
+        }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `validateClientSettings should return CertificateUnavailable when the certificate cannot be loaded`() =
+        runTest {
+            coEvery {
+                mockCertificateManager.getMutualTlsCertificate(keyUri = KEY_URI)
+            } returns null
+
+            assertEquals(
+                ValidateClientSettingsResult.Error.CertificateUnavailable,
+                repository.validateClientSettings(environmentUrlData = ENVIRONMENT_URL_DATA),
+            )
+            coVerify(exactly = 0) {
+                mockEnvironmentSdkSource.validateClientSettings(
+                    clientCertificate = any(),
+                    environmentUrlData = any(),
+                )
+            }
+        }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `validateClientSettings should return CertificateUnavailable when the certificate cannot be converted`() =
+        runTest {
+            val mutualTlsCertificate = mockk<MutualTlsCertificate> {
+                every { toClientCertificateOrNull() } returns null
+            }
+            coEvery {
+                mockCertificateManager.getMutualTlsCertificate(keyUri = KEY_URI)
+            } returns mutualTlsCertificate
+
+            assertEquals(
+                ValidateClientSettingsResult.Error.CertificateUnavailable,
+                repository.validateClientSettings(environmentUrlData = ENVIRONMENT_URL_DATA),
+            )
+            coVerify(exactly = 0) {
+                mockEnvironmentSdkSource.validateClientSettings(
+                    clientCertificate = any(),
+                    environmentUrlData = any(),
+                )
+            }
+        }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `validateClientSettings should return UnsupportedCertificate when the SDK rejects the client certificate`() =
+        runTest {
+            val clientCertificate = setupMockClientCertificate()
+            val throwable = IllegalStateException("unsupported certificate")
+            coEvery {
+                mockEnvironmentSdkSource.validateClientSettings(
+                    clientCertificate = clientCertificate,
+                    environmentUrlData = ENVIRONMENT_URL_DATA,
+                )
+            } returns SdkValidateClientSettingsResult.Error
+                .ClientCertificate(throwable = throwable)
+                .asSuccess()
+
+            assertEquals(
+                ValidateClientSettingsResult.Error.UnsupportedCertificate(throwable = throwable),
+                repository.validateClientSettings(environmentUrlData = ENVIRONMENT_URL_DATA),
+            )
+        }
+
+    @Test
+    fun `validateClientSettings should return InvalidUrls when the SDK rejects a URL`() = runTest {
+        val environmentUrlData = ENVIRONMENT_URL_DATA.copy(keyUri = null)
+        val throwable = IllegalStateException("invalid URL")
+        coEvery {
+            mockEnvironmentSdkSource.validateClientSettings(
+                clientCertificate = null,
+                environmentUrlData = environmentUrlData,
+            )
+        } returns SdkValidateClientSettingsResult.Error
+            .InvalidUrl(throwable = throwable)
+            .asSuccess()
+
+        assertEquals(
+            ValidateClientSettingsResult.Error.InvalidUrls(throwable = throwable),
+            repository.validateClientSettings(environmentUrlData = environmentUrlData),
+        )
+    }
+
+    @Test
+    fun `validateClientSettings should return Other when the SDK call fails`() = runTest {
+        val environmentUrlData = ENVIRONMENT_URL_DATA.copy(keyUri = null)
+        val throwable = IllegalStateException("Fail!")
+        coEvery {
+            mockEnvironmentSdkSource.validateClientSettings(
+                clientCertificate = null,
+                environmentUrlData = environmentUrlData,
+            )
+        } returns throwable.asFailure()
+
+        assertEquals(
+            ValidateClientSettingsResult.Error.Other(throwable = throwable),
+            repository.validateClientSettings(environmentUrlData = environmentUrlData),
+        )
+    }
+
+    private fun setupMockClientCertificate(): ClientCertificate {
+        val clientCertificate = mockk<ClientCertificate>()
+        val mutualTlsCertificate = mockk<MutualTlsCertificate> {
+            every { toClientCertificateOrNull() } returns clientCertificate
+        }
+        coEvery {
+            mockCertificateManager.getMutualTlsCertificate(keyUri = KEY_URI)
+        } returns mutualTlsCertificate
+        return clientCertificate
+    }
+
     private fun getMockUserState(
         environmentForActiveUser: EnvironmentUrlDataJson?,
     ): UserStateJson =
@@ -218,3 +393,8 @@ class EnvironmentRepositoryTest {
 }
 
 private const val EMAIL = "email@example.com"
+private const val KEY_URI = "cert://ANDROID_KEY_STORE/mockAlias"
+private val ENVIRONMENT_URL_DATA = EnvironmentUrlDataJson(
+    base = "https://example.com",
+    keyUri = KEY_URI,
+)
