@@ -20,6 +20,24 @@ class PolicyManagerExtensionsTest {
     }
 
     @Test
+    fun `splitToDomains should return an empty list when the value is null`() {
+        assertEquals(emptyList<String>(), null.splitToDomains())
+    }
+
+    @Test
+    fun `splitToDomains should return an empty list when the value has no usable domains`() {
+        assertEquals(emptyList<String>(), " , ,".splitToDomains())
+    }
+
+    @Test
+    fun `splitToDomains should return trimmed non-blank domains`() {
+        assertEquals(
+            listOf("bitwarden.com", "example.com"),
+            " bitwarden.com, ,example.com ,".splitToDomains(),
+        )
+    }
+
+    @Test
     fun `getActivePolicies should filter out undesired policies`() {
         every {
             policyManager.getActivePolicies(any())

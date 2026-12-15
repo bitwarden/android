@@ -11,6 +11,7 @@ import com.x8bit.bitwarden.data.auth.repository.model.PolicyInformation
 import com.x8bit.bitwarden.data.auth.repository.util.activeUserIdChangesFlow
 import com.x8bit.bitwarden.data.auth.repository.util.policyInformation
 import com.x8bit.bitwarden.data.platform.manager.model.EffectiveSendPolicy
+import com.x8bit.bitwarden.data.platform.manager.util.splitToDomains
 import com.x8bit.bitwarden.data.vault.repository.util.toSdkOrganizationPolicyContext
 import com.x8bit.bitwarden.data.vault.repository.util.toSdkPolicies
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -140,9 +141,11 @@ class PolicyManagerImpl(
      * relevant type. When [isSendControlsEnabled] is `false`, this is equivalent to the legacy
      * DisableSend/SendOptions logic. When `true`, an organization's active SendControls policy
      * (if any) takes precedence over that same organization's legacy DisableSend/SendOptions
-     * policies, while other organizations' legacy policies remain in effect. Allowed Send types
-     * are the intersection across the SendControls policies that set them, and Send is disabled
-     * when that intersection is empty.
+     * policies, while other organizations' legacy policies remain in effect. Allowed domains are
+     * combined across every organization's SendControls policy, so a recipient domain allowed by
+     * any one of the user's organizations is accepted. Allowed Send types are the intersection
+     * across the SendControls policies that set them, and Send is disabled when that intersection
+     * is empty.
      */
     private fun resolveEffectiveSendPolicy(
         disableSendPolicies: List<Policy>,
@@ -185,7 +188,7 @@ class PolicyManagerImpl(
             .intersectAllowedSendTypes()
 
         return EffectiveSendPolicy(
-            allowedDomains = firstSendControls?.allowedDomains,
+            allowedDomains = decodedSendControls.mergeAllowedDomains(),
             allowedSendTypes = allowedSendTypes,
             deletionHours = firstSendControls?.deletionHours,
             disableHideEmail = decodedSendControls.any { it.second.disableHideEmail == true } ||
@@ -212,3 +215,15 @@ class PolicyManagerImpl(
                 SendTypeJson.entries.filter { type -> restrictions.all { type in it } }
             }
 }
+
+/**
+ * Combines the comma-separated allowed domains from each organization's SendControls policy into
+ * a single comma-separated list, dropping blanks and case-insensitive duplicates. Returns `null`
+ * when no organization restricts recipient domains.
+ */
+private fun List<Pair<String, PolicyInformation.SendControls>>.mergeAllowedDomains(): String? =
+    this
+        .flatMap { (_, sendControls) -> sendControls.allowedDomains.splitToDomains() }
+        .distinctBy { it.lowercase() }
+        .takeIf { it.isNotEmpty() }
+        ?.joinToString(separator = ",")
