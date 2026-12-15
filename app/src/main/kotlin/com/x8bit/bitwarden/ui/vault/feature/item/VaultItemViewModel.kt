@@ -178,7 +178,10 @@ class VaultItemViewModel @AssistedInject constructor(
             )
         }
             .combine(
-                featureFlagManager.getFeatureFlagFlow(FlagKey.Vfo1Foundation),
+                combine(
+                    featureFlagManager.getFeatureFlagFlow(key = FlagKey.Vfo1Foundation),
+                    featureFlagManager.getFeatureFlagFlow(key = FlagKey.DesktopAutoType),
+                ) { isVfo1FoundationEnabled, _ -> isVfo1FoundationEnabled },
             ) { combinedFlowData, isVfo1FoundationEnabled ->
                 val cipherViewState = combinedFlowData.cipherViewState
                 val userState = combinedFlowData.userState
@@ -1589,6 +1592,9 @@ class VaultItemViewModel @AssistedInject constructor(
             relatedLocations = this.data?.relatedLocations.orEmpty().toImmutableList(),
             hasOrganizations = this.data?.hasOrganizations == true,
             isInAppUpgradeAvailable = premiumStateManager.isInAppUpgradeAvailable(),
+            isDesktopAutoTypeEnabled = featureFlagManager.getFeatureFlag(
+                key = FlagKey.DesktopAutoType,
+            ),
         )
         ?: VaultItemState.ViewState.Error(message = errorText)
 
@@ -2167,7 +2173,7 @@ data class VaultItemState(
                 data class Login(
                     val username: String?,
                     val passwordData: PasswordData?,
-                    val uris: List<UriData>,
+                    val uris: ImmutableList<UriData>,
                     val passwordRevisionDate: Text?,
                     val totpCodeItemData: TotpCodeItemData?,
                     val isPremiumUser: Boolean,
@@ -2201,15 +2207,30 @@ data class VaultItemState(
                     ) : Parcelable
 
                     /**
-                     * A wrapper for URI data, including the [uri] itself and whether it is
-                     * copyable and launch-able.
+                     * A wrapper for the data of a login URI.
                      */
-                    @Parcelize
-                    data class UriData(
-                        val uri: String,
-                        val isCopyable: Boolean,
-                        val isLaunchable: Boolean,
-                    ) : Parcelable
+                    sealed class UriData : Parcelable {
+                        /**
+                         * A website (or mobile app) URI, including the [uri] itself and whether
+                         * it is copyable and launch-able.
+                         */
+                        @Parcelize
+                        data class Website(
+                            val uri: String,
+                            val isCopyable: Boolean,
+                            val isLaunchable: Boolean,
+                        ) : UriData()
+
+                        /**
+                         * A desktop app URI, such as an Autotype pairing, which is read-only and
+                         * cannot be copied or launched.
+                         */
+                        @Parcelize
+                        data class DesktopApp(
+                            val appName: Text,
+                            val isValid: Boolean,
+                        ) : UriData()
+                    }
                 }
 
                 /**
