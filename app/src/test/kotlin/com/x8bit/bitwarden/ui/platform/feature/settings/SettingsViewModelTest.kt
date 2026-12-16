@@ -153,7 +153,7 @@ class SettingsViewModelTest : BaseViewModelTest() {
     }
 
     @Test
-    fun `on SettingsClick with PLAN for trial user without in-app upgrade should emit NavigatePlan`() =
+    fun `on SettingsClick with PLAN for trial user without in-app upgrade emits NavigatePlan`() =
         runTest {
             mutableUserStateFlow.value = createUserState(isPremium = true)
             mutablePremiumTrialStateFlow.value = ACTIVE_TRIAL
