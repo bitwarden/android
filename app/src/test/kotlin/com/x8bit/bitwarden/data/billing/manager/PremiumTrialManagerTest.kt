@@ -183,6 +183,21 @@ class PremiumTrialManagerTest {
         }
     }
 
+    @Test
+    fun `premiumTrialStateFlow should emit None when the user has Premium from an organization`() =
+        runTest {
+            fakeAuthDiskSource.userState = userStateJsonWith(
+                account = createAccountJson(
+                    hasPremiumFromOrganization = true,
+                    premiumTrialEndDate = fixedClock.instant().plus(Duration.ofDays(10)),
+                ),
+            )
+            val manager = createManager()
+            manager.premiumTrialStateFlow.test {
+                assertEquals(PremiumTrialState.None, awaitItem())
+            }
+        }
+
     @OptIn(ExperimentalCoroutinesApi::class)
     @Test
     fun `premiumTrialStateFlow should count down and end as time passes`() = runTest {
