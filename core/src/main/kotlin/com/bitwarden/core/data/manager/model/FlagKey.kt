@@ -55,6 +55,7 @@ sealed class FlagKey<out T : Any> {
                 DesktopAutoType,
                 P384Passkeys,
                 P521Passkeys,
+                MlDsaPasskeys,
             )
         }
     }
@@ -269,6 +270,15 @@ sealed class FlagKey<out T : Any> {
      */
     data object P521Passkeys : FlagKey<Boolean>() {
         override val keyName: String = "p521-passkeys"
+        override val defaultValue: Boolean = false
+    }
+
+    /**
+     * Data object holding the feature flag key for creating ML-DSA passkeys through the
+     * SDK.
+     */
+    data object MlDsaPasskeys : FlagKey<Boolean>() {
+        override val keyName: String = "ml-dsa-passkeys"
         override val defaultValue: Boolean = false
     }
 

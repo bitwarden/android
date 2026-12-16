@@ -22,6 +22,7 @@ class FeatureFlagManagerImpl(
             CIPHER_KEY_ENCRYPTION_KEY to serverConfigRepository.isCipherKeyEncryptionEnabled,
             FlagKey.P384Passkeys.keyName to getFeatureFlag(key = FlagKey.P384Passkeys),
             FlagKey.P521Passkeys.keyName to getFeatureFlag(key = FlagKey.P521Passkeys),
+            FlagKey.MlDsaPasskeys.keyName to getFeatureFlag(key = FlagKey.MlDsaPasskeys),
         )
 
     override fun <T : Any> getFeatureFlagFlow(key: FlagKey<T>): Flow<T> =
