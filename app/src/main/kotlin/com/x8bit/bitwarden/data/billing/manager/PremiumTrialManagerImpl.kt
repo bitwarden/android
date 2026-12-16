@@ -172,13 +172,14 @@ class PremiumTrialManagerImpl(
 
 /**
  * Returns the end date of the active user's reverse Premium trial, or `null` when there is no
- * active user, the user has no trial, or the user has bought Premium.
+ * active user, the user has no trial, or the user has Premium from a subscription or an
+ * organization.
  */
 private fun UserStateJson?.activePremiumTrialEndDate(): Instant? =
     this
         ?.activeAccount
         ?.profile
-        ?.takeUnless { it.hasPremiumPersonally == true }
+        ?.takeUnless { it.hasPremiumPersonally == true || it.hasPremiumFromOrganization == true }
         ?.premiumTrialEndDate
 
 /**
