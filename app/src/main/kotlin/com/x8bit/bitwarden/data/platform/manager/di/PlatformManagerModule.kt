@@ -166,11 +166,13 @@ object PlatformManagerModule {
         resourceCacheManager: ResourceCacheManager,
         settingsRepository: SettingsRepository,
         vaultRepository: VaultRepository,
+        featureFlagManager: FeatureFlagManager,
     ): CipherMatchingManager =
         CipherMatchingManagerImpl(
             resourceCacheManager = resourceCacheManager,
             settingsRepository = settingsRepository,
             vaultRepository = vaultRepository,
+            featureFlagManager = featureFlagManager,
         )
 
     @Provides
