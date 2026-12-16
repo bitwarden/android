@@ -757,8 +757,7 @@ private fun PremiumTrialHeader(
             Spacer(modifier = Modifier.height(height = 16.dp))
             Text(
                 text = stringResource(
-                    id = BitwardenString
-                        .to_keep_premium_after_your_trial_upgrade_in_the_bitwarden_web_app,
+                    id = BitwardenString.premium_trial_keep_premium_web_app_message,
                 ),
                 style = BitwardenTheme.typography.labelLargeRegular,
                 color = BitwardenTheme.colorScheme.text.secondary,
