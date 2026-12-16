@@ -585,13 +585,12 @@ private fun PremiumTrialHeader(
         Text(
             text = if (isInAppUpgradeAvailable) {
                 stringResource(
-                    id = BitwardenString.your_free_trial_ends_on_x_then_youll_switch_to_the_free_plan,
+                    id = BitwardenString.premium_trial_end_date_message,
                     premiumTrial.endDateText,
                 )
             } else {
                 stringResource(
-                    id = BitwardenString
-                        .your_free_trial_ends_on_x_then_youll_switch_to_the_free_plan_and_your_items_stay_in_your_vault,
+                    id = BitwardenString.premium_trial_end_date_items_kept_message,
                     premiumTrial.endDateText,
                 )
             },

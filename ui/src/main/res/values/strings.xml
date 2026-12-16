@@ -1472,8 +1472,8 @@ Do you want to switch to this account?</string>
         <item quantity="one">%1$d day</item>
         <item quantity="other">%1$d days</item>
     </plurals>
-    <string name="your_free_trial_ends_on_x_then_youll_switch_to_the_free_plan">Your free trial ends on %1$s. Then you’ll switch to the Free plan.</string>
-    <string name="your_free_trial_ends_on_x_then_youll_switch_to_the_free_plan_and_your_items_stay_in_your_vault">Your free trial ends on %1$s. Then you’ll switch to the Free plan, and your items stay in your vault.</string>
+    <string name="premium_trial_end_date_message">Your free trial ends on %1$s. Then you’ll switch to the Free plan.</string>
+    <string name="premium_trial_end_date_items_kept_message">Your free trial ends on %1$s. Then you’ll switch to the Free plan, and your items stay in your vault.</string>
     <string name="to_keep_premium_after_your_trial_upgrade_in_the_bitwarden_web_app">To keep Premium after your trial, upgrade in the Bitwarden web app.</string>
     <string name="trial_started">Trial started</string>
     <string name="premium_price">Premium price</string>
