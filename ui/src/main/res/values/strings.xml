@@ -1457,7 +1457,7 @@ Do you want to switch to this account?</string>
         <item quantity="other">We’ve unlocked Premium for your first %1$d days. No card needed. After that, you’ll switch to the Free plan and can upgrade anytime to keep using Premium features.</item>
     </plurals>
     <string name="archive_items_you_dont_need_without_deleting_them">Archive items you don’t need without deleting them</string>
-    <string name="add_logins_ids_cards_and_other_items_to_get_started_using_premium">Add logins, IDs, cards, and other items to get started using Premium features.</string>
+    <string name="premium_trial_import_card_message">Add logins, IDs, cards, and other items to get started using Premium features.</string>
     <string name="desktop_app_autofill_can_only_be_used_on_the_bitwarden_desktop_app_learn_more">Desktop app autofill can only be used on the Bitwarden desktop app. <annotation link="learnMore">Learn more</annotation></string>
     <string name="remove_desktop_app">Remove desktop app</string>
     <string name="remove_desktop_app_format">Remove desktop app %1$s</string>
