@@ -59,6 +59,7 @@ import com.bitwarden.ui.util.onAllNodesWithContentDescriptionAfterScroll
 import com.bitwarden.ui.util.onAllNodesWithTextAfterScroll
 import com.bitwarden.ui.util.onNodeWithContentDescriptionAfterScroll
 import com.bitwarden.ui.util.onNodeWithTextAfterScroll
+import com.bitwarden.ui.util.performCustomAccessibilityAction
 import com.bitwarden.vault.UriMatchType
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.createMockCipherView
 import com.x8bit.bitwarden.ui.credentials.manager.CredentialProviderCompletionManager
@@ -70,6 +71,8 @@ import com.x8bit.bitwarden.ui.tools.feature.generator.model.GeneratorMode
 import com.x8bit.bitwarden.ui.vault.feature.addedit.model.CustomFieldAction
 import com.x8bit.bitwarden.ui.vault.feature.addedit.model.CustomFieldType
 import com.x8bit.bitwarden.ui.vault.feature.addedit.model.UriItem
+import com.x8bit.bitwarden.ui.vault.feature.util.DESKTOP_APP_AUTOFILL_HELP_URL
+import com.x8bit.bitwarden.ui.vault.feature.util.DesktopAppDisplay
 import com.x8bit.bitwarden.ui.vault.model.VaultAddEditType
 import com.x8bit.bitwarden.ui.vault.model.VaultBankAccountType
 import com.x8bit.bitwarden.ui.vault.model.VaultCardBrand
@@ -190,6 +193,14 @@ class VaultAddEditScreenTest : BitwardenComposeTest() {
             intentManager.launchUri(
                 "https://bitwarden.com/help/managing-items/#protect-individual-items".toUri(),
             )
+        }
+    }
+
+    @Test
+    fun `on NavigateToDesktopAppLearnMore Event should invoke IntentManager`() {
+        mutableEventFlow.tryEmit(VaultAddEditEvent.NavigateToDesktopAppLearnMore)
+        verify {
+            intentManager.launchUri(DESKTOP_APP_AUTOFILL_HELP_URL.toUri())
         }
     }
 
@@ -1372,8 +1383,14 @@ class VaultAddEditScreenTest : BitwardenComposeTest() {
         mutableStateFlow.update { currentState ->
             updateLoginType(currentState) {
                 copy(
-                    uriList = listOf(
-                        UriItem(id = "TestId", uri = "URI", match = null, checksum = null),
+                    uriList = persistentListOf(
+                        UriItem(
+                            id = "TestId",
+                            uri = "URI",
+                            desktopAppDisplay = null,
+                            match = null,
+                            checksum = null,
+                        ),
                     ),
                 )
             }
@@ -1386,7 +1403,13 @@ class VaultAddEditScreenTest : BitwardenComposeTest() {
         verify {
             viewModel.trySendAction(
                 VaultAddEditAction.ItemType.LoginType.UriValueChange(
-                    UriItem(id = "TestId", uri = "URITest", match = null, checksum = null),
+                    UriItem(
+                        id = "TestId",
+                        uri = "URITest",
+                        desktopAppDisplay = null,
+                        match = null,
+                        checksum = null,
+                    ),
                 ),
             )
         }
@@ -1401,8 +1424,14 @@ class VaultAddEditScreenTest : BitwardenComposeTest() {
         mutableStateFlow.update { currentState ->
             updateLoginType(currentState) {
                 copy(
-                    uriList = listOf(
-                        UriItem(id = "TestId", uri = "NewURI", match = null, checksum = null),
+                    uriList = persistentListOf(
+                        UriItem(
+                            id = "TestId",
+                            uri = "NewURI",
+                            desktopAppDisplay = null,
+                            match = null,
+                            checksum = null,
+                        ),
                     ),
                 )
             }
@@ -1435,8 +1464,14 @@ class VaultAddEditScreenTest : BitwardenComposeTest() {
         mutableStateFlow.update { currentState ->
             updateLoginType(currentState) {
                 copy(
-                    uriList = listOf(
-                        UriItem(id = "TestId", uri = null, match = null, checksum = null),
+                    uriList = persistentListOf(
+                        UriItem(
+                            id = "TestId",
+                            uri = null,
+                            desktopAppDisplay = null,
+                            match = null,
+                            checksum = null,
+                        ),
                     ),
                 )
             }
@@ -1458,9 +1493,175 @@ class VaultAddEditScreenTest : BitwardenComposeTest() {
         verify {
             viewModel.trySendAction(
                 VaultAddEditAction.ItemType.LoginType.RemoveUriClick(
-                    UriItem(id = "TestId", uri = null, match = null, checksum = null),
+                    UriItem(
+                        id = "TestId",
+                        uri = null,
+                        desktopAppDisplay = null,
+                        match = null,
+                        checksum = null,
+                    ),
                 ),
             )
+        }
+    }
+
+    @Test
+    fun `in ItemType_Login desktop app URI should display read-only app name without options`() {
+        mutableStateFlow.update { currentState ->
+            updateLoginType(currentState) {
+                copy(
+                    uriList = persistentListOf(
+                        UriItem(
+                            id = "TestId",
+                            uri = VALID_DESKTOP_APP_PAIRING_URI,
+                            desktopAppDisplay = DesktopAppDisplay(
+                                name = "Notepad".asText(),
+                                isValid = true,
+                            ),
+                            match = null,
+                            checksum = null,
+                        ),
+                    ),
+                )
+            }
+        }
+
+        composeTestRule
+            .onNodeWithTextAfterScroll(text = "Desktop app")
+            .assertIsDisplayed()
+            .onChildren()
+            .filterToOne(matcher = hasContentDescription(value = "More options"))
+            .assertDoesNotExist()
+        composeTestRule
+            .onNodeWithText(text = "Notepad")
+            .assertIsDisplayed()
+        composeTestRule
+            .onNodeWithText(text = "Website (URI)")
+            .assertDoesNotExist()
+        composeTestRule
+            .onNodeWithText(text = VALID_DESKTOP_APP_PAIRING_URI)
+            .assertDoesNotExist()
+    }
+
+    @Test
+    fun `in ItemType_Login invalid desktop app URI should display invalid app pairing`() {
+        mutableStateFlow.update { currentState ->
+            updateLoginType(currentState) {
+                copy(
+                    uriList = persistentListOf(
+                        UriItem(
+                            id = "TestId",
+                            uri = "desktopapp://invalid",
+                            desktopAppDisplay = DesktopAppDisplay(
+                                name = BitwardenString.invalid_app_pairing.asText(),
+                                isValid = false,
+                            ),
+                            match = null,
+                            checksum = null,
+                        ),
+                    ),
+                )
+            }
+        }
+
+        composeTestRule
+            .onNodeWithTextAfterScroll(text = "Invalid app pairing")
+            .assertIsDisplayed()
+        composeTestRule
+            .onNodeWithText(text = "desktopapp://invalid")
+            .assertDoesNotExist()
+    }
+
+    @Test
+    fun `in ItemType_Login desktop app URI remove click should send RemoveUriClick action`() {
+        val uriItem = UriItem(
+            id = "TestId",
+            uri = "desktopapp://invalid",
+            desktopAppDisplay = DesktopAppDisplay(
+                name = BitwardenString.invalid_app_pairing.asText(),
+                isValid = false,
+            ),
+            match = null,
+            checksum = null,
+        )
+        mutableStateFlow.update { currentState ->
+            updateLoginType(currentState) { copy(uriList = persistentListOf(uriItem)) }
+        }
+
+        composeTestRule
+            .onNodeWithContentDescriptionAfterScroll(label = "Remove desktop app")
+            .performClick()
+
+        composeTestRule.assertNoDialogExists()
+        verify {
+            viewModel.trySendAction(VaultAddEditAction.ItemType.LoginType.RemoveUriClick(uriItem))
+        }
+    }
+
+    @Test
+    fun `in ItemType_Login desktop apps footer should display according to state`() {
+        composeTestRule.assertScrollableNodeDoesNotExist(
+            text = "Desktop app autofill can only be used on the Bitwarden desktop app. Learn more",
+        )
+
+        mutableStateFlow.update { currentState ->
+            updateLoginType(currentState) {
+                copy(
+                    uriList = persistentListOf(
+                        UriItem(
+                            id = "TestId",
+                            uri = VALID_DESKTOP_APP_PAIRING_URI,
+                            desktopAppDisplay = DesktopAppDisplay(
+                                name = "Notepad".asText(),
+                                isValid = true,
+                            ),
+                            match = null,
+                            checksum = null,
+                        ),
+                    ),
+                )
+            }
+        }
+
+        composeTestRule
+            .onNodeWithTextAfterScroll(
+                text = "Desktop app autofill can only be used on the Bitwarden desktop app." +
+                    " Learn more",
+            )
+            .assertIsDisplayed()
+    }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `in ItemType_Login desktop apps footer learn more click should send DesktopAppLearnMoreClick`() {
+        mutableStateFlow.update { currentState ->
+            updateLoginType(currentState) {
+                copy(
+                    uriList = persistentListOf(
+                        UriItem(
+                            id = "TestId",
+                            uri = VALID_DESKTOP_APP_PAIRING_URI,
+                            desktopAppDisplay = DesktopAppDisplay(
+                                name = "Notepad".asText(),
+                                isValid = true,
+                            ),
+                            match = null,
+                            checksum = null,
+                        ),
+                    ),
+                )
+            }
+        }
+
+        composeTestRule
+            .onNodeWithTextAfterScroll(
+                text = "Desktop app autofill can only be used on the Bitwarden desktop app." +
+                    " Learn more",
+            )
+            .performCustomAccessibilityAction(label = "Learn more, External link")
+
+        verify {
+            viewModel.trySendAction(VaultAddEditAction.ItemType.LoginType.DesktopAppLearnMoreClick)
         }
     }
 
@@ -1521,8 +1722,14 @@ class VaultAddEditScreenTest : BitwardenComposeTest() {
         mutableStateFlow.update { currentState ->
             updateLoginType(currentState) {
                 copy(
-                    uriList = listOf(
-                        UriItem(id = "TestId", uri = null, match = null, checksum = null),
+                    uriList = persistentListOf(
+                        UriItem(
+                            id = "TestId",
+                            uri = null,
+                            desktopAppDisplay = null,
+                            match = null,
+                            checksum = null,
+                        ),
                     ),
                 )
             }
@@ -1554,7 +1761,13 @@ class VaultAddEditScreenTest : BitwardenComposeTest() {
         verify {
             viewModel.trySendAction(
                 VaultAddEditAction.ItemType.LoginType.UriValueChange(
-                    UriItem(id = "TestId", uri = null, match = UriMatchType.EXACT, checksum = null),
+                    UriItem(
+                        id = "TestId",
+                        uri = null,
+                        desktopAppDisplay = null,
+                        match = UriMatchType.EXACT,
+                        checksum = null,
+                    ),
                 ),
             )
         }
@@ -1566,8 +1779,14 @@ class VaultAddEditScreenTest : BitwardenComposeTest() {
         mutableStateFlow.update { currentState ->
             updateLoginType(currentState) {
                 copy(
-                    uriList = listOf(
-                        UriItem(id = "TestId", uri = null, match = null, checksum = null),
+                    uriList = persistentListOf(
+                        UriItem(
+                            id = "TestId",
+                            uri = null,
+                            desktopAppDisplay = null,
+                            match = null,
+                            checksum = null,
+                        ),
                     ),
                 )
             }
@@ -1684,6 +1903,7 @@ class VaultAddEditScreenTest : BitwardenComposeTest() {
                     UriItem(
                         id = "TestId",
                         uri = null,
+                        desktopAppDisplay = null,
                         match = UriMatchType.REGULAR_EXPRESSION,
                         checksum = null,
                     ),
@@ -1697,8 +1917,14 @@ class VaultAddEditScreenTest : BitwardenComposeTest() {
         mutableStateFlow.update { currentState ->
             updateLoginType(currentState) {
                 copy(
-                    uriList = listOf(
-                        UriItem(id = "TestId", uri = null, match = null, checksum = null),
+                    uriList = persistentListOf(
+                        UriItem(
+                            id = "TestId",
+                            uri = null,
+                            desktopAppDisplay = null,
+                            match = null,
+                            checksum = null,
+                        ),
                     ),
                 )
             }
@@ -1737,8 +1963,14 @@ class VaultAddEditScreenTest : BitwardenComposeTest() {
         mutableStateFlow.update { currentState ->
             updateLoginType(currentState) {
                 copy(
-                    uriList = listOf(
-                        UriItem(id = "TestId", uri = null, match = null, checksum = null),
+                    uriList = persistentListOf(
+                        UriItem(
+                            id = "TestId",
+                            uri = null,
+                            desktopAppDisplay = null,
+                            match = null,
+                            checksum = null,
+                        ),
                     ),
                 )
             }
@@ -5612,6 +5844,7 @@ class VaultAddEditScreenTest : BitwardenComposeTest() {
             hasPremium = false,
             isCardScannerEnabled = false,
             isVfo1FoundationEnabled = true,
+            isDesktopAutoTypeEnabled = false,
         )
 
         private val DEFAULT_STATE_LOGIN = VaultAddEditState(
@@ -5629,6 +5862,7 @@ class VaultAddEditScreenTest : BitwardenComposeTest() {
             hasPremium = false,
             isCardScannerEnabled = false,
             isVfo1FoundationEnabled = true,
+            isDesktopAutoTypeEnabled = false,
         )
 
         private val DEFAULT_STATE_IDENTITY = VaultAddEditState(
@@ -5646,6 +5880,7 @@ class VaultAddEditScreenTest : BitwardenComposeTest() {
             hasPremium = false,
             isCardScannerEnabled = false,
             isVfo1FoundationEnabled = true,
+            isDesktopAutoTypeEnabled = false,
         )
 
         private val DEFAULT_STATE_CARD = VaultAddEditState(
@@ -5663,6 +5898,7 @@ class VaultAddEditScreenTest : BitwardenComposeTest() {
             hasPremium = false,
             isCardScannerEnabled = false,
             isVfo1FoundationEnabled = true,
+            isDesktopAutoTypeEnabled = false,
         )
 
         private val DEFAULT_STATE_BANK_ACCOUNT = VaultAddEditState(
@@ -5680,6 +5916,7 @@ class VaultAddEditScreenTest : BitwardenComposeTest() {
             hasPremium = false,
             isCardScannerEnabled = false,
             isVfo1FoundationEnabled = true,
+            isDesktopAutoTypeEnabled = false,
         )
 
         private val DEFAULT_STATE_LICENSE = VaultAddEditState(
@@ -5697,6 +5934,7 @@ class VaultAddEditScreenTest : BitwardenComposeTest() {
             hasPremium = false,
             isCardScannerEnabled = false,
             isVfo1FoundationEnabled = true,
+            isDesktopAutoTypeEnabled = false,
         )
 
         private val DEFAULT_STATE_PASSPORT = VaultAddEditState(
@@ -5714,6 +5952,7 @@ class VaultAddEditScreenTest : BitwardenComposeTest() {
             hasPremium = false,
             isCardScannerEnabled = false,
             isVfo1FoundationEnabled = true,
+            isDesktopAutoTypeEnabled = false,
         )
 
         private val DEFAULT_STATE_SECURE_NOTES_CUSTOM_FIELDS = VaultAddEditState(
@@ -5741,6 +5980,7 @@ class VaultAddEditScreenTest : BitwardenComposeTest() {
             hasPremium = false,
             isCardScannerEnabled = false,
             isVfo1FoundationEnabled = true,
+            isDesktopAutoTypeEnabled = false,
         )
 
         private val DEFAULT_STATE_SECURE_NOTES = VaultAddEditState(
@@ -5758,6 +5998,7 @@ class VaultAddEditScreenTest : BitwardenComposeTest() {
             hasPremium = false,
             isCardScannerEnabled = false,
             isVfo1FoundationEnabled = true,
+            isDesktopAutoTypeEnabled = false,
         )
 
         private val DEFAULT_STATE_SSH_KEYS = VaultAddEditState(
@@ -5775,6 +6016,7 @@ class VaultAddEditScreenTest : BitwardenComposeTest() {
             hasPremium = false,
             isCardScannerEnabled = false,
             isVfo1FoundationEnabled = true,
+            isDesktopAutoTypeEnabled = false,
         )
 
         private val ALTERED_COLLECTIONS = listOf(
@@ -5847,3 +6089,10 @@ class VaultAddEditScreenTest : BitwardenComposeTest() {
         )
     }
 }
+
+private const val VALID_DESKTOP_APP_PAIRING_URI: String =
+    "desktopapp://autotype?version=1.0.0&data=" +
+        "eyJtZXRhZGF0YSI6eyJzY2hlbWFWZXJzaW9uIjp7Im1ham9yIjoxLCJtaW5vciI6MCwicGF0Y2giOjB9LCJwYWly" +
+        "aW5nVGltZXN0YW1wIjoxNzAwMDAwMDAwfSwiYXBwRGF0YSI6eyJuYW1lIjoiTm90ZXBhZCIsIm5vcm1hbGl6ZWRQ" +
+        "YXRoIjoiQzpcXFdpbmRvd3NcXG5vdGVwYWQuZXhlIn0sImNsaWVudERhdGEiOnsicGFja2FnaW5nVHlwZSI6Indp" +
+        "bmRvd3MtbXNpeCJ9fQ"

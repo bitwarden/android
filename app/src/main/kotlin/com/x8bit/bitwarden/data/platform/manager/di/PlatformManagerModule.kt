@@ -29,6 +29,7 @@ import com.x8bit.bitwarden.data.autofill.accessibility.manager.AccessibilityEnab
 import com.x8bit.bitwarden.data.autofill.manager.AutofillEnabledManager
 import com.x8bit.bitwarden.data.autofill.manager.browser.BrowserThirdPartyAutofillEnabledManager
 import com.x8bit.bitwarden.data.platform.datasource.disk.CookieDiskSource
+import com.x8bit.bitwarden.data.platform.datasource.disk.EnvironmentDiskSource
 import com.x8bit.bitwarden.data.platform.datasource.disk.EventDiskSource
 import com.x8bit.bitwarden.data.platform.datasource.disk.PushDiskSource
 import com.x8bit.bitwarden.data.platform.datasource.disk.SettingsDiskSource
@@ -165,11 +166,13 @@ object PlatformManagerModule {
         resourceCacheManager: ResourceCacheManager,
         settingsRepository: SettingsRepository,
         vaultRepository: VaultRepository,
+        featureFlagManager: FeatureFlagManager,
     ): CipherMatchingManager =
         CipherMatchingManagerImpl(
             resourceCacheManager = resourceCacheManager,
             settingsRepository = settingsRepository,
             vaultRepository = vaultRepository,
+            featureFlagManager = featureFlagManager,
         )
 
     @Provides
@@ -245,6 +248,7 @@ object PlatformManagerModule {
         sdkRepositoryFactory: SdkRepositoryFactory,
         sdkPlatformApiFactory: SdkPlatformApiFactory,
         sdkLoggerFactory: SdkLoggerFactory,
+        certificateManager: CertificateManager,
     ): SdkClientManager = SdkClientManagerImpl(
         dispatcherManager = dispatcherManager,
         featureFlagManager = featureFlagManager,
@@ -252,6 +256,7 @@ object PlatformManagerModule {
         sdkRepoFactory = sdkRepositoryFactory,
         sdkPlatformApiFactory = sdkPlatformApiFactory,
         sdkLoggerFactory = sdkLoggerFactory,
+        certificateManager = certificateManager,
     )
 
     @Provides
@@ -455,10 +460,12 @@ object PlatformManagerModule {
     @Singleton
     fun provideKeyManager(
         @ApplicationContext context: Context,
-        environmentRepository: EnvironmentRepository,
+        environmentDiskSource: EnvironmentDiskSource,
+        dispatcherManager: DispatcherManager,
     ): CertificateManager = CertificateManagerImpl(
         context = context,
-        environmentRepository = environmentRepository,
+        environmentDiskSource = environmentDiskSource,
+        dispatcherManager = dispatcherManager,
     )
 
     @Provides
