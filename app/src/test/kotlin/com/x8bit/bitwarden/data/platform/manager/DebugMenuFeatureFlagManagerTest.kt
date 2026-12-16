@@ -11,6 +11,7 @@ import io.mockk.just
 import io.mockk.mockk
 import io.mockk.runs
 import io.mockk.verify
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -18,8 +19,10 @@ import org.junit.jupiter.api.Test
 
 class DebugMenuFeatureFlagManagerTest {
 
+    private val mutableDefaultFlagFlow = MutableStateFlow(false)
     private val mockFeatureFlagManager = mockk<FeatureFlagManager>(relaxed = true) {
         every { getFeatureFlag<Boolean>(any()) } returns true
+        every { getFeatureFlagFlow(FlagKey.DummyBoolean) } returns mutableDefaultFlagFlow
     }
 
     private val mutableOverridesUpdateFlow = bufferedMutableSharedFlow<Unit>()
@@ -143,9 +146,43 @@ class DebugMenuFeatureFlagManagerTest {
 
             debugMenuFeatureFlagManager.getFeatureFlagFlow(flagKey).test {
                 mutableOverridesUpdateFlow.emit(Unit)
-                assertEquals(true, awaitItem())
+                assertEquals(false, awaitItem())
                 cancel()
             }
-            verify(exactly = 1) { mockFeatureFlagManager.getFeatureFlag(flagKey) }
+            verify(exactly = 0) { mockFeatureFlagManager.getFeatureFlag(flagKey) }
+        }
+
+    @Test
+    fun `default flow emission should update the flag flow when there is no override`() =
+        runTest {
+            val flagKey = FlagKey.DummyBoolean
+            every { mockDebugMenuRepository.getFeatureFlag(flagKey) } returns null
+
+            debugMenuFeatureFlagManager.getFeatureFlagFlow(flagKey).test {
+                mutableOverridesUpdateFlow.emit(Unit)
+                assertEquals(false, awaitItem())
+
+                mutableDefaultFlagFlow.value = true
+                assertEquals(true, awaitItem())
+            }
+        }
+
+    @Test
+    fun `default flow emission should not replace an existing override value`() =
+        runTest {
+            val flagKey = FlagKey.DummyBoolean
+            every { mockDebugMenuRepository.getFeatureFlag(flagKey) } returns false
+            mutableDefaultFlagFlow.value = true
+
+            debugMenuFeatureFlagManager.getFeatureFlagFlow(flagKey).test {
+                mutableOverridesUpdateFlow.emit(Unit)
+                assertEquals(false, awaitItem())
+
+                mutableDefaultFlagFlow.value = false
+                assertEquals(false, awaitItem())
+
+                mutableDefaultFlagFlow.value = true
+                assertEquals(false, awaitItem())
+            }
         }
 }
