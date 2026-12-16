@@ -546,6 +546,7 @@ class UserStateJsonExtensionsTest {
         fun toAccount(
             premiumTrialEndDate: Instant?,
             hasPremiumPersonally: Boolean = false,
+            hasPremiumFromOrganization: Boolean = false,
             isReversePremiumTrialEnabled: Boolean = true,
         ): UserState.Account {
             val state = createUserStateWithDecryptionOptions(userDecryptionOptions = null)
@@ -556,6 +557,7 @@ class UserStateJsonExtensionsTest {
                         "activeUserId" to account.copy(
                             profile = account.profile.copy(
                                 hasPremiumPersonally = hasPremiumPersonally,
+                                hasPremiumFromOrganization = hasPremiumFromOrganization,
                                 premiumTrialEndDate = premiumTrialEndDate,
                             ),
                         ),
@@ -607,6 +609,15 @@ class UserStateJsonExtensionsTest {
         assertTrue(upgradedAccount.isPremium)
         assertFalse(upgradedAccount.isPremiumTrialActive)
         assertTrue(upgradedAccount.hasPremiumBeyondTrial)
+
+        // Premium from an organization is not a trial either.
+        val organizationAccount = toAccount(
+            premiumTrialEndDate = activeTrialEndDate,
+            hasPremiumFromOrganization = true,
+        )
+        assertTrue(organizationAccount.isPremium)
+        assertFalse(organizationAccount.isPremiumTrialActive)
+        assertTrue(organizationAccount.hasPremiumBeyondTrial)
     }
 
     @Test

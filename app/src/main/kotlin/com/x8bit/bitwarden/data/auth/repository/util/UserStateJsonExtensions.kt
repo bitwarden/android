@@ -336,8 +336,10 @@ fun UserStateJson.toUserState(
 
 /**
  * Returns `true` when this profile is in a reverse Premium trial that has not ended yet according
- * to the [clock]. A user who has bought Premium is never considered to be in a trial.
+ * to the [clock]. A user who has Premium from a subscription or an organization is never
+ * considered to be in a trial.
  */
 fun AccountJson.Profile.isPremiumTrialActive(clock: Clock): Boolean =
     this.hasPremiumPersonally != true &&
+        this.hasPremiumFromOrganization != true &&
         this.premiumTrialEndDate?.isAfter(clock.instant()) == true
