@@ -31,6 +31,7 @@ class FeatureFlagManagerTest {
             "enableCipherKeyEncryption" to true,
             "p384-passkeys" to false,
             "p521-passkeys" to false,
+            "ml-dsa-passkeys" to false,
         )
 
         val actual = manager.sdkFeatureFlags
@@ -66,6 +67,21 @@ class FeatureFlagManagerTest {
         val actual = manager.sdkFeatureFlags
 
         assertEquals(true, actual["p521-passkeys"])
+    }
+
+    @Test
+    fun `sdkFeatureFlags should pass the server ml-dsa-passkeys flag to the SDK`() {
+        fakeServerConfigRepository.serverConfigValue = SERVER_CONFIG.copy(
+            serverData = SERVER_CONFIG
+                .serverData
+                .copy(
+                    featureStates = mapOf("ml-dsa-passkeys" to JsonPrimitive(true)),
+                ),
+        )
+
+        val actual = manager.sdkFeatureFlags
+
+        assertEquals(true, actual["ml-dsa-passkeys"])
     }
 
     @Test
