@@ -2027,7 +2027,7 @@ class VaultScreenTest : BitwardenComposeTest() {
     }
 
     @Test
-    fun `Premium trial row should be displayed when the vault has no items`() {
+    fun `Premium trial row should not be displayed when the vault has no items`() {
         mutableStateFlow.value = DEFAULT_STATE.copy(
             premiumTrialRow = VaultState.PremiumTrialRow(
                 title = "Premium trial".asText(),
@@ -2037,8 +2037,11 @@ class VaultScreenTest : BitwardenComposeTest() {
         )
 
         composeTestRule
+            .onNodeWithTag(testTag = "PremiumTrialRow")
+            .assertDoesNotExist()
+        composeTestRule
             .onNodeWithText(text = "1 day left")
-            .assertIsDisplayed()
+            .assertDoesNotExist()
     }
 
     @Test

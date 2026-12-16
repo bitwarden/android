@@ -361,16 +361,6 @@ private fun VaultScreenScaffold(
                 )
 
                 is VaultState.ViewState.NoItems -> {
-                    state.premiumTrialRow?.let {
-                        VaultPremiumTrialRow(
-                            premiumTrialRow = it,
-                            onClick = vaultHandlers.premiumTrialRowClick,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .standardHorizontalMargin()
-                                .padding(top = 12.dp),
-                        )
-                    }
                     AnimateNullableContentVisibility(
                         targetState = state.actionCard,
                         exit = actionCardExitAnimation(),
