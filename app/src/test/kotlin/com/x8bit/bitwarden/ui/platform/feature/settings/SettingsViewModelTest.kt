@@ -157,6 +157,20 @@ class SettingsViewModelTest : BaseViewModelTest() {
     }
 
     @Test
+    fun `on SettingsClick with PLAN for trial user without in-app upgrade should emit NavigatePlan`() =
+        runTest {
+            mutableUserStateFlow.value = createUserState(isPremium = true)
+            mutablePremiumTrialStateFlow.value = ACTIVE_TRIAL
+            every { premiumStateManager.isInAppUpgradeAvailable() } returns false
+            val viewModel = createViewModel()
+            viewModel.eventFlow.test {
+                viewModel.trySendAction(SettingsAction.SettingsClick(Settings.PLAN))
+                assertEquals(SettingsEvent.NavigatePlan, awaitItem())
+            }
+            verify(exactly = 0) { premiumStateManager.dismissPlanBadge() }
+        }
+
+    @Test
     fun `on SettingsClick with PLAN for lapsed subscriber should emit NavigatePlan`() = runTest {
         mutableSubscriptionStatusStateFlow.value = SubscriptionStatusState.Available(
             status = PremiumSubscriptionStatus.EXPIRED,
