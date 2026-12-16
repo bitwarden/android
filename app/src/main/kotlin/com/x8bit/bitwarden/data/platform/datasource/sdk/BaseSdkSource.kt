@@ -2,6 +2,7 @@ package com.x8bit.bitwarden.data.platform.datasource.sdk
 
 import com.bitwarden.sdk.Client
 import com.x8bit.bitwarden.data.platform.manager.SdkClientManager
+import kotlinx.coroutines.CancellationException
 import timber.log.Timber
 
 /**
@@ -44,5 +45,8 @@ abstract class BaseSdkSource(
     protected inline fun <T, R> T.runCatchingWithLogs(
         block: T.() -> R,
     ): Result<R> = runCatching(block = block)
-        .onFailure { Timber.w(it) }
+        .onFailure { throwable ->
+            Timber.w(t = throwable)
+            if (throwable is CancellationException) throw throwable
+        }
 }
