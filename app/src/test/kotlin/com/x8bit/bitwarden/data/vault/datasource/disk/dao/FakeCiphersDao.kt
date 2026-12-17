@@ -79,4 +79,14 @@ class FakeCiphersDao : CiphersDao {
         ciphersFlow.map { ciphers ->
             ciphers.any { it.userId == userId && it.organizationId == null }
         }
+
+    override fun hasCiphersFlow(userId: String): Flow<Boolean> =
+        ciphersFlow.map { ciphers -> ciphers.any { it.userId == userId } }
+
+    override fun hasPersonalLoginCiphersFlow(userId: String): Flow<Boolean> =
+        ciphersFlow.map { ciphers ->
+            ciphers.any {
+                it.userId == userId && it.cipherType == "1" && it.organizationId == null
+            }
+        }
 }

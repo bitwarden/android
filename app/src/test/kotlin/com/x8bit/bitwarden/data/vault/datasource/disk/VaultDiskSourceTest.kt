@@ -450,6 +450,59 @@ class VaultDiskSourceTest {
                 assertEquals(false, awaitItem())
             }
     }
+
+    @Test
+    fun `hasCiphersFlow should emit true when any ciphers exist`() = runTest {
+        val orgCipher = CIPHER_ENTITY.copy(id = "orgCipherId", organizationId = "org-123")
+
+        vaultDiskSource
+            .hasCiphersFlow(USER_ID)
+            .test {
+                assertEquals(false, awaitItem())
+                ciphersDao.insertCiphers(listOf(orgCipher))
+                assertEquals(true, awaitItem())
+            }
+    }
+
+    @Test
+    fun `hasPersonalLoginCiphersFlow should emit true when personal login ciphers exist`() =
+        runTest {
+            val personalLoginCipher = CIPHER_ENTITY.copy(
+                cipherType = "1",
+                organizationId = null,
+            )
+
+            vaultDiskSource
+                .hasPersonalLoginCiphersFlow(USER_ID)
+                .test {
+                    assertEquals(false, awaitItem())
+                    ciphersDao.insertCiphers(listOf(personalLoginCipher))
+                    assertEquals(true, awaitItem())
+                }
+        }
+
+    @Test
+    fun `hasPersonalLoginCiphersFlow should emit false when only org or non-login ciphers exist`() =
+        runTest {
+            val orgLoginCipher = CIPHER_ENTITY.copy(
+                id = "orgCipherId",
+                cipherType = "1",
+                organizationId = "org-123",
+            )
+            val personalNoteCipher = CIPHER_ENTITY.copy(
+                id = "noteCipherId",
+                cipherType = "2",
+                organizationId = null,
+            )
+
+            vaultDiskSource
+                .hasPersonalLoginCiphersFlow(USER_ID)
+                .test {
+                    assertEquals(false, awaitItem())
+                    ciphersDao.insertCiphers(listOf(orgLoginCipher, personalNoteCipher))
+                    assertEquals(false, awaitItem())
+                }
+        }
 }
 
 private const val USER_ID: String = "test_user_id"

@@ -58,7 +58,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
@@ -328,9 +328,8 @@ internal class VaultSyncManagerImpl(
                             )
                             vaultDiskSource.resyncVaultData(userId = userId)
                             val itemsAvailable = vaultDiskSource
-                                .getCiphersFlow(userId)
-                                .firstOrNull()
-                                ?.isNotEmpty() == true
+                                .hasCiphersFlow(userId)
+                                .first()
                             return SyncVaultDataResult.Success(itemsAvailable = itemsAvailable)
                         }
                     },

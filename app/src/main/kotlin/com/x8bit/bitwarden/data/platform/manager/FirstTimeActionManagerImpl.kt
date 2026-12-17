@@ -2,7 +2,6 @@ package com.x8bit.bitwarden.data.platform.manager
 
 import com.bitwarden.core.data.manager.dispatcher.DispatcherManager
 import com.bitwarden.core.data.manager.model.FlagKey
-import com.bitwarden.network.model.CipherTypeJson
 import com.x8bit.bitwarden.data.auth.datasource.disk.AuthDiskSource
 import com.x8bit.bitwarden.data.auth.repository.util.activeUserIdChangesFlow
 import com.x8bit.bitwarden.data.autofill.manager.AutofillEnabledManager
@@ -244,9 +243,9 @@ class FirstTimeActionManagerImpl @Inject constructor(
         return authDiskSource
             .getShowImportLoginsFlow(userId)
             .combine(
-                vaultDiskSource.getCiphersFlow(userId),
-            ) { showImportLogins, ciphers ->
-                showImportLogins ?: true && ciphers.isEmpty()
+                vaultDiskSource.hasCiphersFlow(userId),
+            ) { showImportLogins, hasCiphers ->
+                showImportLogins ?: true && !hasCiphers
             }
     }
 
@@ -258,9 +257,9 @@ class FirstTimeActionManagerImpl @Inject constructor(
         return settingsDiskSource
             .getShowImportLoginsSettingBadgeFlow(userId)
             .combine(
-                vaultDiskSource.getCiphersFlow(userId),
-            ) { showImportLogins, ciphers ->
-                showImportLogins ?: false && ciphers.isEmpty()
+                vaultDiskSource.hasCiphersFlow(userId),
+            ) { showImportLogins, hasCiphers ->
+                showImportLogins ?: false && !hasCiphers
             }
     }
 
@@ -308,11 +307,9 @@ class FirstTimeActionManagerImpl @Inject constructor(
             .flatMapLatest { activeUserId ->
                 combine(
                     flow = this,
-                    flow2 = vaultDiskSource.getCiphersFlow(activeUserId),
-                ) { receiverCurrentValue, ciphers ->
-                    receiverCurrentValue && ciphers.none {
-                        it.type == CipherTypeJson.LOGIN && it.organizationId == null
-                    }
+                    flow2 = vaultDiskSource.hasPersonalLoginCiphersFlow(activeUserId),
+                ) { receiverCurrentValue, hasPersonalLoginCiphers ->
+                    receiverCurrentValue && !hasPersonalLoginCiphers
                 }
             }
             .distinctUntilChanged()

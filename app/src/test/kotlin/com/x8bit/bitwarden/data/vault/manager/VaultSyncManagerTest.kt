@@ -120,9 +120,11 @@ class VaultSyncManagerTest {
     }
     private val mutableGetCiphersFlow: MutableStateFlow<List<SyncResponseJson.Cipher>> =
         MutableStateFlow(listOf(createMockCipher(1)))
+    private val mutableHasCiphersFlow: MutableStateFlow<Boolean> = MutableStateFlow(true)
     private val vaultDiskSource: VaultDiskSource = mockk {
         coEvery { resyncVaultData(any()) } just runs
         every { getCiphersFlow(any()) } returns mutableGetCiphersFlow
+        every { hasCiphersFlow(any()) } returns mutableHasCiphersFlow
     }
     private val vaultSdkSource: VaultSdkSource = mockk {
         every { clearCrypto(userId = any()) } just runs
@@ -1451,7 +1453,7 @@ class VaultSyncManagerTest {
             every {
                 settingsDiskSource.getLastSyncTime(userId = userId)
             } returns clock.instant().plus(2, ChronoUnit.MINUTES)
-            mutableGetCiphersFlow.update { emptyList() }
+            mutableHasCiphersFlow.value = false
             val result = vaultSyncManager.syncForResult()
             assertEquals(
                 SyncVaultDataResult.Success(itemsAvailable = false),
@@ -1465,6 +1467,24 @@ class VaultSyncManagerTest {
             }
             coVerify(exactly = 0) { syncService.sync() }
             verify(exactly = 0) { fillAssistManager.syncIfNecessary() }
+        }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `syncForResult when the last sync time is more recent than the revision date and the disk source has ciphers should return itemsAvailable true`() =
+        runTest {
+            val userId = "mockId-1"
+            fakeAuthDiskSource.userState = MOCK_USER_STATE
+            every {
+                settingsDiskSource.getLastSyncTime(userId = userId)
+            } returns clock.instant().plus(2, ChronoUnit.MINUTES)
+            mutableHasCiphersFlow.value = true
+            val result = vaultSyncManager.syncForResult()
+            assertEquals(
+                SyncVaultDataResult.Success(itemsAvailable = true),
+                result,
+            )
+            coVerify(exactly = 0) { syncService.sync() }
         }
 
     @OptIn(ExperimentalCoroutinesApi::class)
