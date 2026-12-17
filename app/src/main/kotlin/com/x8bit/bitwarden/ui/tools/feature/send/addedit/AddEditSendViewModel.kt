@@ -196,6 +196,11 @@ class AddEditSendViewModel @AssistedInject constructor(
             deletionHours = effectiveSendPolicy.deletionHours,
             whoCanAccess = effectiveSendPolicy.whoCanAccess,
             isPremium = authRepo.userStateFlow.value?.activeAccount?.isPremium == true,
+            isPremiumTrialActive = authRepo
+                .userStateFlow
+                .value
+                ?.activeAccount
+                ?.isPremiumTrialActive == true,
         )
     },
 ) {
@@ -1097,6 +1102,7 @@ data class AddEditSendState(
     val deletionHours: Int?,
     val whoCanAccess: SendAccessTypeJson?,
     val isPremium: Boolean,
+    val isPremiumTrialActive: Boolean,
 ) : Parcelable {
 
     /**
