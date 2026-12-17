@@ -1548,6 +1548,50 @@ class AddEditSendScreenTest : BitwardenComposeTest() {
     }
 
     @Test
+    fun `auth type chooser should label Specific people as included in the trial during a trial`() {
+        mutableStateFlow.update {
+            it.copy(
+                isPremium = true,
+                isPremiumTrialActive = true,
+                viewState = DEFAULT_VIEW_STATE.copy(
+                    common = DEFAULT_COMMON_STATE.copy(sendAuth = SendAuth.None),
+                ),
+            )
+        }
+
+        composeTestRule
+            .onNodeWithTag("SendAuthTypeChooser")
+            .performScrollTo()
+            .performClick()
+
+        composeTestRule
+            .onAllNodesWithText("Included in your trial")
+            .assertCountEquals(1)
+    }
+
+    @Test
+    fun `auth type chooser should not label Specific people when there is no trial`() {
+        mutableStateFlow.update {
+            it.copy(
+                isPremium = true,
+                isPremiumTrialActive = false,
+                viewState = DEFAULT_VIEW_STATE.copy(
+                    common = DEFAULT_COMMON_STATE.copy(sendAuth = SendAuth.None),
+                ),
+            )
+        }
+
+        composeTestRule
+            .onNodeWithTag("SendAuthTypeChooser")
+            .performScrollTo()
+            .performClick()
+
+        composeTestRule
+            .onAllNodesWithText("Included in your trial")
+            .assertCountEquals(0)
+    }
+
+    @Test
     fun `auth type chooser should show EMAIL option for Premium users`() {
         mutableStateFlow.update {
             it.copy(
@@ -2014,6 +2058,7 @@ private val DEFAULT_STATE = AddEditSendState(
     whoCanAccess = null,
     sendType = SendItemType.TEXT,
     isPremium = true,
+    isPremiumTrialActive = false,
 )
 
 private const val TEXT_TO_SHARE_LABEL = "Text to share (required)"
