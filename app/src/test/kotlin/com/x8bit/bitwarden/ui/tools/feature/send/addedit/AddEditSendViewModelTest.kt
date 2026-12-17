@@ -151,6 +151,18 @@ class AddEditSendViewModelTest : BaseViewModelTest() {
     }
 
     @Test
+    fun `initial state should mark the premium trial active when the account is in a trial`() {
+        mutableUserStateFlow.value = DEFAULT_USER_STATE.copy(
+            accounts = listOf(DEFAULT_ACCOUNT.copy(isPremiumTrialActive = true)),
+        )
+        val viewModel = createViewModel()
+        assertEquals(
+            DEFAULT_STATE.copy(isPremiumTrialActive = true),
+            viewModel.stateFlow.value,
+        )
+    }
+
+    @Test
     fun `initial state should be correct when the effective policy disables hide email`() {
         mutableEffectiveSendPolicyFlow.value =
             DEFAULT_EFFECTIVE_SEND_POLICY.copy(disableHideEmail = true)
@@ -2409,6 +2421,7 @@ private val DEFAULT_STATE = AddEditSendState(
     whoCanAccess = null,
     sendType = SendItemType.TEXT,
     isPremium = true,
+    isPremiumTrialActive = false,
 )
 
 /**

@@ -181,6 +181,7 @@ fun AddEditSendScreen(
                 shouldHideEmailAddressToggle = state.shouldHideEmailAddressToggle,
                 isNewSend = state.isNewSend,
                 isShared = state.isShared,
+                isPremiumTrialActive = state.isPremiumTrialActive,
                 addSendHandlers = addSendHandlers,
                 permissionsManager = permissionsManager,
                 modifier = modifier,

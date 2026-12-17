@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -18,7 +19,9 @@ import androidx.compose.ui.unit.dp
 import com.bitwarden.ui.platform.base.util.cardStyle
 import com.bitwarden.ui.platform.components.button.BitwardenStandardIconButton
 import com.bitwarden.ui.platform.components.dialog.BitwardenTwoButtonDialog
+import com.bitwarden.ui.platform.components.badge.premiumTrialSupportingLabelData
 import com.bitwarden.ui.platform.components.dropdown.BitwardenMultiSelectButton
+import com.bitwarden.ui.platform.components.dropdown.model.MultiSelectOption
 import com.bitwarden.ui.platform.components.field.BitwardenHiddenPasswordField
 import com.bitwarden.ui.platform.components.field.BitwardenPasswordField
 import com.bitwarden.ui.platform.components.field.BitwardenTextField
@@ -57,6 +60,7 @@ private const val LOCKED_PASSWORD_PLACEHOLDER: String = "locked"
  * @param isExistingPasswordLocked Whether the send already has a password that cannot be
  * overwritten and must be removed before a new one can be set.
  * @param isSendsRestrictedByPolicy if sends are restricted by a policy.
+ * @param isPremiumTrialActive Whether the user has Premium features through a trial.
  * @param modifier Modifier for the composable.
  */
 @Suppress("LongMethod")
@@ -74,6 +78,7 @@ fun AddEditSendAuthTypeChooser(
     isEnabled: Boolean,
     isExistingPasswordLocked: Boolean,
     isSendsRestrictedByPolicy: Boolean,
+    isPremiumTrialActive: Boolean,
     modifier: Modifier = Modifier,
 ) {
     var shouldShowDialog by rememberSaveable { mutableStateOf(false) }
@@ -82,10 +87,14 @@ fun AddEditSendAuthTypeChooser(
     val textToEmailAuth = stringResource(id = BitwardenString.specific_people)
     val textToPasswordAuth = stringResource(id = BitwardenString.anyone_with_password)
 
+    val premiumTrialSupportingLabel = premiumTrialSupportingLabelData()
     val options = listOf(
-        textToNoneAuth,
-        textToEmailAuth,
-        textToPasswordAuth,
+        MultiSelectOption.Row(title = textToNoneAuth),
+        MultiSelectOption.Row(
+            title = textToEmailAuth,
+            supportingLabel = premiumTrialSupportingLabel.takeIf { isPremiumTrialActive },
+        ),
+        MultiSelectOption.Row(title = textToPasswordAuth),
     )
 
     Column(modifier = modifier) {
@@ -93,9 +102,9 @@ fun AddEditSendAuthTypeChooser(
             label = stringResource(id = BitwardenString.who_can_view),
             isEnabled = isEnabled,
             options = options.toPersistentList(),
-            selectedOption = sendAuth.text(),
+            selectedOption = options.first { it.title == sendAuth.text() },
             onOptionSelected = { selected ->
-                val newAuth = when (selected) {
+                val newAuth = when (selected.title) {
                     textToNoneAuth -> SendAuth.None
                     textToEmailAuth -> SendAuth.Email()
                     textToPasswordAuth -> SendAuth.Password
@@ -103,7 +112,14 @@ fun AddEditSendAuthTypeChooser(
                 }
                 onAuthTypeSelect(newAuth)
             },
-            supportingText = sendAuth.supportingText(),
+            supportingContent = {
+                Text(
+                    text = sendAuth.supportingText(),
+                    style = BitwardenTheme.typography.bodySmall,
+                    color = BitwardenTheme.colorScheme.text.secondary,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            },
             insets = PaddingValues(top = 6.dp, bottom = 4.dp),
             cardStyle = if (sendAuth is SendAuth.None) {
                 CardStyle.Full
