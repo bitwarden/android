@@ -482,6 +482,30 @@ class VaultDiskSourceTest {
         }
 
     @Test
+    fun `hasPersonalLoginCiphersFlow should stay true when other ciphers are added later`() =
+        runTest {
+            val personalLoginCipher = CIPHER_ENTITY.copy(
+                cipherType = "1",
+                organizationId = null,
+            )
+            val personalNoteCipher = CIPHER_ENTITY.copy(
+                id = "noteCipherId",
+                cipherType = "2",
+                organizationId = null,
+            )
+
+            vaultDiskSource
+                .hasPersonalLoginCiphersFlow(USER_ID)
+                .test {
+                    assertEquals(false, awaitItem())
+                    ciphersDao.insertCiphers(listOf(personalLoginCipher))
+                    assertEquals(true, awaitItem())
+                    ciphersDao.insertCiphers(listOf(personalNoteCipher))
+                    assertEquals(true, awaitItem())
+                }
+        }
+
+    @Test
     fun `hasPersonalLoginCiphersFlow should emit false when only org or non-login ciphers exist`() =
         runTest {
             val orgLoginCipher = CIPHER_ENTITY.copy(

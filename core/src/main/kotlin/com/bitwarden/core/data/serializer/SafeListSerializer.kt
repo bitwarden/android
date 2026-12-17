@@ -7,6 +7,7 @@ import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.CompositeDecoder
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
+import kotlinx.serialization.encoding.decodeStructure
 import kotlinx.serialization.json.JsonDecoder
 import kotlinx.serialization.json.JsonElement
 import timber.log.Timber
@@ -34,25 +35,26 @@ class SafeListSerializer<T>(
         decoder: Decoder,
     ): List<T> {
         val json = (decoder as JsonDecoder).json
-        val result = mutableListOf<T>()
-        val compositeDecoder = decoder.beginStructure(descriptor)
-        while (true) {
-            val index = compositeDecoder.decodeElementIndex(descriptor)
-            if (index == CompositeDecoder.DECODE_DONE) break
-            val element = compositeDecoder.decodeSerializableElement(
-                descriptor = descriptor,
-                index = index,
-                deserializer = JsonElement.serializer(),
-            )
-            json
-                .decodeFromJsonElementForResult(
-                    deserializer = innerSerializer,
-                    element = element,
-                )
-                .onSuccess { result.add(it) }
-                .onFailure { Timber.w(it, "Failed to deserialize element in list") }
+        return decoder.decodeStructure(descriptor) {
+            buildList {
+                while (true) {
+                    val index = decodeElementIndex(descriptor)
+                    if (index == CompositeDecoder.DECODE_DONE) break
+                    val element = decodeSerializableElement(
+                        descriptor = descriptor,
+                        index = index,
+                        deserializer = JsonElement.serializer(),
+                    )
+                    json
+                        .decodeFromJsonElementForResult(
+                            deserializer = innerSerializer,
+                            element = element,
+                        )
+                        // Skip null items, matching the previous mapNotNull behavior.
+                        .onSuccess { item -> if (item != null) add(item) }
+                        .onFailure { Timber.w(it, "Failed to deserialize element in list") }
+                }
+            }
         }
-        compositeDecoder.endStructure(descriptor)
-        return result
     }
 }
