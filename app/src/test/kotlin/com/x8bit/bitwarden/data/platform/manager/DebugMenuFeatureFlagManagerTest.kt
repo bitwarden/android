@@ -89,12 +89,15 @@ class DebugMenuFeatureFlagManagerTest {
     fun `when repository update flow emits, the feature flag flow will refresh to the value`() =
         runTest {
             val flagKey = FlagKey.DummyBoolean
-            every { mockDebugMenuRepository.getFeatureFlag(flagKey) } returns true
+            every { mockDebugMenuRepository.getFeatureFlag(flagKey) } returns null
 
             debugMenuFeatureFlagManager.getFeatureFlagFlow(flagKey).test {
                 mutableOverridesUpdateFlow.emit(Unit)
+                assertEquals(false, awaitItem())
+
+                every { mockDebugMenuRepository.getFeatureFlag(flagKey) } returns true
+                mutableOverridesUpdateFlow.emit(Unit)
                 assertEquals(true, awaitItem())
-                cancel()
             }
         }
 
@@ -142,14 +145,16 @@ class DebugMenuFeatureFlagManagerTest {
     fun `when repository update flow emits the flow will refresh to the value from default manager if repo returns null`() =
         runTest {
             val flagKey = FlagKey.DummyBoolean
-            every { mockDebugMenuRepository.getFeatureFlag(flagKey) } returns null
+            every { mockDebugMenuRepository.getFeatureFlag(flagKey) } returns true
 
             debugMenuFeatureFlagManager.getFeatureFlagFlow(flagKey).test {
                 mutableOverridesUpdateFlow.emit(Unit)
+                assertEquals(true, awaitItem())
+
+                every { mockDebugMenuRepository.getFeatureFlag(flagKey) } returns null
+                mutableOverridesUpdateFlow.emit(Unit)
                 assertEquals(false, awaitItem())
-                cancel()
             }
-            verify(exactly = 0) { mockFeatureFlagManager.getFeatureFlag(flagKey) }
         }
 
     @Test
