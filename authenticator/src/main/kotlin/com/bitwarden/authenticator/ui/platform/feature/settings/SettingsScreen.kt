@@ -230,6 +230,11 @@ fun SettingsScreen(
                 onDynamicColorChange = {
                     viewModel.trySendAction(SettingsAction.AppearanceChange.DynamicColorChange(it))
                 },
+                onShowWebsiteIconsChange = {
+                    viewModel.trySendAction(
+                        SettingsAction.AppearanceChange.ShowWebsiteIconsChange(it),
+                    )
+                },
             )
             Spacer(Modifier.height(16.dp))
             HelpSettings(
@@ -529,6 +534,7 @@ private fun ColumnScope.AppearanceSettings(
     onLanguageSelection: (language: AppLanguage) -> Unit,
     onThemeSelection: (theme: AppTheme) -> Unit,
     onDynamicColorChange: (isEnabled: Boolean) -> Unit,
+    onShowWebsiteIconsChange: (isEnabled: Boolean) -> Unit,
     resources: Resources = LocalResources.current,
 ) {
     BitwardenListHeaderText(
@@ -557,7 +563,7 @@ private fun ColumnScope.AppearanceSettings(
     ThemeSelectionRow(
         currentSelection = state.theme,
         onThemeSelection = onThemeSelection,
-        cardStyle = if (state.isDynamicColorsSupported) CardStyle.Top() else CardStyle.Full,
+        cardStyle = CardStyle.Top(),
         modifier = Modifier
             .testTag("ThemeChooser")
             .standardHorizontalMargin()
@@ -568,13 +574,24 @@ private fun ColumnScope.AppearanceSettings(
             label = stringResource(id = BitwardenString.use_dynamic_colors),
             isChecked = state.isDynamicColorsEnabled,
             onCheckedChange = onDynamicColorChange,
-            cardStyle = CardStyle.Bottom,
+            cardStyle = CardStyle.Middle(),
             modifier = Modifier
                 .testTag(tag = "DynamicColorsSwitch")
                 .fillMaxWidth()
                 .standardHorizontalMargin(),
         )
     }
+    BitwardenSwitch(
+        label = stringResource(id = BitwardenString.show_website_icons),
+        subtext = stringResource(id = BitwardenString.show_website_icons_description),
+        isChecked = state.showWebsiteIcons,
+        onCheckedChange = onShowWebsiteIconsChange,
+        cardStyle = CardStyle.Bottom,
+        modifier = Modifier
+            .testTag(tag = "ShowWebsiteIconsSwitch")
+            .fillMaxWidth()
+            .standardHorizontalMargin(),
+    )
 }
 
 @Composable

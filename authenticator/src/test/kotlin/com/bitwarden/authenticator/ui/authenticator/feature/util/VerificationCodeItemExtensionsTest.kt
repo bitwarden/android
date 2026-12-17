@@ -6,6 +6,8 @@ import com.bitwarden.authenticator.data.authenticator.manager.util.createMockVer
 import com.bitwarden.authenticator.data.authenticator.repository.model.AuthenticatorItem
 import com.bitwarden.authenticator.data.authenticator.repository.model.SharedVerificationCodesState
 import com.bitwarden.authenticator.ui.platform.components.listitem.model.VerificationCodeDisplayItem
+import com.bitwarden.ui.platform.components.icon.model.IconData
+import com.bitwarden.ui.platform.resource.BitwardenDrawable
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
@@ -53,6 +55,7 @@ class VerificationCodeItemExtensionsTest {
             favoriteItem.toDisplayItem(
                 alertThresholdSeconds = alertThresholdSeconds,
                 isShowNextCodeEnabled = true,
+                isIconLoadingDisabled = true,
                 sharedVerificationCodesState = SharedVerificationCodesState.Error,
                 showOverflow = true,
             ),
@@ -62,6 +65,7 @@ class VerificationCodeItemExtensionsTest {
             nonFavoriteItem.toDisplayItem(
                 alertThresholdSeconds = alertThresholdSeconds,
                 isShowNextCodeEnabled = true,
+                isIconLoadingDisabled = true,
                 sharedVerificationCodesState = SharedVerificationCodesState.Error,
                 showOverflow = true,
             ),
@@ -93,6 +97,7 @@ class VerificationCodeItemExtensionsTest {
             item.toDisplayItem(
                 alertThresholdSeconds = alertThresholdSeconds,
                 isShowNextCodeEnabled = true,
+                isIconLoadingDisabled = true,
                 sharedVerificationCodesState = SharedVerificationCodesState.AppNotInstalled,
                 showOverflow = true,
             ),
@@ -102,6 +107,7 @@ class VerificationCodeItemExtensionsTest {
             item.toDisplayItem(
                 alertThresholdSeconds = alertThresholdSeconds,
                 isShowNextCodeEnabled = true,
+                isIconLoadingDisabled = true,
                 sharedVerificationCodesState = SharedVerificationCodesState.Error,
                 showOverflow = true,
             ),
@@ -111,6 +117,7 @@ class VerificationCodeItemExtensionsTest {
             item.toDisplayItem(
                 alertThresholdSeconds = alertThresholdSeconds,
                 isShowNextCodeEnabled = true,
+                isIconLoadingDisabled = true,
                 sharedVerificationCodesState = SharedVerificationCodesState.FeatureNotEnabled,
                 showOverflow = true,
             ),
@@ -120,6 +127,7 @@ class VerificationCodeItemExtensionsTest {
             item.toDisplayItem(
                 alertThresholdSeconds = alertThresholdSeconds,
                 isShowNextCodeEnabled = true,
+                isIconLoadingDisabled = true,
                 sharedVerificationCodesState = SharedVerificationCodesState.Loading,
                 showOverflow = true,
             ),
@@ -129,6 +137,7 @@ class VerificationCodeItemExtensionsTest {
             item.toDisplayItem(
                 alertThresholdSeconds = alertThresholdSeconds,
                 isShowNextCodeEnabled = true,
+                isIconLoadingDisabled = true,
                 sharedVerificationCodesState = SharedVerificationCodesState.OsVersionNotSupported,
                 showOverflow = true,
             ),
@@ -138,6 +147,7 @@ class VerificationCodeItemExtensionsTest {
             item.toDisplayItem(
                 alertThresholdSeconds = alertThresholdSeconds,
                 isShowNextCodeEnabled = true,
+                isIconLoadingDisabled = true,
                 sharedVerificationCodesState = SharedVerificationCodesState.SyncNotEnabled,
                 showOverflow = true,
             ),
@@ -151,6 +161,7 @@ class VerificationCodeItemExtensionsTest {
             item.toDisplayItem(
                 alertThresholdSeconds = alertThresholdSeconds,
                 isShowNextCodeEnabled = true,
+                isIconLoadingDisabled = true,
                 sharedVerificationCodesState = SharedVerificationCodesState.Success(emptyList()),
                 showOverflow = true,
             ),
@@ -183,6 +194,7 @@ class VerificationCodeItemExtensionsTest {
             item.toDisplayItem(
                 alertThresholdSeconds = alertThresholdSeconds,
                 isShowNextCodeEnabled = true,
+                isIconLoadingDisabled = true,
                 sharedVerificationCodesState = SharedVerificationCodesState.Error,
                 showOverflow = true,
             ),
@@ -215,6 +227,7 @@ class VerificationCodeItemExtensionsTest {
             item.toDisplayItem(
                 alertThresholdSeconds = alertThresholdSeconds,
                 isShowNextCodeEnabled = false,
+                isIconLoadingDisabled = true,
                 sharedVerificationCodesState = SharedVerificationCodesState.Error,
                 showOverflow = true,
             ),
@@ -247,6 +260,7 @@ class VerificationCodeItemExtensionsTest {
             item.toDisplayItem(
                 alertThresholdSeconds = alertThresholdSeconds,
                 isShowNextCodeEnabled = true,
+                isIconLoadingDisabled = true,
                 sharedVerificationCodesState = SharedVerificationCodesState.Error,
                 showOverflow = true,
             ),
@@ -286,9 +300,88 @@ class VerificationCodeItemExtensionsTest {
             favoriteItem.toDisplayItem(
                 alertThresholdSeconds = alertThresholdSeconds,
                 isShowNextCodeEnabled = true,
+                isIconLoadingDisabled = true,
                 sharedVerificationCodesState = SharedVerificationCodesState.Error,
                 showOverflow = false,
             ),
+        )
+    }
+
+    @Test
+    fun `toDisplayItem should return network icon slugified from issuer when icons enabled`() {
+        val item = createMockVerificationCodeItem(number = 1, issuer = "Google")
+        val displayItem = item.toDisplayItem(
+            alertThresholdSeconds = 7,
+            isShowNextCodeEnabled = true,
+            isIconLoadingDisabled = false,
+            sharedVerificationCodesState = SharedVerificationCodesState.Error,
+            showOverflow = true,
+        )
+        assertEquals(
+            IconData.Network(
+                uri = "https://icons.bitwarden.net/google.com/icon.png",
+                fallbackIconRes = BitwardenDrawable.ic_login_item,
+                testTag = "BitwardenIcon",
+            ),
+            displayItem.startIcon,
+        )
+    }
+
+    @Test
+    fun `toDisplayItem should return network icon using dotted issuer as host`() {
+        val item = createMockVerificationCodeItem(number = 1, issuer = "Battle.net")
+        val displayItem = item.toDisplayItem(
+            alertThresholdSeconds = 7,
+            isShowNextCodeEnabled = true,
+            isIconLoadingDisabled = false,
+            sharedVerificationCodesState = SharedVerificationCodesState.Error,
+            showOverflow = true,
+        )
+        assertEquals(
+            IconData.Network(
+                uri = "https://icons.bitwarden.net/battle.net/icon.png",
+                fallbackIconRes = BitwardenDrawable.ic_login_item,
+                testTag = "BitwardenIcon",
+            ),
+            displayItem.startIcon,
+        )
+    }
+
+    @Test
+    fun `toDisplayItem should return local icon when icon loading is disabled`() {
+        val item = createMockVerificationCodeItem(number = 1, issuer = "Google")
+        val displayItem = item.toDisplayItem(
+            alertThresholdSeconds = 7,
+            isShowNextCodeEnabled = true,
+            isIconLoadingDisabled = true,
+            sharedVerificationCodesState = SharedVerificationCodesState.Error,
+            showOverflow = true,
+        )
+        assertEquals(
+            IconData.Local(
+                iconRes = BitwardenDrawable.ic_login_item,
+                testTag = "BitwardenIcon",
+            ),
+            displayItem.startIcon,
+        )
+    }
+
+    @Test
+    fun `toDisplayItem should return local icon when issuer is blank`() {
+        val item = createMockVerificationCodeItem(number = 1, issuer = "   ")
+        val displayItem = item.toDisplayItem(
+            alertThresholdSeconds = 7,
+            isShowNextCodeEnabled = true,
+            isIconLoadingDisabled = false,
+            sharedVerificationCodesState = SharedVerificationCodesState.Error,
+            showOverflow = true,
+        )
+        assertEquals(
+            IconData.Local(
+                iconRes = BitwardenDrawable.ic_login_item,
+                testTag = "BitwardenIcon",
+            ),
+            displayItem.startIcon,
         )
     }
 }
