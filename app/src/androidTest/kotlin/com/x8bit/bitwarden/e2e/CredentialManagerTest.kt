@@ -19,11 +19,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.util.regex.Pattern
 
-private const val HARNESS_PACKAGE = "com.bitwarden.testharness.dev"
-private const val HARNESS_ACTIVITY = "$HARNESS_PACKAGE/com.bitwarden.testharness.MainActivity"
 private const val PROVIDER_SERVICE = "com.x8bit.bitwarden.Autofill.CredentialProviderService"
 private val PROVIDER_SETTINGS = listOf("credential_service", "credential_service_primary")
-private const val AUTOFILL_SETTING = "autofill_service"
 private val PICKER_PACKAGES =
     Pattern.compile("com\\.google\\.android\\.gms|com\\.android\\.credentialmanager")
 private const val PASSKEY_USERNAME = "passkey-user"
