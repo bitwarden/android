@@ -95,16 +95,26 @@ configure<ApplicationExtension> {
 
     signingConfigs {
         getByName("debug") {
+            // If `devKeystorePassword` is set in user.properties, sign with the dev keystore.
+            // Otherwise, fall back to the shared debug keystore.
             val devKeystorePassword = userProperties["devKeystorePassword"] as String?
-            keyAlias = "androiddebugkey"
-            keyPassword = devKeystorePassword ?: "android"
-            storeFile = file(
+            val keystoreFile = file(
                 if (devKeystorePassword != null) {
                     "../keystores/dev.keystore"
                 } else {
                     "../keystores/debug.keystore"
                 },
             )
+            if (devKeystorePassword != null && !keystoreFile.exists()) {
+                throw GradleException(
+                    "`devKeystorePassword` is set in user.properties but " +
+                        "`keystores/dev.keystore` was not found. Retrieve it and place it in " +
+                        "`keystores/`, or remove `devKeystorePassword` to use the debug keystore.",
+                )
+            }
+            keyAlias = "androiddebugkey"
+            keyPassword = devKeystorePassword ?: "android"
+            storeFile = keystoreFile
             storePassword = devKeystorePassword ?: "android"
         }
     }
