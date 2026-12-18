@@ -303,7 +303,7 @@ class PlanViewModel @AssistedInject constructor(
             if (isPremium) {
                 promoteToPremiumView()
             } else {
-                handleRetryPricingClick()
+                sendEvent(PlanEvent.NavigateBack)
             }
         }
     }

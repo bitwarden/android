@@ -2062,31 +2062,21 @@ class PlanViewModelTest : BaseViewModelTest() {
     }
 
     @Test
-    fun `Non-US trial ending should load the page as it is for a Free user`() = runTest {
+    fun `Non-US trial ending should leave the plan page`() = runTest {
         setUpTrialUser()
         mutableIsInAppUpgradeAvailableFlow.value = false
         val viewModel = createViewModel(planMode = PlanMode.Standard)
 
-        viewModel.stateFlow.test {
-            assertEquals(DEFAULT_NON_US_TRIAL_STATE, awaitItem())
+        viewModel.stateEventFlow(backgroundScope) { stateFlow, eventFlow ->
+            assertEquals(DEFAULT_NON_US_TRIAL_STATE, stateFlow.awaitItem())
 
             mutablePremiumTrialStateFlow.value = PremiumTrialState.Ended(endDate = TRIAL_END_DATE)
+
             assertEquals(
-                DEFAULT_NON_US_TRIAL_STATE.copy(
-                    premiumTrial = null,
-                    viewState = PlanState.ViewState.Loading(
-                        message = BitwardenString.loading.asText(),
-                    ),
-                ),
-                awaitItem(),
+                DEFAULT_NON_US_TRIAL_STATE.copy(premiumTrial = null),
+                stateFlow.awaitItem(),
             )
-            assertEquals(
-                DEFAULT_FREE_STATE.copy(
-                    planMode = PlanMode.Standard,
-                    isInAppUpgradeAvailable = false,
-                ),
-                awaitItem(),
-            )
+            assertEquals(PlanEvent.NavigateBack, eventFlow.awaitItem())
         }
     }
 
