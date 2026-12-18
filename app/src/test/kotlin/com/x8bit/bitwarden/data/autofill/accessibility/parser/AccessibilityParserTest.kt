@@ -291,6 +291,52 @@ class AccessibilityParserTest : BaseRobolectricTest() {
         }
     }
 
+    @Test
+    fun `parseForUriOrPackageName should read the Firefox URL rather than the page title`() {
+        val result = parseFirefoxToolbarContentDescription(
+            contentDesc = "Example Domain example.com. Search or enter address",
+        )
+
+        assertEquals("https://example.com".toUri(), result)
+    }
+
+    @Test
+    fun `parseForUriOrPackageName should read the Firefox URL when the page title has periods`() {
+        val result = parseFirefoxToolbarContentDescription(
+            contentDesc = "Docs. Getting started. Search or enter address " +
+                "example.com. Search or enter address",
+        )
+
+        assertEquals("https://example.com".toUri(), result)
+    }
+
+    @Test
+    fun `parseForUriOrPackageName should read the Firefox URL with a translated hint`() {
+        val result = parseFirefoxToolbarContentDescription(
+            contentDesc = "Example Domain example.com. Suchen oder Adresse eingeben",
+        )
+
+        assertEquals("https://example.com".toUri(), result)
+    }
+
+    @Test
+    fun `parseForUriOrPackageName should return null when the Firefox toolbar has no URL`() {
+        val result = parseFirefoxToolbarContentDescription(
+            contentDesc = "Search or enter address",
+        )
+
+        assertNull(result)
+    }
+
+    @Test
+    fun `parseForUriOrPackageName should return null for an unknown Firefox toolbar format`() {
+        val result = parseFirefoxToolbarContentDescription(
+            contentDesc = "Example Domain example.com",
+        )
+
+        assertNull(result)
+    }
+
     @Suppress("MaxLineLength")
     @Test
     fun `parseForUriOrPackageName should return the site url un-augmented with https protocol as a URI when package is a supported browser and URL is found`() {
@@ -361,5 +407,32 @@ class AccessibilityParserTest : BaseRobolectricTest() {
         val result = accessibilityParser.parseForUriOrPackageName(rootNode = rootNode)
 
         assertEquals(expectedResult, result)
+    }
+
+    /**
+     * Parses a Firefox screen whose address bar, found inside the toolbar container, has the given
+     * [contentDesc].
+     */
+    private fun parseFirefoxToolbarContentDescription(contentDesc: String): Uri? {
+        val firefoxPackage = "org.mozilla.firefox"
+        val urlNode = mockk<AccessibilityNodeInfo> {
+            every { text } returns null
+            every { contentDescription } returns contentDesc
+        }
+        val toolbarNode = mockk<AccessibilityNodeInfo>()
+        val rootNode = mockk<AccessibilityNodeInfo> {
+            every { packageName } returns firefoxPackage
+            every { findAccessibilityNodeInfosByViewId(any()) } returns emptyList()
+            every {
+                findAccessibilityNodeInfosByViewId("$firefoxPackage:id/composable_toolbar")
+            } returns listOf(toolbarNode)
+        }
+        every {
+            accessibilityNodeInfoManager.findAccessibilityNodeInfoList(
+                rootNode = toolbarNode,
+                predicate = any(),
+            )
+        } returns listOf(urlNode)
+        return accessibilityParser.parseForUriOrPackageName(rootNode = rootNode)
     }
 }

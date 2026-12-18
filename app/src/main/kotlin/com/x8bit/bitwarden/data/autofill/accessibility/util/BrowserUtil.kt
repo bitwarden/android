@@ -1,14 +1,38 @@
 package com.x8bit.bitwarden.data.autofill.accessibility.util
 
 import com.x8bit.bitwarden.data.autofill.accessibility.model.Browser
+import timber.log.Timber
 
 /**
- * URL extractor for Mozilla browsers whose toolbar exposes the URL via [contentDescription]
- * rather than [text]. The content description format is " $url. Search or enter address".
- * Falls back to [text] for builds where the URL is still exposed via [text].
+ * Matches the content description of the address bar in Mozilla's Compose toolbar, which Android
+ * Components builds as "$title $url. $hint" (see `Origin.kt` in mozilla-firefox/firefox). The
+ * title is empty in normal tabs and set in custom tabs.
+ *
+ * The title can contain spaces and periods, so the URL is read from the end: the title always
+ * comes before the URL and the URL has no spaces, so the URL is the word right before the final
+ * ". ". This relies on no translation of the hint containing a period.
+ */
+private val MOZILLA_URL_CONTENT_DESCRIPTION_REGEX: Regex =
+    Regex(pattern = """^(?:.* )?(\S+)\. [^.]+$""", option = RegexOption.DOT_MATCHES_ALL)
+
+/**
+ * URL extractor for Mozilla browsers. Newer builds expose the URL in the toolbar's content
+ * description (see [MOZILLA_URL_CONTENT_DESCRIPTION_REGEX]), and older builds expose it as the
+ * plain text of the URL view.
+ *
+ * Returns `null` for anything else, such as the hint alone when there is no URL, so an
+ * unrecognized format yields no URL.
  */
 private val mozillaUrlExtractor: (String) -> String? = { text ->
-    text.trim().split(" ").firstOrNull()?.trimEnd('.')?.takeIf { it.isNotEmpty() }
+    MOZILLA_URL_CONTENT_DESCRIPTION_REGEX
+        .matchEntire(text)
+        ?.groupValues
+        ?.get(1)
+        ?: text
+            .trim()
+            .trimEnd('.')
+            .takeIf { it.isNotEmpty() && it.none(Char::isWhitespace) }
+            .also { if (it == null) Timber.d("Mozilla toolbar text did not contain a URL") }
 }
 
 /**
