@@ -108,7 +108,8 @@ fun VaultActionCard(
                 cardTitle = stringResource(id = BitwardenString.import_saved_logins),
                 cardSubtitle = if (actionCardState.isPremiumTrialActive) {
                     stringResource(
-                        id = BitwardenString.premium_trial_import_card_message,
+                        id = BitwardenString
+                            .add_logins_ids_cards_and_other_items_to_get_started_using_premium,
                     )
                 } else {
                     stringResource(id = BitwardenString.use_a_computer_to_import_logins)

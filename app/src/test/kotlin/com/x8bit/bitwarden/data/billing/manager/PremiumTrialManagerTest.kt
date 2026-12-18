@@ -324,6 +324,75 @@ class PremiumTrialManagerTest {
 
     @Suppress("MaxLineLength")
     @Test
+    fun `shouldShowPremiumTrialWelcomeFlow should emit false when the welcome was already shown before the manager was created`() =
+        runTest {
+            fakeSettingsDiskSource.storePremiumTrialWelcomeShown(
+                userId = ACTIVE_USER_ID,
+                isShown = true,
+            )
+            fakeAuthDiskSource.userState = userStateJsonWith(
+                account = createAccountJson(
+                    premiumTrialEndDate = fixedClock.instant().plus(Duration.ofDays(10)),
+                ),
+            )
+            val manager = createManager()
+            manager.shouldShowPremiumTrialWelcomeFlow.test {
+                assertFalse(awaitItem())
+                expectNoEvents()
+            }
+        }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `shouldShowPremiumTrialWelcomeFlow should follow the active account and mark only that account`() =
+        runTest {
+            val trialEndDate = fixedClock.instant().plus(Duration.ofDays(10))
+            val accountA = createAccountJson(
+                userId = USER_ID_A,
+                premiumTrialEndDate = trialEndDate,
+            )
+            val accountB = createAccountJson(
+                userId = USER_ID_B,
+                premiumTrialEndDate = trialEndDate,
+            )
+            fun userStateWithActive(userId: String) = UserStateJson(
+                activeUserId = userId,
+                accounts = mapOf(USER_ID_A to accountA, USER_ID_B to accountB),
+            )
+            fakeSettingsDiskSource.storePremiumTrialWelcomeShown(
+                userId = USER_ID_A,
+                isShown = true,
+            )
+            fakeAuthDiskSource.userState = userStateWithActive(userId = USER_ID_A)
+            val manager = createManager()
+            manager.shouldShowPremiumTrialWelcomeFlow.test {
+                // A was already welcomed.
+                assertFalse(awaitItem())
+
+                fakeAuthDiskSource.userState = userStateWithActive(userId = USER_ID_B)
+                assertTrue(awaitItem())
+
+                fakeAuthDiskSource.userState = userStateWithActive(userId = USER_ID_A)
+                assertFalse(awaitItem())
+
+                fakeAuthDiskSource.userState = userStateWithActive(userId = USER_ID_B)
+                assertTrue(awaitItem())
+
+                manager.markPremiumTrialWelcomeShown()
+                assertFalse(awaitItem())
+            }
+            fakeSettingsDiskSource.assertPremiumTrialWelcomeShown(
+                userId = USER_ID_A,
+                expected = true,
+            )
+            fakeSettingsDiskSource.assertPremiumTrialWelcomeShown(
+                userId = USER_ID_B,
+                expected = true,
+            )
+        }
+
+    @Suppress("MaxLineLength")
+    @Test
     fun `shouldShowPremiumTrialWelcomeFlow should emit false with 5 days or fewer remaining`() =
         runTest {
             val now = fixedClock.instant()
@@ -397,6 +466,8 @@ class PremiumTrialManagerTest {
 }
 
 private const val ACTIVE_USER_ID = "activeUserId"
+private const val USER_ID_A = "userIdA"
+private const val USER_ID_B = "userIdB"
 private const val FIXED_DATETIME = "2023-10-27T12:00:00Z"
 private val NEW_YORK: ZoneId = ZoneId.of("America/New_York")
 private val DEFAULT_CREATION_DATE: Instant = Instant.parse("2023-10-01T12:00:00Z")
