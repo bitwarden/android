@@ -173,6 +173,7 @@ fun PlanScreen(
                         state.isShowingIncludedFeatures
                     },
                     premiumTrialEnded = state.premiumTrialEnded,
+                    isInAppUpgradeAvailable = state.isInAppUpgradeAvailable,
                     handlers = handlers,
                 )
             }
@@ -504,13 +505,14 @@ private fun FreeCloudOrPremiumTrialContent(
     viewState: PlanState.ViewState.Content.Free.Cloud,
     premiumTrial: PlanState.PremiumTrialDetails?,
     premiumTrialEnded: PlanState.PremiumTrialEndedDetails?,
+    isInAppUpgradeAvailable: Boolean,
     handlers: PlanHandlers,
 ) {
     when {
         premiumTrial != null -> {
             PremiumTrialContent(
                 premiumTrial = premiumTrial,
-                isInAppUpgradeAvailable = true,
+                isInAppUpgradeAvailable = isInAppUpgradeAvailable,
                 isPremiumUpgradePending = viewState.isPremiumUpgradePending,
                 handlers = handlers,
             )
@@ -519,7 +521,7 @@ private fun FreeCloudOrPremiumTrialContent(
         premiumTrialEnded != null -> {
             PremiumTrialEndedContent(
                 premiumTrialEnded = premiumTrialEnded,
-                isInAppUpgradeAvailable = true,
+                isInAppUpgradeAvailable = isInAppUpgradeAvailable,
                 isPremiumUpgradePending = viewState.isPremiumUpgradePending,
                 handlers = handlers,
             )
