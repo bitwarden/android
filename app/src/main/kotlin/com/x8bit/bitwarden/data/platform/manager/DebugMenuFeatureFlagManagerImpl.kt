@@ -3,7 +3,7 @@ package com.x8bit.bitwarden.data.platform.manager
 import com.bitwarden.core.data.manager.model.FlagKey
 import com.x8bit.bitwarden.data.platform.repository.DebugMenuRepository
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
 
 /**
  * The [FeatureFlagManager] implementation for the debug menu. This manager uses the
@@ -26,13 +26,13 @@ class DebugMenuFeatureFlagManagerImpl(
                     ?: defaultValue
             }
 
-    override fun <T : Any> getFeatureFlagFlow(key: FlagKey<T>): Flow<T> {
-        return debugMenuRepository.featureFlagOverridesUpdatedFlow.map { _ ->
-            debugMenuRepository
-                .getFeatureFlag(key)
-                ?: defaultFeatureFlagManager.getFeatureFlag(key = key)
+    override fun <T : Any> getFeatureFlagFlow(key: FlagKey<T>): Flow<T> =
+        combine(
+            debugMenuRepository.featureFlagOverridesUpdatedFlow,
+            defaultFeatureFlagManager.getFeatureFlagFlow(key = key),
+        ) { _, defaultValue ->
+            debugMenuRepository.getFeatureFlag(key) ?: defaultValue
         }
-    }
 
     override suspend fun <T : Any> getFeatureFlag(key: FlagKey<T>, forceRefresh: Boolean): T {
         return debugMenuRepository
