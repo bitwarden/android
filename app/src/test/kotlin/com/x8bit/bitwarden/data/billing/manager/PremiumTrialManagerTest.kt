@@ -324,6 +324,26 @@ class PremiumTrialManagerTest {
 
     @Suppress("MaxLineLength")
     @Test
+    fun `shouldShowPremiumTrialWelcomeFlow should emit false when the welcome was already shown before the manager was created`() =
+        runTest {
+            fakeSettingsDiskSource.storePremiumTrialWelcomeShown(
+                userId = ACTIVE_USER_ID,
+                isShown = true,
+            )
+            fakeAuthDiskSource.userState = userStateJsonWith(
+                account = createAccountJson(
+                    premiumTrialEndDate = fixedClock.instant().plus(Duration.ofDays(10)),
+                ),
+            )
+            val manager = createManager()
+            manager.shouldShowPremiumTrialWelcomeFlow.test {
+                assertFalse(awaitItem())
+                expectNoEvents()
+            }
+        }
+
+    @Suppress("MaxLineLength")
+    @Test
     fun `shouldShowPremiumTrialWelcomeFlow should emit false with 5 days or fewer remaining`() =
         runTest {
             val now = fixedClock.instant()

@@ -1064,6 +1064,20 @@ class SettingsDiskSourceTest {
                 }
         }
 
+    @Test
+    fun `getPremiumTrialWelcomeShownFlow should emit the stored value when subscribed`() =
+        runTest {
+            val mockUserId = "mockUserId"
+            fakeSharedPreferences.edit {
+                putBoolean("bwPreferencesStorage:premiumTrialWelcomeShown_$mockUserId", true)
+            }
+            settingsDiskSource
+                .getPremiumTrialWelcomeShownFlow(userId = mockUserId)
+                .test {
+                    assertEquals(true, awaitItem())
+                }
+        }
+
     @Suppress("MaxLineLength")
     @Test
     fun `getVaultPolicyBannerDismissedDate when values are present should pull from SharedPreferences`() {
