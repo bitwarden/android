@@ -64,19 +64,29 @@ class FakeCiphersDao : CiphersDao {
 
     override suspend fun insertCiphers(ciphers: List<CipherEntity>) {
         storedCiphers.addAll(ciphers)
-        ciphersFlow.tryEmit(ciphers.toList())
+        ciphersFlow.tryEmit(storedCiphers.toList())
         insertCiphersCalled = true
     }
 
     override suspend fun replaceAllCiphers(userId: String, ciphers: List<CipherEntity>): Boolean {
         val removed = storedCiphers.removeAll { it.userId == userId }
         storedCiphers.addAll(ciphers)
-        ciphersFlow.tryEmit(ciphers.toList())
+        ciphersFlow.tryEmit(storedCiphers.toList())
         return removed || ciphers.isNotEmpty()
     }
 
     override fun hasPersonalCiphersFlow(userId: String): Flow<Boolean> =
         ciphersFlow.map { ciphers ->
             ciphers.any { it.userId == userId && it.organizationId == null }
+        }
+
+    override fun hasCiphersFlow(userId: String): Flow<Boolean> =
+        ciphersFlow.map { ciphers -> ciphers.any { it.userId == userId } }
+
+    override fun hasPersonalLoginCiphersFlow(userId: String): Flow<Boolean> =
+        ciphersFlow.map { ciphers ->
+            ciphers.any {
+                it.userId == userId && it.cipherType == "1" && it.organizationId == null
+            }
         }
 }

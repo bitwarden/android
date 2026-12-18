@@ -4,9 +4,7 @@ import app.cash.turbine.test
 import com.bitwarden.core.data.manager.dispatcher.FakeDispatcherManager
 import com.bitwarden.core.data.manager.model.FlagKey
 import com.bitwarden.data.datasource.disk.model.EnvironmentUrlDataJson
-import com.bitwarden.network.model.CipherTypeJson
 import com.bitwarden.network.model.KdfTypeJson
-import com.bitwarden.network.model.SyncResponseJson
 import com.bitwarden.network.model.TrustedDeviceUserDecryptionOptionsJson
 import com.bitwarden.network.model.UserDecryptionOptionsJson
 import com.x8bit.bitwarden.data.auth.datasource.disk.model.AccountJson
@@ -35,9 +33,11 @@ import java.time.Instant
 class FirstTimeActionManagerTest {
     private val fakeAuthDiskSource = FakeAuthDiskSource()
     private val fakeSettingsDiskSource = FakeSettingsDiskSource()
-    private val mutableCiphersListFlow = MutableStateFlow(emptyList<SyncResponseJson.Cipher>())
+    private val mutableHasCiphersFlow = MutableStateFlow(false)
+    private val mutableHasPersonalLoginCiphersFlow = MutableStateFlow(false)
     private val vaultDiskSource = mockk<VaultDiskSource> {
-        every { getCiphersFlow(any()) } returns mutableCiphersListFlow
+        every { hasCiphersFlow(any()) } returns mutableHasCiphersFlow
+        every { hasPersonalLoginCiphersFlow(any()) } returns mutableHasPersonalLoginCiphersFlow
     }
     private val mutableAutofillEnabledFlow = MutableStateFlow(false)
     private val autofillEnabledManager = mockk<AutofillEnabledManager> {
@@ -169,8 +169,7 @@ class FirstTimeActionManagerTest {
     fun `allVaultSettingsBadgeCountFlow should update when dependent states are changed changed`() =
         runTest {
             fakeAuthDiskSource.userState = MOCK_USER_STATE
-            val mockCipher = mockk<SyncResponseJson.Cipher>(relaxed = true)
-            // For the import logins count to register, the cipher list must not be empty, and the
+            // For the import logins count to register, the cipher list must be empty, and the
             // value saved to disk should be true.
             firstTimeActionManager.allVaultSettingsBadgeCountFlow.test {
                 assertEquals(0, awaitItem())
@@ -180,7 +179,7 @@ class FirstTimeActionManagerTest {
                 assertEquals(0, awaitItem())
                 fakeSettingsDiskSource.storeShowImportLoginsSettingBadge(USER_ID, true)
                 assertEquals(1, awaitItem())
-                mutableCiphersListFlow.update { listOf(mockCipher) }
+                mutableHasCiphersFlow.value = true
                 assertEquals(0, awaitItem())
             }
         }
@@ -197,6 +196,27 @@ class FirstTimeActionManagerTest {
                     awaitItem(),
                 )
                 firstTimeActionManager.storeShowImportLogins(false)
+                assertEquals(
+                    FirstTimeState(
+                        showImportLoginsCard = false,
+                    ),
+                    awaitItem(),
+                )
+            }
+        }
+
+    @Test
+    fun `firstTimeStateFlow should hide import logins card when the vault has ciphers`() =
+        runTest {
+            firstTimeActionManager.firstTimeStateFlow.test {
+                fakeAuthDiskSource.userState = MOCK_USER_STATE
+                assertEquals(
+                    FirstTimeState(
+                        showImportLoginsCard = true,
+                    ),
+                    awaitItem(),
+                )
+                mutableHasCiphersFlow.value = true
                 assertEquals(
                     FirstTimeState(
                         showImportLoginsCard = false,
@@ -344,29 +364,11 @@ class FirstTimeActionManagerTest {
     @Test
     fun `if there are any login ciphers available for the active user should not show add login coach marks`() =
         runTest {
-            val mockJsonWithNoLogin = mockk<SyncResponseJson.Cipher> {
-                every { type } returns CipherTypeJson.SECURE_NOTE
-                every { organizationId } returns null
-            }
-            val mockJsonWithLogin = mockk<SyncResponseJson.Cipher> {
-                every { type } returns CipherTypeJson.LOGIN
-                every { organizationId } returns null
-            }
             fakeAuthDiskSource.userState = MOCK_USER_STATE
-            mutableCiphersListFlow.update {
-                listOf(
-                    mockJsonWithNoLogin,
-                    mockJsonWithNoLogin,
-                )
-            }
+            mutableHasPersonalLoginCiphersFlow.value = false
             firstTimeActionManager.shouldShowAddLoginCoachMarkFlow.test {
                 assertTrue(awaitItem())
-                mutableCiphersListFlow.update {
-                    listOf(
-                        mockJsonWithLogin,
-                        mockJsonWithNoLogin,
-                    )
-                }
+                mutableHasPersonalLoginCiphersFlow.value = true
                 assertFalse(awaitItem())
             }
         }
@@ -393,65 +395,12 @@ class FirstTimeActionManagerTest {
     @Test
     fun `if there are any login ciphers available for the active user should not show generator coach marks`() =
         runTest {
-            val mockJsonWithNoLogin = mockk<SyncResponseJson.Cipher> {
-                every { type } returns CipherTypeJson.SECURE_NOTE
-                every { organizationId } returns null
-            }
-            val mockJsonWithLogin = mockk<SyncResponseJson.Cipher> {
-                every { type } returns CipherTypeJson.LOGIN
-                every { organizationId } returns null
-            }
             fakeAuthDiskSource.userState = MOCK_USER_STATE
-            mutableCiphersListFlow.update {
-                listOf(
-                    mockJsonWithNoLogin,
-                    mockJsonWithNoLogin,
-                )
-            }
+            mutableHasPersonalLoginCiphersFlow.value = false
             firstTimeActionManager.shouldShowGeneratorCoachMarkFlow.test {
                 assertTrue(awaitItem())
-                mutableCiphersListFlow.update {
-                    listOf(
-                        mockJsonWithLogin,
-                        mockJsonWithNoLogin,
-                    )
-                }
+                mutableHasPersonalLoginCiphersFlow.value = true
                 assertFalse(awaitItem())
-            }
-        }
-
-    @Test
-    fun `if there are v2 login ciphers without login data we should not show coach marks`() =
-        runTest {
-            val mockV2LoginJson = mockk<SyncResponseJson.Cipher> {
-                every { login } returns null
-                every { type } returns CipherTypeJson.LOGIN
-                every { organizationId } returns null
-            }
-            fakeAuthDiskSource.userState = MOCK_USER_STATE
-            mutableCiphersListFlow.update { listOf(mockV2LoginJson) }
-
-            firstTimeActionManager.shouldShowAddLoginCoachMarkFlow.test {
-                assertFalse(awaitItem())
-            }
-            firstTimeActionManager.shouldShowGeneratorCoachMarkFlow.test {
-                assertFalse(awaitItem())
-            }
-        }
-
-    @Test
-    fun `if there are login ciphers attached to an organization we should show coach marks`() =
-        runTest {
-            val mockJsonWithLoginAndWithOrganizationId = mockk<SyncResponseJson.Cipher> {
-                every { type } returns CipherTypeJson.LOGIN
-                every { organizationId } returns "1234"
-            }
-            fakeAuthDiskSource.userState = MOCK_USER_STATE
-            mutableCiphersListFlow.update {
-                listOf(mockJsonWithLoginAndWithOrganizationId)
-            }
-            firstTimeActionManager.shouldShowGeneratorCoachMarkFlow.test {
-                assertTrue(awaitItem())
             }
         }
 
