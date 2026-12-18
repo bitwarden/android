@@ -10,10 +10,11 @@ import timber.log.Timber
  *
  * The title can contain spaces and periods, so the URL is read from the end: the title always
  * comes before the URL and the URL has no spaces, so the URL is the word right before the final
- * ". ". This relies on no translation of the hint containing a period.
+ * ". ". This relies on the hint (Fenix's `search_hint`) never containing ". ", which holds for
+ * all of its translations. Periods elsewhere in the hint, such as a trailing one, are allowed.
  */
 private val MOZILLA_URL_CONTENT_DESCRIPTION_REGEX: Regex =
-    Regex(pattern = """^(?:.* )?(\S+)\. [^.]+$""", option = RegexOption.DOT_MATCHES_ALL)
+    Regex(pattern = """^(?:.* )?(\S+)\. (?:(?!\. ).)+$""", option = RegexOption.DOT_MATCHES_ALL)
 
 /**
  * URL extractor for Mozilla browsers. Newer builds expose the URL in the toolbar's content

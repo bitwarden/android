@@ -337,6 +337,83 @@ class AccessibilityParserTest : BaseRobolectricTest() {
         assertNull(result)
     }
 
+    @Test
+    fun `parseForUriOrPackageName should read the Firefox URL when the hint ends with a period`() {
+        val result = parseFirefoxToolbarContentDescription(
+            contentDesc = "Example Domain example.com. Search or enter address.",
+        )
+
+        assertEquals("https://example.com".toUri(), result)
+    }
+
+    @Test
+    fun `parseForUriOrPackageName should read the Firefox URL when the hint contains a period`() {
+        val result = parseFirefoxToolbarContentDescription(
+            contentDesc = "Example Domain example.com. Search or enter address (e.g.:example.org)",
+        )
+
+        assertEquals("https://example.com".toUri(), result)
+    }
+
+    @Test
+    fun `parseForUriOrPackageName should read a plain Firefox URL from the URL view text`() {
+        val firefoxPackage = "org.mozilla.firefox"
+        val urlNode = mockk<AccessibilityNodeInfo> {
+            every { text } returns "example.com"
+        }
+        val rootNode = mockk<AccessibilityNodeInfo> {
+            every { packageName } returns firefoxPackage
+            every { findAccessibilityNodeInfosByViewId(any()) } returns emptyList()
+            every {
+                findAccessibilityNodeInfosByViewId(
+                    "$firefoxPackage:id/mozac_browser_toolbar_url_view",
+                )
+            } returns listOf(urlNode)
+        }
+
+        val result = accessibilityParser.parseForUriOrPackageName(rootNode = rootNode)
+
+        assertEquals("https://example.com".toUri(), result)
+    }
+
+    @Test
+    fun `parseForUriOrPackageName should only read the URL bar inside the Firefox toolbar`() {
+        val firefoxPackage = "org.mozilla.firefox"
+        val pageNode = mockk<AccessibilityNodeInfo> {
+            every { text } returns null
+            every { contentDescription } returns
+                "Example Domain example.org. Search or enter address"
+        }
+        val urlNode = mockk<AccessibilityNodeInfo> {
+            every { text } returns null
+            every { contentDescription } returns " example.com. Search or enter address"
+        }
+        val toolbarNode = mockk<AccessibilityNodeInfo>()
+        val rootNode = mockk<AccessibilityNodeInfo> {
+            every { packageName } returns firefoxPackage
+            every { findAccessibilityNodeInfosByViewId(any()) } returns emptyList()
+            every {
+                findAccessibilityNodeInfosByViewId("$firefoxPackage:id/composable_toolbar")
+            } returns listOf(toolbarNode)
+        }
+        every {
+            accessibilityNodeInfoManager.findAccessibilityNodeInfoList(
+                rootNode = rootNode,
+                predicate = any(),
+            )
+        } returns listOf(pageNode, urlNode)
+        every {
+            accessibilityNodeInfoManager.findAccessibilityNodeInfoList(
+                rootNode = toolbarNode,
+                predicate = any(),
+            )
+        } returns listOf(urlNode)
+
+        val result = accessibilityParser.parseForUriOrPackageName(rootNode = rootNode)
+
+        assertEquals("https://example.com".toUri(), result)
+    }
+
     @Suppress("MaxLineLength")
     @Test
     fun `parseForUriOrPackageName should return the site url un-augmented with https protocol as a URI when package is a supported browser and URL is found`() {
