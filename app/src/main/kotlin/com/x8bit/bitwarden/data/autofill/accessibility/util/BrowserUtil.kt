@@ -47,6 +47,7 @@ private val ACCESSIBILITY_SUPPORTED_BROWSERS = listOf(
         packageName = "com.cookiejarapps.android.smartcookieweb",
         possibleUrlFieldIds = listOf("mozac_browser_toolbar_url_view"),
         possibleUrlSemanticIds = listOf("ADDRESSBAR_URL_BOX"),
+        possibleToolbarContainerIds = listOf("composable_toolbar"),
         urlExtractor = mozillaUrlExtractor,
     ),
     Browser(packageName = "com.duckduckgo.mobile.android", urlFieldId = "omnibarTextInput"),
@@ -58,6 +59,7 @@ private val ACCESSIBILITY_SUPPORTED_BROWSERS = listOf(
         packageName = "com.iode.firefox",
         possibleUrlFieldIds = listOf("mozac_browser_toolbar_url_view"),
         possibleUrlSemanticIds = listOf("ADDRESSBAR_URL_BOX"),
+        possibleToolbarContainerIds = listOf("composable_toolbar"),
         urlExtractor = mozillaUrlExtractor,
     ),
     Browser(packageName = "com.jamal2367.styx", urlFieldId = "search"),
@@ -88,6 +90,7 @@ private val ACCESSIBILITY_SUPPORTED_BROWSERS = listOf(
             "url_bar_title",
         ),
         possibleUrlSemanticIds = listOf("ADDRESSBAR_URL_BOX"),
+        possibleToolbarContainerIds = listOf("composable_toolbar"),
         urlExtractor = mozillaUrlExtractor,
     ),
     Browser(packageName = "com.rainsee.create", urlFieldId = "search_box"),
@@ -125,6 +128,7 @@ private val ACCESSIBILITY_SUPPORTED_BROWSERS = listOf(
         packageName = "io.github.forkmaintainers.iceraven",
         possibleUrlFieldIds = listOf("mozac_browser_toolbar_url_view"),
         possibleUrlSemanticIds = listOf("ADDRESSBAR_URL_BOX"),
+        possibleToolbarContainerIds = listOf("composable_toolbar"),
         urlExtractor = mozillaUrlExtractor,
     ),
     Browser(packageName = "mark.via", urlFieldId = "am,an"),
@@ -157,6 +161,7 @@ private val ACCESSIBILITY_SUPPORTED_BROWSERS = listOf(
             "mozac_browser_toolbar_url_view",
         ),
         possibleUrlSemanticIds = listOf("ADDRESSBAR_URL_BOX"),
+        possibleToolbarContainerIds = listOf("composable_toolbar"),
         urlExtractor = mozillaUrlExtractor,
     ),
     Browser(
@@ -167,6 +172,7 @@ private val ACCESSIBILITY_SUPPORTED_BROWSERS = listOf(
             "url_bar_title",
         ),
         possibleUrlSemanticIds = listOf("ADDRESSBAR_URL_BOX"),
+        possibleToolbarContainerIds = listOf("composable_toolbar"),
         urlExtractor = mozillaUrlExtractor,
     ),
     Browser(
@@ -177,12 +183,14 @@ private val ACCESSIBILITY_SUPPORTED_BROWSERS = listOf(
             "url_bar_title",
         ),
         possibleUrlSemanticIds = listOf("ADDRESSBAR_URL_BOX"),
+        possibleToolbarContainerIds = listOf("composable_toolbar"),
         urlExtractor = mozillaUrlExtractor,
     ),
     Browser(
         packageName = "org.mozilla.fenix",
         possibleUrlFieldIds = listOf("mozac_browser_toolbar_url_view"),
         possibleUrlSemanticIds = listOf("ADDRESSBAR_URL_BOX"),
+        possibleToolbarContainerIds = listOf("composable_toolbar"),
         urlExtractor = mozillaUrlExtractor,
     ),
     // [DEPRECATED ENTRY]
@@ -192,6 +200,7 @@ private val ACCESSIBILITY_SUPPORTED_BROWSERS = listOf(
             "mozac_browser_toolbar_url_view",
         ),
         possibleUrlSemanticIds = listOf("ADDRESSBAR_URL_BOX"),
+        possibleToolbarContainerIds = listOf("composable_toolbar"),
         urlExtractor = mozillaUrlExtractor,
     ),
     // [DEPRECATED ENTRY]
@@ -203,6 +212,7 @@ private val ACCESSIBILITY_SUPPORTED_BROWSERS = listOf(
             "url_bar_title",
         ),
         possibleUrlSemanticIds = listOf("ADDRESSBAR_URL_BOX"),
+        possibleToolbarContainerIds = listOf("composable_toolbar"),
         urlExtractor = mozillaUrlExtractor,
     ),
     Browser(
@@ -213,6 +223,7 @@ private val ACCESSIBILITY_SUPPORTED_BROWSERS = listOf(
             "url_bar_title",
         ),
         possibleUrlSemanticIds = listOf("ADDRESSBAR_URL_BOX"),
+        possibleToolbarContainerIds = listOf("composable_toolbar"),
         urlExtractor = mozillaUrlExtractor,
     ),
     Browser(
@@ -223,6 +234,7 @@ private val ACCESSIBILITY_SUPPORTED_BROWSERS = listOf(
             "url_bar_title",
         ),
         possibleUrlSemanticIds = listOf("ADDRESSBAR_URL_BOX"),
+        possibleToolbarContainerIds = listOf("composable_toolbar"),
         urlExtractor = mozillaUrlExtractor,
     ),
     Browser(
@@ -233,6 +245,7 @@ private val ACCESSIBILITY_SUPPORTED_BROWSERS = listOf(
             "url_bar_title",
         ),
         possibleUrlSemanticIds = listOf("ADDRESSBAR_URL_BOX"),
+        possibleToolbarContainerIds = listOf("composable_toolbar"),
         urlExtractor = mozillaUrlExtractor,
     ),
     Browser(
@@ -243,6 +256,7 @@ private val ACCESSIBILITY_SUPPORTED_BROWSERS = listOf(
             "display_url",
         ),
         possibleUrlSemanticIds = listOf("ADDRESSBAR_URL_BOX"),
+        possibleToolbarContainerIds = listOf("composable_toolbar"),
         urlExtractor = mozillaUrlExtractor,
     ),
     Browser(
@@ -253,6 +267,7 @@ private val ACCESSIBILITY_SUPPORTED_BROWSERS = listOf(
             "display_url",
         ),
         possibleUrlSemanticIds = listOf("ADDRESSBAR_URL_BOX"),
+        possibleToolbarContainerIds = listOf("composable_toolbar"),
         urlExtractor = mozillaUrlExtractor,
     ),
     Browser(
@@ -263,6 +278,7 @@ private val ACCESSIBILITY_SUPPORTED_BROWSERS = listOf(
             "display_url",
         ),
         possibleUrlSemanticIds = listOf("ADDRESSBAR_URL_BOX"),
+        possibleToolbarContainerIds = listOf("composable_toolbar"),
         urlExtractor = mozillaUrlExtractor,
     ),
     Browser(
@@ -273,12 +289,14 @@ private val ACCESSIBILITY_SUPPORTED_BROWSERS = listOf(
             "display_url",
         ),
         possibleUrlSemanticIds = listOf("ADDRESSBAR_URL_BOX"),
+        possibleToolbarContainerIds = listOf("composable_toolbar"),
         urlExtractor = mozillaUrlExtractor,
     ),
     Browser(
         packageName = "org.mozilla.reference.browser",
         possibleUrlFieldIds = listOf("mozac_browser_toolbar_url_view"),
         possibleUrlSemanticIds = listOf("ADDRESSBAR_URL_BOX"),
+        possibleToolbarContainerIds = listOf("composable_toolbar"),
         urlExtractor = mozillaUrlExtractor,
     ),
     Browser(packageName = "org.mozilla.rocket", urlFieldId = "display_url"),
@@ -290,6 +308,7 @@ private val ACCESSIBILITY_SUPPORTED_BROWSERS = listOf(
             "url_bar_title",
         ),
         possibleUrlSemanticIds = listOf("ADDRESSBAR_URL_BOX"),
+        possibleToolbarContainerIds = listOf("composable_toolbar"),
         urlExtractor = mozillaUrlExtractor,
     ),
     Browser(
@@ -300,6 +319,7 @@ private val ACCESSIBILITY_SUPPORTED_BROWSERS = listOf(
             "url_bar_title",
         ),
         possibleUrlSemanticIds = listOf("ADDRESSBAR_URL_BOX"),
+        possibleToolbarContainerIds = listOf("composable_toolbar"),
         urlExtractor = mozillaUrlExtractor,
     ),
     Browser(packageName = "org.ungoogled.chromium.extensions.stable", urlFieldId = "url_bar"),

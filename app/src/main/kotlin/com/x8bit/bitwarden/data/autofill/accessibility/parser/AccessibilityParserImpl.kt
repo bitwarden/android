@@ -48,13 +48,22 @@ internal class AccessibilityParserImpl(
                 rootNode.findAccessibilityNodeInfosByViewId("$packageName:id/$viewId")
             }
             .ifEmpty {
+                val toolbarNodes = browser
+                    .possibleToolbarContainerIds
+                    .flatMap { containerId ->
+                        rootNode.findAccessibilityNodeInfosByViewId("$packageName:id/$containerId")
+                    }
                 browser
                     .possibleUrlSemanticIds
                     .flatMap { semanticId ->
                         // Semantic IDs are exposed as viewIdResourceName via testTagsAsResourceId
                         // and cannot be found via findAccessibilityNodeInfosByViewId on Firefox.
-                        accessibilityNodeInfoManager.findAccessibilityNodeInfoList(rootNode) {
-                            it.viewIdResourceName == semanticId
+                        toolbarNodes.flatMap { toolbarNode ->
+                            accessibilityNodeInfoManager.findAccessibilityNodeInfoList(
+                                toolbarNode,
+                            ) {
+                                it.viewIdResourceName == semanticId
+                            }
                         }
                     }
             }

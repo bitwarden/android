@@ -7,6 +7,7 @@ data class Browser(
     val packageName: String,
     val possibleUrlFieldIds: List<String>,
     val possibleUrlSemanticIds: List<String> = emptyList(),
+    val possibleToolbarContainerIds: List<String> = emptyList(),
     val urlExtractor: (String) -> String? = { it },
 ) {
     constructor(

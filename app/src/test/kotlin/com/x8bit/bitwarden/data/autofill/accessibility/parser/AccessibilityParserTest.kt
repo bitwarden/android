@@ -232,10 +232,10 @@ class AccessibilityParserTest : BaseRobolectricTest() {
 
     @Suppress("MaxLineLength")
     @Test
-    fun `parseForUriOrPackageName should return the site url from content description when URL bar is found via semantic id`() {
+    fun `parseForUriOrPackageName should return null when semantic id lookup finds no toolbar container`() {
         val firefoxPackage = "org.mozilla.firefox"
-        val contentDesc = " www.reddit.com. Search or enter address"
-        val urlNode = mockk<AccessibilityNodeInfo> {
+        val contentDesc = " login.example.com. Search or enter address"
+        val semanticNode = mockk<AccessibilityNodeInfo> {
             every { text } returns null
             every { contentDescription } returns contentDesc
         }
@@ -248,12 +248,47 @@ class AccessibilityParserTest : BaseRobolectricTest() {
                 rootNode = rootNode,
                 predicate = any(),
             )
+        } returns listOf(semanticNode)
+
+        val result = accessibilityParser.parseForUriOrPackageName(rootNode = rootNode)
+
+        assertNull(result)
+    }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `parseForUriOrPackageName should return the site url from content description when URL bar is found via semantic id within the toolbar`() {
+        val firefoxPackage = "org.mozilla.firefox"
+        val contentDesc = " www.reddit.com. Search or enter address"
+        val urlNode = mockk<AccessibilityNodeInfo> {
+            every { text } returns null
+            every { contentDescription } returns contentDesc
+        }
+        val toolbarNode = mockk<AccessibilityNodeInfo>()
+        val rootNode = mockk<AccessibilityNodeInfo> {
+            every { packageName } returns firefoxPackage
+            every { findAccessibilityNodeInfosByViewId(any()) } returns emptyList()
+            every {
+                findAccessibilityNodeInfosByViewId("$firefoxPackage:id/composable_toolbar")
+            } returns listOf(toolbarNode)
+        }
+        every {
+            accessibilityNodeInfoManager.findAccessibilityNodeInfoList(
+                rootNode = toolbarNode,
+                predicate = any(),
+            )
         } returns listOf(urlNode)
         val expectedResult = Uri.parse("https://www.reddit.com")
 
         val result = accessibilityParser.parseForUriOrPackageName(rootNode = rootNode)
 
         assertEquals(expectedResult, result)
+        verify(exactly = 0) {
+            accessibilityNodeInfoManager.findAccessibilityNodeInfoList(
+                rootNode = rootNode,
+                predicate = any(),
+            )
+        }
     }
 
     @Suppress("MaxLineLength")
