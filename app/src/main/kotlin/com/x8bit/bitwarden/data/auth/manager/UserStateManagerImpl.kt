@@ -2,7 +2,6 @@ package com.x8bit.bitwarden.data.auth.manager
 
 import com.bitwarden.core.data.manager.dispatcher.DispatcherManager
 import com.bitwarden.core.data.manager.model.FlagKey
-import com.bitwarden.data.manager.appstate.AppStateManager
 import com.bitwarden.policies.Policy
 import com.bitwarden.policies.PolicyType
 import com.x8bit.bitwarden.data.auth.datasource.disk.AuthDiskSource
@@ -29,8 +28,6 @@ import com.x8bit.bitwarden.data.platform.manager.model.FirstTimeState
 import com.x8bit.bitwarden.data.vault.manager.VaultLockManager
 import com.x8bit.bitwarden.data.vault.repository.model.VaultUnlockData
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -38,13 +35,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNot
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import java.time.Clock
-import java.time.Duration
 
 /**
  * The default implementation of the [UserStateManager].
@@ -56,7 +50,6 @@ class UserStateManagerImpl(
     vaultLockManager: VaultLockManager,
     private val policyManager: PolicyManager,
     private val featureFlagManager: FeatureFlagManager,
-    appStateManager: AppStateManager,
     private val clock: Clock,
     dispatcherManager: DispatcherManager,
 ) : UserStateManager {
@@ -101,45 +94,6 @@ class UserStateManagerImpl(
         .getFeatureFlagFlow(key = FlagKey.ReversePremiumTrial)
         .distinctUntilChanged()
 
-    /**
-     * Emits each time a reverse Premium trial of one of the stored accounts ends, so that the
-     * [userStateFlow] stops reporting that account as Premium without waiting for a sync. Never
-     * emits while the reverse Premium trial is turned off.
-     */
-    @OptIn(ExperimentalCoroutinesApi::class)
-    private val premiumTrialEndedFlow: Flow<Unit> = combine(
-        authDiskSource.userStateFlow,
-        isReversePremiumTrialEnabledFlow,
-        // The delay below does not count time the device spends asleep, so the timer is
-        // restarted each time the app changes foreground state.
-        appStateManager.appForegroundStateFlow,
-    ) { userStateJson, isReversePremiumTrialEnabled, appForegroundState ->
-        userStateJson
-            ?.accounts
-            ?.values
-            ?.mapNotNull { it.profile.premiumTrialEndDate }
-            ?.takeIf { isReversePremiumTrialEnabled }
-            .orEmpty()
-            .sorted() to appForegroundState
-    }
-        .distinctUntilChanged()
-        .flatMapLatest { (trialEndDates, _) ->
-            flow {
-                // A trial that ended while the device slept has no delay left to wake on.
-                if (trialEndDates.any { !it.isAfter(clock.instant()) }) emit(Unit)
-                trialEndDates
-                    .filter { it.isAfter(clock.instant()) }
-                    .forEach { trialEndDate ->
-                        val millisUntilEnd = Duration
-                            .between(clock.instant(), trialEndDate)
-                            .toMillis()
-                        // Wake just after the end: the trial is active up to that instant.
-                        delay(timeMillis = millisUntilEnd.coerceAtLeast(0L) + 1L)
-                        emit(Unit)
-                    }
-            }
-        }
-
     @Suppress("UNCHECKED_CAST", "MagicNumber")
     override val userStateFlow: StateFlow<UserState?> = combine(
         authDiskSource.userStateFlow,
@@ -156,7 +110,6 @@ class UserStateManagerImpl(
             mutableHasPendingAccountDeletionStateFlow,
             mutableUserStateTransactionCountStateFlow,
             vaultLockManager.isActiveUserUnlockingFlow,
-            premiumTrialEndedFlow,
         ),
     ) { array ->
         val userStateJson = array[0] as UserStateJson?
