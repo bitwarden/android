@@ -70,7 +70,13 @@ class BiometricsEncryptionManagerImpl(
         }
         authDiskSource.storeUserBiometricUnlockKey(userId = userId, biometricsKey = null)
         authDiskSource.storeUserBiometricInitVector(userId = userId, iv = null)
-        keystore.deleteEntry(encryptionKeyName(userId = userId))
+        try {
+            keystore.deleteEntry(encryptionKeyName(userId = userId))
+        } catch (kse: KeyStoreException) {
+            // The stored key data is already gone, so a leftover keystore entry is harmless. It is
+            // replaced the next time a key is generated.
+            Timber.w(kse, "clearBiometrics failed to delete the keystore entry")
+        }
     }
 
     override fun getOrCreateCipher(userId: String): Cipher? {

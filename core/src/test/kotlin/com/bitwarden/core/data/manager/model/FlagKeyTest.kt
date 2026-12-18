@@ -80,6 +80,30 @@ class FlagKeyTest {
             FlagKey.UpdatedOnboardingFlow.keyName,
             "pm-44455-account-setup-onboarding-on-sign-in",
         )
+        assertEquals(
+            FlagKey.AutofillImprovements.keyName,
+            "pm-47903-mobile-autofill-improvements-v1",
+        )
+        assertEquals(
+            FlagKey.AutofillOffBanner.keyName,
+            "pm-42672-autofill-off-banner",
+        )
+        assertEquals(
+            FlagKey.P384Passkeys.keyName,
+            "p384-passkeys",
+        )
+        assertEquals(
+            FlagKey.P521Passkeys.keyName,
+            "p521-passkeys",
+        )
+        assertEquals(
+            FlagKey.MlDsaPasskeys.keyName,
+            "ml-dsa-passkeys",
+        )
+        assertEquals(
+            FlagKey.DesktopAutoType.keyName,
+            "windows-desktop-autotype-ga",
+        )
     }
 
     @Test
@@ -104,6 +128,12 @@ class FlagKeyTest {
                 FlagKey.SdkPreLogin,
                 FlagKey.SdkCipherOperations,
                 FlagKey.UpdatedOnboardingFlow,
+                FlagKey.AutofillImprovements,
+                FlagKey.AutofillOffBanner,
+                FlagKey.P384Passkeys,
+                FlagKey.P521Passkeys,
+                FlagKey.MlDsaPasskeys,
+                FlagKey.DesktopAutoType,
             ).all {
                 !it.defaultValue
             },

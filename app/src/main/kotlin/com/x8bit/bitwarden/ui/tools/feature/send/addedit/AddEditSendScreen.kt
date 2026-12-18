@@ -2,7 +2,6 @@ package com.x8bit.bitwarden.ui.tools.feature.send.addedit
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
@@ -46,7 +45,6 @@ import com.x8bit.bitwarden.ui.tools.feature.send.addedit.handlers.AddEditSendHan
  * Displays new send UX.
  */
 @Suppress("LongMethod", "CyclomaticComplexMethod")
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddEditSendScreen(
     viewModel: AddEditSendViewModel,
@@ -143,7 +141,11 @@ fun AddEditSendScreen(
                                     viewModel.trySendAction(AddEditSendAction.RemovePasswordClick)
                                 },
                             )
-                                .takeIf { state.hasPassword && !state.policyDisablesSend },
+                                .takeIf {
+                                    state.hasPassword &&
+                                        !state.policyDisablesSend &&
+                                        state.enforcedWhoCanAccess == null
+                                },
                             OverflowMenuItemData(
                                 text = stringResource(id = BitwardenString.copy_link),
                                 onClick = {

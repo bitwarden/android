@@ -243,7 +243,7 @@ private fun ColumnScope.TextTypeContent(
 ) {
     Spacer(modifier = Modifier.height(height = 8.dp))
     BitwardenTextField(
-        label = stringResource(id = BitwardenString.text_to_share),
+        label = stringResource(id = BitwardenString.text_to_share_required),
         readOnly = policyDisablesSend,
         value = textType.input,
         singleLine = false,

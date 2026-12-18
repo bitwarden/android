@@ -1,13 +1,17 @@
 package com.x8bit.bitwarden.ui.platform.feature.overlaynav
 
 import androidx.lifecycle.viewModelScope
+import com.bitwarden.core.data.manager.biometrics.BiometricsSupportManager
 import com.bitwarden.ui.platform.base.BaseViewModel
 import com.bitwarden.ui.platform.base.DeferredBackgroundEvent
+import com.x8bit.bitwarden.data.auth.repository.AuthRepository
 import com.x8bit.bitwarden.data.platform.manager.CookieAcquisitionRequestManager
 import com.x8bit.bitwarden.data.platform.manager.network.NetworkPermissionManager
 import com.x8bit.bitwarden.data.platform.repository.SettingsRepository
 import com.x8bit.bitwarden.data.vault.repository.VaultRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNot
 import kotlinx.coroutines.flow.filterNotNull
@@ -21,10 +25,12 @@ import javax.inject.Inject
  */
 @HiltViewModel
 class OverlayNavViewModel @Inject constructor(
+    authRepository: AuthRepository,
+    private val biometricsSupportManager: BiometricsSupportManager,
     cookieAcquisitionRequestManager: CookieAcquisitionRequestManager,
     networkPermissionManager: NetworkPermissionManager,
     vaultRepository: VaultRepository,
-    settingsRepository: SettingsRepository,
+    private val settingsRepository: SettingsRepository,
 ) : BaseViewModel<Unit, OverlayNavEvent, OverlayNavAction>(initialState = Unit) {
     init {
         settingsRepository
@@ -53,6 +59,16 @@ class OverlayNavViewModel @Inject constructor(
             .map { OverlayNavAction.Internal.RotateBiometricsKey }
             .onEach(::sendAction)
             .launchIn(viewModelScope)
+
+        combine(
+            authRepository.userStateFlow.map { it?.activeAccount?.isVaultUnlocked == true },
+            settingsRepository.shouldOfferBiometricsRestoreFlow,
+        ) { isVaultUnlocked, shouldOfferRestore -> isVaultUnlocked && shouldOfferRestore }
+            .distinctUntilChanged()
+            .filter { it }
+            .map { OverlayNavAction.Internal.BiometricsRestoreOfferReady }
+            .onEach(::sendAction)
+            .launchIn(viewModelScope)
     }
 
     override fun handleAction(action: OverlayNavAction) {
@@ -73,6 +89,9 @@ class OverlayNavViewModel @Inject constructor(
             }
 
             OverlayNavAction.Internal.RotateBiometricsKey -> handleRotateBiometricsKey()
+            OverlayNavAction.Internal.BiometricsRestoreOfferReady -> {
+                handleBiometricsRestoreOfferReady()
+            }
         }
     }
 
@@ -90,6 +109,17 @@ class OverlayNavViewModel @Inject constructor(
 
     private fun handleRotateBiometricsKey() {
         sendEvent(OverlayNavEvent.NavigateToUpdateBiometrics)
+    }
+
+    private fun handleBiometricsRestoreOfferReady() {
+        // The offer is consumed up front so the user is asked at most once per logout, no matter
+        // how they respond to it.
+        settingsRepository.clearShouldOfferBiometricsRestore()
+        val canRestoreBiometrics = !settingsRepository.isUnlockWithBiometricsEnabled &&
+            biometricsSupportManager.isBiometricsSupported(isDeviceCredentialAllowed = false)
+        if (canRestoreBiometrics) {
+            sendEvent(OverlayNavEvent.NavigateToUpdateBiometrics)
+        }
     }
 }
 
@@ -147,5 +177,11 @@ sealed class OverlayNavAction {
          * Indicates that Biometrics needs to be re-initialized for key rotation.
          */
         data object RotateBiometricsKey : Internal()
+
+        /**
+         * Indicates that the user's vault is unlocked after a logout that removed their biometric
+         * key and they should be asked to turn biometrics back on.
+         */
+        data object BiometricsRestoreOfferReady : Internal()
     }
 }

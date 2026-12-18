@@ -48,6 +48,7 @@
     <string name="my_vault">Můj trezor</string>
     <string name="name">Název</string>
     <string name="item_name_required">Název položky (povinné)</string>
+    <string name="send_name">Název Send</string>
     <string name="send_name_required">Název Send (vyžadován)</string>
     <string name="no">Ne</string>
     <string name="notes">Poznámky</string>
@@ -299,7 +300,7 @@ Načtení proběhne automaticky.</string>
     <string name="no_items_trash">V koši nejsou žádné položky.</string>
     <string name="autofill_accessibility_summary">Pomůže při vyplňování uživatelského jména a hesla v jiných aplikacích a na webu.</string>
     <string name="autofill_service_description">Služba automatického vyplňování používá Android Autofill Framework k vyplnění přihlašovacích údajů do jiných aplikací na Vašem zařízení.</string>
-    <string name="bitwarden_autofill_go_to_settings">Obrazovku nastavení automatického vyplňování Android se nepodařilo otevřít. Nastavení můžete otevřít ručně z Nastavení systému Android &gt; Systém &gt; Jazyky a zadávání &gt; Rozšířená nastavení &gt; Služba automatického vyplňování.</string>
+    <string name="we_were_unable_to_automatically_open_the_autofill_settings">Obrazovku nastavení automatického vyplňování Android se nepodařilo otevřít. Nastavení můžete otevřít ručně z Nastavení systému Android.</string>
     <string name="custom_field_name">Název vlastního pole</string>
     <string name="field_type_boolean">Boolean</string>
     <string name="field_type_hidden">Skryté</string>
@@ -793,6 +794,7 @@ Chcete se přepnout na tento účet?</string>
     <string name="you_can_return_to_complete_this_step_anytime_from_account_security_in_settings">K dokončení tohoto kroku se můžete kdykoliv vrátit v sekci Zabezpečení účtu v Nastavení.</string>
     <string name="confirm">Potvrdit</string>
     <string name="set_up_biometrics_or_choose_a_pin_code_to_quickly_access_your_vault_and_autofill_your_logins">Nastavte si biometrické údaje nebo zvolte kód PIN pro rychlý přístup k trezoru a automatické vyplňování přihlašovacích údajů.</string>
+    <string name="set_up_biometrics_to_quickly_access_your_vault">Nastavte si biometrické údaje, abyste měli rychlý přístup ke svému trezoru a automatické vyplňování přihlašovacích údajů. Další volby odemykání najdete v části Nastavení &gt; Zabezpečení účtu.</string>
     <string name="never_lose_access_to_your_vault">Nikdy neztratíte přístup do Vašeho trezoru</string>
     <string name="the_best_way_to_make_sure_you_can_always_access_your_vault">Nejlepším způsobem, jak se ujistit, že máte vždy přístup k Vašemu účtu, je nastavit zabezpečení hned na začátku.</string>
     <string name="one_of_the_best_ways_to_create_a_secure_and_memorable_password">Jedním z nejlepších způsobů, jak vytvořit bezpečné a zapamatovatelné heslo, je použití heslové fráze.\nZde je, jak:</string>
@@ -829,11 +831,13 @@ Chcete se přepnout na tento účet?</string>
     <string name="there_was_an_issue_validating_the_registration_token">Vyskytl se problém při ověřování registračního tokenu.</string>
     <string name="turn_on_autofill">Zapnout automatické vyplňování</string>
     <string name="autofill_setup">Nastavení automatického vyplňování</string>
+    <string name="choose_autofill_using_another_service_in_your_browser">Ve Vašem prohlížeči zvolte volbu \"Automaticky vyplnit pomocí jiné služby\"</string>
+    <string name="choose_autofill_using_another_service_in_your_browsers">Ve Vašich prohlížečích zvolte volbu \"Automaticky vyplnit pomocí jiné služby\"</string>
     <string name="turn_on_browser_autofill_integration">Zapnout integraci automatického vyplňování</string>
     <string name="browser_requires_special_permissions_for_bitwarden_singular">Používáte prohlížeč, který vyžaduje pro Bitwarden zvláštní oprávnění pro automatické vyplňování hesel.</string>
     <string name="browser_requires_special_permissions_for_bitwarden_plural">Používáte prohlížeče, které vyžadují pro Bitwarden zvláštní oprávnění pro automatické vyplňování hesel.</string>
     <string name="youre_using_a_browser_that_requires_special_permissions_singular">Používáte prohlížeč, který vyžaduje zvláštní oprávnění pro Bitwarden k automatickému vyplňování hesel. Povolte Vaši preferovanou integraci automatického vyplňování níže.</string>
-    <string name="youre_using_a_browser_that_requires_special_permissions_plural">Používáte prohlížeče, které vyžadují zvláštní oprávnění pro Bitwarden k automatickému vyplňování hesel. Povolte Vaši preferovanou integraci automatického vyplňování níže.</string>
+    <string name="youre_using_browsers_that_require_special_permissions_plural">Používáte prohlížeče, které vyžadují zvláštní oprávnění pro Bitwarden k automatickému vyplňování hesel. Povolte Vaši preferovanou integraci automatického vyplňování níže.</string>
     <string name="use_autofill_to_log_into_your_accounts">Použijte automatické vyplňování pro přihlášení do svých účtů jediným klepnutím.</string>
     <string name="turn_on_later">Zapnout později</string>
     <string name="turn_on_autofill_later">Zapnout automatické vyplňování později?</string>
@@ -1453,8 +1457,17 @@ při opakování problémů.</string>
     <string name="use_this_username">Použít toto uživatelské jméno</string>
     <string name="create_login">Vytvořit přihlášení</string>
     <string name="keep_unlocking_with_biometrics">Pokračovat v odemykání pomocí biometrie</string>
-    <string name="weve_made_a_security_update">Provedli jsme bezpečnostní aktualizaci. Potvrďte znovu Vaše biometrické údaje pro jejich další používání k odemknutí Bitwardenu.</string>
+    <string name="confirm_your_biometrics_again_to_keep_using_them">Potvrďte znovu biometriku pro odemknutí Bitwardenu.</string>
     <string name="turn_off">Vypnout</string>
     <string name="turn_off_biometric_question">Vypnout biometriku?</string>
     <string name="unlocking_will_require_your_master_password">Odemknutí bude vyžadovat hlavní heslo. V nastavení můžete znovu zapnout biometriku.</string>
+    <string name="set_up_autofill">Nastavit automatické vyplňování</string>
+    <string name="bitwarden_can_suggest_your_passwords_and_other_credentials">Bitwarden může při přihlášení k aplikacím a webovým stránkám navrhnout Vaše hesla a další přihlašovací údaje.</string>
+    <string name="dont_remind_me_again">Znovu nepřipomínat</string>
+    <string name="turn_on_autofill_in_x">Zapnout automatické vyplňování v %1$s</string>
+    <string name="x_needs_one_more_setting_before_bitwarden_can_fill_your_passwords">%1$s potřebuje ještě jedno nastavení, než Bitwarden bude moci vyplňovat Vaše hesla.</string>
+    <string name="turn_on_in_x">Zapnout v %1$s</string>
+    <string name="having_trouble_get_help">Máte potíže? Získejte pomoc</string>
+    <string name="text_to_share_required">Text ke sdílení (povinný)</string>
+    <string name="invalid_app_pairing">Neplatné párování aplikace</string>
 </resources>

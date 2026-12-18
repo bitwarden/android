@@ -71,7 +71,18 @@ jobs:
       - name: Build the app and the tests
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: ./gradlew :app:assembleStandardDebug :app:assembleStandardDebugAndroidTest
+        run: ./gradlew :app:assembleStandardDebug :app:assembleStandardDebugAndroidTest :testharness:assembleDebug
+
+      - name: Check that no test library reaches the release app
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ./gradlew -q :app:dependencies --configuration standardReleaseRuntimeClasspath > release-classpath.txt
+          if grep -E "androidx\.test" release-classpath.txt; then
+            echo "::error::androidx.test artifacts are in standardReleaseRuntimeClasspath."
+            exit 1
+          fi
+          echo "No androidx.test artifacts in standardReleaseRuntimeClasspath ($(wc -l < release-classpath.txt) lines checked)."
 
       - name: Enable KVM
         run: |
@@ -113,31 +124,9 @@ jobs:
             -gpu swiftshader_indirect -no-window -noaudio -no-boot-anim -no-snapshot
             -camera-back none
           disable-animations: true
-          # The runner splits the script on newlines and runs each line on its own. The first line
-          # waits for system_server to settle after the first boot; the last shows whether it
-          # restarted during the test run.
-          script: |
-            grep -H '^target' "$HOME/.android/avd/test.ini" || true
-            ./scripts/wait-for-stable-emulator.sh
-            ./gradlew :app:connectedStandardDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.package=com.x8bit.bitwarden.e2e -Pandroid.testInstrumentationRunnerArguments.BW_TEST_SERVER_URL="$BW_TEST_SERVER_URL" -Pandroid.testInstrumentationRunnerArguments.BW_SEEDER_URL="$BW_SEEDER_URL" -Pandroid.testInstrumentationRunnerArguments.BW_SEEDER_TOKEN="$BW_SEEDER_TOKEN"
-            adb shell pidof system_server || echo "system_server not running after the tests"
+          script: ./scripts/ci-run-e2e-tests.sh
 
-      # The connected test task can report success after failing to install, with no tests run, so
-      # the result files are checked directly.
+      # Also runs when the tests fail, to name the failed tests.
       - name: Check that the tests ran and passed
-        run: |
-          python3 - << 'EOF'
-          import glob
-          import sys
-          import xml.etree.ElementTree as ET
-
-          files = glob.glob("app/build/outputs/androidTest-results/connected/**/TEST-*.xml", recursive=True)
-          tests = failures = 0
-          for path in files:
-              for suite in ET.parse(path).getroot().iter("testsuite"):
-                  tests += int(suite.get("tests", 0))
-                  failures += int(suite.get("failures", 0)) + int(suite.get("errors", 0))
-          print(f"{tests} test(s) ran, {failures} failed or errored ({len(files)} result file(s)).")
-          if tests == 0 or failures:
-              sys.exit(1)
-          EOF
+        if: ${{ !cancelled() }}
+        run: python3 scripts/check-e2e-results.py

@@ -26,6 +26,14 @@ object CoreModule {
     @Singleton
     fun providesJson(
         buildInfoManager: BuildInfoManager,
+    ): Json = createJson(isDevBuild = buildInfoManager.isDevBuild)
+
+    /**
+     * Helper function to create a [Json] instance with the app's standard configuration. It can be
+     * used in other places to easily create one-off [Json] instances.
+     */
+    fun createJson(
+        isDevBuild: Boolean = false,
     ): Json = Json {
         // If there are keys returned by the server not modeled by a serializable class,
         // ignore them.
@@ -48,7 +56,7 @@ object CoreModule {
 
         // Hide any sensitive data in exceptions when not using debug builds.
         @OptIn(ExperimentalSerializationApi::class)
-        exceptionsWithDebugInfo = buildInfoManager.isDevBuild
+        exceptionsWithDebugInfo = isDevBuild
     }
 
     @Provides

@@ -29,9 +29,14 @@ import com.bitwarden.send.SendView
 import com.bitwarden.vault.Attachment
 import com.bitwarden.vault.AttachmentView
 import com.bitwarden.vault.Cipher
+import com.bitwarden.vault.CipherCreateRequest
+import com.bitwarden.vault.CipherEditRequest
 import com.bitwarden.vault.CipherListView
 import com.bitwarden.vault.CipherView
+import com.bitwarden.vault.CreateAttachmentRequest
+import com.bitwarden.vault.CreatedAttachment
 import com.bitwarden.vault.DecryptCipherListResult
+import com.bitwarden.vault.EditCipherException
 import com.bitwarden.vault.EncryptionContext
 import com.bitwarden.vault.Folder
 import com.bitwarden.vault.FolderView
@@ -41,6 +46,7 @@ import com.bitwarden.vault.TotpException
 import com.bitwarden.vault.TotpResponse
 import com.x8bit.bitwarden.data.platform.datasource.sdk.BaseSdkSource
 import com.x8bit.bitwarden.data.platform.manager.SdkClientManager
+import com.x8bit.bitwarden.data.platform.util.toErrorOrThrow
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.AuthenticateFido2CredentialRequest
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.DeriveKeyConnectorResult
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.Fido2CredentialAuthenticationUserInterfaceImpl
@@ -48,6 +54,8 @@ import com.x8bit.bitwarden.data.vault.datasource.sdk.model.Fido2CredentialRegist
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.Fido2CredentialSearchUserInterfaceImpl
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.InitializeCryptoResult
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.RegisterFido2CredentialRequest
+import com.x8bit.bitwarden.data.vault.datasource.sdk.model.SdkApiResult
+import com.x8bit.bitwarden.data.vault.datasource.sdk.model.UpdateCipherCollectionsResult
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.channels.awaitClose
@@ -62,7 +70,7 @@ import java.time.Instant
  * Primary implementation of [VaultSdkSource] that serves as a convenience wrapper around a
  * [VaultClient].
  */
-@Suppress("TooManyFunctions")
+@Suppress("TooManyFunctions", "LargeClass")
 class VaultSdkSourceImpl(
     sdkClientManager: SdkClientManager,
     private val dispatcherManager: DispatcherManager,
@@ -325,6 +333,192 @@ class VaultSdkSourceImpl(
                 .vault()
                 .ciphers()
                 .encrypt(cipherView = cipherView)
+        }
+
+    override suspend fun createCipher(
+        userId: String,
+        request: CipherCreateRequest,
+    ): Result<SdkApiResult<CipherView>> =
+        runCatchingWithLogs {
+            withContext(context = dispatcherManager.io) {
+                try {
+                    SdkApiResult.Success(
+                        data = getClient(userId = userId)
+                            .vault()
+                            .ciphers()
+                            .create(request = request),
+                    )
+                } catch (exception: BitwardenException.CreateCipher) {
+                    exception.toErrorOrThrow()
+                }
+            }
+        }
+
+    override suspend fun editCipher(
+        userId: String,
+        request: CipherEditRequest,
+    ): Result<SdkApiResult<CipherView>> =
+        runCatchingWithLogs {
+            withContext(context = dispatcherManager.io) {
+                try {
+                    SdkApiResult.Success(
+                        data = getClient(userId = userId)
+                            .vault()
+                            .ciphers()
+                            .edit(request = request),
+                    )
+                } catch (exception: BitwardenException.EditCipher) {
+                    exception.toErrorOrThrow()
+                }
+            }
+        }
+
+    override suspend fun deleteCipher(
+        userId: String,
+        cipherId: String,
+    ): Result<Unit> =
+        runCatchingWithLogs {
+            withContext(context = dispatcherManager.io) {
+                getClient(userId = userId)
+                    .vault()
+                    .ciphers()
+                    .delete(cipherId = cipherId)
+            }
+        }
+
+    override suspend fun softDeleteCipher(
+        userId: String,
+        cipherId: String,
+    ): Result<Unit> =
+        runCatchingWithLogs {
+            withContext(context = dispatcherManager.io) {
+                getClient(userId = userId)
+                    .vault()
+                    .ciphers()
+                    .softDelete(cipherId = cipherId)
+            }
+        }
+
+    override suspend fun restoreCipher(
+        userId: String,
+        cipherId: String,
+    ): Result<CipherView> =
+        runCatchingWithLogs {
+            withContext(context = dispatcherManager.io) {
+                getClient(userId = userId)
+                    .vault()
+                    .ciphers()
+                    .restore(cipherId = cipherId)
+            }
+        }
+
+    override suspend fun shareCipher(
+        userId: String,
+        cipherView: CipherView,
+        organizationId: String,
+        collectionIds: List<String>,
+    ): Result<CipherView> =
+        runCatchingWithLogs {
+            withContext(context = dispatcherManager.io) {
+                getClient(userId = userId)
+                    .vault()
+                    .ciphers()
+                    .shareCipher(
+                        cipherView = cipherView,
+                        organizationId = organizationId,
+                        collectionIds = collectionIds,
+                        originalCipherView = null,
+                    )
+            }
+        }
+
+    override suspend fun shareCiphers(
+        userId: String,
+        cipherViews: List<CipherView>,
+        organizationId: String,
+        collectionIds: List<String>,
+    ): Result<List<CipherView>> =
+        runCatchingWithLogs {
+            withContext(context = dispatcherManager.io) {
+                getClient(userId = userId)
+                    .vault()
+                    .ciphers()
+                    .shareCiphersBulk(
+                        cipherViews = cipherViews,
+                        organizationId = organizationId,
+                        collectionIds = collectionIds,
+                    )
+            }
+        }
+
+    override suspend fun updateCipherCollections(
+        userId: String,
+        cipherId: String,
+        collectionIds: List<String>,
+    ): Result<UpdateCipherCollectionsResult> =
+        runCatchingWithLogs {
+            withContext(context = dispatcherManager.io) {
+                try {
+                    UpdateCipherCollectionsResult.Updated(
+                        cipherView = getClient(userId = userId)
+                            .vault()
+                            .ciphers()
+                            .updateCollection(cipherId = cipherId, collectionIds = collectionIds),
+                    )
+                } catch (exception: BitwardenException.EditCipher) {
+                    // The server returns no cipher when the user no longer has access to it.
+                    when (exception.v1) {
+                        is EditCipherException.MissingField -> {
+                            UpdateCipherCollectionsResult.NoLongerAccessible
+                        }
+
+                        is EditCipherException.Api,
+                        is EditCipherException.Crypto,
+                        is EditCipherException.GatedCipher,
+                        is EditCipherException.ItemNotFound,
+                        is EditCipherException.NotAuthenticated,
+                        is EditCipherException.PartialOriginal,
+                        is EditCipherException.Repository,
+                        is EditCipherException.Uuid,
+                        is EditCipherException.VaultParse,
+                            -> throw exception
+                    }
+                }
+            }
+        }
+
+    override suspend fun createAttachment(
+        userId: String,
+        cipherId: String,
+        request: CreateAttachmentRequest,
+    ): Result<SdkApiResult<CreatedAttachment>> =
+        runCatchingWithLogs {
+            withContext(context = dispatcherManager.io) {
+                try {
+                    SdkApiResult.Success(
+                        data = getClient(userId = userId)
+                            .vault()
+                            .attachments()
+                            .createAttachment(cipherId = cipherId, request = request),
+                    )
+                } catch (exception: BitwardenException.CreateAttachment) {
+                    exception.toErrorOrThrow()
+                }
+            }
+        }
+
+    override suspend fun deleteAttachment(
+        userId: String,
+        cipherId: String,
+        attachmentId: String,
+    ): Result<Cipher> =
+        runCatchingWithLogs {
+            withContext(context = dispatcherManager.io) {
+                getClient(userId = userId)
+                    .vault()
+                    .attachments()
+                    .deleteAttachment(cipherId = cipherId, attachmentId = attachmentId)
+            }
         }
 
     override suspend fun decryptCipher(

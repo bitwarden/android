@@ -1542,6 +1542,62 @@ class SettingsRepositoryTest {
     }
 
     @Test
+    fun `shouldOfferBiometricsRestoreFlow should be false when there is no active user`() =
+        runTest {
+            fakeAuthDiskSource.userState = null
+            settingsRepository.shouldOfferBiometricsRestoreFlow.test {
+                assertFalse(awaitItem())
+            }
+        }
+
+    @Test
+    fun `shouldOfferBiometricsRestoreFlow should react to changes for the active user`() =
+        runTest {
+            fakeAuthDiskSource.userState = MOCK_USER_STATE
+            settingsRepository.shouldOfferBiometricsRestoreFlow.test {
+                assertFalse(awaitItem())
+                fakeSettingsDiskSource.storeShouldOfferBiometricsRestore(
+                    userId = USER_ID,
+                    shouldOffer = true,
+                )
+                assertTrue(awaitItem())
+                fakeSettingsDiskSource.storeShouldOfferBiometricsRestore(
+                    userId = USER_ID,
+                    shouldOffer = null,
+                )
+                assertFalse(awaitItem())
+            }
+        }
+
+    @Test
+    fun `clearShouldOfferBiometricsRestore should clear the offer for the active user`() {
+        fakeAuthDiskSource.userState = MOCK_USER_STATE
+        fakeSettingsDiskSource.storeShouldOfferBiometricsRestore(
+            userId = USER_ID,
+            shouldOffer = true,
+        )
+
+        settingsRepository.clearShouldOfferBiometricsRestore()
+
+        assertNull(fakeSettingsDiskSource.getShouldOfferBiometricsRestore(userId = USER_ID))
+    }
+
+    @Test
+    fun `clearShouldOfferBiometricsRestore should do nothing when there is no active user`() {
+        fakeAuthDiskSource.userState = null
+        fakeSettingsDiskSource.storeShouldOfferBiometricsRestore(
+            userId = USER_ID,
+            shouldOffer = true,
+        )
+
+        settingsRepository.clearShouldOfferBiometricsRestore()
+
+        assertTrue(
+            fakeSettingsDiskSource.getShouldOfferBiometricsRestore(userId = USER_ID) ?: false,
+        )
+    }
+
+    @Test
     fun `isUnlockWithPinEnabledFlow should react to changes in AuthDiskSource`() = runTest {
         fakeAuthDiskSource.userState = MOCK_USER_STATE
         settingsRepository.isUnlockWithPinEnabledFlow.test {

@@ -173,7 +173,9 @@ private fun UpdateBiometricsContent(
         Spacer(modifier = Modifier.height(height = 12.dp))
 
         Text(
-            text = stringResource(id = BitwardenString.weve_made_a_security_update),
+            text = stringResource(
+                id = BitwardenString.confirm_your_biometrics_again_to_keep_using_them,
+            ),
             style = BitwardenTheme.typography.bodyMedium,
             color = BitwardenTheme.colorScheme.text.secondary,
             textAlign = TextAlign.Center,

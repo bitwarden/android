@@ -30,6 +30,7 @@ import com.x8bit.bitwarden.data.platform.manager.SpecialCircumstanceManager
 import com.x8bit.bitwarden.data.platform.manager.clipboard.BitwardenClipboardManager
 import com.x8bit.bitwarden.data.platform.manager.model.EffectiveSendPolicy
 import com.x8bit.bitwarden.data.platform.manager.network.NetworkConnectionManager
+import com.x8bit.bitwarden.data.platform.manager.util.splitToDomains
 import com.x8bit.bitwarden.data.platform.repository.EnvironmentRepository
 import com.x8bit.bitwarden.data.tools.generator.repository.GeneratorRepository
 import com.x8bit.bitwarden.data.tools.generator.repository.model.GeneratorResult
@@ -87,20 +88,6 @@ private fun String.hasAllowedDomain(allowedDomains: List<String>): Boolean {
     val domain = substringAfterLast(delimiter = '@', missingDelimiterValue = "")
     return allowedDomains.any { it.equals(other = domain, ignoreCase = true) }
 }
-
-/**
- * Splits this comma-separated policy value into trimmed, non-blank domains.
- *
- * Returns an empty list when no domain is configured, which includes a value that holds nothing
- * usable such as `","`. An empty result is treated as no restriction rather than as a restriction
- * nothing can satisfy, since the latter would block saving with no way for the user to recover.
- */
-private fun String?.splitToDomains(): ImmutableList<String> = this
-    ?.split(",")
-    ?.map { it.trim() }
-    ?.filter { it.isNotBlank() }
-    .orEmpty()
-    .toImmutableList()
 
 /**
  * Converts this [VaultUnlockedGraph.AddEditSendRoute] into the [AddEditSendType] it represents.
@@ -530,6 +517,31 @@ class AddEditSendViewModel @AssistedInject constructor(
     }
 
     /**
+     * Returns the error to show when a required field is missing, or `null` when every required
+     * field is filled in. A password is required for password protected Sends unless an existing
+     * one is being kept.
+     */
+    private fun AddEditSendState.ViewState.Content.requiredFieldErrorOrNull():
+        AddEditSendState.DialogState.Error? {
+        val missingField = when {
+            common.name.isBlank() -> BitwardenString.send_name
+            // Whitespace-only text is intentionally allowed to match web behavior.
+            selectedType is AddEditSendState.ViewState.Content.SendType.Text &&
+                selectedType.input.isEmpty() -> BitwardenString.text_to_share
+
+            common.sendAuth is SendAuth.Password &&
+                common.passwordInput.isBlank() &&
+                !common.hasPassword -> BitwardenString.password
+
+            else -> return null
+        }
+        return AddEditSendState.DialogState.Error(
+            title = BitwardenString.an_error_has_occurred.asText(),
+            message = BitwardenString.validation_field_required.asText(missingField.asText()),
+        )
+    }
+
+    /**
      * Returns the error to show when any of [emails] falls outside the recipient domains the
      * SendControls policy allows, or `null` when every recipient is acceptable.
      */
@@ -818,17 +830,8 @@ class AddEditSendViewModel @AssistedInject constructor(
     @Suppress("LongMethod")
     private fun handleSaveClick() {
         onContent { content ->
-            if (content.common.name.isBlank()) {
-                mutableStateFlow.update {
-                    it.copy(
-                        dialogState = AddEditSendState.DialogState.Error(
-                            title = BitwardenString.an_error_has_occurred.asText(),
-                            message = BitwardenString.validation_field_required.asText(
-                                BitwardenString.name.asText(),
-                            ),
-                        ),
-                    )
-                }
+            content.requiredFieldErrorOrNull()?.let { error ->
+                mutableStateFlow.update { it.copy(dialogState = error) }
                 return@onContent
             }
 
@@ -1102,7 +1105,10 @@ data class AddEditSendState(
      * equivalent enforcement, so this is only in effect alongside the SendControls feature flag.
      */
     val enforcedAllowedDomains: ImmutableList<String>
-        get() = allowedDomains.takeIf { isSendControlsEnabled }.splitToDomains()
+        get() = allowedDomains
+            .takeIf { isSendControlsEnabled }
+            .splitToDomains()
+            .toImmutableList()
 
     /**
      * Helper to determine the Send deletion window enforced by the SendControls policy, or `null`

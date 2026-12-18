@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
@@ -45,7 +44,6 @@ import com.x8bit.bitwarden.ui.vault.feature.leaveorganization.handlers.rememberL
 /**
  * Top-level composable for the Leave Organization screen.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LeaveOrganizationScreen(
     onNavigateBack: () -> Unit,
@@ -211,7 +209,6 @@ private fun LeaveOrganizationContent(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Preview(showBackground = true)
 @Composable
 private fun LeaveOrganizationScreen_preview() {

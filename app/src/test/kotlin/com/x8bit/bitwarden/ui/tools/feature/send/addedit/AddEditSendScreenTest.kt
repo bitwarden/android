@@ -448,6 +448,23 @@ class AddEditSendScreenTest : BitwardenComposeTest() {
     }
 
     @Test
+    fun `overflow remove password button should be hidden when policy restricts who can access`() {
+        mutableStateFlow.value = DEFAULT_STATE.copy(
+            addEditSendType = AddEditSendType.EditItem(sendItemId = "sendId"),
+            isSendControlsEnabled = true,
+            whoCanAccess = SendAccessTypeJson.PASSWORD_PROTECTED,
+        )
+
+        composeTestRule
+            .onNodeWithContentDescription("More options")
+            .performClick()
+
+        composeTestRule
+            .onNodeWithText("Remove password")
+            .assertDoesNotExist()
+    }
+
+    @Test
     fun `on overflow remove password button click should send RemovePasswordClick`() {
         mutableStateFlow.value = DEFAULT_STATE.copy(
             addEditSendType = AddEditSendType.EditItem(sendItemId = "sendId"),
@@ -751,7 +768,7 @@ class AddEditSendScreenTest : BitwardenComposeTest() {
     @Test
     fun `text input change should send TextChange`() {
         composeTestRule
-            .onAllNodesWithText("Text to share")
+            .onAllNodesWithText(TEXT_TO_SHARE_LABEL)
             .filterToOne(isEditableText)
             .performScrollTo()
             .performTextInput("input")
@@ -763,9 +780,9 @@ class AddEditSendScreenTest : BitwardenComposeTest() {
     @Test
     fun `text input should change according to the state`() {
         composeTestRule
-            .onAllNodesWithText("Text to share")
+            .onAllNodesWithText(TEXT_TO_SHARE_LABEL)
             .filterToOne(hasSetTextAction())
-            .assertTextEquals("Text to share", "")
+            .assertTextEquals(TEXT_TO_SHARE_LABEL, "")
 
         mutableStateFlow.update {
             it.copy(
@@ -778,9 +795,9 @@ class AddEditSendScreenTest : BitwardenComposeTest() {
             )
         }
         composeTestRule
-            .onAllNodesWithText("Text to share")
+            .onAllNodesWithText(TEXT_TO_SHARE_LABEL)
             .filterToOne(hasSetTextAction())
-            .assertTextEquals("Text to share", "input")
+            .assertTextEquals(TEXT_TO_SHARE_LABEL, "input")
     }
 
     @Test
@@ -1645,6 +1662,22 @@ class AddEditSendScreenTest : BitwardenComposeTest() {
     }
 
     @Test
+    fun `supporting text should display for PASSWORD auth type`() {
+        mutableStateFlow.update {
+            it.copy(
+                viewState = DEFAULT_VIEW_STATE.copy(
+                    common = DEFAULT_COMMON_STATE.copy(sendAuth = SendAuth.Password),
+                ),
+            )
+        }
+
+        composeTestRule
+            .onNodeWithText("Individuals will need to enter this password to view this Send")
+            .performScrollTo()
+            .assertIsDisplayed()
+    }
+
+    @Test
     fun `clicking generate password with empty password should send OpenPasswordGeneratorClick`() {
         mutableStateFlow.update {
             it.copy(
@@ -1862,6 +1895,10 @@ class AddEditSendScreenTest : BitwardenComposeTest() {
             .onNodeWithText("Anyone with a password set by you")
             .performScrollTo()
             .assertIsDisplayed()
+        composeTestRule
+            .onNodeWithText("Individuals will need to enter this password to view this Send")
+            .performScrollTo()
+            .assertIsDisplayed()
     }
 
     @Test
@@ -1978,3 +2015,5 @@ private val DEFAULT_STATE = AddEditSendState(
     sendType = SendItemType.TEXT,
     isPremium = true,
 )
+
+private const val TEXT_TO_SHARE_LABEL = "Text to share (required)"

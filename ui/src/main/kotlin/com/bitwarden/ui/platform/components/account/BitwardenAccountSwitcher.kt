@@ -106,7 +106,6 @@ private const val MAXIMUM_ACCOUNT_LIMIT = 5
  * @param topAppBarScrollBehavior Used to derive the background color of the content and keep it in
  * sync with the associated app bar.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Suppress("LongMethod")
 @Composable
 fun BitwardenAccountSwitcher(
@@ -455,7 +454,6 @@ private fun AddAccountItem(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Preview(showBackground = true)
 @Composable
 private fun BitwardenAccountSwitcher_preview() {

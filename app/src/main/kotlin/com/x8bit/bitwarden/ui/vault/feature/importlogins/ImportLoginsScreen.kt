@@ -19,7 +19,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -101,7 +100,6 @@ fun ImportLoginsScreen(
         showBottomSheet = state.showBottomSheet,
         sheetTitle = stringResource(BitwardenString.bitwarden_tools),
         onDismiss = handler.onSuccessfulSyncAcknowledged,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         modifier = Modifier.statusBarsPadding(),
     ) { animatedOnDismiss ->
         ImportLoginsSuccessBottomSheetContent(

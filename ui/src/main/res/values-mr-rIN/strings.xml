@@ -48,6 +48,7 @@
     <string name="my_vault">माझी तिजोरी</string>
     <string name="name">नाव</string>
     <string name="item_name_required">आयटम नाव (आवश्यक)</string>
+    <string name="send_name">Send name</string>
     <string name="send_name_required">Send नाव (आवश्यक)</string>
     <string name="no">नाही</string>
     <string name="notes">टिप</string>
@@ -297,7 +298,7 @@
     <string name="no_items_trash">कचराकुंडी रिकामी आहे.</string>
     <string name="autofill_accessibility_summary">इतर अॅप्स आणि वेबवर वापरकर्तानाव आणि संकेतशब्द फील्ड भरण्यास मदत करा.</string>
     <string name="autofill_service_description">Bitwarden स्वयंपूर्त सेवा तुमच्या डिव्हाइसवरील इतर अॅप्समध्ये लॉगिन माहिती भरण्यास मदत करण्यासाठी Android Autofill Framework वापरते.</string>
-    <string name="bitwarden_autofill_go_to_settings">आम्ही तुमच्यासाठी Android स्वयंपूर्त सेटिंग्ज मेनू स्वयंचलितपणे उघडू शकलो नाही. तुम्ही Android Settings &gt; System &gt; Languages and input &gt; Advanced &gt; Autofill service वरून स्वयंपूर्त सेटिंग्ज मेनूमध्ये स्वतः नेव्हिगेट करू शकता.</string>
+    <string name="we_were_unable_to_automatically_open_the_autofill_settings">We were unable to automatically open the Android autofill settings menu for you. You can navigate to the autofill settings menu manually from Android Settings.</string>
     <string name="custom_field_name">सानुकूल फील्ड नाव</string>
     <string name="field_type_boolean">बुलियन</string>
     <string name="field_type_hidden">लपविलेले</string>
@@ -786,6 +787,7 @@ Do you want to switch to this account?</string>
     <string name="you_can_return_to_complete_this_step_anytime_from_account_security_in_settings">तुम्ही Settings मधील Account Security वरून कधीही ही पायरी पूर्ण करण्यासाठी परत येऊ शकता.</string>
     <string name="confirm">पुष्टी करा</string>
     <string name="set_up_biometrics_or_choose_a_pin_code_to_quickly_access_your_vault_and_autofill_your_logins">तुमच्या तिजोरीत त्वरित प्रवेश करण्यासाठी आणि तुमची लॉगिन्स स्वयंपूर्त करण्यासाठी बायोमेट्रिक्स सेट करा किंवा पिन कोड निवडा.</string>
+    <string name="set_up_biometrics_to_quickly_access_your_vault">Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.</string>
     <string name="never_lose_access_to_your_vault">तुमच्या तिजोरीत प्रवेश कधीही गमावू नका</string>
     <string name="the_best_way_to_make_sure_you_can_always_access_your_vault">तुम्ही नेहमी तुमच्या तिजोरीत प्रवेश करू शकता याची खात्री करण्याचा सर्वोत्तम मार्ग म्हणजे सुरुवातीपासून सुरक्षा उपाय सेट करणे.</string>
     <string name="one_of_the_best_ways_to_create_a_secure_and_memorable_password">सुरक्षित आणि लक्षात राहणारा संकेतशब्द तयार करण्याचा सर्वोत्तम मार्ग म्हणजे वाक्यांश-संकेतशब्द वापरणे. \nहे कसे करायचे:</string>
@@ -820,11 +822,13 @@ Do you want to switch to this account?</string>
     <string name="there_was_an_issue_validating_the_registration_token">नोंदणी टोकन सत्यापित करताना समस्या आली.</string>
     <string name="turn_on_autofill">स्वयंपूर्त चालू करा</string>
     <string name="autofill_setup">स्वयंपूर्त सेटअप</string>
+    <string name="choose_autofill_using_another_service_in_your_browser">Choose ‘Autofill using another service’ in your browser</string>
+    <string name="choose_autofill_using_another_service_in_your_browsers">Choose ‘Autofill using another service’ in your browsers</string>
     <string name="turn_on_browser_autofill_integration">ब्राउझर स्वयंपूर्त एकीकरण चालू करा</string>
     <string name="browser_requires_special_permissions_for_bitwarden_singular">तुम्ही एक ब्राउझर वापरत आहात ज्याला Bitwarden ला तुमचे संकेतशब्द स्वयंपूर्त करण्यासाठी विशेष परवानग्या आवश्यक आहेत.</string>
     <string name="browser_requires_special_permissions_for_bitwarden_plural">तुम्ही असे ब्राउझर वापरत आहात ज्यांना Bitwarden ला तुमचे संकेतशब्द स्वयंपूर्त करण्यासाठी विशेष परवानग्या आवश्यक आहेत.</string>
     <string name="youre_using_a_browser_that_requires_special_permissions_singular">तुम्ही एक ब्राउझर वापरत आहात ज्याला Bitwarden ला तुमचे संकेतशब्द स्वयंपूर्त करण्यासाठी विशेष परवानग्या आवश्यक आहेत. खाली तुमचे पसंतीचे स्वयंपूर्त एकीकरण सक्षम करा.</string>
-    <string name="youre_using_a_browser_that_requires_special_permissions_plural">तुम्ही असे ब्राउझर वापरत आहात ज्यांना Bitwarden ला तुमचे संकेतशब्द स्वयंपूर्त करण्यासाठी विशेष परवानग्या आवश्यक आहेत. सुरू ठेवण्यासाठी तुमच्या सर्व स्थापित ब्राउझरसाठी स्वयंपूर्त सक्षम करा.</string>
+    <string name="youre_using_browsers_that_require_special_permissions_plural">You’re using browsers that require special permissions for Bitwarden to autofill your passwords. Enable your preferred autofill integration below.</string>
     <string name="use_autofill_to_log_into_your_accounts">एका टॅपने तुमच्या खात्यांमध्ये लॉग इन करण्यासाठी स्वयंपूर्त वापरा.</string>
     <string name="turn_on_later">नंतर चालू करा</string>
     <string name="turn_on_autofill_later">नंतर स्वयंपूर्त चालू करायचे?</string>
@@ -1432,8 +1436,17 @@ Do you want to switch to this account?</string>
     <string name="use_this_username">Use this username</string>
     <string name="create_login">Create login</string>
     <string name="keep_unlocking_with_biometrics">Keep unlocking with biometrics</string>
-    <string name="weve_made_a_security_update">We’ve made a security update. Confirm your biometrics again to keep using them to unlock Bitwarden.</string>
+    <string name="confirm_your_biometrics_again_to_keep_using_them">Confirm your biometrics again to keep using them to unlock Bitwarden.</string>
     <string name="turn_off">Turn off</string>
     <string name="turn_off_biometric_question">Turn off biometrics?</string>
     <string name="unlocking_will_require_your_master_password">Unlocking will require your master password. You can turn biometrics back on in Settings.</string>
+    <string name="set_up_autofill">स्वयंपूर्त सेट करा</string>
+    <string name="bitwarden_can_suggest_your_passwords_and_other_credentials">तुम्ही अॅप्स आणि वेबसाइट्समध्ये साइन इन करता तेव्हा Bitwarden तुमचे संकेतशब्द आणि इतर क्रेडेन्शियल्स सुचवू शकतो.</string>
+    <string name="dont_remind_me_again">Don’t remind me again</string>
+    <string name="turn_on_autofill_in_x">Turn on autofill in %1$s</string>
+    <string name="x_needs_one_more_setting_before_bitwarden_can_fill_your_passwords">%1$s needs one more setting before Bitwarden can fill your passwords.</string>
+    <string name="turn_on_in_x">Turn on in %1$s</string>
+    <string name="having_trouble_get_help">Having trouble? Get help</string>
+    <string name="text_to_share_required">Text to share (required)</string>
+    <string name="invalid_app_pairing">Invalid app pairing</string>
 </resources>

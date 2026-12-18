@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -47,7 +46,6 @@ import kotlinx.collections.immutable.persistentListOf
 /**
  * Top level composable for the Setup Browser Autofill screen.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Suppress("LongMethod")
 @Composable
 fun SetupBrowserAutofillScreen(
@@ -209,7 +207,7 @@ private fun SetupBrowserAutofillDialogs(
                     id = BitwardenString.turn_on_browser_autofill_integration_later,
                 ),
                 message = stringResource(
-                    id = BitwardenString.we_were_unable_to_automatically_open_the_autofill_settings,
+                    id = BitwardenString.return_to_complete_this_step_anytime_in_settings,
                 ),
                 confirmButtonText = stringResource(id = BitwardenString.confirm),
                 dismissButtonText = stringResource(id = BitwardenString.cancel),

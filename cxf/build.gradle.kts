@@ -13,7 +13,9 @@ plugins {
 configure<LibraryExtension> {
     namespace = "com.bitwarden.cxf"
     compileSdk {
-        version = release(libs.versions.compileSdk.get().toInt())
+        version = release(libs.versions.compileSdk.get().toInt()) {
+            minorApiLevel = libs.versions.compileSdkMinor.get().toInt()
+        }
     }
 
     defaultConfig {

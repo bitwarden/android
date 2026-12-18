@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TopAppBar
@@ -43,7 +42,6 @@ import com.bitwarden.ui.platform.theme.BitwardenTheme
  * - an optional single navigation control in the upper-left defined by [navigationIcon].
  * - an editable [TextField] populated by a [searchTerm] in the middle.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Suppress("LongMethod")
 @Composable
 fun BitwardenSearchTopAppBar(

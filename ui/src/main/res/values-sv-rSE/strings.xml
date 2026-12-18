@@ -48,6 +48,7 @@
     <string name="my_vault">Mitt valv</string>
     <string name="name">Namn</string>
     <string name="item_name_required">Objektnamn (krävs)</string>
+    <string name="send_name">Send name</string>
     <string name="send_name_required">Skicka namn (krävs)</string>
     <string name="no">Nej</string>
     <string name="notes">Anteckningar</string>
@@ -297,7 +298,7 @@ Skanningen sker automatiskt.</string>
     <string name="no_items_trash">Det finns inga objekt i papperskorgen.</string>
     <string name="autofill_accessibility_summary">Hjälp med att fylla i fält för användarnamn och lösenord i andra appar och på webben.</string>
     <string name="autofill_service_description">Bitwardens tjänst för automatisk ifyllnad använder Android Autofill Framework för att hjälpa till att fylla i inloggningsuppgifter i andra appar på din enhet.</string>
-    <string name="bitwarden_autofill_go_to_settings">Det gick inte att automatiskt öppna inställningsmenyn för Android automatisk ifyllnad. Du kan navigera till menyn manuellt från Android inställningar &gt; System &gt; Språk och inmatning &gt; Avancerat &gt; Tjänsten autofyll.</string>
+    <string name="we_were_unable_to_automatically_open_the_autofill_settings">We were unable to automatically open the Android autofill settings menu for you. You can navigate to the autofill settings menu manually from Android Settings.</string>
     <string name="custom_field_name">Anpassat fältnamn</string>
     <string name="field_type_boolean">Boolesk</string>
     <string name="field_type_hidden">Dold</string>
@@ -786,6 +787,7 @@ Vill du byta till det här kontot?</string>
     <string name="you_can_return_to_complete_this_step_anytime_from_account_security_in_settings">Du kan återgå till att slutföra detta steg när som helst från kontosäkerhet i Inställningar.</string>
     <string name="confirm">Bekräfta</string>
     <string name="set_up_biometrics_or_choose_a_pin_code_to_quickly_access_your_vault_and_autofill_your_logins">Ställ in biometri eller välj en PIN-kod för att snabbt komma åt ditt valv och fylla i dina inloggningsuppgifter automatiskt.</string>
+    <string name="set_up_biometrics_to_quickly_access_your_vault">Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.</string>
     <string name="never_lose_access_to_your_vault">Förlora aldrig åtkomst till ditt valv</string>
     <string name="the_best_way_to_make_sure_you_can_always_access_your_vault">Det bästa sättet att säkerställa att du alltid har tillgång till ditt valv är att ställa in säkerhetsåtgärder från början.</string>
     <string name="one_of_the_best_ways_to_create_a_secure_and_memorable_password">Ett av de bästa sätten att skapa ett säkert och minnesvärt lösenord är att använda en lösenordsfras. \nSå här gör du:</string>
@@ -820,11 +822,13 @@ Vill du byta till det här kontot?</string>
     <string name="there_was_an_issue_validating_the_registration_token">Det uppstod ett problem med valideringen av registreringstoken.</string>
     <string name="turn_on_autofill">Slå på Autofyll</string>
     <string name="autofill_setup">Konfigurera autofyll</string>
+    <string name="choose_autofill_using_another_service_in_your_browser">Choose ‘Autofill using another service’ in your browser</string>
+    <string name="choose_autofill_using_another_service_in_your_browsers">Choose ‘Autofill using another service’ in your browsers</string>
     <string name="turn_on_browser_autofill_integration">Slå på integration för autofyll i webbläsaren</string>
     <string name="browser_requires_special_permissions_for_bitwarden_singular">Du använder en webbläsare som kräver särskilda behörigheter för Bitwarden för att autofylla dina lösenord.</string>
     <string name="browser_requires_special_permissions_for_bitwarden_plural">Du använder webbläsare som kräver särskilda behörigheter för Bitwarden för att autofylla dina lösenord.</string>
     <string name="youre_using_a_browser_that_requires_special_permissions_singular">Du använder en webbläsare som kräver särskilda behörigheter för Bitwarden för att autofylla dina lösenord. Aktivera din föredragna integration för autofyll nedan.</string>
-    <string name="youre_using_a_browser_that_requires_special_permissions_plural">Du använder webbläsare som kräver särskilda behörigheter för Bitwarden för att autofylla dina lösenord. Aktivera autofyll för alla dina installerade webbläsare för att fortsätta.</string>
+    <string name="youre_using_browsers_that_require_special_permissions_plural">You’re using browsers that require special permissions for Bitwarden to autofill your passwords. Enable your preferred autofill integration below.</string>
     <string name="use_autofill_to_log_into_your_accounts">Använd autofyll för att logga in på dina konton med ett tryck.</string>
     <string name="turn_on_later">Slå på senare</string>
     <string name="turn_on_autofill_later">Slå på autofyll senare?</string>
@@ -1432,8 +1436,17 @@ Vill du byta till det här kontot?</string>
     <string name="use_this_username">Använd det här användarnamnet</string>
     <string name="create_login">Skapa inloggning</string>
     <string name="keep_unlocking_with_biometrics">Behåll upplåsning med biometri</string>
-    <string name="weve_made_a_security_update">Vi har gjort en säkerhetsuppdatering. Bekräfta din biometri igen för att fortsätta använda den för att låsa upp Bitwarden.</string>
+    <string name="confirm_your_biometrics_again_to_keep_using_them">Confirm your biometrics again to keep using them to unlock Bitwarden.</string>
     <string name="turn_off">Stäng av</string>
     <string name="turn_off_biometric_question">Stänga av biometri?</string>
     <string name="unlocking_will_require_your_master_password">Upplåsning kräver ditt huvudlösenord. Du kan aktivera biometri igen i Inställningar.</string>
+    <string name="set_up_autofill">Ställ in autofyllning</string>
+    <string name="bitwarden_can_suggest_your_passwords_and_other_credentials">Bitwarden kan föreslå dina lösenord och andra uppgifter när du loggar in på appar och webbplatser.</string>
+    <string name="dont_remind_me_again">Don’t remind me again</string>
+    <string name="turn_on_autofill_in_x">Turn on autofill in %1$s</string>
+    <string name="x_needs_one_more_setting_before_bitwarden_can_fill_your_passwords">%1$s needs one more setting before Bitwarden can fill your passwords.</string>
+    <string name="turn_on_in_x">Turn on in %1$s</string>
+    <string name="having_trouble_get_help">Having trouble? Get help</string>
+    <string name="text_to_share_required">Text att dela (krävs)</string>
+    <string name="invalid_app_pairing">Invalid app pairing</string>
 </resources>

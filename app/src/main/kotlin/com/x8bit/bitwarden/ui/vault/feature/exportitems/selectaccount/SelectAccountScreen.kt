@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
@@ -47,7 +46,6 @@ import kotlinx.collections.immutable.persistentListOf
 /**
  * Top level screen for selecting an account to export items from.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 @Suppress("LongMethod")
 fun SelectAccountScreen(
@@ -178,7 +176,6 @@ private fun SelectAccountContent(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Preview(
     showBackground = true,
     name = "Select account content",
@@ -222,7 +219,6 @@ private fun SelectAccountContent_preview() {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Preview(
     showBackground = true,
     name = "No accounts content",
@@ -248,7 +244,6 @@ private fun NoAccountsContent_preview() {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Preview(
     showBackground = true,
     name = "Loading content",
@@ -269,7 +264,6 @@ private fun LoadingContent_preview() {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Preview(
     name = "Error content",
     showBackground = true,

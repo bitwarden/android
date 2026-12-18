@@ -190,6 +190,7 @@ class SettingsDiskSourceTest {
             systemBioIntegrityState = systemBioIntegrityState,
             value = true,
         )
+        settingsDiskSource.storeShouldOfferBiometricsRestore(userId = userId, shouldOffer = true)
 
         settingsDiskSource.storeShowUnlockSettingBadge(userId = userId, showBadge = true)
         settingsDiskSource.storeShowBrowserAutofillSettingBadge(userId = userId, showBadge = true)
@@ -198,6 +199,13 @@ class SettingsDiskSourceTest {
         settingsDiskSource.clearData(userId = userId)
 
         // We do not clear these even when you call clear storage
+        assertTrue(
+            settingsDiskSource.getAccountBiometricIntegrityValidity(
+                userId = userId,
+                systemBioIntegrityState = systemBioIntegrityState,
+            ) ?: false,
+        )
+        assertTrue(settingsDiskSource.getShouldOfferBiometricsRestore(userId = userId) ?: false)
         assertTrue(settingsDiskSource.getShowUnlockSettingBadge(userId = userId) ?: false)
         assertTrue(settingsDiskSource.getShowBrowserAutofillSettingBadge(userId = userId) ?: false)
         assertTrue(settingsDiskSource.getShowAutoFillSettingBadge(userId = userId) ?: false)
@@ -220,12 +228,6 @@ class SettingsDiskSourceTest {
         assertNull(settingsDiskSource.getBlockedAutofillUris(userId = userId))
         assertNull(settingsDiskSource.getLastSyncTime(userId = userId))
         assertNull(settingsDiskSource.getClearClipboardFrequencySeconds(userId = userId))
-        assertNull(
-            settingsDiskSource.getAccountBiometricIntegrityValidity(
-                userId = userId,
-                systemBioIntegrityState = systemBioIntegrityState,
-            ),
-        )
         assertNull(settingsDiskSource.getVaultPolicyBannerDismissedDate(userId = userId))
         assertNull(settingsDiskSource.getCollapsedVaultSections(userId = userId))
         assertNull(settingsDiskSource.getShouldShowPlanBadge(userId = userId))
@@ -1276,6 +1278,70 @@ class SettingsDiskSourceTest {
         }
 
     @Test
+    fun `getShouldOfferBiometricsRestore when present should pull from SharedPreferences`() {
+        val baseKey = "bwPreferencesStorage:shouldOfferBiometricsRestore"
+        val mockUserId = "mockUserId"
+        val key = "${baseKey}_$mockUserId"
+        assertNull(settingsDiskSource.getShouldOfferBiometricsRestore(userId = mockUserId))
+        fakeSharedPreferences.edit { putBoolean(key, true) }
+        assertEquals(
+            true,
+            settingsDiskSource.getShouldOfferBiometricsRestore(userId = mockUserId),
+        )
+    }
+
+    @Test
+    fun `storeShouldOfferBiometricsRestore for non-null values should update SharedPreferences`() {
+        val baseKey = "bwPreferencesStorage:shouldOfferBiometricsRestore"
+        val mockUserId = "mockUserId"
+        val key = "${baseKey}_$mockUserId"
+        settingsDiskSource.storeShouldOfferBiometricsRestore(
+            userId = mockUserId,
+            shouldOffer = true,
+        )
+        assertTrue(fakeSharedPreferences.getBoolean(key, false))
+    }
+
+    @Test
+    fun `storeShouldOfferBiometricsRestore for null values should clear SharedPreferences`() {
+        val baseKey = "bwPreferencesStorage:shouldOfferBiometricsRestore"
+        val mockUserId = "mockUserId"
+        val key = "${baseKey}_$mockUserId"
+        fakeSharedPreferences.edit { putBoolean(key, true) }
+        settingsDiskSource.storeShouldOfferBiometricsRestore(
+            userId = mockUserId,
+            shouldOffer = null,
+        )
+        assertFalse(fakeSharedPreferences.contains(key))
+    }
+
+    @Test
+    fun `getShouldOfferBiometricsRestoreFlow should react to changes in the stored value`() =
+        runTest {
+            val mockUserId = "mockUserId"
+            settingsDiskSource
+                .getShouldOfferBiometricsRestoreFlow(userId = mockUserId)
+                .test {
+                    assertNull(
+                        settingsDiskSource.getShouldOfferBiometricsRestore(userId = mockUserId),
+                    )
+                    assertNull(awaitItem())
+
+                    settingsDiskSource.storeShouldOfferBiometricsRestore(
+                        userId = mockUserId,
+                        shouldOffer = true,
+                    )
+                    assertEquals(true, awaitItem())
+
+                    settingsDiskSource.storeShouldOfferBiometricsRestore(
+                        userId = mockUserId,
+                        shouldOffer = null,
+                    )
+                    assertNull(awaitItem())
+                }
+        }
+
+    @Test
     fun `storePullToRefreshEnabled for non-null values should update SharedPreferences`() {
         val pullToRefreshBaseKey = "bwPreferencesStorage:syncOnRefresh"
         val mockUserId = "mockUserId"
@@ -1951,5 +2017,62 @@ class SettingsDiskSourceTest {
         settingsDiskSource.browserAutofillDialogReshowTime = timeInstant
         val actual = fakeSharedPreferences.getLong(browserAutofillDialogReshowTimeKey, 0L)
         assertEquals(timeMs, actual)
+    }
+
+    @Test
+    fun `isAutofillBannerOptedOut should pull from and update SharedPreferences`() {
+        val key = "bwPreferencesStorage:autofillBannerOptedOut"
+        assertNull(settingsDiskSource.isAutofillBannerOptedOut)
+
+        fakeSharedPreferences.edit { putBoolean(key, false) }
+        assertEquals(false, settingsDiskSource.isAutofillBannerOptedOut)
+
+        settingsDiskSource.isAutofillBannerOptedOut = true
+        assertTrue(fakeSharedPreferences.getBoolean(key, false))
+    }
+
+    @Test
+    fun `isAutofillBannerOptedOutFlow should react to changes in isAutofillBannerOptedOut`() =
+        runTest {
+            settingsDiskSource.isAutofillBannerOptedOutFlow.test {
+                assertNull(awaitItem())
+                settingsDiskSource.isAutofillBannerOptedOut = true
+                assertEquals(true, awaitItem())
+            }
+        }
+
+    @Test
+    fun `autofillBannerReshowTime should pull from and update SharedPreferences`() {
+        val key = "bwPreferencesStorage:autofillBannerReshowTime"
+        assertNull(settingsDiskSource.autofillBannerReshowTime)
+
+        fakeSharedPreferences.edit { putLong(key, 11111L) }
+        assertEquals(Instant.ofEpochMilli(11111L), settingsDiskSource.autofillBannerReshowTime)
+
+        settingsDiskSource.autofillBannerReshowTime = Instant.ofEpochMilli(22222L)
+        assertEquals(22222L, fakeSharedPreferences.getLong(key, 0L))
+    }
+
+    @Test
+    fun `autofillBannerReshowTimeFlow should react to changes in autofillBannerReshowTime`() =
+        runTest {
+            val reshowTime = Instant.ofEpochMilli(11111L)
+            settingsDiskSource.autofillBannerReshowTimeFlow.test {
+                assertNull(awaitItem())
+                settingsDiskSource.autofillBannerReshowTime = reshowTime
+                assertEquals(reshowTime, awaitItem())
+            }
+        }
+
+    @Test
+    fun `clearData should not clear the app-wide autofill banner values`() {
+        val reshowTime = Instant.ofEpochMilli(11111L)
+        settingsDiskSource.isAutofillBannerOptedOut = true
+        settingsDiskSource.autofillBannerReshowTime = reshowTime
+
+        settingsDiskSource.clearData(userId = "mockUserId")
+
+        assertEquals(true, settingsDiskSource.isAutofillBannerOptedOut)
+        assertEquals(reshowTime, settingsDiskSource.autofillBannerReshowTime)
     }
 }

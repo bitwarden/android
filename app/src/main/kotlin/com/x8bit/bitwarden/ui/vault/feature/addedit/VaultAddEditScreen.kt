@@ -17,7 +17,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -97,6 +96,7 @@ import com.x8bit.bitwarden.ui.vault.feature.addedit.handlers.VaultAddEditLoginTy
 import com.x8bit.bitwarden.ui.vault.feature.addedit.handlers.VaultAddEditSshKeyTypeHandlers
 import com.x8bit.bitwarden.ui.vault.feature.addedit.handlers.VaultAddEditUserVerificationHandlers
 import com.x8bit.bitwarden.ui.vault.feature.addedit.handlers.rememberVaultAddEditPassportTypeHandlers
+import com.x8bit.bitwarden.ui.vault.feature.util.DESKTOP_APP_AUTOFILL_HELP_URL
 import com.x8bit.bitwarden.ui.vault.model.VaultItemCipherType
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
@@ -105,7 +105,6 @@ import kotlinx.coroutines.launch
 /**
  * Top level composable for the vault add item screen.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Suppress("LongMethod", "CyclomaticComplexMethod")
 @Composable
 fun VaultAddEditScreen(
@@ -213,6 +212,10 @@ fun VaultAddEditScreen(
 
             VaultAddEditEvent.NavigateToLearnMore -> {
                 intentManager.launchUri("https://bitwarden.com/help/uri-match-detection/".toUri())
+            }
+
+            VaultAddEditEvent.NavigateToDesktopAppLearnMore -> {
+                intentManager.launchUri(DESKTOP_APP_AUTOFILL_HELP_URL.toUri())
             }
 
             is VaultAddEditEvent.NavigateToPremium -> {
@@ -700,7 +703,6 @@ private fun FolderSelectionBottomSheet(
                 isEnabled = selectedOptionState.isNotBlank(),
             )
         },
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         modifier = modifier.statusBarsPadding(),
     ) {
         FolderSelectionBottomSheetContent(
@@ -845,7 +847,6 @@ private fun OwnerSelectionBottomSheet(
                 isEnabled = selectedOwner != null,
             )
         },
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         modifier = modifier.statusBarsPadding(),
     ) {
         OwnerSelectionBottomSheetContent(

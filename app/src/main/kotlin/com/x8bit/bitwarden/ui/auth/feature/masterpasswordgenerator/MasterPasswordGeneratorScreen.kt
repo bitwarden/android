@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
@@ -46,7 +45,6 @@ import com.bitwarden.ui.platform.theme.BitwardenTheme
 /**
  * Top level composable for the master password generator.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Suppress("LongMethod")
 @Composable
 fun MasterPasswordGeneratorScreen(
@@ -167,7 +165,6 @@ private fun MasterPasswordGeneratorContent(
 }
 
 @Composable
-@OptIn(ExperimentalMaterial3Api::class)
 private fun MasterPasswordGeneratorTopBar(
     scrollBehavior: TopAppBarScrollBehavior,
     onBackClick: () -> Unit,
@@ -188,7 +185,6 @@ private fun MasterPasswordGeneratorTopBar(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Preview
 @Composable
 private fun MasterPasswordGeneratorTopBarPreview() {

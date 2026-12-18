@@ -1,5 +1,6 @@
 package com.x8bit.bitwarden.data.platform.manager.ciphermatching
 
+import com.bitwarden.core.data.manager.model.FlagKey
 import com.bitwarden.core.data.repository.model.DataState
 import com.bitwarden.vault.CipherListView
 import com.bitwarden.vault.CipherListViewType
@@ -7,6 +8,7 @@ import com.bitwarden.vault.LoginListView
 import com.bitwarden.vault.LoginUriView
 import com.bitwarden.vault.UriMatchType
 import com.x8bit.bitwarden.data.autofill.util.login
+import com.x8bit.bitwarden.data.platform.manager.FeatureFlagManager
 import com.x8bit.bitwarden.data.platform.manager.ResourceCacheManager
 import com.x8bit.bitwarden.data.platform.repository.SettingsRepository
 import com.x8bit.bitwarden.data.platform.util.getDomainOrNull
@@ -40,6 +42,9 @@ class CipherMatchingManagerTest {
     private val resourceCacheManager: ResourceCacheManager = mockk()
     private val settingsRepository: SettingsRepository = mockk {
         every { defaultUriMatchType } returns DEFAULT_URI_MATCH_TYPE
+    }
+    private val featureFlagManager: FeatureFlagManager = mockk {
+        every { getFeatureFlag(key = FlagKey.DesktopAutoType) } returns true
     }
     private val mutableDomainsStateFlow = MutableStateFlow<DataState<DomainsData>>(
         value = DataState.Loaded(DOMAINS_DATA),
@@ -197,6 +202,7 @@ class CipherMatchingManagerTest {
             resourceCacheManager = resourceCacheManager,
             settingsRepository = settingsRepository,
             vaultRepository = vaultRepository,
+            featureFlagManager = featureFlagManager,
         )
     }
 
@@ -372,6 +378,102 @@ class CipherMatchingManagerTest {
             // Verify
             assertEquals(emptyList<CipherListView>(), actual)
         }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `filterCiphersForMatches should not match desktop app URIs when DesktopAutoType is enabled`() =
+        runTest {
+            // Setup
+            val uri = "desktopapp://autotype?version=1.0.0"
+            val exactDesktopAppCipher = createLoginCipherListView(
+                match = UriMatchType.EXACT,
+                uri = uri,
+            )
+            val regexDesktopAppCipher = createLoginCipherListView(
+                match = UriMatchType.REGULAR_EXPRESSION,
+                uri = "desktopapp://.*",
+            )
+            val regexWebsiteCipher = createLoginCipherListView(
+                match = UriMatchType.REGULAR_EXPRESSION,
+                uri = ".*",
+            )
+            with(uri) {
+                every { isAndroidApp() } returns false
+                every { getDomainOrNull(resourceCacheManager = resourceCacheManager) } returns null
+                every { getWebHostFromAndroidUriOrNull() } returns null
+            }
+
+            // Test
+            val actual = cipherMatchingManager.filterCiphersForMatches(
+                cipherListViews = listOf(
+                    exactDesktopAppCipher,
+                    regexDesktopAppCipher,
+                    regexWebsiteCipher,
+                ),
+                matchUri = uri,
+            )
+
+            // Verify
+            assertEquals(listOf(regexWebsiteCipher), actual)
+        }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `filterCiphersForMatches should match desktop app URIs like any other URI when DesktopAutoType is disabled`() =
+        runTest {
+            // Setup
+            every { featureFlagManager.getFeatureFlag(key = FlagKey.DesktopAutoType) } returns false
+            val uri = "desktopapp://autotype?version=1.0.0"
+            val exactDesktopAppCipher = createLoginCipherListView(
+                match = UriMatchType.EXACT,
+                uri = uri,
+            )
+            val regexDesktopAppCipher = createLoginCipherListView(
+                match = UriMatchType.REGULAR_EXPRESSION,
+                uri = "DesktopApp://.*",
+            )
+            val regexWebsiteCipher = createLoginCipherListView(
+                match = UriMatchType.REGULAR_EXPRESSION,
+                uri = ".*",
+            )
+            with(uri) {
+                every { isAndroidApp() } returns false
+                every { getDomainOrNull(resourceCacheManager = resourceCacheManager) } returns null
+                every { getWebHostFromAndroidUriOrNull() } returns null
+            }
+
+            // Test
+            val actual = cipherMatchingManager.filterCiphersForMatches(
+                cipherListViews = listOf(
+                    exactDesktopAppCipher,
+                    regexDesktopAppCipher,
+                    regexWebsiteCipher,
+                ),
+                matchUri = uri,
+            )
+
+            // Verify
+            assertEquals(
+                listOf(exactDesktopAppCipher, regexDesktopAppCipher, regexWebsiteCipher),
+                actual,
+            )
+        }
+
+    private fun createLoginCipherListView(
+        match: UriMatchType,
+        uri: String,
+    ): CipherListView {
+        val loginUriView: LoginUriView = mockk {
+            every { this@mockk.match } returns match
+            every { this@mockk.uri } returns uri
+        }
+        val loginListView: LoginListView = mockk {
+            every { uris } returns listOf(loginUriView)
+        }
+        return mockk {
+            every { type } returns CipherListViewType.Login(loginListView)
+        }
+    }
 
     /**
      * Setup mocks for matching the massive list of [ciphers].

@@ -52,6 +52,8 @@ private const val SHOULD_SHOW_GENERATOR_COACH_MARK = "shouldShowGeneratorCoachMa
 private const val RESUME_SCREEN = "resumeScreen"
 private const val IS_DYNAMIC_COLORS_ENABLED = "isDynamicColorsEnabled"
 private const val BROWSER_AUTOFILL_DIALOG_RESHOW_TIME = "browserAutofillDialogReshowTime"
+private const val AUTOFILL_BANNER_OPTED_OUT = "autofillBannerOptedOut"
+private const val AUTOFILL_BANNER_RESHOW_TIME = "autofillBannerReshowTime"
 private const val INTRODUCING_ARCHIVE_ACTION_CARD_DISMISSED =
     "introducingArchiveActionCardDismissed"
 private const val PREMIUM_UPGRADE_BANNER_DISMISSED = "premiumUpgradeBannerDismissed"
@@ -61,6 +63,7 @@ private const val UPGRADED_TO_PREMIUM_CARD_CONSUMED = "upgradedToPremiumCardCons
 private const val UPGRADED_TO_PREMIUM_CARD_PENDING = "upgradedToPremiumCardPending"
 private const val PREMIUM_UPGRADE_PENDING = "premiumUpgradePending"
 private const val SHOULD_SHOW_PLAN_BADGE = "shouldShowPlanBadge"
+private const val SHOULD_OFFER_BIOMETRICS_RESTORE = "shouldOfferBiometricsRestore"
 
 /**
  * Primary implementation of [SettingsDiskSource].
@@ -126,11 +129,18 @@ class SettingsDiskSourceImpl(
     private val mutableShouldShowPlanBadgeFlowMap =
         mutableMapOf<String, MutableSharedFlow<Boolean?>>()
 
+    private val mutableShouldOfferBiometricsRestoreFlowMap =
+        mutableMapOf<String, MutableSharedFlow<Boolean?>>()
+
     private val mutableIsIconLoadingDisabledFlow = bufferedMutableSharedFlow<Boolean?>()
 
     private val mutableIsCrashLoggingEnabledFlow = bufferedMutableSharedFlow<Boolean?>()
 
     private val mutableHasUserLoggedInOrCreatedAccountFlow = bufferedMutableSharedFlow<Boolean?>()
+
+    private val mutableIsAutofillBannerOptedOutFlow = bufferedMutableSharedFlow<Boolean?>()
+
+    private val mutableAutofillBannerReshowTimeFlow = bufferedMutableSharedFlow<Instant?>()
 
     private val mutableHasSeenAddLoginCoachMarkFlow = bufferedMutableSharedFlow<Boolean?>()
 
@@ -271,6 +281,28 @@ class SettingsDiskSourceImpl(
             putLong(key = BROWSER_AUTOFILL_DIALOG_RESHOW_TIME, value = value?.toEpochMilli())
         }
 
+    override var isAutofillBannerOptedOut: Boolean?
+        get() = getBoolean(key = AUTOFILL_BANNER_OPTED_OUT)
+        set(value) {
+            putBoolean(key = AUTOFILL_BANNER_OPTED_OUT, value = value)
+            mutableIsAutofillBannerOptedOutFlow.tryEmit(value)
+        }
+
+    override val isAutofillBannerOptedOutFlow: Flow<Boolean?>
+        get() = mutableIsAutofillBannerOptedOutFlow
+            .onSubscription { emit(isAutofillBannerOptedOut) }
+
+    override var autofillBannerReshowTime: Instant?
+        get() = getLong(key = AUTOFILL_BANNER_RESHOW_TIME)?.let { Instant.ofEpochMilli(it) }
+        set(value) {
+            putLong(key = AUTOFILL_BANNER_RESHOW_TIME, value = value?.toEpochMilli())
+            mutableAutofillBannerReshowTimeFlow.tryEmit(value)
+        }
+
+    override val autofillBannerReshowTimeFlow: Flow<Instant?>
+        get() = mutableAutofillBannerReshowTimeFlow
+            .onSubscription { emit(autofillBannerReshowTime) }
+
     override fun clearData(userId: String) {
         storeVaultTimeoutInMinutes(userId = userId, vaultTimeoutInMinutes = null)
         storeVaultTimeoutAction(userId = userId, vaultTimeoutAction = null)
@@ -283,7 +315,6 @@ class SettingsDiskSourceImpl(
         storeBlockedAutofillUris(userId = userId, blockedAutofillUris = null)
         storeLastSyncTime(userId = userId, lastSyncTime = null)
         storeClearClipboardFrequencySeconds(userId = userId, frequency = null)
-        removeWithPrefix(prefix = ACCOUNT_BIOMETRIC_INTEGRITY_VALID_KEY.appendIdentifier(userId))
         storeAppResumeScreen(userId = userId, screenData = null)
         storeVaultPolicyBannerDismissedDate(userId = userId, dismissalRevisionDate = null)
         storeCollapsedVaultSections(userId = userId, collapsedVaultSections = null)
@@ -302,6 +333,8 @@ class SettingsDiskSourceImpl(
         // - Upgraded to Premium action card pending
         // - Premium upgrade pending
         // - Has shown accessibility disclaimer dialog
+        // - Account Biometric Integrity
+        // - Should offer biometrics restore
     }
 
     override fun getIntroducingArchiveActionCardDismissed(userId: String): Boolean? =
@@ -470,6 +503,24 @@ class SettingsDiskSourceImpl(
     override fun getShouldShowPlanBadgeFlow(userId: String): Flow<Boolean?> =
         getMutableShouldShowPlanBadgeFlow(userId = userId)
             .onSubscription { emit(getShouldShowPlanBadge(userId = userId)) }
+
+    override fun getShouldOfferBiometricsRestore(
+        userId: String,
+    ): Boolean? = getBoolean(
+        key = SHOULD_OFFER_BIOMETRICS_RESTORE.appendIdentifier(identifier = userId),
+    )
+
+    override fun storeShouldOfferBiometricsRestore(userId: String, shouldOffer: Boolean?) {
+        putBoolean(
+            key = SHOULD_OFFER_BIOMETRICS_RESTORE.appendIdentifier(identifier = userId),
+            value = shouldOffer,
+        )
+        getMutableShouldOfferBiometricsRestoreFlow(userId = userId).tryEmit(shouldOffer)
+    }
+
+    override fun getShouldOfferBiometricsRestoreFlow(userId: String): Flow<Boolean?> =
+        getMutableShouldOfferBiometricsRestoreFlow(userId = userId)
+            .onSubscription { emit(getShouldOfferBiometricsRestore(userId = userId)) }
 
     override fun getAccountBiometricIntegrityValidity(
         userId: String,
@@ -876,6 +927,13 @@ class SettingsDiskSourceImpl(
         userId: String,
     ): MutableSharedFlow<Boolean?> =
         mutableShouldShowPlanBadgeFlowMap.getOrPut(userId) {
+            bufferedMutableSharedFlow(replay = 1)
+        }
+
+    private fun getMutableShouldOfferBiometricsRestoreFlow(
+        userId: String,
+    ): MutableSharedFlow<Boolean?> =
+        mutableShouldOfferBiometricsRestoreFlowMap.getOrPut(userId) {
             bufferedMutableSharedFlow(replay = 1)
         }
 

@@ -29,6 +29,7 @@ import com.bitwarden.fido.PublicKeyCredentialAuthenticatorAssertionResponse
 import com.bitwarden.fido.PublicKeyCredentialAuthenticatorAttestationResponse
 import com.bitwarden.fido.SilentlyDiscoverCredentialsException
 import com.bitwarden.fido.UnverifiedAssetLink
+import com.bitwarden.network.model.SdkInvalidJsonResponse
 import com.bitwarden.sdk.AuthClient
 import com.bitwarden.sdk.BitwardenException
 import com.bitwarden.sdk.CiphersClient
@@ -48,9 +49,16 @@ import com.bitwarden.send.SendView
 import com.bitwarden.vault.Attachment
 import com.bitwarden.vault.AttachmentView
 import com.bitwarden.vault.Cipher
+import com.bitwarden.vault.CipherCreateRequest
+import com.bitwarden.vault.CipherEditRequest
 import com.bitwarden.vault.CipherView
+import com.bitwarden.vault.CipherCreateAttachmentException
+import com.bitwarden.vault.CreateAttachmentRequest
+import com.bitwarden.vault.CreateCipherException
+import com.bitwarden.vault.CreatedAttachment
 import com.bitwarden.vault.DecryptCipherListResult
 import com.bitwarden.vault.DecryptException
+import com.bitwarden.vault.EditCipherException
 import com.bitwarden.vault.EncryptionContext
 import com.bitwarden.vault.Folder
 import com.bitwarden.vault.FolderView
@@ -63,6 +71,8 @@ import com.x8bit.bitwarden.data.vault.datasource.sdk.model.DeriveKeyConnectorRes
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.Fido2CredentialSearchUserInterfaceImpl
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.InitializeCryptoResult
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.RegisterFido2CredentialRequest
+import com.x8bit.bitwarden.data.vault.datasource.sdk.model.SdkApiResult
+import com.x8bit.bitwarden.data.vault.datasource.sdk.model.UpdateCipherCollectionsResult
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.createMockCipherView
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.createMockEncryptionContext
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.createMockSdkCipher
@@ -777,6 +787,249 @@ class VaultSdkSourceTest {
         }
 
     @Test
+    fun `createCipher should call SDK and return a Result with correct data`() = runBlocking {
+        val userId = "userId"
+        val request = mockk<CipherCreateRequest>()
+        val expectedResult = mockk<CipherView>()
+        coEvery { ciphersClient.create(request = request) } returns expectedResult
+
+        val result = vaultSdkSource.createCipher(userId = userId, request = request)
+
+        assertEquals(SdkApiResult.Success(data = expectedResult).asSuccess(), result)
+        coVerify {
+            ciphersClient.create(request = request)
+            sdkClientManager.getOrCreateClient(userId = userId)
+        }
+    }
+
+    @Test
+    fun `createCipher should return Error when the server responds with an error`() =
+        runBlocking {
+            val request = mockk<CipherCreateRequest>()
+            coEvery {
+                ciphersClient.create(request = request)
+            } throws BitwardenException.CreateCipher(
+                v1 = CreateCipherException.Api(
+                    message = """error in response: status code 400 Bad Request: """ +
+                        """{"message":"Name is invalid."}""",
+                ),
+            )
+
+            val result = vaultSdkSource.createCipher(userId = "userId", request = request)
+
+            assertEquals(
+                SdkApiResult
+                    .Error(errorResponse = SdkInvalidJsonResponse(message = "Name is invalid."))
+                    .asSuccess(),
+                result,
+            )
+        }
+
+    @Test
+    fun `createCipher should return a failure when the error has no server message`() =
+        runBlocking {
+            val request = mockk<CipherCreateRequest>()
+            val error = BitwardenException.CreateCipher(
+                v1 = CreateCipherException.Api(message = "error in reqwest-middleware"),
+            )
+            coEvery { ciphersClient.create(request = request) } throws error
+
+            val result = vaultSdkSource.createCipher(userId = "userId", request = request)
+
+            assertEquals(error.asFailure(), result)
+        }
+
+    @Test
+    fun `editCipher should call SDK and return a Result with correct data`() = runBlocking {
+        val userId = "userId"
+        val request = mockk<CipherEditRequest>()
+        val expectedResult = mockk<CipherView>()
+        coEvery { ciphersClient.edit(request = request) } returns expectedResult
+
+        val result = vaultSdkSource.editCipher(userId = userId, request = request)
+
+        assertEquals(SdkApiResult.Success(data = expectedResult).asSuccess(), result)
+        coVerify {
+            ciphersClient.edit(request = request)
+            sdkClientManager.getOrCreateClient(userId = userId)
+        }
+    }
+
+    @Test
+    fun `deleteCipher should call SDK and return a successful Result`() = runBlocking {
+        coEvery { ciphersClient.delete(cipherId = "cipherId") } just runs
+
+        val result = vaultSdkSource.deleteCipher(userId = "userId", cipherId = "cipherId")
+
+        assertEquals(Unit.asSuccess(), result)
+        coVerify { ciphersClient.delete(cipherId = "cipherId") }
+    }
+
+    @Test
+    fun `softDeleteCipher should call SDK and return a successful Result`() = runBlocking {
+        coEvery { ciphersClient.softDelete(cipherId = "cipherId") } just runs
+
+        val result = vaultSdkSource.softDeleteCipher(userId = "userId", cipherId = "cipherId")
+
+        assertEquals(Unit.asSuccess(), result)
+        coVerify { ciphersClient.softDelete(cipherId = "cipherId") }
+    }
+
+    @Test
+    fun `restoreCipher should call SDK and return a Result with correct data`() = runBlocking {
+        val expectedResult = mockk<CipherView>()
+        coEvery { ciphersClient.restore(cipherId = "cipherId") } returns expectedResult
+
+        val result = vaultSdkSource.restoreCipher(userId = "userId", cipherId = "cipherId")
+
+        assertEquals(expectedResult.asSuccess(), result)
+        coVerify { ciphersClient.restore(cipherId = "cipherId") }
+    }
+
+    @Test
+    fun `shareCipher should call SDK and return a Result with correct data`() = runBlocking {
+        val cipherView = mockk<CipherView>()
+        val expectedResult = mockk<CipherView>()
+        coEvery {
+            ciphersClient.shareCipher(
+                cipherView = cipherView,
+                organizationId = "organizationId",
+                collectionIds = listOf("collectionId"),
+                originalCipherView = null,
+            )
+        } returns expectedResult
+
+        val result = vaultSdkSource.shareCipher(
+            userId = "userId",
+            cipherView = cipherView,
+            organizationId = "organizationId",
+            collectionIds = listOf("collectionId"),
+        )
+
+        assertEquals(expectedResult.asSuccess(), result)
+    }
+
+    @Test
+    fun `shareCiphers should call SDK and return a Result with correct data`() = runBlocking {
+        val cipherViews = listOf(mockk<CipherView>())
+        val expectedResult = listOf(mockk<CipherView>())
+        coEvery {
+            ciphersClient.shareCiphersBulk(
+                cipherViews = cipherViews,
+                organizationId = "organizationId",
+                collectionIds = listOf("collectionId"),
+            )
+        } returns expectedResult
+
+        val result = vaultSdkSource.shareCiphers(
+            userId = "userId",
+            cipherViews = cipherViews,
+            organizationId = "organizationId",
+            collectionIds = listOf("collectionId"),
+        )
+
+        assertEquals(expectedResult.asSuccess(), result)
+    }
+
+    @Test
+    fun `updateCipherCollections should call SDK and return a Result with correct data`() =
+        runBlocking {
+            val expectedResult = mockk<CipherView>()
+            coEvery {
+                ciphersClient.updateCollection(
+                    cipherId = "cipherId",
+                    collectionIds = listOf("collectionId"),
+                )
+            } returns expectedResult
+
+            val result = vaultSdkSource.updateCipherCollections(
+                userId = "userId",
+                cipherId = "cipherId",
+                collectionIds = listOf("collectionId"),
+            )
+
+            assertEquals(UpdateCipherCollectionsResult.Updated(expectedResult).asSuccess(), result)
+        }
+
+    @Test
+    fun `updateCipherCollections should return NoLongerAccessible when there is no cipher`() =
+        runBlocking {
+            coEvery {
+                ciphersClient.updateCollection(any(), any())
+            } throws BitwardenException.EditCipher(
+                v1 = EditCipherException.MissingField(
+                    message = "The response received was missing a required field: cipher",
+                ),
+            )
+
+            val result = vaultSdkSource.updateCipherCollections(
+                userId = "userId",
+                cipherId = "cipherId",
+                collectionIds = listOf("collectionId"),
+            )
+
+            assertEquals(UpdateCipherCollectionsResult.NoLongerAccessible.asSuccess(), result)
+        }
+
+    @Test
+    fun `updateCipherCollections should return a failure for another SDK error`() =
+        runBlocking {
+            val error = BitwardenException.EditCipher(
+                v1 = EditCipherException.ItemNotFound(message = "Item not found"),
+            )
+            coEvery { ciphersClient.updateCollection(any(), any()) } throws error
+
+            val result = vaultSdkSource.updateCipherCollections(
+                userId = "userId",
+                cipherId = "cipherId",
+                collectionIds = listOf("collectionId"),
+            )
+
+            assertEquals(error.asFailure(), result)
+        }
+
+    @Test
+    fun `editCipher should return Error when the server responds with an error`() =
+        runBlocking {
+            val request = mockk<CipherEditRequest>()
+            coEvery {
+                ciphersClient.edit(request = request)
+            } throws BitwardenException.EditCipher(
+                v1 = EditCipherException.Api(
+                    message = """error in response: status code 400 Bad Request: """ +
+                        """{"message":"The cipher is out of date."}""",
+                ),
+            )
+
+            val result = vaultSdkSource.editCipher(userId = "userId", request = request)
+
+            assertEquals(
+                SdkApiResult
+                    .Error(
+                        errorResponse = SdkInvalidJsonResponse(
+                            message = "The cipher is out of date.",
+                        ),
+                    )
+                    .asSuccess(),
+                result,
+            )
+        }
+
+    @Test
+    fun `editCipher should return a failure when the error has no server message`() =
+        runBlocking {
+            val request = mockk<CipherEditRequest>()
+            val error = BitwardenException.EditCipher(
+                v1 = EditCipherException.ItemNotFound(message = "Item not found"),
+            )
+            coEvery { ciphersClient.edit(request = request) } throws error
+
+            val result = vaultSdkSource.editCipher(userId = "userId", request = request)
+
+            assertEquals(error.asFailure(), result)
+        }
+
+    @Test
     fun `decryptCipher should call SDK and return a Result with correct data`() = runBlocking {
         val userId = "userId"
         val mockCipher = mockk<CipherView>()
@@ -896,6 +1149,75 @@ class VaultSdkSourceTest {
                 sdkClientManager.getOrCreateClient(userId = userId)
                 client.sends()
             }
+        }
+
+    @Test
+    fun `createAttachment should call SDK and return a Result with correct data`() =
+        runBlocking {
+            val request = mockk<CreateAttachmentRequest>()
+            val expectedResult = mockk<CreatedAttachment>()
+            coEvery {
+                clientVault.attachments().createAttachment(cipherId = "cipherId", request = request)
+            } returns expectedResult
+
+            val result = vaultSdkSource.createAttachment(
+                userId = "userId",
+                cipherId = "cipherId",
+                request = request,
+            )
+
+            assertEquals(SdkApiResult.Success(data = expectedResult).asSuccess(), result)
+        }
+
+    @Test
+    fun `createAttachment should return Error when the server responds with an error`() =
+        runBlocking {
+            val request = mockk<CreateAttachmentRequest>()
+            coEvery {
+                clientVault.attachments().createAttachment(cipherId = "cipherId", request = request)
+            } throws BitwardenException.CreateAttachment(
+                v1 = CipherCreateAttachmentException.Api(
+                    message = """error in response: status code 400 Bad Request: """ +
+                        """{"message":"The cipher is out of date."}""",
+                ),
+            )
+
+            val result = vaultSdkSource.createAttachment(
+                userId = "userId",
+                cipherId = "cipherId",
+                request = request,
+            )
+
+            assertEquals(
+                SdkApiResult
+                    .Error(
+                        errorResponse = SdkInvalidJsonResponse(
+                            message = "The cipher is out of date.",
+                        ),
+                    )
+                    .asSuccess(),
+                result,
+            )
+        }
+
+    @Test
+    fun `deleteAttachment should call SDK and return a Result with correct data`() =
+        runBlocking {
+            val expectedResult = mockk<Cipher>()
+            coEvery {
+                clientVault.attachments().deleteAttachment(
+                    cipherId = "cipherId",
+                    attachmentId = "attachmentId",
+                )
+            } returns expectedResult
+
+            val result = vaultSdkSource.deleteAttachment(
+                userId = "userId",
+                cipherId = "cipherId",
+                attachmentId = "attachmentId",
+            )
+
+            assertEquals(expectedResult.asSuccess(), result)
         }
 
     @Test

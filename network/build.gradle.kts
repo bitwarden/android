@@ -10,7 +10,9 @@ plugins {
 configure<LibraryExtension> {
     namespace = "com.bitwarden.network"
     compileSdk {
-        version = release(libs.versions.compileSdk.get().toInt())
+        version = release(libs.versions.compileSdk.get().toInt()) {
+            minorApiLevel = libs.versions.compileSdkMinor.get().toInt()
+        }
     }
 
     defaultConfig {

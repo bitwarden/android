@@ -1,8 +1,8 @@
 package com.x8bit.bitwarden.data.autofill.accessibility.util
 
+import android.os.Bundle
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.EditText
-import androidx.core.os.bundleOf
 import com.bitwarden.annotation.OmitFromCoverage
 import com.x8bit.bitwarden.data.autofill.accessibility.model.KnownUsernameField
 
@@ -53,7 +53,9 @@ val AccessibilityNodeInfo.isSystemPackage: Boolean
 fun AccessibilityNodeInfo.fillTextField(value: String?) {
     performAction(
         AccessibilityNodeInfo.ACTION_SET_TEXT,
-        bundleOf(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE to value),
+        Bundle().apply {
+            putString(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, value)
+        },
     )
 }
 
@@ -65,7 +67,7 @@ val AccessibilityNodeInfo.isEditText: Boolean
         ?.let {
             try {
                 Class.forName(it.toString())
-            } catch (e: ClassNotFoundException) {
+            } catch (_: ClassNotFoundException) {
                 null
             }
         }

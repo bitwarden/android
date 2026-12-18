@@ -48,6 +48,7 @@
     <string name="my_vault">我的密码库</string>
     <string name="name">名称</string>
     <string name="item_name_required">项目名称 （必填）</string>
+    <string name="send_name">Send 名称</string>
     <string name="send_name_required">Send 名称（必填）</string>
     <string name="no">否</string>
     <string name="notes">备注</string>
@@ -204,7 +205,7 @@
     <string name="point_your_camera_at_the_qr_code">将您的相机对准二维码。
 扫描将自动进行。</string>
     <string name="copy_totp">复制 TOTP</string>
-    <string name="copy_totp_automatically_description">如果登录项目包含验证器密钥，当自动填充此登录时，TOTP 验证码将复制到剪贴板。</string>
+    <string name="copy_totp_automatically_description">如果登录包含验证器密钥，当自动填充此登录时，将 TOTP 验证码复制到剪贴板。</string>
     <string name="copy_totp_automatically">自动复制 TOTP</string>
     <string name="attachment_deleted">附件已删除</string>
     <string name="attachments_are_a_premium_feature">附件是高级版功能。您的当前方案不包含对此功能的访问权限。</string>
@@ -296,7 +297,7 @@
     <string name="no_items_trash">回收站中没有项目。</string>
     <string name="autofill_accessibility_summary">在其他 App 和网站上辅助填充用户名和密码字段。</string>
     <string name="autofill_service_description">Bitwarden 自动填充服务使用 Android 自动填充框架来辅助将登录信息填充到您设备上的其他 App 中。</string>
-    <string name="bitwarden_autofill_go_to_settings">我们无法为您自动打开 Android 自动填充设置菜单。您可以通过 Android 设置 &gt; 系统 &gt; 语言和输入 &gt; 高级 &gt; 自动填充服务，来手动导航到自动填充设置。</string>
+    <string name="we_were_unable_to_automatically_open_the_autofill_settings">我们无法为您自动打开 Android 自动填充设置菜单。您可以从 Android 设置手动导航到自动填充设置菜单。</string>
     <string name="custom_field_name">自定义字段名称</string>
     <string name="field_type_boolean">布尔型</string>
     <string name="field_type_hidden">隐藏型</string>
@@ -369,7 +370,7 @@
     <string name="pin">PIN 码</string>
     <string name="unlock">解锁​​​​</string>
     <string name="thirty_minutes">30 分钟</string>
-    <string name="set_pin_description">您的 PIN 码必须至少包含 4 个字符。您的 PIN 设置将在您手动注销 Bitwarden App 后被重置。</string>
+    <string name="set_pin_description">您的 PIN 码必须至少为 4 个字符。您的 PIN 设置将在您手动注销 Bitwarden App 后被重置。</string>
     <string name="logged_in_as_on">已在 %2$s 上以 %1$s 身份登录。</string>
     <string name="vault_locked_master_password">您的密码库已锁定，请验证您的主密码以继续。</string>
     <string name="vault_locked_pin">您的密码库已锁定。请验证您的 PIN 码以继续。</string>
@@ -782,6 +783,7 @@
     <string name="you_can_return_to_complete_this_step_anytime_from_account_security_in_settings">您可以随时回到「设置」中的「账户安全」来完成此步骤。</string>
     <string name="confirm">确认</string>
     <string name="set_up_biometrics_or_choose_a_pin_code_to_quickly_access_your_vault_and_autofill_your_logins">设置生物识别或选择一个 PIN 码，以快速访问您的密码库以及自动填充您的登录。</string>
+    <string name="set_up_biometrics_to_quickly_access_your_vault">设置生物识别以快速访问您的密码库以及自动填充您的登录。前往「设置」获取更多解锁选项。</string>
     <string name="never_lose_access_to_your_vault">千万不要失去对密码库的访问权限</string>
     <string name="the_best_way_to_make_sure_you_can_always_access_your_vault">确保您始终可以访问您的密码库的最佳方法就是从一开始就设置好安全防护措施。</string>
     <string name="one_of_the_best_ways_to_create_a_secure_and_memorable_password">创建安全且难忘的密码的最佳方法之一是使用密码短语。\n具体方法如下：</string>
@@ -815,11 +817,13 @@
     <string name="there_was_an_issue_validating_the_registration_token">验证注册令牌时出现问题。</string>
     <string name="turn_on_autofill">开启自动填充</string>
     <string name="autofill_setup">自动填充设置</string>
+    <string name="choose_autofill_using_another_service_in_your_browser">在您的浏览器中选择「使用其他服务自动填充」</string>
+    <string name="choose_autofill_using_another_service_in_your_browsers">在您的浏览器中选择「使用其他服务自动填充」</string>
     <string name="turn_on_browser_autofill_integration">开启浏览器自动填充集成</string>
     <string name="browser_requires_special_permissions_for_bitwarden_singular">您正在使用的浏览器需要特殊权限才能让 Bitwarden 自动填充密码。</string>
     <string name="browser_requires_special_permissions_for_bitwarden_plural">您正在使用的浏览器需要特殊权限才能让 Bitwarden 自动填充密码。</string>
     <string name="youre_using_a_browser_that_requires_special_permissions_singular">您正在使用的浏览器需要特殊权限才能让 Bitwarden 自动填充密码。请在下方启用您首选的自动填充集成。</string>
-    <string name="youre_using_a_browser_that_requires_special_permissions_plural">您正在使用的浏览器需要特殊权限才能让 Bitwarden 自动填充密码。请为所有已安装的浏览器启用自动填充功能。</string>
+    <string name="youre_using_browsers_that_require_special_permissions_plural">您所使用的浏览器需要特殊权限，才能让 Bitwarden 自动填充您的密码。请在下方启用您首选的自动填充集成。</string>
     <string name="use_autofill_to_log_into_your_accounts">使用自动填充，只需点击一下即可登录您的账户。</string>
     <string name="turn_on_later">稍后开启</string>
     <string name="turn_on_autofill_later">稍后开启自动填充吗？</string>
@@ -953,7 +957,7 @@
     <string name="choose_system_certificate">选择系统证书</string>
     <string name="certificate_installed">证书已安装</string>
     <string name="certificate_installation_failed">证书安装失败</string>
-    <string name="unsupported_certificate_type">不支持的证书类型</string>
+    <string name="unsupported_certificate_type">不受支持的证书类型</string>
     <string name="certificate_password_incorrect">证书密码错误</string>
     <string name="invalid_certificate_chain">无效的证书链</string>
     <string name="system_certificates_are_not_as_secure_as_importing_certificates_to_bitwarden">使用系统证书不如 Bitwarden 中存储的证书安全。如果已经安装了系统证书，接下来将显示可用的系统证书列表。</string>
@@ -1016,7 +1020,7 @@
     <string name="please_confirm_domain_with_admin">请与您的组织管理员确认下面的域名。\n\nKey Connector 域名：\n%1$s</string>
     <string name="flight_recorder_banner_title">Flight Recorder 已开启</string>
     <string name="flight_recorder_banner_message">Flight Recorder 将持续激活至 %1$s %2$s。现在返回设置以将其停用。</string>
-    <string name="go_to_settings">前往设置</string>
+    <string name="go_to_settings">前往「设置」</string>
     <string name="all_logs_deleted">所有日志已删除</string>
     <string name="log_deleted">日志已删除</string>
     <string name="app_settings">App 设置</string>
@@ -1314,7 +1318,7 @@
     <string name="manage_plan">管理方案</string>
     <string name="manage_your_subscription_plan_in_the_bitwarden_web_app">在 Bitwarden 网页 App 中管理您的订阅方案。</string>
     <string name="cancel_premium">取消高级版</string>
-    <string name="subscription_status_active">活动</string>
+    <string name="subscription_status_active">有效</string>
     <string name="subscription_status_canceled">已取消</string>
     <string name="subscription_status_expired">已过期</string>
     <string name="subscription_status_past_due">逾期未支付</string>
@@ -1423,8 +1427,17 @@
     <string name="use_this_username">使用此用户名</string>
     <string name="create_login">创建登录</string>
     <string name="keep_unlocking_with_biometrics">继续使用生物识别解锁</string>
-    <string name="weve_made_a_security_update">我们已进行了一次安全更新。请再次确认您的生物识别，以便继续使用其来解锁 Bitwarden。</string>
+    <string name="confirm_your_biometrics_again_to_keep_using_them">请再次确认您的生物识别信息，以继续使用它们解锁 Bitwarden。</string>
     <string name="turn_off">关闭</string>
     <string name="turn_off_biometric_question">关闭生物识别吗？</string>
     <string name="unlocking_will_require_your_master_password">解锁将要求您的主密码。您可以在「设置」中重新开启生物识别。</string>
+    <string name="set_up_autofill">设置自动填充</string>
+    <string name="bitwarden_can_suggest_your_passwords_and_other_credentials">当您登录到 App 和网站时，Bitwarden 可以建议要使用的密码和其他凭据。</string>
+    <string name="dont_remind_me_again">不再提醒</string>
+    <string name="turn_on_autofill_in_x">在 %1$s 中开启自动填充</string>
+    <string name="x_needs_one_more_setting_before_bitwarden_can_fill_your_passwords">在 Bitwarden 能够填充您的密码之前，%1$s 还需要进行一项设置。</string>
+    <string name="turn_on_in_x">在 %1$s 中开启</string>
+    <string name="having_trouble_get_help">遇到问题了吗？获取帮助</string>
+    <string name="text_to_share_required">要分享的文本（必填）</string>
+    <string name="invalid_app_pairing">无效的 App 配对</string>
 </resources>
