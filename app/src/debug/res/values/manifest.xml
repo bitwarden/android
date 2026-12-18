@@ -3,5 +3,9 @@
     <string-array name="known_authenticator_app_certs">
         <!-- This is the SHA-256 digest for the Authenticator App debug variant:-->
         <item>13144ab52af797a88c2fe292674461ef1715e0e1e4f5f538f63f1c174696f476</item>
+
+        <!-- This is the SHA-256 digest for the Authenticator App debug variant signed with the
+        dev keystore, used when devKeystorePassword is set in user.properties: -->
+        <item>9c9e1503dd48fddce8a38486b44ff11c88ccef28c7f0584b109150c1cea5f689</item>
     </string-array>
 </resources>
