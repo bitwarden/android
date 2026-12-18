@@ -90,6 +90,7 @@ class PlanViewModel @AssistedInject constructor(
         val showsPremiumView = isPremium ||
             premiumStateManager.subscriptionStatusStateFlow.value.isPremiumViewEligible()
         val isSelfHosted = premiumStateManager.isSelfHosted
+        val isInAppUpgradeAvailable = premiumStateManager.isInAppUpgradeAvailableFlow.value
         // There are no trials on self-hosted servers.
         val premiumTrial = premiumTrialManager
             .premiumTrialStateFlow
@@ -98,6 +99,7 @@ class PlanViewModel @AssistedInject constructor(
             .takeUnless { showsPremiumView || isSelfHosted }
         PlanState(
             isSelfHosted = isSelfHosted,
+            isInAppUpgradeAvailable = isInAppUpgradeAvailable,
             showsPremiumView = showsPremiumView,
             planMode = planMode,
             premiumTrial = premiumTrial,
@@ -114,7 +116,7 @@ class PlanViewModel @AssistedInject constructor(
                     PlanState.ViewState.Content.Free.SelfHosted
                 }
 
-                premiumTrial != null && !premiumStateManager.isInAppUpgradeAvailable() -> {
+                premiumTrial != null && !isInAppUpgradeAvailable -> {
                     // The trial details need no pricing, as there is no in-app upgrade.
                     PlanState.ViewState.Content.Free.PremiumTrial
                 }
@@ -162,6 +164,9 @@ class PlanViewModel @AssistedInject constructor(
             premiumTrialManager
                 .premiumTrialStateFlow
                 .map { PlanAction.Internal.PremiumTrialStateReceive(it) },
+            premiumStateManager
+                .isInAppUpgradeAvailableFlow
+                .map { PlanAction.Internal.InAppUpgradeAvailableReceive(it) },
         )
             .onEach {
                 // Wait until we are in the Content state so we can update everything appropriately
@@ -249,6 +254,10 @@ class PlanViewModel @AssistedInject constructor(
             is PlanAction.Internal.PremiumTrialStateReceive -> {
                 handlePremiumTrialStateReceive(action)
             }
+
+            is PlanAction.Internal.InAppUpgradeAvailableReceive -> {
+                handleInAppUpgradeAvailableReceive(action)
+            }
         }
     }
 
@@ -296,6 +305,18 @@ class PlanViewModel @AssistedInject constructor(
             } else {
                 handleRetryPricingClick()
             }
+        }
+    }
+
+    private fun handleInAppUpgradeAvailableReceive(
+        action: PlanAction.Internal.InAppUpgradeAvailableReceive,
+    ) {
+        if (action.isAvailable == state.isInAppUpgradeAvailable) return
+        mutableStateFlow.update { it.copy(isInAppUpgradeAvailable = action.isAvailable) }
+        val isShowingTrialDetails =
+            state.viewState is PlanState.ViewState.Content.Free.PremiumTrial
+        if (action.isAvailable && isShowingTrialDetails) {
+            handleRetryPricingClick()
         }
     }
 
@@ -862,6 +883,7 @@ data class PlanState(
     val dialogState: DialogState?,
     val showsPremiumView: Boolean,
     val isSelfHosted: Boolean,
+    val isInAppUpgradeAvailable: Boolean,
     val premiumTrial: PremiumTrialDetails? = null,
     val isShowingIncludedFeatures: Boolean = false,
 ) : Parcelable {
@@ -1289,6 +1311,13 @@ sealed class PlanAction {
          */
         data class PremiumTrialStateReceive(
             val state: PremiumTrialState,
+        ) : Internal()
+
+        /**
+         * Whether in-app billing is available has updated.
+         */
+        data class InAppUpgradeAvailableReceive(
+            val isAvailable: Boolean,
         ) : Internal()
     }
 }

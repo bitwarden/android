@@ -1412,6 +1412,13 @@ class PlanScreenTest : BitwardenComposeTest() {
     }
 
     @Test
+    fun `US trial Keep Premium should be hidden when in-app upgrade is unavailable`() {
+        mutableStateFlow.value = US_TRIAL_STATE.copy(isInAppUpgradeAvailable = false)
+
+        composeTestRule.onNodeWithTag("PremiumTrialUpgradeButton").assertDoesNotExist()
+    }
+
+    @Test
     fun `See what's included click should send SeeWhatsIncludedClick`() {
         mutableStateFlow.value = US_TRIAL_STATE
 
@@ -1491,11 +1498,13 @@ private val US_TRIAL_STATE = PlanState(
     dialogState = null,
     showsPremiumView = false,
     isSelfHosted = false,
+    isInAppUpgradeAvailable = true,
     premiumTrial = US_TRIAL_DETAILS,
 )
 
 private val NON_US_TRIAL_STATE = US_TRIAL_STATE.copy(
     viewState = PlanState.ViewState.Content.Free.PremiumTrial,
+    isInAppUpgradeAvailable = false,
     premiumTrial = US_TRIAL_DETAILS.copy(premiumPriceText = null),
 )
 
@@ -1510,6 +1519,7 @@ private val DEFAULT_FREE_STATE = PlanState(
     dialogState = null,
     showsPremiumView = false,
     isSelfHosted = false,
+    isInAppUpgradeAvailable = true,
 )
 
 private val DEFAULT_PREMIUM_VIEW_STATE = PlanState.ViewState.Content.Premium(
