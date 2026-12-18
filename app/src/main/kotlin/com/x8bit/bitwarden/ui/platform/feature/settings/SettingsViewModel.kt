@@ -227,7 +227,11 @@ class SettingsViewModel @AssistedInject constructor(
     private fun handlePlanClick() {
         // Users the Plan screen shows as Premium, including lapsed subscribers, always go there
         // to manage their subscription.
-        val isPremium = authRepository.userStateFlow.value?.activeAccount?.isPremium == true
+        val isPremium = authRepository
+            .userStateFlow
+            .value
+            ?.activeAccount
+            ?.hasPremiumBeyondTrial == true
         val showsPremiumView = isPremium ||
             premiumStateManager.subscriptionStatusStateFlow.value.isPremiumViewEligible()
         if (showsPremiumView || premiumStateManager.isInAppUpgradeAvailable()) {

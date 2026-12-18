@@ -2,12 +2,14 @@ package com.bitwarden.network.service
 
 import com.bitwarden.network.api.SyncApi
 import com.bitwarden.network.base.BaseServiceTest
+import com.bitwarden.network.model.createMockProfile
 import com.bitwarden.network.model.createMockSyncResponse
 import kotlinx.coroutines.test.runTest
 import okhttp3.mockwebserver.MockResponse
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import retrofit2.create
+import java.time.Instant
 
 class SyncServiceTest : BaseServiceTest() {
     private val syncApi: SyncApi = retrofit.create()
@@ -20,7 +22,16 @@ class SyncServiceTest : BaseServiceTest() {
     fun `sync should return the correct response`() = runTest {
         server.enqueue(MockResponse().setBody(SYNC_SUCCESS_JSON))
         val result = syncService.sync()
-        assertEquals(createMockSyncResponse(number = 1), result.getOrThrow())
+        assertEquals(
+            createMockSyncResponse(
+                number = 1,
+                profile = createMockProfile(
+                    number = 1,
+                    premiumTrialEndDate = Instant.parse("2024-09-20T01:00:00.00Z"),
+                ),
+            ),
+            result.getOrThrow(),
+        )
     }
 
     @Test
@@ -73,6 +84,7 @@ private const val SYNC_SUCCESS_JSON = """
     "usesKeyConnector": false,
     "avatarColor": "mockAvatarColor-1",
     "creationDate": "2024-09-13T01:00:00.00Z",
+    "premiumTrialEndDate": "2024-09-20T01:00:00.00Z",
     "organizations": [
       {
         "usePolicies": false,
