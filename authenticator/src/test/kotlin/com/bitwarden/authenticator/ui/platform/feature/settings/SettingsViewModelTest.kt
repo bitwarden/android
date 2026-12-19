@@ -63,6 +63,7 @@ class SettingsViewModelTest : BaseViewModelTest() {
     }
     private val mutableAppTimeoutStateFlow = MutableStateFlow<AppTimeout>(AppTimeout.OnAppRestart)
     private val mutableIsShowNextCodeEnabledFlow = MutableStateFlow(false)
+    private val mutableIsIconLoadingDisabledFlow = MutableStateFlow(false)
     private val settingsRepository: SettingsRepository = mockk {
         every { appLanguage } returns APP_LANGUAGE
         every { appTheme } returns APP_THEME
@@ -78,6 +79,9 @@ class SettingsViewModelTest : BaseViewModelTest() {
         every { isShowNextCodeEnabled } returns false
         every { isShowNextCodeEnabled = any() } just runs
         every { isShowNextCodeEnabledFlow } returns mutableIsShowNextCodeEnabledFlow
+        every { isIconLoadingDisabled } answers { mutableIsIconLoadingDisabledFlow.value }
+        every { isIconLoadingDisabled = any() } just runs
+        every { isIconLoadingDisabledFlow } returns mutableIsIconLoadingDisabledFlow
         every { appTimeoutState = any() } just runs
         every { appTimeoutStateFlow } returns mutableAppTimeoutStateFlow
         every { appTimeoutState } answers { mutableAppTimeoutStateFlow.value }
@@ -396,6 +400,39 @@ class SettingsViewModelTest : BaseViewModelTest() {
     }
 
     @Test
+    fun `on ShowWebsiteIconsChange should update SettingsRepository`() = runTest {
+        val viewModel = createViewModel()
+
+        viewModel.trySendAction(
+            SettingsAction.AppearanceChange.ShowWebsiteIconsChange(isEnabled = false),
+        )
+
+        verify(exactly = 1) {
+            settingsRepository.isIconLoadingDisabled = true
+        }
+    }
+
+    @Test
+    fun `isIconLoadingDisabledFlow emission should update state`() = runTest {
+        val viewModel = createViewModel()
+
+        viewModel.stateFlow.test {
+            assertEquals(DEFAULT_STATE, awaitItem())
+
+            mutableIsIconLoadingDisabledFlow.value = true
+            assertEquals(
+                DEFAULT_STATE.copy(
+                    appearance = DEFAULT_APPEARANCE_STATE.copy(showWebsiteIcons = false),
+                ),
+                awaitItem(),
+            )
+
+            mutableIsIconLoadingDisabledFlow.value = false
+            assertEquals(DEFAULT_STATE, awaitItem())
+        }
+    }
+
+    @Test
     fun `on AppTimeoutChange should update value in state`() = runTest {
         val viewModel = createViewModel()
 
@@ -498,6 +535,7 @@ private val DEFAULT_APPEARANCE_STATE = SettingsState.Appearance(
     theme = APP_THEME,
     isDynamicColorsSupported = true,
     isDynamicColorsEnabled = false,
+    showWebsiteIcons = true,
 )
 private val DEFAULT_STATE = SettingsState(
     appearance = DEFAULT_APPEARANCE_STATE,

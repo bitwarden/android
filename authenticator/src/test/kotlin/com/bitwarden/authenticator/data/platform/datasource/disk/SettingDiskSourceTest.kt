@@ -159,6 +159,33 @@ class SettingDiskSourceTest {
     }
 
     @Test
+    fun `isIconLoadingDisabled should read and write from shared preferences`() = runTest {
+        val sharedPrefsKey = "bwPreferencesStorage:disableIconLoading"
+
+        settingDiskSource.isIconLoadingDisabledFlow.test {
+            // Shared preferences and the disk source start with the same value:
+            assertNull(settingDiskSource.isIconLoadingDisabled)
+            assertNull(awaitItem())
+
+            // Updating the disk source updates shared preferences:
+            settingDiskSource.isIconLoadingDisabled = true
+            assertTrue(sharedPreferences.getBoolean(sharedPrefsKey, false))
+            assertTrue(awaitItem()!!)
+
+            // Updating the disk source to false:
+            settingDiskSource.isIconLoadingDisabled = false
+            assertFalse(sharedPreferences.getBoolean(sharedPrefsKey, true))
+            assertFalse(awaitItem()!!)
+
+            // Updating shared preferences updates the disk source:
+            sharedPreferences.edit {
+                putBoolean(sharedPrefsKey, true)
+            }
+            assertTrue(settingDiskSource.isIconLoadingDisabled!!)
+        }
+    }
+
+    @Test
     fun `appTimeoutInMinutes should read and write from shared preferences`() {
         val sharedPrefsKey = "bwPreferencesStorage:appTimeoutInMinutes"
 

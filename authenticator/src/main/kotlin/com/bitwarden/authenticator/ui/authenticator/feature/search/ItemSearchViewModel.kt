@@ -58,6 +58,7 @@ class ItemSearchViewModel @Inject constructor(
         ?: ItemSearchState(
             searchTerm = "",
             isShowNextCodeEnabled = settingsRepository.isShowNextCodeEnabled,
+            isIconLoadingDisabled = settingsRepository.isIconLoadingDisabled,
             viewState = ItemSearchState.ViewState.Empty(message = null),
             dialog = null,
         ),
@@ -72,6 +73,11 @@ class ItemSearchViewModel @Inject constructor(
         settingsRepository
             .isShowNextCodeEnabledFlow
             .map { ItemSearchAction.Internal.IsShowNextCodeEnabledReceive(it) }
+            .onEach(::sendAction)
+            .launchIn(viewModelScope)
+        settingsRepository
+            .isIconLoadingDisabledFlow
+            .map { ItemSearchAction.Internal.IsIconLoadingDisabledReceive(it) }
             .onEach(::sendAction)
             .launchIn(viewModelScope)
         combine(
@@ -176,6 +182,10 @@ class ItemSearchViewModel @Inject constructor(
             is ItemSearchAction.Internal.IsShowNextCodeEnabledReceive -> {
                 handleIsShowNextCodeEnabledReceive(action)
             }
+
+            is ItemSearchAction.Internal.IsIconLoadingDisabledReceive -> {
+                handleIsIconLoadingDisabledReceive(action)
+            }
         }
     }
 
@@ -230,6 +240,15 @@ class ItemSearchViewModel @Inject constructor(
         mutableStateFlow.update {
             it.copy(isShowNextCodeEnabled = action.isShowNextCodeEnabled)
         }
+    }
+
+    private fun handleIsIconLoadingDisabledReceive(
+        action: ItemSearchAction.Internal.IsIconLoadingDisabledReceive,
+    ) {
+        mutableStateFlow.update {
+            it.copy(isIconLoadingDisabled = action.isIconLoadingDisabled)
+        }
+        recalculateViewState()
     }
 
     //region Utility Functions
@@ -314,6 +333,7 @@ class ItemSearchViewModel @Inject constructor(
                     .toSharedCodesDisplayState(
                         alertThresholdSeconds = 7,
                         isShowNextCodeEnabled = state.isShowNextCodeEnabled,
+                        isIconLoadingDisabled = state.isIconLoadingDisabled,
                     )
             }
         }
@@ -332,6 +352,7 @@ class ItemSearchViewModel @Inject constructor(
                             it.toDisplayItem(
                                 alertThresholdSeconds = 7,
                                 isShowNextCodeEnabled = state.isShowNextCodeEnabled,
+                                isIconLoadingDisabled = state.isIconLoadingDisabled,
                                 sharedVerificationCodesState = authenticatorRepository
                                     .sharedCodesStateFlow
                                     .value,
@@ -354,6 +375,7 @@ class ItemSearchViewModel @Inject constructor(
 data class ItemSearchState(
     val searchTerm: String,
     val isShowNextCodeEnabled: Boolean,
+    val isIconLoadingDisabled: Boolean,
     val viewState: ViewState,
     val dialog: DialogState?,
 ) : Parcelable {
@@ -488,6 +510,13 @@ sealed class ItemSearchAction {
          */
         data class IsShowNextCodeEnabledReceive(
             val isShowNextCodeEnabled: Boolean,
+        ) : Internal()
+
+        /**
+         * Indicates the icon loading disabled setting has been received.
+         */
+        data class IsIconLoadingDisabledReceive(
+            val isIconLoadingDisabled: Boolean,
         ) : Internal()
     }
 }
