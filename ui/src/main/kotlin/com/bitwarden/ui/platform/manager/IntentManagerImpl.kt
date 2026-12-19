@@ -84,17 +84,19 @@ internal class IntentManagerImpl(
         val providerPackageName = CustomTabsClient.getPackageName(activity, null).toString()
         if (CustomTabsClient.isAuthTabSupported(activity, providerPackageName)) {
             Timber.d("Launching uri with AuthTab for $providerPackageName")
+            // Tells the WebAuthn connector page it is in an Auth Tab. Not added on the fallback.
+            val authTabUri = uri.withAuthTabParam()
             when (authTabData) {
                 is AuthTabData.CustomScheme -> {
                     AuthTabIntent.Builder()
                         .build()
-                        .launch(launcher, uri, authTabData.callbackScheme)
+                        .launch(launcher, authTabUri, authTabData.callbackScheme)
                 }
 
                 is AuthTabData.HttpsScheme -> {
                     AuthTabIntent.Builder()
                         .build()
-                        .launch(launcher, uri, authTabData.host, "\\${authTabData.path}")
+                        .launch(launcher, authTabUri, authTabData.host, "\\${authTabData.path}")
                 }
             }
         } else {
