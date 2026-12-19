@@ -222,7 +222,10 @@ class VaultViewModelTest : BaseViewModelTest() {
         every { trackEvent(event = any()) } just runs
     }
 
-    private val reviewPromptManager: ReviewPromptManager = mockk()
+    private val reviewPromptManager: ReviewPromptManager = mockk {
+        every { shouldPromptForAppReview() } returns false
+        every { recordReviewPromptAttempt() } just runs
+    }
 
     private val specialCircumstanceManager: SpecialCircumstanceManager = mockk {
         every { specialCircumstance } returns null
@@ -4627,24 +4630,93 @@ class VaultViewModelTest : BaseViewModelTest() {
             )
         }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     @Suppress("MaxLineLength")
     @Test
-    fun `when LifecycleResumed action is handled, PromptForAppReview is sent if criteria is met`() =
+    fun `when LifecycleResumed action is handled, PromptForAppReview is sent and recorded if criteria is met`() =
         runTest {
             every { reviewPromptManager.shouldPromptForAppReview() } returns true
+            emitContentVaultData()
             val viewModel = createViewModel()
+            advanceTimeBy(1500.milliseconds)
             viewModel.eventFlow.test {
                 viewModel.trySendAction(VaultAction.LifecycleResumed)
                 assertEquals(VaultEvent.PromptForAppReview, awaitItem())
+            }
+            verify(exactly = 1) { reviewPromptManager.recordReviewPromptAttempt() }
+        }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Suppress("MaxLineLength")
+    @Test
+    fun `when LifecycleResumed action is handled, PromptForAppReview is not sent if criteria is not met`() =
+        runTest {
+            emitContentVaultData()
+            val viewModel = createViewModel()
+            advanceTimeBy(1500.milliseconds)
+            viewModel.eventFlow.test {
+                viewModel.trySendAction(VaultAction.LifecycleResumed)
+                expectNoEvents()
             }
         }
 
     @Suppress("MaxLineLength")
     @Test
-    fun `when LifecycleResumed action is handled, PromptForAppReview is not sent if criteria is not met`() =
+    fun `when LifecycleResumed action is handled, PromptForAppReview is not sent when viewState is not Content`() =
         runTest {
-            every { reviewPromptManager.shouldPromptForAppReview() } returns false
+            every { reviewPromptManager.shouldPromptForAppReview() } returns true
             val viewModel = createViewModel()
+            viewModel.eventFlow.test {
+                viewModel.trySendAction(VaultAction.LifecycleResumed)
+                expectNoEvents()
+            }
+        }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Suppress("MaxLineLength")
+    @Test
+    fun `when LifecycleResumed action is handled, PromptForAppReview is not sent when a dialog is open`() =
+        runTest {
+            every { reviewPromptManager.shouldPromptForAppReview() } returns true
+            emitContentVaultData()
+            val viewModel = createViewModel()
+            advanceTimeBy(1500.milliseconds)
+            viewModel.trySendAction(VaultAction.SelectAddItemType)
+            viewModel.eventFlow.test {
+                viewModel.trySendAction(VaultAction.LifecycleResumed)
+                expectNoEvents()
+            }
+        }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Suppress("MaxLineLength")
+    @Test
+    fun `when LifecycleResumed action is handled, PromptForAppReview is not sent when third party browser autofill dialog is due`() =
+        runTest {
+            every { reviewPromptManager.shouldPromptForAppReview() } returns true
+            emitContentVaultData()
+            val viewModel = createViewModel()
+            advanceTimeBy(1500.milliseconds)
+            mutableAutofillOffBannerFlagFlow.value = false
+            every { browserAutofillDialogManager.shouldShowDialog } returns true
+            viewModel.eventFlow.test {
+                viewModel.trySendAction(VaultAction.LifecycleResumed)
+                expectNoEvents()
+            }
+        }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Suppress("MaxLineLength")
+    @Test
+    fun `when LifecycleResumed action is handled, PromptForAppReview is not sent when special circumstance is active`() =
+        runTest {
+            every { reviewPromptManager.shouldPromptForAppReview() } returns true
+            every {
+                specialCircumstanceManager.specialCircumstance
+            } returns SpecialCircumstance.VaultShortcut
+            emitContentVaultData()
+            val viewModel = createViewModel()
+            advanceTimeBy(1500.milliseconds)
             viewModel.eventFlow.test {
                 viewModel.trySendAction(VaultAction.LifecycleResumed)
                 expectNoEvents()
@@ -5171,6 +5243,21 @@ class VaultViewModelTest : BaseViewModelTest() {
                 )
             }
         }
+
+    private fun emitContentVaultData() {
+        mutableVaultDataStateFlow.value = DataState.Loaded(
+            data = VaultData(
+                decryptCipherListResult = createMockDecryptCipherListResult(
+                    number = 1,
+                    successes = listOf(createMockCipherListView(number = 1)),
+                    failures = emptyList(),
+                ),
+                collectionViewList = emptyList(),
+                folderViewList = emptyList(),
+                sendViewList = emptyList(),
+            ),
+        )
+    }
 
     private fun createViewModel(): VaultViewModel =
         VaultViewModel(

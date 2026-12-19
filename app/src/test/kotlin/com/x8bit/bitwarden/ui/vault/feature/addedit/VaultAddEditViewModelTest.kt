@@ -51,6 +51,7 @@ import com.x8bit.bitwarden.data.credentials.model.createMockCreateCredentialRequ
 import com.x8bit.bitwarden.data.platform.manager.FeatureFlagManager
 import com.x8bit.bitwarden.data.platform.manager.FirstTimeActionManager
 import com.x8bit.bitwarden.data.platform.manager.PolicyManager
+import com.x8bit.bitwarden.data.platform.manager.ReviewPromptManager
 import com.x8bit.bitwarden.data.platform.manager.SpecialCircumstanceManager
 import com.x8bit.bitwarden.data.platform.manager.SpecialCircumstanceManagerImpl
 import com.x8bit.bitwarden.data.platform.manager.clipboard.BitwardenClipboardManager
@@ -233,6 +234,9 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
     private val environmentRepository = FakeEnvironmentRepository()
     private val premiumStateManager: PremiumStateManager = mockk {
         every { isInAppUpgradeAvailable() } returns false
+    }
+    private val reviewPromptManager: ReviewPromptManager = mockk {
+        every { markPendingReviewPrompt() } just runs
     }
     private val mutableCardScannerFlow = MutableStateFlow(false)
     private val mutableCardScanResultFlow = bufferedMutableSharedFlow<CardScanResult>()
@@ -1111,6 +1115,7 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
             }
             coVerify(exactly = 1) {
                 vaultRepository.createCipherInOrganization(any(), any())
+                reviewPromptManager.markPendingReviewPrompt()
             }
         }
 
@@ -1167,6 +1172,9 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
             assertNull(specialCircumstanceManager.specialCircumstance)
             coVerify(exactly = 1) {
                 vaultRepository.createCipherInOrganization(any(), any())
+            }
+            verify(exactly = 0) {
+                reviewPromptManager.markPendingReviewPrompt()
             }
         }
 
@@ -1696,6 +1704,41 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
                     data = BitwardenSnackbarData(BitwardenString.card_saved.asText()),
                     relay = SnackbarRelay.CIPHER_UPDATED,
                 )
+                reviewPromptManager.markPendingReviewPrompt()
+            }
+        }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `in edit mode during autofill selection, updateCipher success should not mark a pending review prompt`() =
+        runTest {
+            val cipherView = createMockCipherListView(1)
+            val stateWithName = createVaultAddItemState(
+                vaultAddEditType = VaultAddEditType.EditItem(DEFAULT_ITEM_ID),
+                vaultItemCipherType = VaultItemCipherType.CARD,
+                commonContentViewState = createCommonContentViewState(
+                    name = "mockName-1",
+                ),
+                typeContentViewState = VaultAddEditState.ViewState.Content.ItemType.Card(),
+                shouldClearSpecialCircumstance = false,
+            )
+
+            mutableVaultDataFlow.value =
+                DataState.Loaded(createVaultData(cipherListView = cipherView))
+
+            val viewModel = createAddVaultItemViewModel(
+                createSavedStateHandleWithState(state = stateWithName),
+            )
+
+            coEvery {
+                vaultRepository.updateCipher(any(), any())
+            } returns UpdateCipherResult.Success
+            viewModel.eventFlow.test {
+                viewModel.trySendAction(VaultAddEditAction.Common.SaveClick)
+                assertEquals(VaultAddEditEvent.NavigateBack, awaitItem())
+            }
+            verify(exactly = 0) {
+                reviewPromptManager.markPendingReviewPrompt()
             }
         }
 
@@ -6660,6 +6703,7 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
             firstTimeActionManager = firstTimeActionManager,
             environmentRepository = environmentRepository,
             premiumStateManager = premiumStateManager,
+            reviewPromptManager = reviewPromptManager,
         )
 
     private fun createVaultData(
