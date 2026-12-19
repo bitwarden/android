@@ -1374,27 +1374,18 @@ class PremiumStateManagerTest {
     }
 
     @Test
-    fun `premium account with an EXPIRED or PAUSED status should emit UPGRADE`() = runTest {
-        listOf(
-            PremiumSubscriptionStatus.EXPIRED,
-            PremiumSubscriptionStatus.PAUSED,
-        ).forEach { status ->
-            fakeAuthDiskSource.userState = userStateJsonWith(
-                account = createAccountJson(hasPremiumPersonally = true),
-            )
-            coEvery {
-                billingRepository.getSubscription()
-            } returns SubscriptionResult.Success(
-                subscription = createSubscriptionInfo(status = status),
-            )
-            val manager = createManager()
-            manager.premiumCardStateFlow.test {
-                assertEquals(
-                    PremiumCard.UPGRADE,
-                    awaitItem(),
-                    "Expected UPGRADE for status=$status",
-                )
-            }
+    fun `premium account with an EXPIRED status should emit UPGRADE`() = runTest {
+        fakeAuthDiskSource.userState = userStateJsonWith(
+            account = createAccountJson(hasPremiumPersonally = true),
+        )
+        coEvery {
+            billingRepository.getSubscription()
+        } returns SubscriptionResult.Success(
+            subscription = createSubscriptionInfo(status = PremiumSubscriptionStatus.EXPIRED),
+        )
+        val manager = createManager()
+        manager.premiumCardStateFlow.test {
+            assertEquals(PremiumCard.UPGRADE, awaitItem())
         }
     }
 
@@ -1502,10 +1493,15 @@ private fun createSubscriptionInfo(
     status = status,
     cadence = PlanCadence.ANNUALLY,
     seatsCost = java.math.BigDecimal("19.80"),
+    seatsDiscounts = emptyList(),
     storageCost = null,
+    storageDiscounts = emptyList(),
+    subtotal = java.math.BigDecimal("19.80"),
+    cartDiscounts = emptyList(),
     discountAmount = null,
     estimatedTax = java.math.BigDecimal.ZERO,
-    nextChargeTotal = java.math.BigDecimal("19.80"),
+    total = java.math.BigDecimal("19.80"),
+    amountDue = java.math.BigDecimal("19.80"),
     nextCharge = null,
     cancelAt = null,
     canceledDate = null,

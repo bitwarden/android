@@ -465,10 +465,7 @@ private fun SubscriptionStatusState.premiumCardState(): PremiumCard =
                 PremiumSubscriptionStatus.UPDATE_PAYMENT,
                     -> PremiumCard.NEEDS_ATTENTION
 
-                PremiumSubscriptionStatus.EXPIRED,
-                PremiumSubscriptionStatus.PAUSED,
-                    -> PremiumCard.UPGRADE
-
+                PremiumSubscriptionStatus.EXPIRED -> PremiumCard.UPGRADE
                 PremiumSubscriptionStatus.ACTIVE,
                 PremiumSubscriptionStatus.CANCELED,
                 PremiumSubscriptionStatus.PENDING_CANCELLATION,

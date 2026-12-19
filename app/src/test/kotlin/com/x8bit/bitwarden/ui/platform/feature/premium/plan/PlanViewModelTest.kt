@@ -6,7 +6,9 @@ import com.bitwarden.data.datasource.disk.model.EnvironmentUrlDataJson
 import com.bitwarden.data.repository.model.Environment
 import com.bitwarden.ui.platform.base.BaseViewModelTest
 import com.bitwarden.ui.platform.manager.intent.model.AuthTabData
+import com.bitwarden.ui.platform.resource.BitwardenPlurals
 import com.bitwarden.ui.platform.resource.BitwardenString
+import com.bitwarden.ui.util.asPluralsText
 import com.bitwarden.ui.util.asText
 import com.x8bit.bitwarden.data.auth.repository.AuthRepository
 import com.x8bit.bitwarden.data.auth.repository.model.UserState
@@ -14,9 +16,11 @@ import com.x8bit.bitwarden.data.billing.manager.PremiumStateManager
 import com.x8bit.bitwarden.data.billing.repository.BillingRepository
 import com.x8bit.bitwarden.data.billing.repository.model.CheckoutSessionResult
 import com.x8bit.bitwarden.data.billing.repository.model.CustomerPortalResult
+import com.x8bit.bitwarden.data.billing.repository.model.DiscountType
 import com.x8bit.bitwarden.data.billing.repository.model.PlanCadence
 import com.x8bit.bitwarden.data.billing.repository.model.PremiumPlanPricingResult
 import com.x8bit.bitwarden.data.billing.repository.model.PremiumSubscriptionStatus
+import com.x8bit.bitwarden.data.billing.repository.model.SubscriptionDiscount
 import com.x8bit.bitwarden.data.billing.repository.model.SubscriptionInfo
 import com.x8bit.bitwarden.data.billing.repository.model.SubscriptionResult
 import com.x8bit.bitwarden.data.billing.repository.model.SubscriptionStatusState
@@ -1185,31 +1189,6 @@ class PlanViewModelTest : BaseViewModelTest() {
         }
 
     @Test
-    fun `SubscriptionResultReceive Success with Paused status should describe paused`() =
-        runTest {
-            markUserPremium()
-
-            val viewModel = createViewModel(
-                subscriptionResult = SubscriptionResult.Success(
-                    subscription = SUBSCRIPTION_INFO_ACTIVE.copy(
-                        status = PremiumSubscriptionStatus.PAUSED,
-                    ),
-                ),
-            )
-
-            viewModel.stateFlow.test {
-                assertEquals(
-                    DEFAULT_PREMIUM_LOADED_STATE.copy(
-                        viewState = DEFAULT_PREMIUM_ACTIVE_VIEW_STATE.copy(
-                            status = PremiumSubscriptionStatus.PAUSED,
-                        ),
-                    ),
-                    awaitItem(),
-                )
-            }
-        }
-
-    @Test
     fun `SubscriptionResultReceive Success with Expired status should hide cancel button`() =
         runTest {
             markUserPremium()
@@ -1301,6 +1280,7 @@ class PlanViewModelTest : BaseViewModelTest() {
                 subscriptionResult = SubscriptionResult.Success(
                     subscription = SUBSCRIPTION_INFO_ACTIVE.copy(
                         storageCost = null,
+                        cartDiscounts = emptyList(),
                         discountAmount = null,
                     ),
                 ),
@@ -1311,7 +1291,8 @@ class PlanViewModelTest : BaseViewModelTest() {
                     DEFAULT_PREMIUM_LOADED_STATE.copy(
                         viewState = DEFAULT_PREMIUM_ACTIVE_VIEW_STATE.copy(
                             storageCostText = null,
-                            discountAmountText = null,
+                            subtotalText = null,
+                            cartDiscountRows = emptyList(),
                         ),
                     ),
                     awaitItem(),
@@ -1328,6 +1309,7 @@ class PlanViewModelTest : BaseViewModelTest() {
                 subscriptionResult = SubscriptionResult.Success(
                     subscription = SUBSCRIPTION_INFO_ACTIVE.copy(
                         storageCost = BigDecimal.ZERO,
+                        cartDiscounts = listOf(WELCOME_DISCOUNT.copy(amount = BigDecimal.ZERO)),
                         discountAmount = BigDecimal.ZERO,
                         estimatedTax = BigDecimal.ZERO,
                     ),
@@ -1339,7 +1321,8 @@ class PlanViewModelTest : BaseViewModelTest() {
                     DEFAULT_PREMIUM_LOADED_STATE.copy(
                         viewState = DEFAULT_PREMIUM_ACTIVE_VIEW_STATE.copy(
                             storageCostText = "$0.00",
-                            discountAmountText = null,
+                            subtotalText = null,
+                            cartDiscountRows = emptyList(),
                             estimatedTaxText = "$0.00",
                         ),
                     ),
@@ -1349,14 +1332,15 @@ class PlanViewModelTest : BaseViewModelTest() {
         }
 
     @Test
-    fun `SubscriptionResultReceive Success with zero nextChargeTotal renders zero total row`() =
+    fun `SubscriptionResultReceive Success with zero total renders zero total row`() =
         runTest {
             markUserPremium()
 
             val viewModel = createViewModel(
                 subscriptionResult = SubscriptionResult.Success(
                     subscription = SUBSCRIPTION_INFO_ACTIVE.copy(
-                        nextChargeTotal = BigDecimal.ZERO,
+                        total = BigDecimal.ZERO,
+                        amountDue = BigDecimal.ZERO,
                     ),
                 ),
             )
@@ -1377,6 +1361,97 @@ class PlanViewModelTest : BaseViewModelTest() {
         }
 
     @Test
+    fun `SubscriptionResultReceive Success with account credit renders applied balance rows`() =
+        runTest {
+            markUserPremium()
+
+            val viewModel = createViewModel(
+                subscriptionResult = SubscriptionResult.Success(
+                    subscription = SUBSCRIPTION_INFO_ACTIVE.copy(
+                        total = BigDecimal("45.55"),
+                        amountDue = BigDecimal("35.55"),
+                    ),
+                ),
+            )
+
+            viewModel.stateFlow.test {
+                assertEquals(
+                    DEFAULT_PREMIUM_LOADED_STATE.copy(
+                        viewState = DEFAULT_PREMIUM_ACTIVE_VIEW_STATE.copy(
+                            totalText = BitwardenString
+                                .billing_rate_per_year
+                                .asText("$45.55"),
+                            appliedBalanceText = "\u2212$10.00",
+                            amountDueText = "$35.55",
+                            nextChargeTotalText = "$35.55",
+                        ),
+                    ),
+                    awaitItem(),
+                )
+            }
+        }
+
+    @Test
+    fun `SubscriptionResultReceive Success renders item discounts under their line items`() =
+        runTest {
+            markUserPremium()
+
+            val viewModel = createViewModel(
+                subscriptionResult = SubscriptionResult.Success(
+                    subscription = SUBSCRIPTION_INFO_ACTIVE.copy(
+                        seatsDiscounts = listOf(
+                            SubscriptionDiscount(
+                                type = DiscountType.PERCENT_OFF,
+                                value = BigDecimal("10"),
+                                amount = BigDecimal("1.98"),
+                                label = null,
+                                durationInMonths = null,
+                            ),
+                        ),
+                        storageDiscounts = listOf(
+                            SubscriptionDiscount(
+                                type = DiscountType.AMOUNT_OFF,
+                                value = BigDecimal("4.00"),
+                                amount = BigDecimal("4.00"),
+                                label = "Storage Coupon",
+                                durationInMonths = 6,
+                            ),
+                        ),
+                        cartDiscounts = emptyList(),
+                    ),
+                ),
+            )
+
+            viewModel.stateFlow.test {
+                assertEquals(
+                    DEFAULT_PREMIUM_LOADED_STATE.copy(
+                        viewState = DEFAULT_PREMIUM_ACTIVE_VIEW_STATE.copy(
+                            seatsDiscountRows = listOf(
+                                DiscountRow(
+                                    label = BitwardenString.x_percent_discount.asText(10),
+                                    amountText = "\u2212$1.98",
+                                ),
+                            ),
+                            storageDiscountRows = listOf(
+                                DiscountRow(
+                                    label = BitwardenPlurals.x_for_y_months.asPluralsText(
+                                        6,
+                                        "Storage Coupon".asText(),
+                                        6,
+                                    ),
+                                    amountText = "\u2212$4.00",
+                                ),
+                            ),
+                            subtotalText = null,
+                            cartDiscountRows = emptyList(),
+                        ),
+                    ),
+                    awaitItem(),
+                )
+            }
+        }
+
+    @Test
     fun `SubscriptionResultReceive Success with Monthly cadence renders total with month suffix`() =
         runTest {
             markUserPremium()
@@ -1385,7 +1460,8 @@ class PlanViewModelTest : BaseViewModelTest() {
                 subscriptionResult = SubscriptionResult.Success(
                     subscription = SUBSCRIPTION_INFO_ACTIVE.copy(
                         cadence = PlanCadence.MONTHLY,
-                        nextChargeTotal = BigDecimal.ZERO,
+                        total = BigDecimal.ZERO,
+                        amountDue = BigDecimal.ZERO,
                     ),
                 ),
             )
@@ -1858,21 +1934,34 @@ private val DEFAULT_FREE_STATE = PlanState(
     isSelfHosted = false,
 )
 
-private const val ANNUAL_PRICE = 19.99
+private val ANNUAL_PRICE: BigDecimal = BigDecimal("19.99")
 
 private val FIXED_CLOCK: Clock = Clock.fixed(
     Instant.parse("2026-04-21T00:00:00Z"),
     ZoneOffset.UTC,
 )
 
+private val WELCOME_DISCOUNT = SubscriptionDiscount(
+    type = DiscountType.AMOUNT_OFF,
+    value = BigDecimal("2.10"),
+    amount = BigDecimal("2.10"),
+    label = "Welcome Coupon",
+    durationInMonths = null,
+)
+
 private val SUBSCRIPTION_INFO_ACTIVE = SubscriptionInfo(
     status = PremiumSubscriptionStatus.ACTIVE,
     cadence = PlanCadence.ANNUALLY,
     seatsCost = BigDecimal("19.80"),
+    seatsDiscounts = emptyList(),
     storageCost = BigDecimal("24.00"),
+    storageDiscounts = emptyList(),
+    subtotal = BigDecimal("43.80"),
+    cartDiscounts = listOf(WELCOME_DISCOUNT),
     discountAmount = BigDecimal("2.10"),
     estimatedTax = BigDecimal("3.85"),
-    nextChargeTotal = BigDecimal("45.55"),
+    total = BigDecimal("45.55"),
+    amountDue = BigDecimal("45.55"),
     nextCharge = Instant.parse("2026-04-02T00:00:00Z"),
     cancelAt = null,
     canceledDate = null,
@@ -1891,7 +1980,13 @@ private val DEFAULT_PREMIUM_ACTIVE_VIEW_STATE = PlanState.ViewState.Content.Prem
     status = PremiumSubscriptionStatus.ACTIVE,
     billingAmountText = BitwardenString.billing_rate_per_year.asText("$19.80"),
     storageCostText = "$24.00",
-    discountAmountText = "\u2212$2.10",
+    subtotalText = "$43.80",
+    cartDiscountRows = listOf(
+        DiscountRow(
+            label = "Welcome Coupon".asText(),
+            amountText = "\u2212$2.10",
+        ),
+    ),
     estimatedTaxText = "$3.85",
     totalText = BitwardenString.billing_rate_per_year.asText("$45.55"),
     nextChargeTotalText = "$45.55",
