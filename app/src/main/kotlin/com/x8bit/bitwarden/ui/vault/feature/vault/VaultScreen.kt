@@ -100,6 +100,7 @@ fun VaultScreen(
     onNavigateToAboutScreen: () -> Unit,
     onNavigateToAutofillScreen: () -> Unit,
     onNavigateToPlan: () -> Unit,
+    onNavigateToPremiumTrial: () -> Unit,
     intentManager: IntentManager = LocalIntentManager.current,
     appReviewManager: AppReviewManager = LocalAppReviewManager.current,
 ) {
@@ -189,6 +190,7 @@ fun VaultScreen(
             VaultEvent.NavigateToAutofillSettings -> onNavigateToAutofillScreen()
 
             VaultEvent.NavigateToUpgradePremium -> onNavigateToPlan()
+            VaultEvent.NavigateToPremiumTrial -> onNavigateToPremiumTrial()
         }
     }
     val vaultHandlers = remember(viewModel) { VaultHandlers.create(viewModel) }
@@ -350,6 +352,7 @@ private fun VaultScreenScaffold(
                     collapsedSections = state.collapsedSections,
                     vaultHandlers = vaultHandlers,
                     isPremiumTrialActive = state.isPremiumTrialActive,
+                    premiumTrialRow = state.premiumTrialRow,
                     modifier = Modifier.fillMaxSize(),
                 )
 

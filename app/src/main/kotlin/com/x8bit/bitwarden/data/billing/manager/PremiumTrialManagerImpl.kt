@@ -6,7 +6,9 @@ import com.bitwarden.data.manager.appstate.AppStateManager
 import com.x8bit.bitwarden.data.auth.datasource.disk.AuthDiskSource
 import com.x8bit.bitwarden.data.auth.datasource.disk.model.UserStateJson
 import com.x8bit.bitwarden.data.auth.repository.util.activeUserIdChangesFlow
+import com.x8bit.bitwarden.data.billing.model.PremiumTrialRowState
 import com.x8bit.bitwarden.data.billing.repository.model.PremiumTrialState
+import com.x8bit.bitwarden.data.billing.repository.model.UpgradeLifecycleState
 import com.x8bit.bitwarden.data.platform.datasource.disk.SettingsDiskSource
 import com.x8bit.bitwarden.data.platform.manager.FeatureFlagManager
 import kotlinx.coroutines.CoroutineScope
@@ -30,10 +32,12 @@ import java.time.temporal.ChronoUnit
 /**
  * Default implementation of [PremiumTrialManager].
  */
+@Suppress("LongParameterList")
 class PremiumTrialManagerImpl(
     private val authDiskSource: AuthDiskSource,
     private val settingsDiskSource: SettingsDiskSource,
     private val featureFlagManager: FeatureFlagManager,
+    private val premiumStateManager: PremiumStateManager,
     appStateManager: AppStateManager,
     private val clock: Clock,
     dispatcherManager: DispatcherManager,
@@ -41,6 +45,7 @@ class PremiumTrialManagerImpl(
 
     private val unconfinedScope = CoroutineScope(dispatcherManager.unconfined)
 
+    // Declared before premiumTrialRowStateFlow, which reads it while being initialized.
     @OptIn(ExperimentalCoroutinesApi::class)
     override val premiumTrialStateFlow: StateFlow<PremiumTrialState> =
         combine(
@@ -72,6 +77,26 @@ class PremiumTrialManagerImpl(
                     ?.takeIf { featureFlagManager.getFeatureFlag(FlagKey.ReversePremiumTrial) }
                     ?.toPremiumTrialState(clock = clock)
                     ?: PremiumTrialState.None,
+            )
+
+    /**
+     * Only Free users are shown the row, so that it is gone while a purchase is being confirmed.
+     */
+    override val premiumTrialRowStateFlow: StateFlow<PremiumTrialRowState> =
+        combine(
+            premiumTrialStateFlow,
+            premiumStateManager.upgradeLifecycleStateFlow,
+        ) { trialState, lifecycle ->
+            trialState.toPremiumTrialRowState(lifecycle = lifecycle)
+        }
+            .stateIn(
+                scope = unconfinedScope,
+                started = SharingStarted.Eagerly,
+                initialValue = premiumTrialStateFlow
+                    .value
+                    .toPremiumTrialRowState(
+                        lifecycle = premiumStateManager.upgradeLifecycleStateFlow.value,
+                    ),
             )
 
     override val premiumTrialLengthDaysFlow: StateFlow<Int?> =
@@ -189,6 +214,22 @@ private fun Instant.toPremiumTrialState(clock: Clock): PremiumTrialState {
         endDate = this,
         daysRemaining = (wholeDays + partialDays).toInt(),
     )
+}
+
+/**
+ * Returns the [PremiumTrialRowState] for a user with this [PremiumTrialState] in the given
+ * [lifecycle].
+ */
+private fun PremiumTrialState.toPremiumTrialRowState(
+    lifecycle: UpgradeLifecycleState,
+): PremiumTrialRowState {
+    if (lifecycle != UpgradeLifecycleState.Free) return PremiumTrialRowState.None
+    return when (this) {
+        is PremiumTrialState.Active -> PremiumTrialRowState.Active(daysRemaining = daysRemaining)
+        is PremiumTrialState.Ended,
+        PremiumTrialState.None,
+            -> PremiumTrialRowState.None
+    }
 }
 
 /**
