@@ -250,5 +250,10 @@ private fun VaultUnlockedNavBarNavigationControllers.settingsEntryProvider(
                 planMode = PlanMode.Standard,
             )
         },
+        onNavigateToVault = {
+            root.navigateToTopLevelRoute(route = VaultUnlockedNavBarGraph.Vault)
+            settings.popUpTo<SettingsGraph.SettingsRoute>()
+            vault.popUpTo<VaultGraph.VaultRoute>()
+        },
     )
 }
