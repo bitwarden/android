@@ -12,6 +12,7 @@ import com.bitwarden.policies.PolicyType
 import com.x8bit.bitwarden.data.autofill.builder.FillResponseBuilder
 import com.x8bit.bitwarden.data.autofill.builder.FilledDataBuilder
 import com.x8bit.bitwarden.data.autofill.builder.SaveInfoBuilder
+import com.x8bit.bitwarden.data.autofill.capture.manager.AutofillCaptureManager
 import com.x8bit.bitwarden.data.autofill.model.AutofillAppInfo
 import com.x8bit.bitwarden.data.autofill.model.AutofillRequest
 import com.x8bit.bitwarden.data.autofill.model.AutofillSaveItem
@@ -34,6 +35,7 @@ import timber.log.Timber
  */
 @Suppress("LongParameterList")
 class AutofillProcessorImpl(
+    private val autofillCaptureManager: AutofillCaptureManager,
     dispatcherManager: DispatcherManager,
     private val featureFlagManager: FeatureFlagManager,
     private val policyManager: PolicyManager,
@@ -128,6 +130,11 @@ class AutofillProcessorImpl(
                 val autofillRequest = parser.parse(
                     assistStructure = assistStructure,
                     autofillAppInfo = autofillAppInfo,
+                )
+                autofillCaptureManager.captureSaveRequest(
+                    autofillAppInfo = autofillAppInfo,
+                    assistStructure = assistStructure,
+                    autofillRequest = autofillRequest,
                 )
 
                 when (autofillRequest) {
@@ -257,6 +264,11 @@ class AutofillProcessorImpl(
         val autofillRequest = parser.parse(
             autofillAppInfo = autofillAppInfo,
             fillRequest = fillRequest,
+        )
+        autofillCaptureManager.captureFillRequest(
+            autofillAppInfo = autofillAppInfo,
+            fillRequest = fillRequest,
+            autofillRequest = autofillRequest,
         )
         when (autofillRequest) {
             is AutofillRequest.Fillable -> {

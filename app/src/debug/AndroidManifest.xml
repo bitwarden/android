@@ -7,6 +7,11 @@
         <meta-data
             android:name="firebase_crashlytics_collection_enabled"
             android:value="false" />
+
+        <!-- Handles the "Turn off" button on the autofill capture notification -->
+        <receiver
+            android:name=".data.autofill.capture.receiver.AutofillCaptureNotificationReceiver"
+            android:exported="false" />
     </application>
 
 </manifest>
