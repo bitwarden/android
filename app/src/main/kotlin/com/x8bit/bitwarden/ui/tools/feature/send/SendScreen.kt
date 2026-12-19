@@ -22,6 +22,7 @@ import com.bitwarden.ui.platform.components.appbar.BitwardenMediumTopAppBar
 import com.bitwarden.ui.platform.components.appbar.action.BitwardenOverflowActionItem
 import com.bitwarden.ui.platform.components.appbar.action.BitwardenSearchActionItem
 import com.bitwarden.ui.platform.components.appbar.model.OverflowMenuItemData
+import com.bitwarden.ui.platform.components.badge.premiumTrialSupportingLabelData
 import com.bitwarden.ui.platform.components.button.model.BitwardenButtonData
 import com.bitwarden.ui.platform.components.card.BitwardenActionCard
 import com.bitwarden.ui.platform.components.content.BitwardenErrorContent
@@ -133,6 +134,7 @@ fun SendScreen(
 
     SendDialogs(
         dialogState = state.dialogState,
+        isPremiumTrialActive = state.isPremiumTrialActive,
         onAddSendSelected = { viewModel.trySendAction(SendAction.AddSendSelected(it)) },
         onUpgradeToPremiumClick = {
             viewModel.trySendAction(SendAction.UpgradeToPremiumClick)
@@ -238,6 +240,7 @@ fun SendScreen(
 @Composable
 private fun SendDialogs(
     dialogState: SendState.DialogState?,
+    isPremiumTrialActive: Boolean,
     onAddSendSelected: (SendItemType) -> Unit,
     onUpgradeToPremiumClick: () -> Unit,
     onDismissRequest: () -> Unit,
@@ -258,10 +261,14 @@ private fun SendDialogs(
             title = stringResource(id = BitwardenString.type),
             onDismissRequest = onDismissRequest,
         ) {
-            SendItemType.entries.forEach {
+            val premiumTrialSupportingLabel = premiumTrialSupportingLabelData()
+            listOf(SendItemType.TEXT, SendItemType.FILE).forEach { sendItemType ->
                 BitwardenBasicDialogRow(
-                    text = it.selectionText(),
-                    onClick = { onAddSendSelected(it) },
+                    text = sendItemType.selectionText(),
+                    onClick = { onAddSendSelected(sendItemType) },
+                    supportingLabel = premiumTrialSupportingLabel.takeIf {
+                        isPremiumTrialActive && sendItemType == SendItemType.FILE
+                    },
                 )
             }
         }

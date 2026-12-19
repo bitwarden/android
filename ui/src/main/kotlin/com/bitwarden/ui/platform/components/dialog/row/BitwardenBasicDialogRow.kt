@@ -2,6 +2,7 @@ package com.bitwarden.ui.platform.components.dialog.row
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
@@ -11,9 +12,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.bitwarden.annotation.OmitFromCoverage
 import com.bitwarden.ui.platform.base.util.interactiveBorder
+import com.bitwarden.ui.platform.components.badge.premiumTrialSupportingLabelData
 import com.bitwarden.ui.platform.components.dialog.BitwardenSelectionDialog
+import com.bitwarden.ui.platform.components.model.SupportingLabelData
 import com.bitwarden.ui.platform.theme.BitwardenTheme
 
 /**
@@ -23,6 +28,7 @@ import com.bitwarden.ui.platform.theme.BitwardenTheme
  * @param text The text to display in the row.
  * @param onClick A callback to be invoked when the row is clicked.
  * @param modifier A [Modifier] for the composable.
+ * @param supportingLabel An optional label displayed beneath the [text].
  * @param interactionSource A [MutableInteractionSource] for observing and emitting interactions
  * for this component.
  */
@@ -31,11 +37,10 @@ fun BitwardenBasicDialogRow(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    supportingLabel: SupportingLabelData? = null,
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
 ) {
-    Text(
-        text = text,
-        style = BitwardenTheme.typography.bodyLarge,
+    Column(
         modifier = modifier
             .clickable(
                 interactionSource = interactionSource,
@@ -53,5 +58,36 @@ fun BitwardenBasicDialogRow(
             )
             .fillMaxWidth()
             .testTag("AlertSelectionOption"),
-    )
+    ) {
+        Text(
+            text = text,
+            style = BitwardenTheme.typography.bodyLarge,
+        )
+        supportingLabel?.let {
+            Text(
+                text = it.text,
+                style = BitwardenTheme.typography.bodyMedium,
+                color = it.color,
+            )
+        }
+    }
+}
+
+@OmitFromCoverage
+@Preview
+@Composable
+private fun BitwardenBasicDialogRow_preview() {
+    BitwardenTheme {
+        Column {
+            BitwardenBasicDialogRow(
+                text = "Text",
+                onClick = {},
+            )
+            BitwardenBasicDialogRow(
+                text = "File",
+                onClick = {},
+                supportingLabel = premiumTrialSupportingLabelData(),
+            )
+        }
+    }
 }

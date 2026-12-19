@@ -1,6 +1,7 @@
 package com.x8bit.bitwarden.ui.platform.feature.search
 
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.filterToOne
@@ -992,6 +993,56 @@ class SearchScreenTest : BitwardenComposeTest() {
                 ),
             )
         }
+    }
+
+    @Test
+    fun `vault item options should mark Archive as included in the trial during an active trial`() {
+        mutableStateFlow.update {
+            it.copy(
+                viewState = SearchState.ViewState.Content(
+                    displayItems = persistentListOf(createMockDisplayItemForCipher(number = 1)),
+                ),
+                isPremiumTrialActive = true,
+            )
+        }
+
+        composeTestRule
+            .onNodeWithContentDescription(label = "More options")
+            .performClick()
+
+        composeTestRule
+            .onNodeWithContentDescription(label = "Archive, Included in your trial")
+            .performScrollTo()
+            .assert(hasAnyAncestor(isDialog()))
+            .assertIsDisplayed()
+        composeTestRule
+            .onAllNodesWithText(text = "Included in your trial")
+            .assertCountEquals(1)
+    }
+
+    @Test
+    fun `vault item options should not mark Archive as included in the trial without a trial`() {
+        mutableStateFlow.update {
+            it.copy(
+                viewState = SearchState.ViewState.Content(
+                    displayItems = persistentListOf(createMockDisplayItemForCipher(number = 1)),
+                ),
+                isPremiumTrialActive = false,
+            )
+        }
+
+        composeTestRule
+            .onNodeWithContentDescription(label = "More options")
+            .performClick()
+
+        composeTestRule
+            .onNodeWithContentDescription(label = "Archive")
+            .performScrollTo()
+            .assert(hasAnyAncestor(isDialog()))
+            .assertIsDisplayed()
+        composeTestRule
+            .onAllNodesWithText(text = "Included in your trial")
+            .assertCountEquals(0)
     }
 
     @Suppress("MaxLineLength")

@@ -35,6 +35,8 @@ import com.x8bit.bitwarden.data.auth.repository.model.ValidatePasswordResult
 import com.x8bit.bitwarden.data.auth.repository.model.ValidatePinResult
 import com.x8bit.bitwarden.data.autofill.util.isActiveWithFido2Credentials
 import com.x8bit.bitwarden.data.billing.manager.PremiumStateManager
+import com.x8bit.bitwarden.data.billing.manager.PremiumTrialManager
+import com.x8bit.bitwarden.data.billing.repository.model.PremiumTrialState
 import com.x8bit.bitwarden.data.credentials.manager.BitwardenCredentialManager
 import com.x8bit.bitwarden.data.credentials.model.CreateCredentialRequest
 import com.x8bit.bitwarden.data.credentials.model.Fido2RegisterCredentialResult
@@ -154,6 +156,7 @@ class VaultAddEditViewModel @AssistedInject constructor(
     private val firstTimeActionManager: FirstTimeActionManager,
     private val environmentRepository: EnvironmentRepository,
     private val premiumStateManager: PremiumStateManager,
+    private val premiumTrialManager: PremiumTrialManager,
 ) : BaseViewModel<VaultAddEditState, VaultAddEditEvent, VaultAddEditAction>(
     // We load the state from the savedStateHandle for testing purposes.
     initialState = savedStateHandle[KEY_STATE]
@@ -335,6 +338,12 @@ class VaultAddEditViewModel @AssistedInject constructor(
         snackbarRelayManager
             .getSnackbarDataFlow(SnackbarRelay.CIPHER_MOVED_TO_ORGANIZATION)
             .map { VaultAddEditAction.Internal.SnackbarDataReceived(it) }
+            .onEach(::sendAction)
+            .launchIn(viewModelScope)
+
+        premiumTrialManager
+            .premiumTrialStateFlow
+            .map { VaultAddEditAction.Internal.PremiumTrialStateReceive(premiumTrialState = it) }
             .onEach(::sendAction)
             .launchIn(viewModelScope)
     }
@@ -1985,6 +1994,9 @@ class VaultAddEditViewModel @AssistedInject constructor(
             }
 
             is VaultAddEditAction.Internal.AddFolderResultReceive -> handleAddFolderResult(action)
+            is VaultAddEditAction.Internal.PremiumTrialStateReceive -> {
+                handlePremiumTrialStateReceive(action)
+            }
             is VaultAddEditAction.Internal.AvailableFoldersReceive -> {
                 handleAvailableFoldersReceive(action)
             }
@@ -2023,6 +2035,14 @@ class VaultAddEditViewModel @AssistedInject constructor(
             it.copy(
                 shouldShowCoachMarkTour = action.shouldShowCoachMarkTour,
             )
+        }
+    }
+
+    private fun handlePremiumTrialStateReceive(
+        action: VaultAddEditAction.Internal.PremiumTrialStateReceive,
+    ) {
+        mutableStateFlow.update {
+            it.copy(isPremiumTrialActive = action.premiumTrialState is PremiumTrialState.Active)
         }
     }
 
@@ -2844,6 +2864,7 @@ data class VaultAddEditState(
     val hasPremium: Boolean,
     val shouldExitOnSave: Boolean = false,
     val shouldClearSpecialCircumstance: Boolean = true,
+    val isPremiumTrialActive: Boolean = false,
     val totpData: TotpData? = null,
     val createCredentialRequest: CreateCredentialRequest? = null,
     val defaultUriMatchType: UriMatchType,
@@ -4494,6 +4515,13 @@ sealed class VaultAddEditAction {
      * Models actions that the [VaultAddEditViewModel] itself might send.
      */
     sealed class Internal : VaultAddEditAction() {
+
+        /**
+         * Indicates that the reverse Premium trial state has been received.
+         */
+        data class PremiumTrialStateReceive(
+            val premiumTrialState: PremiumTrialState,
+        ) : Internal()
 
         /**
          * Indicates that the password breach results have been received.

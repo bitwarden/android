@@ -514,6 +514,7 @@ private fun VaultItemListingScaffold(
                     policyDisablesSend = state.policyDisablesSend &&
                         state.itemListingType is VaultItemListingState.ItemListingType.Send,
                     vaultItemListingHandlers = vaultItemListingHandlers,
+                    isPremiumTrialActive = state.isPremiumTrialActive,
                     modifier = Modifier.fillMaxSize(),
                 )
             }

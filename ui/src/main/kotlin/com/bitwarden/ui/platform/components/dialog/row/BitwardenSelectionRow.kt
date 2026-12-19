@@ -1,6 +1,7 @@
 package com.bitwarden.ui.platform.components.dialog.row
 
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -14,6 +15,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.bitwarden.ui.platform.base.util.interactiveBorder
+import com.bitwarden.ui.platform.components.model.SupportingLabelData
 import com.bitwarden.ui.platform.components.radio.BitwardenRadioButton
 import com.bitwarden.ui.platform.theme.BitwardenTheme
 import com.bitwarden.ui.util.Text
@@ -25,6 +27,7 @@ import com.bitwarden.ui.util.Text
  * @param onClick Invoked when either the radio button or text is clicked.
  * @param isSelected Whether the radio button should be checked.
  * @param modifier The modifier for this composable.
+ * @param supportingLabel An optional label displayed beneath the [text].
  * @param interactionSource A [MutableInteractionSource] for observing and emitting interactions
  * for this component.
  */
@@ -34,6 +37,7 @@ fun BitwardenSelectionRow(
     onClick: () -> Unit,
     isSelected: Boolean,
     modifier: Modifier = Modifier,
+    supportingLabel: SupportingLabelData? = null,
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
 ) {
     Row(
@@ -57,11 +61,20 @@ fun BitwardenSelectionRow(
             isSelected = isSelected,
             onClick = null,
         )
-        Text(
-            text = text(),
-            color = BitwardenTheme.colorScheme.text.primary,
-            style = BitwardenTheme.typography.bodyLarge,
-            modifier = Modifier.testTag("AlertRadioButtonOptionName"),
-        )
+        Column {
+            Text(
+                text = text(),
+                color = BitwardenTheme.colorScheme.text.primary,
+                style = BitwardenTheme.typography.bodyLarge,
+                modifier = Modifier.testTag("AlertRadioButtonOptionName"),
+            )
+            supportingLabel?.let {
+                Text(
+                    text = it.text,
+                    color = it.color,
+                    style = BitwardenTheme.typography.bodyMedium,
+                )
+            }
+        }
     }
 }

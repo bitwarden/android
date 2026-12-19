@@ -25,6 +25,7 @@ import com.bitwarden.ui.platform.components.icon.model.IconData
 import com.bitwarden.ui.platform.components.model.CardStyle
 import com.bitwarden.ui.platform.resource.BitwardenDrawable
 import com.bitwarden.ui.platform.resource.BitwardenString
+import com.bitwarden.ui.platform.theme.BitwardenTheme
 import com.x8bit.bitwarden.data.platform.repository.model.VaultSection
 import com.x8bit.bitwarden.ui.platform.components.dialog.BitwardenMasterPasswordDialog
 import com.x8bit.bitwarden.ui.platform.components.listitem.BitwardenGroupItem
@@ -38,6 +39,9 @@ private const val HIDDEN_TYPES_COUNT: Int = 2
 
 /**
  * Content view for the [VaultScreen].
+ *
+ * @param isPremiumTrialActive Whether the user's Premium trial is active, which marks the Premium
+ * features as included in the trial.
  */
 @Composable
 @Suppress("LongMethod")
@@ -47,6 +51,7 @@ fun VaultContent(
     collapsedSections: ImmutableSet<VaultSection>,
     vaultHandlers: VaultHandlers,
     modifier: Modifier = Modifier,
+    isPremiumTrialActive: Boolean = false,
 ) {
     // Handles the master password prompt for the row click
     var masterPasswordRepromptItem by rememberSaveable {
@@ -153,6 +158,7 @@ fun VaultContent(
             state = state,
             collapsedSections = collapsedSections,
             vaultHandlers = vaultHandlers,
+            isPremiumTrialActive = isPremiumTrialActive,
             onVaultItemClick = onVaultItemClick,
             onVaultItemOverflowOptionClick = onVaultItemOverflowOptionClick,
         )
@@ -174,6 +180,7 @@ fun VaultContent(
             state = state,
             collapsedSections = collapsedSections,
             vaultHandlers = vaultHandlers,
+            isPremiumTrialActive = isPremiumTrialActive,
             onVaultItemClick = onVaultItemClick,
             onVaultItemOverflowOptionClick = onVaultItemOverflowOptionClick,
         )
@@ -189,6 +196,7 @@ fun VaultContent(
             state = state,
             collapsedSections = collapsedSections,
             vaultHandlers = vaultHandlers,
+            isPremiumTrialActive = isPremiumTrialActive,
         )
 
         item(key = "bottom_padding") {
@@ -234,10 +242,12 @@ private fun LazyListScope.totpSection(
 /**
  * Adds the favorite items section to the list.
  */
+@Suppress("LongParameterList")
 private fun LazyListScope.favoritesSection(
     state: VaultState.ViewState.Content,
     collapsedSections: ImmutableSet<VaultSection>,
     vaultHandlers: VaultHandlers,
+    isPremiumTrialActive: Boolean,
     onVaultItemClick: (VaultState.ViewState.VaultItem) -> Unit,
     onVaultItemOverflowOptionClick: (
         VaultState.ViewState.VaultItem,
@@ -268,6 +278,7 @@ private fun LazyListScope.favoritesSection(
             onOverflowOptionClick = { action ->
                 onVaultItemOverflowOptionClick(favoriteItem, action)
             },
+            isPremiumTrialActive = isPremiumTrialActive,
             cardStyle = state
                 .favoriteItems
                 .toListItemCardStyle(index = index, dividerPadding = 56.dp),
@@ -492,10 +503,12 @@ private fun LazyListScope.foldersSection(
 /**
  * Adds the items without a folder section to the list.
  */
+@Suppress("LongParameterList")
 private fun LazyListScope.noFolderSection(
     state: VaultState.ViewState.Content,
     collapsedSections: ImmutableSet<VaultSection>,
     vaultHandlers: VaultHandlers,
+    isPremiumTrialActive: Boolean,
     onVaultItemClick: (VaultState.ViewState.VaultItem) -> Unit,
     onVaultItemOverflowOptionClick: (
         VaultState.ViewState.VaultItem,
@@ -526,6 +539,7 @@ private fun LazyListScope.noFolderSection(
             onOverflowOptionClick = { action ->
                 onVaultItemOverflowOptionClick(noFolderItem, action)
             },
+            isPremiumTrialActive = isPremiumTrialActive,
             cardStyle = state
                 .noFolderItems
                 .toListItemCardStyle(index = index, dividerPadding = 56.dp),
@@ -589,6 +603,7 @@ private fun LazyListScope.hiddenItemsSection(
     state: VaultState.ViewState.Content,
     collapsedSections: ImmutableSet<VaultSection>,
     vaultHandlers: VaultHandlers,
+    isPremiumTrialActive: Boolean,
 ) {
     expandingSectionHeader(
         section = VaultSection.HIDDEN_ITEMS,
@@ -601,10 +616,25 @@ private fun LazyListScope.hiddenItemsSection(
     item(key = "archive_group") {
         BitwardenGroupItem(
             startIcon = IconData.Local(iconRes = BitwardenDrawable.ic_archive),
-            endIcon = state.archiveEndIcon?.let { IconData.Local(iconRes = it) },
+            endIcon = state
+                .archiveEndIcon
+                ?.takeUnless { isPremiumTrialActive }
+                ?.let { IconData.Local(iconRes = it) },
             label = stringResource(id = BitwardenString.archive_noun),
-            subLabel = state.archiveSubText?.invoke(),
-            supportingLabel = state.archivedItemsCount?.toString().orEmpty(),
+            subLabel = if (isPremiumTrialActive) {
+                stringResource(id = BitwardenString.included_in_your_trial)
+            } else {
+                state.archiveSubText?.invoke()
+            },
+            subLabelColor = if (isPremiumTrialActive) {
+                BitwardenTheme.colorScheme.accent.foregroundPrimaryStrong
+            } else {
+                BitwardenTheme.colorScheme.text.secondary
+            },
+            supportingLabel = state
+                .archivedItemsCount
+                ?.toString()
+                .orEmpty(),
             onClick = vaultHandlers.archiveClick,
             cardStyle = CardStyle.Top(dividerPadding = 56.dp),
             modifier = Modifier

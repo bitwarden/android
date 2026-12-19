@@ -18,6 +18,8 @@ import com.x8bit.bitwarden.data.auth.datasource.disk.model.OnboardingStatus
 import com.x8bit.bitwarden.data.auth.repository.AuthRepository
 import com.x8bit.bitwarden.data.auth.repository.model.UserState
 import com.x8bit.bitwarden.data.billing.manager.PremiumStateManager
+import com.x8bit.bitwarden.data.billing.manager.PremiumTrialManager
+import com.x8bit.bitwarden.data.billing.repository.model.PremiumTrialState
 import com.x8bit.bitwarden.data.platform.manager.PolicyManager
 import com.x8bit.bitwarden.data.platform.manager.clipboard.BitwardenClipboardManager
 import com.x8bit.bitwarden.data.platform.manager.model.EffectiveSendPolicy
@@ -49,6 +51,7 @@ import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import java.time.Instant
 import kotlin.time.Duration.Companion.milliseconds
 
 @Suppress("LargeClass")
@@ -90,10 +93,15 @@ class SendViewModelTest : BaseViewModelTest() {
         } returns mutableSnackbarDataFlow
     }
     private val mutableUpgradedToPremiumCardEligibleFlow = MutableStateFlow(false)
+    private val mutablePremiumTrialStateFlow =
+        MutableStateFlow<PremiumTrialState>(PremiumTrialState.None)
     private val premiumStateManager: PremiumStateManager = mockk(relaxed = true) {
         every {
             isUpgradedToPremiumCardEligibleFlow
         } returns mutableUpgradedToPremiumCardEligibleFlow
+    }
+    private val premiumTrialManager: PremiumTrialManager = mockk {
+        every { premiumTrialStateFlow } returns mutablePremiumTrialStateFlow
     }
 
     @BeforeEach
@@ -951,6 +959,25 @@ class SendViewModelTest : BaseViewModelTest() {
     }
 
     @Test
+    fun `premiumTrialStateFlow updates should update isPremiumTrialActive`() = runTest {
+        val viewModel = createViewModel()
+        viewModel.stateFlow.test {
+            assertEquals(DEFAULT_STATE, awaitItem())
+
+            mutablePremiumTrialStateFlow.value = PremiumTrialState.Active(
+                endDate = Instant.parse("2023-11-26T12:00:00Z"),
+                daysRemaining = 30,
+            )
+            assertEquals(DEFAULT_STATE.copy(isPremiumTrialActive = true), awaitItem())
+
+            mutablePremiumTrialStateFlow.value = PremiumTrialState.Ended(
+                endDate = Instant.parse("2023-11-26T12:00:00Z"),
+            )
+            assertEquals(DEFAULT_STATE, awaitItem())
+        }
+    }
+
+    @Test
     fun `Upgraded to Premium card eligibility flow updates state`() = runTest {
         val viewModel = createViewModel()
         viewModel.stateFlow.test {
@@ -1011,6 +1038,7 @@ class SendViewModelTest : BaseViewModelTest() {
         networkConnectionManager = networkConnectionManager,
         snackbarRelayManager = snackbarRelayManager,
         premiumStateManager = premiumStateManager,
+        premiumTrialManager = premiumTrialManager,
     )
 }
 

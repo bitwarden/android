@@ -101,6 +101,11 @@ val darkBitwardenColorScheme: BitwardenColorScheme = BitwardenColorScheme(
         fillAccent = PrimitiveColors.teal400,
         logo = PrimitiveColors.gray100,
     ),
+    accent = BitwardenColorScheme.AccentColors(
+        foregroundPrimaryStrong = PrimitiveColors.teal200,
+        backgroundPrimarySoft = PrimitiveColors.teal950,
+        borderPrimarySoft = PrimitiveColors.teal700,
+    ),
 )
 
 /**
@@ -202,6 +207,11 @@ val lightBitwardenColorScheme: BitwardenColorScheme = BitwardenColorScheme(
         fillAccent = PrimitiveColors.teal400,
         logo = PrimitiveColors.blue500,
     ),
+    accent = BitwardenColorScheme.AccentColors(
+        foregroundPrimaryStrong = PrimitiveColors.teal700,
+        backgroundPrimarySoft = PrimitiveColors.teal050,
+        borderPrimarySoft = PrimitiveColors.teal200,
+    ),
 )
 
 /**
@@ -300,6 +310,11 @@ internal fun dynamicBitwardenColorScheme(
             fillAccent = materialColorScheme.tertiaryContainer,
             logo = materialColorScheme.primary,
         ),
+        accent = BitwardenColorScheme.AccentColors(
+            foregroundPrimaryStrong = materialColorScheme.tertiary,
+            backgroundPrimarySoft = materialColorScheme.tertiaryContainer,
+            borderPrimarySoft = materialColorScheme.tertiary.copy(alpha = 0.5f),
+        ),
     )
 }
 
@@ -343,7 +358,11 @@ private data object PrimitiveColors {
     val blue600: Color = Color(color = 0xFF1A41AC)
     val blue700: Color = Color(color = 0xFF020F66)
 
+    val teal050: Color = Color(color = 0xFFECFEFF)
+    val teal200: Color = Color(color = 0xFFA2F4FD)
     val teal400: Color = Color(color = 0xFF2CDDE9)
+    val teal700: Color = Color(color = 0xFF006278)
+    val teal950: Color = Color(color = 0xFF042E3E)
 
     val green050: Color = Color(color = 0xFFF0FDF4)
     val green100: Color = Color(color = 0xFFBFECC3)
