@@ -126,6 +126,22 @@ class PlanViewModelTest : BaseViewModelTest() {
             }
         }
 
+    @Test
+    fun `initial state should be Free ViewState for a user in a reverse Premium trial`() =
+        runTest {
+            mutableUserStateFlow.value = DEFAULT_USER_STATE.copy(
+                accounts = listOf(
+                    DEFAULT_ACCOUNT.copy(isPremium = true, isPremiumTrialActive = true),
+                ),
+            )
+
+            val viewModel = createViewModel()
+
+            viewModel.stateFlow.test {
+                assertEquals(DEFAULT_FREE_STATE, awaitItem())
+            }
+        }
+
     @Suppress("MaxLineLength")
     @Test
     fun `PremiumCheckoutResult with isSuccess false should show WaitingForPayment when not premium`() =
@@ -523,6 +539,50 @@ class PlanViewModelTest : BaseViewModelTest() {
                 mockSpecialCircumstanceManager.specialCircumstance = null
                 mockPremiumStateManager.markPremiumUpgradePending(userId = DEFAULT_ACCOUNT.userId)
             }
+            coVerify {
+                mockVaultRepository.syncForResult(forced = true)
+            }
+        }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `PremiumCheckoutResult with isSuccess true should trigger sync and show PendingUpgrade for a user in a reverse Premium trial`() =
+        runTest {
+            mutableUserStateFlow.value = DEFAULT_USER_STATE.copy(
+                accounts = listOf(
+                    DEFAULT_ACCOUNT.copy(isPremium = true, isPremiumTrialActive = true),
+                ),
+            )
+            val viewModel = createViewModel()
+
+            viewModel.eventFlow.test {
+                viewModel.stateFlow.test {
+                    assertEquals(DEFAULT_FREE_STATE, awaitItem())
+
+                    mutableSpecialCircumstanceStateFlow.value =
+                        SpecialCircumstance.PremiumCheckout(
+                            callbackResult = PremiumCheckoutCallbackResult.Success,
+                        )
+
+                    // Loading while sync is in progress.
+                    awaitItem()
+
+                    assertEquals(
+                        DEFAULT_FREE_STATE.copy(
+                            viewState = PlanState.ViewState.Content.Free.Cloud(
+                                rate = "$1.67",
+                                checkoutUrl = null,
+                                isAwaitingPremiumStatus = true,
+                                isPremiumUpgradePending = false,
+                            ),
+                            dialogState = PlanState.DialogState.PendingUpgrade,
+                        ),
+                        awaitItem(),
+                    )
+                }
+                expectNoEvents()
+            }
+
             coVerify {
                 mockVaultRepository.syncForResult(forced = true)
             }
@@ -1013,6 +1073,29 @@ class PlanViewModelTest : BaseViewModelTest() {
                 )
                 assertEquals(DEFAULT_PREMIUM_LOADED_STATE, stateFlow.awaitItem())
 
+                eventFlow.expectNoEvents()
+            }
+        }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `SubscriptionStatusUpdateReceive with ACTIVE status does not promote a user in a reverse Premium trial`() =
+        runTest {
+            mutableUserStateFlow.value = DEFAULT_USER_STATE.copy(
+                accounts = listOf(
+                    DEFAULT_ACCOUNT.copy(isPremium = true, isPremiumTrialActive = true),
+                ),
+            )
+            val viewModel = createViewModel()
+
+            viewModel.stateEventFlow(backgroundScope) { stateFlow, eventFlow ->
+                assertEquals(DEFAULT_FREE_STATE, stateFlow.awaitItem())
+
+                mutableSubscriptionStatusStateFlow.value = SubscriptionStatusState.Available(
+                    status = PremiumSubscriptionStatus.ACTIVE,
+                )
+
+                stateFlow.expectNoEvents()
                 eventFlow.expectNoEvents()
             }
         }

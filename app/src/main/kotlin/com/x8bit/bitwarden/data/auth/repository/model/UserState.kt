@@ -63,6 +63,11 @@ data class UserState(
      * @property vaultUnlockType The mechanism by which the user's vault may be unlocked.
      * @property isUsingKeyConnector Indicates if the account is currently using a key connector.
      * @property creationDate The date the account was created, if available.
+     * @property isPremiumTrialActive Indicates that the account's Premium access comes from a
+     * reverse Premium trial that has not ended yet, rather than from a subscription or an
+     * organization.
+     * @property premiumTrialEndDate When the account's reverse Premium trial ends or ended, if it
+     * has one.
      */
     data class Account(
         val userId: String,
@@ -86,7 +91,16 @@ data class UserState(
         val firstTimeState: FirstTimeState,
         val isExportable: Boolean,
         val creationDate: Instant?,
+        val isPremiumTrialActive: Boolean = false,
+        val premiumTrialEndDate: Instant? = null,
     ) {
+        /**
+         * Indicates that the user has Premium from a subscription or an organization, as opposed
+         * to only having it for the length of a reverse Premium trial.
+         */
+        val hasPremiumBeyondTrial: Boolean
+            get() = isPremium && !isPremiumTrialActive
+
         /**
          * Indicates that the user does or does not have a means to manually unlock the vault.
          */

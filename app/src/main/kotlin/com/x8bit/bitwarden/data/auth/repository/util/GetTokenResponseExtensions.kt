@@ -43,6 +43,7 @@ fun GetTokenResponseJson.Success.toUserState(
             kdfParallelism = this.kdfParallelism,
             userDecryptionOptions = this.userDecryptionOptions,
             creationDate = null,
+            premiumTrialEndDate = null,
         ),
         settings = AccountJson.Settings(
             environmentUrlData = environmentUrlData,

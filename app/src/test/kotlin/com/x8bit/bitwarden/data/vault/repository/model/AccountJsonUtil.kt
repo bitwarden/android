@@ -47,6 +47,7 @@ fun createMockAccountJsonProfile(
     userDecryptionOptions = userDecryptionOptions,
     isTwoFactorEnabled = isTwoFactorEnabled,
     creationDate = creationDate,
+    premiumTrialEndDate = null,
 )
 
 /**

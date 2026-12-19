@@ -56,6 +56,7 @@ sealed class FlagKey<out T : Any> {
                 P384Passkeys,
                 P521Passkeys,
                 MlDsaPasskeys,
+                ReversePremiumTrial,
             )
         }
     }
@@ -287,6 +288,16 @@ sealed class FlagKey<out T : Any> {
      */
     data object DesktopAutoType : FlagKey<Boolean>() {
         override val keyName: String = "windows-desktop-autotype-ga"
+        override val defaultValue: Boolean = false
+    }
+
+    /**
+     * Data object holding the feature flag key for the reverse Premium trial, which gives new
+     * Free accounts Premium features for a limited time. When disabled, the app ignores the
+     * trial end date the server sends, so the user is treated as not being in a trial.
+     */
+    data object ReversePremiumTrial : FlagKey<Boolean>() {
+        override val keyName: String = "pm-35254-reverse-premium-trial"
         override val defaultValue: Boolean = false
     }
 
