@@ -482,6 +482,7 @@ Skenovanie prebehne automaticky.</string>
     <string name="specific_people">Konkrétne osoby</string>
     <string name="specific_people_verification_info">Po zdieľaní tohto odkazu na Send budú musieť jednotlivci overiť svoju e-mailovú adresu pomocou kódu na zobrazenie tohto Sendu</string>
     <string name="anyone_with_password">Ktokoľvek s heslom od vás</string>
+    <string name="individuals_will_need_to_enter_this_password_to_view_this_send">Jednotlivci budú musieť zadať toto heslo, aby mohli zobraziť tento Send</string>
     <string name="add_email">Pridať e-mail</string>
     <string name="pending_delete">Čakajúce odstránenie</string>
     <string name="expired">Exspirované</string>
@@ -1468,5 +1469,10 @@ Chcete prepnúť na tento účet?</string>
     <string name="turn_on_in_x">Zapnúť v %1$s</string>
     <string name="having_trouble_get_help">Máte problémy? Získajte pomoc</string>
     <string name="text_to_share_required">Text na zdieľanie (povinné)</string>
+    <string name="desktop_app">Desktopová aplikácia</string>
     <string name="invalid_app_pairing">Neplatné spárovanie aplikácie</string>
+    <string name="desktop_app_autofill_can_only_be_used_on_the_bitwarden_desktop_app_learn_more">Automatické vypĺňanie v desktopovej aplikácii je dostupné iba v desktopovej aplikácii Bitwarden. <annotation link="learnMore">Viac informácií</annotation></string>
+    <string name="remove_desktop_app">Odstrániť desktopovú aplikáciu</string>
+    <string name="remove_desktop_app_format">Odstrániť desktopovú aplikáciu %1$s</string>
+    <string name="this_pairing_cant_be_read">Toto párovanie sa nedá prečítať. Odstráňte ho, a potom aplikáciu znova spárujte s desktopovou aplikáciou Bitwarden.</string>
 </resources>

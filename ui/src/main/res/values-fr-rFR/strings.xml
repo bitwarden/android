@@ -48,7 +48,7 @@
     <string name="my_vault">Mon coffre</string>
     <string name="name">Nom</string>
     <string name="item_name_required">Nom de l\'élément (obligatoire)</string>
-    <string name="send_name">Send name</string>
+    <string name="send_name">Nom du Send</string>
     <string name="send_name_required">Nom du Send (requis)</string>
     <string name="no">Non</string>
     <string name="notes">Notes</string>
@@ -478,6 +478,7 @@ La numérisation se fera automatiquement.</string>
     <string name="specific_people">Personnes spécifiques</string>
     <string name="specific_people_verification_info">Après avoir partagé ce lien Send, les personnes devront vérifier leur courriel avec un code pour afficher ce Send</string>
     <string name="anyone_with_password">N\'importe qui avec un mot de passe défini par vous</string>
+    <string name="individuals_will_need_to_enter_this_password_to_view_this_send">Les individus devront entrer ce mot de passe pour afficher ce Send</string>
     <string name="add_email">Ajouter un e-mail</string>
     <string name="pending_delete">En attente de suppression</string>
     <string name="expired">Expiré</string>
@@ -1447,6 +1448,11 @@ Do you want to switch to this account?</string>
     <string name="x_needs_one_more_setting_before_bitwarden_can_fill_your_passwords">%1$s needs one more setting before Bitwarden can fill your passwords.</string>
     <string name="turn_on_in_x">Turn on in %1$s</string>
     <string name="having_trouble_get_help">Having trouble? Get help</string>
-    <string name="text_to_share_required">Text to share (required)</string>
+    <string name="text_to_share_required">Texte à partager (obligatoire)</string>
+    <string name="desktop_app">Application de bureau</string>
     <string name="invalid_app_pairing">Invalid app pairing</string>
+    <string name="desktop_app_autofill_can_only_be_used_on_the_bitwarden_desktop_app_learn_more">Desktop app autofill can only be used on the Bitwarden desktop app. <annotation link="learnMore">Learn more</annotation></string>
+    <string name="remove_desktop_app">Remove desktop app</string>
+    <string name="remove_desktop_app_format">Supprimer l’application de bureau %1$s</string>
+    <string name="this_pairing_cant_be_read">Cette appairage ne peut pas être lu. Supprimez-le, puis appairez l\'application à nouveau sur l\'application de bureau Bitwarden.</string>
 </resources>

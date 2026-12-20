@@ -476,6 +476,7 @@
     <string name="specific_people">特定の人</string>
     <string name="specific_people_verification_info">このSendリンクを共有した後、個人はこのSendを表示するためにコードでメールを確認する必要があります</string>
     <string name="anyone_with_password">あなたが設定したパスワードを持つ任意のユーザー</string>
+    <string name="individuals_will_need_to_enter_this_password_to_view_this_send">この Send を表示するには、各個人がこのパスワードを入力する必要があります</string>
     <string name="add_email">メールを追加</string>
     <string name="pending_delete">削除の保留中</string>
     <string name="expired">有効期限切れ</string>
@@ -1438,5 +1439,10 @@
     <string name="turn_on_in_x">%1$s でオンにする</string>
     <string name="having_trouble_get_help">問題がありますか？</string>
     <string name="text_to_share_required">共有するテキスト (必須)</string>
+    <string name="desktop_app">デスクトップアプリ</string>
     <string name="invalid_app_pairing">不正なアプリペアリングです</string>
+    <string name="desktop_app_autofill_can_only_be_used_on_the_bitwarden_desktop_app_learn_more">デスクトップアプリの自動入力機能は、Bitwarden デスクトップアプリでのみ利用できます。<annotation link="learnMore">詳細はこちら</annotation></string>
+    <string name="remove_desktop_app">デスクトップアプリを削除</string>
+    <string name="remove_desktop_app_format">デスクトップアプリを削除 %1$s</string>
+    <string name="this_pairing_cant_be_read">このペアリングは読み取れません。削除してから、Bitwarden デスクトップアプリで再度ペアリングしてください。</string>
 </resources>

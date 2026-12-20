@@ -477,6 +477,7 @@
     <string name="specific_people">Pessoas específicas</string>
     <string name="specific_people_verification_info">Após compartilhar este link de Send, destinatários precisarão verificar seus e-mails com um código para visualizar este Send</string>
     <string name="anyone_with_password">Qualquer pessoa com uma senha configurada por você</string>
+    <string name="individuals_will_need_to_enter_this_password_to_view_this_send">As pessoas precisarão digitar esta senha para visualizar este Send</string>
     <string name="add_email">Adicionar e-mail</string>
     <string name="pending_delete">Apagamento pendente</string>
     <string name="expired">Vencido</string>
@@ -1447,5 +1448,10 @@ Você deseja alternar para esta conta?</string>
     <string name="turn_on_in_x">Ligar em %1$s</string>
     <string name="having_trouble_get_help">Está tendo problemas? Obtenha ajuda</string>
     <string name="text_to_share_required">Texto para compartilhar (obrigatório)</string>
+    <string name="desktop_app">Desktop app</string>
     <string name="invalid_app_pairing">Invalid app pairing</string>
+    <string name="desktop_app_autofill_can_only_be_used_on_the_bitwarden_desktop_app_learn_more">Desktop app autofill can only be used on the Bitwarden desktop app. <annotation link="learnMore">Learn more</annotation></string>
+    <string name="remove_desktop_app">Remove desktop app</string>
+    <string name="remove_desktop_app_format">Remove desktop app %1$s</string>
+    <string name="this_pairing_cant_be_read">This pairing can’t be read. Remove it, then pair the app again on the Bitwarden desktop app.</string>
 </resources>

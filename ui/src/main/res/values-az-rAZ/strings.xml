@@ -478,6 +478,7 @@ Skan prosesi avtomatik baş tutacaq.</string>
     <string name="specific_people">Xüsusi insanlar</string>
     <string name="specific_people_verification_info">Bu Send keçidini paylaşdıqdan sonra, bu \"Send\"ə baxması üçün insanlar e-poçtlarını bir kodla doğrulamalıdırlar</string>
     <string name="anyone_with_password">Ayarladığınız parola sahib hər kəs</string>
+    <string name="individuals_will_need_to_enter_this_password_to_view_this_send">Şəxslər, Send-ə baxması üçün bu parolu daxil etməli olacaqlar</string>
     <string name="add_email">E-poçt əlavə et</string>
     <string name="pending_delete">Silinməsi gözlənilir</string>
     <string name="expired">Müddəti bitib</string>
@@ -942,8 +943,8 @@ Bu hesaba keçmək istəyirsiniz?</string>
     <string name="explore_the_generator">Yaradıcını kəşf et</string>
     <string name="learn_more_about_generating_secure_login_credentials_with_guided_tour">Bələdçili tur ilə güvənlik giriş üzrə kimlik məlumatlarının yaradılması barədə ətraflı öyrənin.</string>
     <string name="import_client_certificate">İstəkçi sertifikatını daxilə köçür</string>
-    <string name="enter_the_client_certificate_password_and_alias">Bu sertifikat üçün istəkçi sertifikat parolunu və istədiyiniz alias-ı daxil edin.</string>
-    <string name="alias">Alias</string>
+    <string name="enter_the_client_certificate_password_and_alias">Bu sertifikat üçün istəkçi sertifikat parolunu və istədiyiniz təxəllüsü daxil edin.</string>
+    <string name="alias">Təxəllüs</string>
     <string name="use_the_generator_to_create_secure_passwords_passphrases_and_usernames">Güvənli parollar, keçid ifadələri və istifadəçi adları yaratmaq üçün yaradıcını istifadə edin.</string>
     <string name="passphrases_are_strong_passwords_that_are_often_easier_to_remember_and_type_than_random_passwords">Keçid ifadələri, adətən təsadüfi parollardan daha asan xatırlanan və yazılan güclü parollardır. TV-nizdəki bir yayım xidməti kimi Avto-doldurma özəlliyinin əlçatan olmadığı hesablara giriş edərkən faydalıdır.</string>
     <string name="unique_usernames_add_an_extra_layer_of_security_and_can_help_prevent_hackers_from_finding_your_accounts">Unikal istifadəçi adları, ekstra bir təhlükəsiz qatı əlavə edir və hakerlərin hesablarınızı tapmasını önləməyə kömək edə bilər.</string>
@@ -957,7 +958,7 @@ Bu hesaba keçmək istəyirsiniz?</string>
     <string name="after_you_save_your_new_password_to_bitwarden_don_t_forget_to_update_it_on_your_account_website">Yeni parolunuzu Bitwarden-də saxladıqdan sonra, onu hesabınızın veb saytında güncəlləməyi unutmayın.</string>
     <string name="verify_your_identity">Kimliyinizi doğrulayın</string>
     <string name="error_loading_certificate">Sertifikat yükləmə xətası</string>
-    <string name="certificate_alias">Sertifikat alias-ı</string>
+    <string name="certificate_alias">Sertifikat təxəllüsü</string>
     <string name="import_certificate">Sertifikatı daxilə köçür</string>
     <string name="choose_system_certificate">Sistem sertifikatını seçin</string>
     <string name="certificate_installed">Sertifikat quraşdırılıb</string>
@@ -1031,7 +1032,7 @@ fəaliyyəti yaxalamaq üçün sizə vaxt verəcək.</string>
     <string name="log_deleted">Jurnal silinib</string>
     <string name="app_settings">Tətbiq ayarları</string>
     <string name="replace_existing_certificate">Mövcud sertifikatla əvəz edilsin?</string>
-    <string name="a_certificate_with_the_alias_x_already_exists_do_you_want_to_replace_it">Bu “%s” alias-ına sahib bir sertifikat artıq mövcuddur. Onu əvəz etmək istəyirsiniz?\nSertifikatı əvəz etməyiniz, hazırda onu istifadə edən istənilən mühitlə olan bağlantınıza təsir edə bilər.</string>
+    <string name="a_certificate_with_the_alias_x_already_exists_do_you_want_to_replace_it">Bu “%s” təxəllüsünə sahib bir sertifikat artıq mövcuddur. Onu əvəz etmək istəyirsiniz?\nSertifikatı əvəz etməyiniz, hazırda onu istifadə edən istənilən mühitlə olan bağlantınıza təsir edə bilər.</string>
     <string name="replace_certificate">Sertifikatı əvəz et</string>
     <string name="unable_to_read_certificate">Sertifikat oxuna bilmir.</string>
     <string name="cannot_delete_your_account">Hesabınız silinə bilmir</string>
@@ -1426,8 +1427,8 @@ fəaliyyəti yaxalamaq üçün sizə vaxt verəcək.</string>
     <string name="identify_unsecure_websites">Təhlükəli veb-saytları müəyyənləşdir</string>
     <string name="flag_accounts_with_inactive_2fa">2FA aktiv olmayan hesabları işarələ</string>
     <string name="keep_documents_safe_and_encrypted">Sənədləri əmniyyətdə və şifrlənmiş halda saxla</string>
-    <string name="share_files_securely_with_anyone_using_send">Send istifadəsi ilə faylları istədiyiniz şəxslə təhlükəsiz formatda paylaşın</string>
-    <string name="receive_24_7_priority_support">24/7 prioritet dəstək alın</string>
+    <string name="share_files_securely_with_anyone_using_send">Send ilə faylları istədiyin şəxslə təhlükəsiz şəkildə paylaş</string>
+    <string name="receive_24_7_priority_support">24/7 prioritet dəstək al</string>
     <string name="account_creation_restricted">Hesab yaratma məhdudlaşdırılıb</string>
     <string name="only_allows_invited_users_to_create_accounts">%1$s, yalnız dəvət edilən istifadəçilərin hesab yaratmasına icazə verir.</string>
     <string name="stepper_decrement_format" comment="Used to announce the value that will be decremented when a button is pressed">%1$s azalt</string>
@@ -1437,7 +1438,7 @@ fəaliyyəti yaxalamaq üçün sizə vaxt verəcək.</string>
     <string name="use_this_username">Bu istifadəçi adını istifadə et</string>
     <string name="create_login">Giriş yarat</string>
     <string name="keep_unlocking_with_biometrics">Kilidi biometriklə açmağa davam et</string>
-    <string name="confirm_your_biometrics_again_to_keep_using_them">Confirm your biometrics again to keep using them to unlock Bitwarden.</string>
+    <string name="confirm_your_biometrics_again_to_keep_using_them">Bitwarden-in kilidini açmaqda biometrik verilərinizdən istifadəyə davam etmək üçün onları yenidən təsdiqləyin.</string>
     <string name="turn_off">Söndür</string>
     <string name="turn_off_biometric_question">Biometrik söndürülsün?</string>
     <string name="unlocking_will_require_your_master_password">Kilidi açmaq üçün ana parolunuzu istifadə edəcəksiniz. Ayarlarda biometriki təkrar işə sala bilərsiniz.</string>
@@ -1449,5 +1450,10 @@ fəaliyyəti yaxalamaq üçün sizə vaxt verəcək.</string>
     <string name="turn_on_in_x">%1$s içində işə sal</string>
     <string name="having_trouble_get_help">Çətinliyiniz var? Kömək alın</string>
     <string name="text_to_share_required">Paylaşılacaq mətn (tələb olunur)</string>
-    <string name="invalid_app_pairing">Invalid app pairing</string>
+    <string name="desktop_app">Masaüstü tətbiqi</string>
+    <string name="invalid_app_pairing">Keçərsiz tətbiq cütləşdirməsi</string>
+    <string name="desktop_app_autofill_can_only_be_used_on_the_bitwarden_desktop_app_learn_more">Masaüstü tətbiqinin avto-doldurması, yalnız Bitwarden masaüstü tətbiqində istifadə edilə bilər. <annotation link="learnMore">Ətraflı məlumat</annotation></string>
+    <string name="remove_desktop_app">Masaüstü tətbiqini çıxart</string>
+    <string name="remove_desktop_app_format">Masaüstü tətbiqini çıxart %1$s</string>
+    <string name="this_pairing_cant_be_read">Bu cütləşdirmə oxuna bilmir. Onu çıxardın, sonra tətbiqi Bitwarden masaüstü tətbiqində yenidən cütləşdirin.</string>
 </resources>

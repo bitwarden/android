@@ -478,6 +478,7 @@ Het scannen gebeurt automatisch.</string>
     <string name="specific_people">Specifieke mensen</string>
     <string name="specific_people_verification_info">Na het delen van deze Send-link moeten individuen hun e-mailadres met een code verifiëren om deze Send te kunnen bekijken</string>
     <string name="anyone_with_password">Iedereen met een door jou ingesteld wachtwoord</string>
+    <string name="individuals_will_need_to_enter_this_password_to_view_this_send">Individuen moeten dit wachtwoord invoeren om deze Send te bekijken</string>
     <string name="add_email">E-mail toevoegen</string>
     <string name="pending_delete">Wordt verwijderd</string>
     <string name="expired">Verlopen</string>
@@ -1448,5 +1449,10 @@ Wil je naar dit account wisselen?</string>
     <string name="turn_on_in_x">Inschakelen in %1$s</string>
     <string name="having_trouble_get_help">Heb je problemen? Krijg hulp</string>
     <string name="text_to_share_required">Tekst om te delen (verplicht)</string>
+    <string name="desktop_app">Desktop-app</string>
     <string name="invalid_app_pairing">Ongeldige app-pairing</string>
+    <string name="desktop_app_autofill_can_only_be_used_on_the_bitwarden_desktop_app_learn_more">Desktop-app automatisch invullen kan alleen gebruikt worden op de Bitwarden desktop-app. <annotation link="learnMore">Meer lezen</annotation></string>
+    <string name="remove_desktop_app">Desktop-app verwijderen</string>
+    <string name="remove_desktop_app_format">Desktop-app %1$s verwijderen</string>
+    <string name="this_pairing_cant_be_read">Deze koppeling kan niet worden gelezen. Verwijder het en koppel de app opnieuw in de Bitwarden desktop-app.</string>
 </resources>
