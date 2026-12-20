@@ -6999,6 +6999,7 @@
         <item>edgekey-staging.net</item>
         <item>edgesuite.net</item>
         <item>edgesuite-staging.net</item>
+        <item>onakuru.app</item>
         <item>barsy.ca</item>
         <item>alibabacloudcs.com</item>
         <item>ms.fun</item>
@@ -7781,6 +7782,7 @@
         <item>cdn.amba.host</item>
         <item>fn.amba.host</item>
         <item>go.amba.host</item>
+        <item>withamp.app</item>
         <item>onamp.dev</item>
         <item>opentunnel.xyz</item>
         <item>antagonist.cloud</item>
@@ -7982,6 +7984,7 @@
         <item>cnpy.gdn</item>
         <item>co.ca</item>
         <item>co.com</item>
+        <item>codara.cloud</item>
         <item>sch.ac</item>
         <item>dev.cv</item>
         <item>store.cv</item>
@@ -8031,6 +8034,7 @@
         <item>hosting.agentlab.run</item>
         <item>ctfd.io</item>
         <item>crbts.app</item>
+        <item>cutveysites.com</item>
         <item>cfolks.pl</item>
         <item>cyon.link</item>
         <item>cyon.site</item>
@@ -8461,6 +8465,7 @@
         <item>twmail.org</item>
         <item>mymailer.com.tw</item>
         <item>url.tw</item>
+        <item>ee.cd</item>
         <item>ipdisk.co.kr</item>
         <item>iptime.org</item>
         <item>at.emf.camp</item>
@@ -9078,7 +9083,6 @@
         <item>j.scaleforce.net</item>
         <item>sdscloud.pl</item>
         <item>unicloud.pl</item>
-        <item>mircloud.ru</item>
         <item>enscaled.sg</item>
         <item>jele.site</item>
         <item>jelastic.team</item>
@@ -9137,6 +9141,8 @@
         <item>laravel.cloud</item>
         <item>on-forge.com</item>
         <item>on-vapor.com</item>
+        <item>layerbase.tech</item>
+        <item>app.layerbase.tech</item>
         <item>git-repos.de</item>
         <item>lcube-server.de</item>
         <item>svn-repos.de</item>
@@ -9162,6 +9168,8 @@
         <item>we.bs</item>
         <item>filegear-sg.me</item>
         <item>ggff.net</item>
+        <item>liveme.page</item>
+        <item>localhost.cc</item>
         <item>localtonet.com</item>
         <item>lodz.pl</item>
         <item>pabianice.pl</item>
@@ -9233,6 +9241,7 @@
         <item>mwcloudnonprod.com</item>
         <item>polyspace.com</item>
         <item>mayfirst.info</item>
+        <item>mazeusercontent.co</item>
         <item>mcdir.me</item>
         <item>mcdir.ru</item>
         <item>vps.mcdir.ru</item>
@@ -9242,6 +9251,7 @@
         <item>hra.health</item>
         <item>medusajs.app</item>
         <item>medusajs.site</item>
+        <item>meetsurge.page</item>
         <item>miniserver.com</item>
         <item>memset.net</item>
         <item>messerli.app</item>
@@ -9602,7 +9612,6 @@
         <item>dynserv.org</item>
         <item>now-dns.org</item>
         <item>x443.pw</item>
-        <item>ntdll.top</item>
         <item>freeddns.us</item>
         <item>nsupdate.info</item>
         <item>nerdpol.ovh</item>
@@ -9634,6 +9643,7 @@
         <item>simplesite.pl</item>
         <item>123paginaweb.pt</item>
         <item>123minsida.se</item>
+        <item>one9x.app</item>
         <item>onid.ca</item>
         <item>is-a-fullstack.dev</item>
         <item>is-cool.dev</item>
@@ -9663,6 +9673,7 @@
         <item>pgfog.com</item>
         <item>gotpantheon.com</item>
         <item>pantheonsite.io</item>
+        <item>path.build</item>
         <item>xmit.dev</item>
         <item>madethis.site</item>
         <item>srv.us</item>
@@ -9682,6 +9693,7 @@
         <item>us.platform.sh</item>
         <item>playcode.site</item>
         <item>pley.games</item>
+        <item>plurabase.app</item>
         <item>cans.page</item>
         <item>onporter.run</item>
         <item>co.bn</item>
@@ -9765,6 +9777,7 @@
         <item>resindevice.io</item>
         <item>devices.resinstaging.io</item>
         <item>retool.app</item>
+        <item>rigaway.app</item>
         <item>itcouldbewor.se</item>
         <item>aus.basketball</item>
         <item>nz.basketball</item>
@@ -9937,11 +9950,6 @@
         <item>wz.io</item>
         <item>wz.org</item>
         <item>mo-siemens.io</item>
-        <item>1kapp.com</item>
-        <item>appchizi.com</item>
-        <item>applinzi.com</item>
-        <item>sinaapp.com</item>
-        <item>vipsinaapp.com</item>
         <item>siteleaf.net</item>
         <item>skyscribe.site</item>
         <item>sliplane.app</item>
@@ -10012,6 +10020,7 @@
         <item>novecore.site</item>
         <item>staticrun.app</item>
         <item>statichost.page</item>
+        <item>statikcms.app</item>
         <item>feedback.ac</item>
         <item>forms.ac</item>
         <item>assessments.cx</item>
@@ -10137,6 +10146,7 @@
         <item>ltd.hk</item>
         <item>hk.org</item>
         <item>it.com</item>
+        <item>uk.app</item>
         <item>umso.co</item>
         <item>lifedb.host</item>
         <item>uncld.dev</item>
@@ -10152,6 +10162,7 @@
         <item>rs.ba</item>
         <item>bielsko.pl</item>
         <item>unrent.page</item>
+        <item>tun.unrent.page</item>
         <item>urown.cloud</item>
         <item>dnsupdate.info</item>
         <item>us.org</item>
@@ -10179,7 +10190,6 @@
         <item>vivenushop.dev</item>
         <item>voati.host</item>
         <item>voorloper.cloud</item>
-        <item>wafflecell.com</item>
         <item>wal.app</item>
         <item>wasmer.app</item>
         <item>sm.run</item>
@@ -10195,6 +10205,7 @@
         <item>plesk.page</item>
         <item>cpanel.site</item>
         <item>wpsquared.site</item>
+        <item>kk5.uk</item>
         <item>wwxx.uk</item>
         <item>remotewd.com</item>
         <item>editor-canvas.weweb.app</item>
@@ -10250,6 +10261,7 @@
         <item>demon.nl</item>
         <item>xs4all.space</item>
         <item>xtooldevice.com</item>
+        <item>bkk1.xverstorage.com</item>
         <item>yandexcloud.net</item>
         <item>storage.yandexcloud.net</item>
         <item>website.yandexcloud.net</item>
@@ -10276,7 +10288,6 @@
         <item>enterprisecloud.nu</item>
         <item>zite.so</item>
         <item>zone.id</item>
-        <item>nett.to</item>
         <item>zabc.net</item>
         <item>zz.ac</item>
         <item>zzo.kr</item>
