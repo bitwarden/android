@@ -171,6 +171,7 @@ class VaultViewModel @Inject constructor(
             viewState = VaultState.ViewState.Loading,
             isIconLoadingDisabled = settingsRepository.isIconLoadingDisabled,
             isPremium = activeAccount.isPremium,
+            isPremiumTrialActive = activeAccount.isPremiumTrialActive,
             isPullToRefreshSettingEnabled = settingsRepository.getPullToRefreshEnabledFlow().value,
             baseIconUrl = activeAccount.environment.baseIconUrl,
             hasMasterPassword = activeAccount.hasMasterPassword,
@@ -1619,12 +1620,7 @@ class VaultViewModel @Inject constructor(
         action: VaultAction.Internal.PremiumTrialStateReceive,
     ) {
         val activeTrial = action.premiumTrialState as? PremiumTrialState.Active
-        mutableStateFlow.update {
-            it.copy(
-                isPremiumTrialActive = activeTrial != null,
-                premiumTrialDaysRemaining = activeTrial?.daysRemaining,
-            )
-        }
+        mutableStateFlow.update { it.copy(premiumTrialDaysRemaining = activeTrial?.daysRemaining) }
     }
 
     private fun handlePremiumTrialRowStateReceive(
@@ -1826,6 +1822,7 @@ class VaultViewModel @Inject constructor(
                 accountSummaries = accountSummaries,
                 vaultFilterData = vaultFilterData,
                 isPremium = nextIsPremium,
+                isPremiumTrialActive = userState.activeAccount.isPremiumTrialActive,
                 showImportActionCard = firstTimeState.showImportLoginsCard,
             )
         }

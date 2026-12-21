@@ -4616,7 +4616,7 @@ class VaultViewModelTest : BaseViewModelTest() {
     }
 
     @Test
-    fun `premiumTrialStateFlow updates should update the trial and its days remaining`() = runTest {
+    fun `premiumTrialStateFlow updates should update the trial days remaining`() = runTest {
         val viewModel = createViewModel()
 
         viewModel.stateFlow.test {
@@ -4626,10 +4626,7 @@ class VaultViewModelTest : BaseViewModelTest() {
                 endDate = Instant.parse("2023-11-26T12:00:00Z"),
                 daysRemaining = 30,
             )
-            assertEquals(
-                DEFAULT_STATE.copy(isPremiumTrialActive = true, premiumTrialDaysRemaining = 30),
-                awaitItem(),
-            )
+            assertEquals(DEFAULT_STATE.copy(premiumTrialDaysRemaining = 30), awaitItem())
 
             mutablePremiumTrialStateFlow.value = PremiumTrialState.Ended(
                 endDate = Instant.parse("2023-11-26T12:00:00Z"),
@@ -4637,6 +4634,18 @@ class VaultViewModelTest : BaseViewModelTest() {
             assertEquals(DEFAULT_STATE, awaitItem())
         }
     }
+
+    @Test
+    fun `UserStateReceive should update isPremiumTrialActive from the active account`() =
+        runTest {
+            val viewModel = createViewModel()
+            viewModel.stateFlow.test {
+                assertEquals(DEFAULT_STATE, awaitItem())
+
+                mutableUserStateFlow.value = PREMIUM_TRIAL_USER_STATE
+                assertEquals(DEFAULT_STATE.copy(isPremiumTrialActive = true), awaitItem())
+            }
+        }
 
     @Test
     fun `premiumTrialRowStateFlow updates should update the Premium trial row`() = runTest {
@@ -4821,6 +4830,7 @@ class VaultViewModelTest : BaseViewModelTest() {
     @Test
     fun `the monthly price should be fetched once for a US user shown the last day reminder`() =
         runTest {
+            mutableUserStateFlow.value = PREMIUM_TRIAL_USER_STATE
             mutableIsInAppUpgradeAvailableFlow.value = true
             mutablePremiumTrialStateFlow.value = PremiumTrialState.Active(
                 endDate = Instant.parse("2023-10-28T12:00:00Z"),
@@ -4905,6 +4915,7 @@ class VaultViewModelTest : BaseViewModelTest() {
     @Test
     fun `shouldShowPremiumTrialLastDayDialogFlow should show the last day reminder after the delay`() =
         runTest {
+            mutableUserStateFlow.value = PREMIUM_TRIAL_USER_STATE
             mutablePremiumTrialStateFlow.value = PremiumTrialState.Active(
                 endDate = Instant.parse("2023-10-28T00:00:00Z"),
                 daysRemaining = 1,
@@ -5834,6 +5845,13 @@ private val DEFAULT_USER_STATE = UserState(
     activeUserId = "activeUserId",
     accounts = listOf(
         DEFAULT_ACTIVE_ACCOUNT,
+        DEFAULT_INACTIVE_ACCOUNT,
+    ),
+)
+
+private val PREMIUM_TRIAL_USER_STATE = DEFAULT_USER_STATE.copy(
+    accounts = listOf(
+        DEFAULT_ACTIVE_ACCOUNT.copy(isPremiumTrialActive = true),
         DEFAULT_INACTIVE_ACCOUNT,
     ),
 )
