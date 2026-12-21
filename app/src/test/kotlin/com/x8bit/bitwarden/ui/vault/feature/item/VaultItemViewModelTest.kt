@@ -30,8 +30,6 @@ import com.x8bit.bitwarden.data.auth.repository.model.BreachCountResult
 import com.x8bit.bitwarden.data.auth.repository.model.UserState
 import com.x8bit.bitwarden.data.auth.repository.model.createMockOrganization
 import com.x8bit.bitwarden.data.billing.manager.PremiumStateManager
-import com.x8bit.bitwarden.data.billing.manager.PremiumTrialManager
-import com.x8bit.bitwarden.data.billing.repository.model.PremiumTrialState
 import com.x8bit.bitwarden.data.platform.manager.FeatureFlagManager
 import com.x8bit.bitwarden.data.platform.manager.clipboard.BitwardenClipboardManager
 import com.x8bit.bitwarden.data.platform.manager.event.OrganizationEventManager
@@ -79,6 +77,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
@@ -137,13 +137,8 @@ class VaultItemViewModelTest : BaseViewModelTest() {
         } returns mutableSnackbarDataFlow
         every { sendSnackbarData(data = any(), relay = any()) } just runs
     }
-    private val mutablePremiumTrialStateFlow =
-        MutableStateFlow<PremiumTrialState>(PremiumTrialState.None)
     private val premiumStateManager: PremiumStateManager = mockk {
         every { isInAppUpgradeAvailable() } returns false
-    }
-    private val premiumTrialManager: PremiumTrialManager = mockk {
-        every { premiumTrialStateFlow } returns mutablePremiumTrialStateFlow
     }
     private val mutableVfo1FoundationFlagFlow = MutableStateFlow(true)
     private val mutableDesktopAutoTypeFlagFlow = MutableStateFlow(false)
@@ -201,24 +196,19 @@ class VaultItemViewModelTest : BaseViewModelTest() {
     }
 
     @Test
-    fun `premiumTrialStateFlow updates should update isPremiumTrialActive`() = runTest {
-        val viewModel = createViewModel(state = DEFAULT_STATE)
+    fun `vault data updates should update isPremiumTrialActive from the active account`() =
+        runTest {
+            val viewModel = createViewModel(state = DEFAULT_STATE)
+            assertFalse(viewModel.stateFlow.value.isPremiumTrialActive)
 
-        viewModel.stateFlow.test {
-            assertEquals(DEFAULT_STATE, awaitItem())
-
-            mutablePremiumTrialStateFlow.value = PremiumTrialState.Active(
-                endDate = Instant.parse("2023-11-26T12:00:00Z"),
-                daysRemaining = 30,
+            mutableUserStateFlow.value = DEFAULT_USER_STATE.copy(
+                accounts = DEFAULT_USER_STATE.accounts.map {
+                    it.copy(isPremiumTrialActive = true)
+                },
             )
-            assertEquals(DEFAULT_STATE.copy(isPremiumTrialActive = true), awaitItem())
 
-            mutablePremiumTrialStateFlow.value = PremiumTrialState.Ended(
-                endDate = Instant.parse("2023-11-26T12:00:00Z"),
-            )
-            assertEquals(DEFAULT_STATE, awaitItem())
+            assertTrue(viewModel.stateFlow.value.isPremiumTrialActive)
         }
-    }
 
     @Test
     fun `snackbar relay emission should send ShowSnackbar`() = runTest {
@@ -274,7 +264,6 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                 settingsRepository = mockSettingsRepository,
                 snackbarRelayManager = snackbarRelayManager,
                 premiumStateManager = premiumStateManager,
-                premiumTrialManager = premiumTrialManager,
                 featureFlagManager = featureFlagManager,
             )
 
@@ -4249,7 +4238,6 @@ class VaultItemViewModelTest : BaseViewModelTest() {
         settingsRepository = settingsRepository,
         snackbarRelayManager = snackbarRelayManager,
         premiumStateManager = premiumStateManager,
-        premiumTrialManager = premiumTrialManager,
         featureFlagManager = featureFlagManager,
     )
 
