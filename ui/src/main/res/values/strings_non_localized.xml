@@ -74,6 +74,7 @@
     <string name="p384_passkeys">P-384 Passkeys</string>
     <string name="p521_passkeys">P-521 Passkeys</string>
     <string name="ml_dsa_passkeys">ML-DSA Passkeys</string>
+    <string name="reverse_premium_trial">Reverse Premium Trial</string>
 
     <!-- endregion Debug Menu -->
 </resources>

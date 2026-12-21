@@ -272,6 +272,7 @@ private val PROFILE_1 = AccountJson.Profile(
     userDecryptionOptions = null,
     isTwoFactorEnabled = null,
     creationDate = null,
+    premiumTrialEndDate = null,
 )
 private val ACCOUNT_1 = AccountJson(
     profile = PROFILE_1,
@@ -298,6 +299,7 @@ private val ACCOUNT_2 = AccountJson(
         userDecryptionOptions = null,
         isTwoFactorEnabled = null,
         creationDate = null,
+        premiumTrialEndDate = null,
     ),
     settings = AccountJson.Settings(
         environmentUrlData = EnvironmentUrlDataJson.DEFAULT_US,

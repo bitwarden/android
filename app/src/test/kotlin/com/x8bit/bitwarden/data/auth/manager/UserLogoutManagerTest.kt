@@ -650,6 +650,7 @@ private val ACCOUNT_1 = AccountJson(
         userDecryptionOptions = null,
         isTwoFactorEnabled = false,
         creationDate = Instant.parse("2024-09-13T01:00:00.00Z"),
+        premiumTrialEndDate = null,
     ),
     tokens = AccountTokensJson(
         accessToken = ACCESS_TOKEN,
@@ -678,6 +679,7 @@ private val ACCOUNT_2 = AccountJson(
         userDecryptionOptions = null,
         isTwoFactorEnabled = false,
         creationDate = Instant.parse("2024-09-13T01:00:00.00Z"),
+        premiumTrialEndDate = null,
     ),
     tokens = AccountTokensJson(
         accessToken = ACCESS_TOKEN_2,

@@ -1706,7 +1706,8 @@ private const val USER_STATE_JSON = """
                 "keyConnectorUrl": "keyConnectorUrl"
               }
             },
-            "creationDate": "2024-09-13T01:00:00.000Z"
+            "creationDate": "2024-09-13T01:00:00.000Z",
+            "premiumTrialEndDate": "2024-09-20T01:00:00.000Z"
           },
           "tokens": {
             "accessToken": "accessToken",
@@ -1749,6 +1750,7 @@ private val USER_STATE = UserStateJson(
                 kdfParallelism = 4,
                 isTwoFactorEnabled = false,
                 creationDate = Instant.parse("2024-09-13T01:00:00.00Z"),
+                premiumTrialEndDate = Instant.parse("2024-09-20T01:00:00.00Z"),
                 userDecryptionOptions = UserDecryptionOptionsJson(
                     hasMasterPassword = true,
                     trustedDeviceUserDecryptionOptions = TrustedDeviceUserDecryptionOptionsJson(

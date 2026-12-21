@@ -808,6 +808,7 @@ private val USER_STATE = UserStateJson(
                 ),
                 isTwoFactorEnabled = false,
                 creationDate = Instant.parse("2024-09-13T01:00:00.00Z"),
+                premiumTrialEndDate = null,
             ),
             tokens = AccountTokensJson(
                 accessToken = "accessToken",
