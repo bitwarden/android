@@ -112,6 +112,38 @@ class FeatureFlagOverrideDiskSourceTest {
         val actual = featureFlagOverrideDiskSource.getFeatureFlag(key)
         assertEquals(actual, expectedValue)
     }
+    @Test
+    fun `call to clear feature flag should remove the saved boolean value`() {
+        val key = FlagKey.DummyBoolean
+        featureFlagOverrideDiskSource.saveFeatureFlag(key, true)
+
+        featureFlagOverrideDiskSource.clearFeatureFlag(key)
+
+        assertFalse(fakeSharedPreferences.contains("$BASE_STORAGE_PREFIX${key.keyName}"))
+        assertNull(featureFlagOverrideDiskSource.getFeatureFlag(key))
+    }
+
+    @Test
+    fun `call to clear feature flag should remove the saved string value`() {
+        val key = FlagKey.DummyString
+        featureFlagOverrideDiskSource.saveFeatureFlag(key, "string")
+
+        featureFlagOverrideDiskSource.clearFeatureFlag(key)
+
+        assertFalse(fakeSharedPreferences.contains("$BASE_STORAGE_PREFIX${key.keyName}"))
+        assertNull(featureFlagOverrideDiskSource.getFeatureFlag(key))
+    }
+
+    @Test
+    fun `call to clear feature flag should remove the saved int value`() {
+        val key = FlagKey.DummyInt
+        featureFlagOverrideDiskSource.saveFeatureFlag(key, 1)
+
+        featureFlagOverrideDiskSource.clearFeatureFlag(key)
+
+        assertFalse(fakeSharedPreferences.contains("$BASE_STORAGE_PREFIX${key.keyName}"))
+        assertNull(featureFlagOverrideDiskSource.getFeatureFlag(key))
+    }
 }
 
 private const val BASE_STORAGE_PREFIX = "bwPreferencesStorage:"

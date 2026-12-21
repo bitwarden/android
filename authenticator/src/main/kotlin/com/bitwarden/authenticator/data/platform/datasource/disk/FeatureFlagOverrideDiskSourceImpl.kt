@@ -20,6 +20,15 @@ class FeatureFlagOverrideDiskSourceImpl(
         }
     }
 
+    override fun <T : Any> clearFeatureFlag(key: FlagKey<T>) {
+        when (key.defaultValue) {
+            is Boolean -> putBoolean(key.keyName, null)
+            is String -> putString(key.keyName, null)
+            is Int -> putInt(key.keyName, null)
+            else -> Unit
+        }
+    }
+
     @Suppress("UNCHECKED_CAST")
     override fun <T : Any> getFeatureFlag(key: FlagKey<T>): T? {
         return try {
