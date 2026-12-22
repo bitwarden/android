@@ -2115,11 +2115,19 @@ data class VaultState(
         }
 
     /**
-     * Whether the reverse Premium trial welcome sheet should be displayed. It waits for any dialog
-     * to be dismissed so that it never shows at the same time as one.
+     * Whether the reverse Premium trial welcome sheet should be displayed. It waits for the vault
+     * to finish loading and for any dialog to be dismissed.
      */
     val isPremiumTrialWelcomeVisible: Boolean
-        get() = shouldShowPremiumTrialWelcome && dialog == null
+        get() = when (viewState) {
+            is ViewState.Content,
+            ViewState.NoItems,
+                -> shouldShowPremiumTrialWelcome && dialog == null
+
+            is ViewState.Error,
+            ViewState.Loading,
+                -> false
+        }
 
     /**
      * The [Color] of the avatar.
