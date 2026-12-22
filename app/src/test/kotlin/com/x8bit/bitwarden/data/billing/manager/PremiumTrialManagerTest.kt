@@ -391,7 +391,6 @@ class PremiumTrialManagerTest {
             )
         }
 
-    @Suppress("MaxLineLength")
     @Test
     fun `shouldShowPremiumTrialWelcomeFlow should emit false with 5 days or fewer remaining`() =
         runTest {
