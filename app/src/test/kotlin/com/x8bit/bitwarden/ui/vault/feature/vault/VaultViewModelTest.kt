@@ -5027,6 +5027,7 @@ class VaultViewModelTest : BaseViewModelTest() {
     @Test
     fun `last day reminder should wait for the trial welcome and show once the welcome is dismissed`() =
         runTest {
+            emitNoItemsVaultData()
             mutablePremiumTrialStateFlow.value = PremiumTrialState.Active(
                 endDate = Instant.parse("2023-10-28T00:00:00Z"),
                 daysRemaining = 1,
