@@ -4587,6 +4587,7 @@ class VaultViewModelTest : BaseViewModelTest() {
     @Test
     fun `shouldShowPremiumTrialWelcomeFlow should show the trial welcome after the delay`() =
         runTest {
+            emitNoItemsVaultData()
             mutablePremiumTrialLengthDaysFlow.value = 30
             mutableShouldShowPremiumTrialWelcomeFlow.value = true
             val viewModel = createViewModel()
@@ -4595,7 +4596,7 @@ class VaultViewModelTest : BaseViewModelTest() {
             advanceTimeBy(1000.milliseconds)
 
             assertEquals(
-                DEFAULT_STATE.copy(
+                NO_ITEMS_STATE.copy(
                     shouldShowPremiumTrialWelcome = true,
                     premiumTrialLengthDays = 30,
                 ),
@@ -4605,7 +4606,7 @@ class VaultViewModelTest : BaseViewModelTest() {
 
             mutablePremiumTrialLengthDaysFlow.value = 14
             assertEquals(
-                DEFAULT_STATE.copy(
+                NO_ITEMS_STATE.copy(
                     shouldShowPremiumTrialWelcome = true,
                     premiumTrialLengthDays = 14,
                 ),
@@ -4614,15 +4615,97 @@ class VaultViewModelTest : BaseViewModelTest() {
 
             mutableShouldShowPremiumTrialWelcomeFlow.value = false
             assertEquals(
-                DEFAULT_STATE.copy(premiumTrialLengthDays = 14),
+                NO_ITEMS_STATE.copy(premiumTrialLengthDays = 14),
                 viewModel.stateFlow.value,
             )
         }
+
+    @Test
+    fun `trial welcome should be visible once the vault has loaded with items`() = runTest {
+        mutableVaultDataStateFlow.value = DataState.Loaded(
+            data = VaultData(
+                decryptCipherListResult = createMockDecryptCipherListResult(number = 1),
+                collectionViewList = emptyList(),
+                folderViewList = emptyList(),
+                sendViewList = emptyList(),
+            ),
+        )
+        mutablePremiumTrialLengthDaysFlow.value = 30
+        mutableShouldShowPremiumTrialWelcomeFlow.value = true
+        val viewModel = createViewModel()
+
+        advanceTimeBy(1000.milliseconds)
+
+        val state = viewModel.stateFlow.value
+        assertTrue(state.viewState is VaultState.ViewState.Content)
+        assertEquals(
+            createMockVaultState(viewState = state.viewState).copy(
+                shouldShowPremiumTrialWelcome = true,
+                premiumTrialLengthDays = 30,
+            ),
+            state,
+        )
+        assertTrue(state.isPremiumTrialWelcomeVisible)
+    }
+
+    @Test
+    fun `trial welcome should not be visible while the vault is loading`() = runTest {
+        mutablePremiumTrialLengthDaysFlow.value = 30
+        mutableShouldShowPremiumTrialWelcomeFlow.value = true
+        val viewModel = createViewModel()
+
+        advanceTimeBy(1000.milliseconds)
+
+        assertEquals(
+            DEFAULT_STATE.copy(
+                shouldShowPremiumTrialWelcome = true,
+                premiumTrialLengthDays = 30,
+            ),
+            viewModel.stateFlow.value,
+        )
+        assertFalse(viewModel.stateFlow.value.isPremiumTrialWelcomeVisible)
+
+        emitNoItemsVaultData()
+        advanceTimeBy(1000.milliseconds)
+
+        assertEquals(
+            NO_ITEMS_STATE.copy(
+                shouldShowPremiumTrialWelcome = true,
+                premiumTrialLengthDays = 30,
+            ),
+            viewModel.stateFlow.value,
+        )
+        assertTrue(viewModel.stateFlow.value.isPremiumTrialWelcomeVisible)
+    }
+
+    @Test
+    fun `trial welcome should not be visible when the vault failed to load`() = runTest {
+        mutableVaultDataStateFlow.value = DataState.Error(error = IllegalStateException())
+        mutablePremiumTrialLengthDaysFlow.value = 30
+        mutableShouldShowPremiumTrialWelcomeFlow.value = true
+        val viewModel = createViewModel()
+
+        advanceTimeBy(1000.milliseconds)
+
+        assertEquals(
+            createMockVaultState(
+                viewState = VaultState.ViewState.Error(
+                    message = BitwardenString.vault_sync_failed_description.asText(),
+                ),
+            ).copy(
+                shouldShowPremiumTrialWelcome = true,
+                premiumTrialLengthDays = 30,
+            ),
+            viewModel.stateFlow.value,
+        )
+        assertFalse(viewModel.stateFlow.value.isPremiumTrialWelcomeVisible)
+    }
 
     @Suppress("MaxLineLength")
     @Test
     fun `trial welcome should wait for the browser autofill dialog and show once it is dismissed`() =
         runTest {
+            emitNoItemsVaultData()
             mutableAutofillOffBannerFlagFlow.value = false
             every { browserAutofillDialogManager.shouldShowDialog } returns true
             mutablePremiumTrialLengthDaysFlow.value = 30
@@ -4632,31 +4715,30 @@ class VaultViewModelTest : BaseViewModelTest() {
             advanceTimeBy(1000.milliseconds)
 
             assertEquals(
-                VaultState.DialogState.ThirdPartyBrowserAutofill(browserCount = 1),
-                viewModel.stateFlow.value.dialog,
+                NO_ITEMS_STATE.copy(
+                    dialog = VaultState.DialogState.ThirdPartyBrowserAutofill(browserCount = 1),
+                    shouldShowPremiumTrialWelcome = true,
+                    premiumTrialLengthDays = 30,
+                ),
+                viewModel.stateFlow.value,
             )
-            assertTrue(viewModel.stateFlow.value.shouldShowPremiumTrialWelcome)
             assertFalse(viewModel.stateFlow.value.isPremiumTrialWelcomeVisible)
 
             viewModel.trySendAction(VaultAction.DismissThirdPartyAutofillDialogClick)
 
-            assertNull(viewModel.stateFlow.value.dialog)
+            assertEquals(
+                NO_ITEMS_STATE.copy(
+                    shouldShowPremiumTrialWelcome = true,
+                    premiumTrialLengthDays = 30,
+                ),
+                viewModel.stateFlow.value,
+            )
             assertTrue(viewModel.stateFlow.value.isPremiumTrialWelcomeVisible)
         }
 
     @Test
-    fun `trial welcome should not be visible while a dialog is showing`() {
-        val state = DEFAULT_STATE.copy(
-            shouldShowPremiumTrialWelcome = true,
-            dialog = VaultState.DialogState.Syncing,
-        )
-
-        assertFalse(state.isPremiumTrialWelcomeVisible)
-        assertTrue(state.copy(dialog = null).isPremiumTrialWelcomeVisible)
-    }
-
-    @Test
     fun `PremiumTrialWelcomeDismiss should mark the welcome shown and hide it`() = runTest {
+        emitNoItemsVaultData()
         mutablePremiumTrialLengthDaysFlow.value = 30
         mutableShouldShowPremiumTrialWelcomeFlow.value = true
         val viewModel = createViewModel()
@@ -4666,7 +4748,7 @@ class VaultViewModelTest : BaseViewModelTest() {
         viewModel.trySendAction(VaultAction.PremiumTrialWelcomeDismiss)
 
         verify(exactly = 1) { premiumTrialManager.markPremiumTrialWelcomeShown() }
-        assertEquals(DEFAULT_STATE.copy(premiumTrialLengthDays = 30), viewModel.stateFlow.value)
+        assertEquals(NO_ITEMS_STATE.copy(premiumTrialLengthDays = 30), viewModel.stateFlow.value)
     }
 
     @Test
@@ -5312,6 +5394,20 @@ class VaultViewModelTest : BaseViewModelTest() {
             }
         }
 
+    private fun emitNoItemsVaultData() {
+        mutableVaultDataStateFlow.value = DataState.Loaded(
+            data = VaultData(
+                decryptCipherListResult = createMockDecryptCipherListResult(
+                    number = 1,
+                    successes = emptyList(),
+                ),
+                collectionViewList = emptyList(),
+                folderViewList = emptyList(),
+                sendViewList = emptyList(),
+            ),
+        )
+    }
+
     private fun createViewModel(): VaultViewModel =
         VaultViewModel(
             authRepository = authRepository,
@@ -5377,6 +5473,9 @@ private val VAULT_POLICY_BANNER_ACTION_CARD: VaultState.ActionCardState.VaultPol
 
 private val DEFAULT_STATE: VaultState =
     createMockVaultState(viewState = VaultState.ViewState.Loading)
+
+private val NO_ITEMS_STATE: VaultState =
+    createMockVaultState(viewState = VaultState.ViewState.NoItems)
 
 private val DEFAULT_FIRST_TIME_STATE = FirstTimeState(
     showImportLoginsCard = true,
