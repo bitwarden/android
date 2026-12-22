@@ -1,7 +1,6 @@
 package com.x8bit.bitwarden.data.auth.repository
 
 import com.bitwarden.auth.PasswordPreloginResponse
-import com.bitwarden.core.AuthRequestMethod
 import com.bitwarden.core.InitUserCryptoMethod
 import com.bitwarden.core.MasterPasswordUnlockData
 import com.bitwarden.core.RegisterTdeKeyResponse
@@ -520,7 +519,7 @@ internal class AuthRepositoryImpl(
                 accountProfile = profile,
                 initUserCryptoMethod = InitUserCryptoMethod.AuthRequest(
                     requestPrivateKey = requestPrivateKey,
-                    method = AuthRequestMethod.UserKey(protectedUserKey = asymmetricalKey),
+                    protectedUserKey = asymmetricalKey,
                 ),
             )
         }
@@ -1931,9 +1930,7 @@ internal class AuthRepositoryImpl(
                     accountProfile = profile,
                     initUserCryptoMethod = InitUserCryptoMethod.AuthRequest(
                         requestPrivateKey = model.privateKey,
-                        method = AuthRequestMethod.UserKey(
-                            protectedUserKey = model.asymmetricalKey,
-                        ),
+                        protectedUserKey = model.asymmetricalKey,
                     ),
                 )
                 // We are purposely not storing the master password hash here since it is not
@@ -1989,7 +1986,7 @@ internal class AuthRepositoryImpl(
                         accountProfile = profile,
                         initUserCryptoMethod = InitUserCryptoMethod.AuthRequest(
                             requestPrivateKey = pendingRequest.requestPrivateKey,
-                            method = AuthRequestMethod.UserKey(protectedUserKey = userKey),
+                            protectedUserKey = userKey,
                         ),
                     )
                 }

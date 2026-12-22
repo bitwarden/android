@@ -1,6 +1,5 @@
 package com.x8bit.bitwarden.data.vault.repository.util
 
-import com.bitwarden.core.AuthRequestMethod
 import com.bitwarden.core.InitUserCryptoMethod
 import com.bitwarden.core.MasterPasswordUnlockData
 import com.bitwarden.crypto.Kdf
@@ -58,7 +57,7 @@ private val LOG_TAG_MAP: Map<InitUserCryptoMethod, String> = mapOf(
     MASTER_PASSWORD_UNLOCK_METHOD to "Master Password Unlock",
     InitUserCryptoMethod.AuthRequest(
         requestPrivateKey = "mockRequestPrivateKey",
-        method = AuthRequestMethod.UserKey(protectedUserKey = "mockProtectedUserKey"),
+        protectedUserKey = "mockProtectedUserKey",
     ) to "Auth Request",
     InitUserCryptoMethod.DecryptedKey(
         decryptedUserKey = "mockDecryptedUserKey",

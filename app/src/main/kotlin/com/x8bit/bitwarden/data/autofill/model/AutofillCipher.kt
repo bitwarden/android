@@ -1,8 +1,8 @@
 package com.x8bit.bitwarden.data.autofill.model
 
 import androidx.annotation.DrawableRes
-import com.bitwarden.core.Uuid
 import com.bitwarden.ui.platform.resource.BitwardenDrawable
+import com.bitwarden.uuid.Uuid
 
 /**
  * A paired down model of the CipherView for use within the autofill feature.

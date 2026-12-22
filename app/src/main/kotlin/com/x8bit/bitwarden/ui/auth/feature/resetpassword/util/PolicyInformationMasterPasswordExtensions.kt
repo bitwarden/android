@@ -7,6 +7,8 @@ import com.x8bit.bitwarden.data.auth.repository.model.PolicyInformation
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 
+private const val SPECIAL_CHARACTERS: String = "!@#\$%^&*"
+
 /**
  * Convert a list of master password policies into a list of text instructions
  * for the user about what requirements the password must meet.
@@ -35,7 +37,7 @@ fun List<PolicyInformation.MasterPassword>.toDisplayLabels(): ImmutableList<Text
     }
 
     if (mapNotNull { it.requireSpecial }.any { it }) {
-        list.add(BitwardenString.policy_in_effect_special.asText())
+        list.add(BitwardenString.policy_in_effect_special.asText(SPECIAL_CHARACTERS))
     }
 
     return list.toImmutableList()
