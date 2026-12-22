@@ -3301,6 +3301,7 @@ class VaultScreenTest : BitwardenComposeTest() {
     fun `last day reminder should not show while the welcome or another dialog is showing`() {
         mutableStateFlow.update {
             it.copy(
+                viewState = DEFAULT_CONTENT_VIEW_STATE,
                 premiumTrialDaysRemaining = 1,
                 isInAppUpgradeAvailable = true,
                 shouldShowPremiumTrialLastDayDialog = true,
