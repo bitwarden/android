@@ -71,7 +71,6 @@ class VaultMigrationManagerTest {
 
     private val policyManager: PolicyManager = mockk {
         every { getActivePolicies(any()) } returns emptyList()
-        every { getPersonalOwnershipPolicyOrganizationId() } returns null
     }
 
     private val fakeNetworkConnectionManager = FakeNetworkConnectionManager(
@@ -135,9 +134,6 @@ class VaultMigrationManagerTest {
         every {
             policyManager.getActivePolicies(PolicyType.ORGANIZATION_DATA_OWNERSHIP)
         } returns listOf(mockPolicy)
-        every {
-            policyManager.getPersonalOwnershipPolicyOrganizationId()
-        } returns "mockId-1"
 
         // Store organizations
         val syncResponse = createMockSyncResponse(number = 1)
@@ -215,9 +211,6 @@ class VaultMigrationManagerTest {
         every {
             policyManager.getActivePolicies(PolicyType.ORGANIZATION_DATA_OWNERSHIP)
         } returns listOf(mockPolicy)
-        every {
-            policyManager.getPersonalOwnershipPolicyOrganizationId()
-        } returns "mockId-1"
 
         val syncResponse = createMockSyncResponse(number = 1)
         fakeAuthDiskSource.storeOrganizations(
@@ -256,9 +249,6 @@ class VaultMigrationManagerTest {
         every {
             policyManager.getActivePolicies(PolicyType.ORGANIZATION_DATA_OWNERSHIP)
         } returns listOf(mockPolicy)
-        every {
-            policyManager.getPersonalOwnershipPolicyOrganizationId()
-        } returns "mockId-1"
 
         val syncResponse = createMockSyncResponse(number = 1)
         fakeAuthDiskSource.storeOrganizations(
@@ -298,9 +288,6 @@ class VaultMigrationManagerTest {
             every {
                 policyManager.getActivePolicies(PolicyType.ORGANIZATION_DATA_OWNERSHIP)
             } returns listOf(mockPolicy)
-            every {
-                policyManager.getPersonalOwnershipPolicyOrganizationId()
-            } returns "mockId-1"
 
             val syncResponse = createMockSyncResponse(number = 1)
             fakeAuthDiskSource.storeOrganizations(
@@ -359,9 +346,6 @@ class VaultMigrationManagerTest {
             every {
                 policyManager.getActivePolicies(PolicyType.ORGANIZATION_DATA_OWNERSHIP)
             } returns listOf(newerEnabledPolicy, enabledPolicy, disabledPolicy)
-            every {
-                policyManager.getPersonalOwnershipPolicyOrganizationId()
-            } returns "mockOrganizationId-2"
 
             val syncResponse = createMockSyncResponse(number = 1)
             fakeAuthDiskSource.storeOrganizations(
@@ -406,9 +390,6 @@ class VaultMigrationManagerTest {
         every {
             policyManager.getActivePolicies(PolicyType.ORGANIZATION_DATA_OWNERSHIP)
         } returns listOf(mockPolicy)
-        every {
-            policyManager.getPersonalOwnershipPolicyOrganizationId()
-        } returns "mockId-1"
 
         val syncResponse = createMockSyncResponse(number = 1)
         fakeAuthDiskSource.storeOrganizations(
@@ -481,9 +462,6 @@ class VaultMigrationManagerTest {
         every {
             policyManager.getActivePolicies(PolicyType.ORGANIZATION_DATA_OWNERSHIP)
         } returns listOf(mockPolicy)
-        every {
-            policyManager.getPersonalOwnershipPolicyOrganizationId()
-        } returns null
 
         val vaultMigrationManager = createVaultMigrationManager()
 
@@ -519,9 +497,6 @@ class VaultMigrationManagerTest {
         every {
             policyManager.getActivePolicies(PolicyType.ORGANIZATION_DATA_OWNERSHIP)
         } returns listOf(mockPolicy)
-        every {
-            policyManager.getPersonalOwnershipPolicyOrganizationId()
-        } returns "mockId-1"
 
         // Store organizations as null in authDiskSource
         fakeAuthDiskSource.storeOrganizations(userId = userId, organizations = null)
@@ -561,9 +536,6 @@ class VaultMigrationManagerTest {
             policyManager.getActivePolicies(PolicyType.ORGANIZATION_DATA_OWNERSHIP)
         } returns listOf(mockPolicy)
         // Return a different org ID that doesn't match the one in the sync response
-        every {
-            policyManager.getPersonalOwnershipPolicyOrganizationId()
-        } returns "non-existent-org-id"
 
         // Store organizations with a different ID
         val syncResponse = createMockSyncResponse(number = 1)
@@ -606,9 +578,6 @@ class VaultMigrationManagerTest {
         every {
             policyManager.getActivePolicies(PolicyType.ORGANIZATION_DATA_OWNERSHIP)
         } returns listOf(mockPolicy)
-        every {
-            policyManager.getPersonalOwnershipPolicyOrganizationId()
-        } returns "mockId-1"
 
         val syncResponse = createMockSyncResponse(number = 1)
         fakeAuthDiskSource.storeOrganizations(
@@ -649,9 +618,6 @@ class VaultMigrationManagerTest {
         every {
             policyManager.getActivePolicies(PolicyType.ORGANIZATION_DATA_OWNERSHIP)
         } returns listOf(mockPolicy)
-        every {
-            policyManager.getPersonalOwnershipPolicyOrganizationId()
-        } returns "mockId-1"
 
         val syncResponse = createMockSyncResponse(number = 1)
         fakeAuthDiskSource.storeOrganizations(
@@ -697,9 +663,6 @@ class VaultMigrationManagerTest {
         every {
             policyManager.getActivePolicies(PolicyType.ORGANIZATION_DATA_OWNERSHIP)
         } returns listOf(mockPolicy)
-        every {
-            policyManager.getPersonalOwnershipPolicyOrganizationId()
-        } returns "mockId-1"
 
         val syncResponse = createMockSyncResponse(number = 1)
         fakeAuthDiskSource.storeOrganizations(
@@ -754,9 +717,6 @@ class VaultMigrationManagerTest {
             every {
                 policyManager.getActivePolicies(PolicyType.ORGANIZATION_DATA_OWNERSHIP)
             } returns listOf(mockPolicy)
-            every {
-                policyManager.getPersonalOwnershipPolicyOrganizationId()
-            } returns "mockId-1"
 
             val syncResponse = createMockSyncResponse(number = 1)
             fakeAuthDiskSource.storeOrganizations(
@@ -811,9 +771,6 @@ class VaultMigrationManagerTest {
             every {
                 policyManager.getActivePolicies(PolicyType.ORGANIZATION_DATA_OWNERSHIP)
             } returns listOf(mockPolicy)
-            every {
-                policyManager.getPersonalOwnershipPolicyOrganizationId()
-            } returns "mockId-1"
 
             val syncResponse = createMockSyncResponse(number = 1)
             fakeAuthDiskSource.storeOrganizations(

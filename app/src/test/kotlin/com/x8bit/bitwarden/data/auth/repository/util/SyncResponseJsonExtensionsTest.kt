@@ -286,6 +286,22 @@ class SyncResponseJsonExtensionsTest {
     }
 
     @Test
+    @Suppress("MaxLineLength")
+    fun `policyInformation converts the OrganizationDataOwnership Json data to policy information`() {
+        val policy = createMockSdkPolicy(
+            type = PolicyType.ORGANIZATION_DATA_OWNERSHIP,
+            data = """{"enableIndividualItemsTransfer":true}""",
+        )
+
+        assertEquals(
+            PolicyInformation.OrganizationDataOwnership(
+                shouldEnableIndividualItemsTransfer = true,
+            ),
+            policy.policyInformation,
+        )
+    }
+
+    @Test
     fun `policyInformation returns null policy information for null data`() {
         val masterPasswordPolicy = createMockSdkPolicy(
             type = PolicyType.MASTER_PASSWORD,

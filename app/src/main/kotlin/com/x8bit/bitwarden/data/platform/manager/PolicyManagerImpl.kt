@@ -88,13 +88,6 @@ class PolicyManagerImpl(
             )
             .orEmpty()
 
-    override fun getPersonalOwnershipPolicyOrganizationId(): String? =
-        this
-            .getActivePolicies(type = PolicyType.ORGANIZATION_DATA_OWNERSHIP)
-            .sortedBy { it.revisionDate }
-            .firstOrNull()
-            ?.organizationId
-
     private fun getAppliedPoliciesFlow(
         userId: String,
         type: PolicyType,
