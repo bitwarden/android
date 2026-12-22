@@ -2937,7 +2937,11 @@ class VaultScreenTest : BitwardenComposeTest() {
         composeTestRule.onNodeWithText(headline).assertDoesNotExist()
 
         mutableStateFlow.update {
-            it.copy(shouldShowPremiumTrialWelcome = true, premiumTrialLengthDays = 30)
+            it.copy(
+                viewState = DEFAULT_CONTENT_VIEW_STATE,
+                shouldShowPremiumTrialWelcome = true,
+                premiumTrialLengthDays = 30,
+            )
         }
 
         composeTestRule
@@ -2969,6 +2973,7 @@ class VaultScreenTest : BitwardenComposeTest() {
     fun `trial welcome bottom sheet should not show while a dialog is showing`() {
         mutableStateFlow.update {
             it.copy(
+                viewState = DEFAULT_CONTENT_VIEW_STATE,
                 shouldShowPremiumTrialWelcome = true,
                 premiumTrialLengthDays = 30,
                 dialog = VaultState.DialogState.Syncing,
@@ -2981,7 +2986,11 @@ class VaultScreenTest : BitwardenComposeTest() {
     @Test
     fun `trial welcome bottom sheet should describe the trial length from state`() {
         mutableStateFlow.update {
-            it.copy(shouldShowPremiumTrialWelcome = true, premiumTrialLengthDays = 14)
+            it.copy(
+                viewState = DEFAULT_CONTENT_VIEW_STATE,
+                shouldShowPremiumTrialWelcome = true,
+                premiumTrialLengthDays = 14,
+            )
         }
 
         composeTestRule
@@ -2993,7 +3002,11 @@ class VaultScreenTest : BitwardenComposeTest() {
     @Test
     fun `trial welcome Continue click should send PremiumTrialWelcomeDismiss action`() {
         mutableStateFlow.update {
-            it.copy(shouldShowPremiumTrialWelcome = true, premiumTrialLengthDays = 30)
+            it.copy(
+                viewState = DEFAULT_CONTENT_VIEW_STATE,
+                shouldShowPremiumTrialWelcome = true,
+                premiumTrialLengthDays = 30,
+            )
         }
 
         composeTestRule
