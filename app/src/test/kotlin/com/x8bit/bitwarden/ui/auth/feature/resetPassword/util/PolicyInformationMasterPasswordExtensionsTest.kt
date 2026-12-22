@@ -48,7 +48,7 @@ class PolicyInformationMasterPasswordExtensionsTest {
                 BitwardenString.policy_in_effect_uppercase.asText(),
                 BitwardenString.policy_in_effect_lowercase.asText(),
                 BitwardenString.policy_in_effect_numbers.asText(),
-                BitwardenString.policy_in_effect_special.asText(),
+                BitwardenString.policy_in_effect_special.asText("!@#\$%^&*"),
             ),
             policyList.toDisplayLabels(),
         )
