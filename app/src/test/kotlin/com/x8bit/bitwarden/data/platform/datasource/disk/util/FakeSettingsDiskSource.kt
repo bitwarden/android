@@ -109,6 +109,8 @@ class FakeSettingsDiskSource(
     private var storedIsDynamicColorsEnabled: Boolean? = null
     private var storedHasShownAccessibilityDisclaimer: Boolean? = null
     private var storedBrowserAutofillDialogReshowTime: Instant? = null
+    private var storedReviewPromptLastAttemptTime: Instant? = null
+    private var storedReviewPromptAttemptCount: Int? = null
     private var storedIsAutofillBannerOptedOut: Boolean? = null
     private var storedAutofillBannerReshowTime: Instant? = null
 
@@ -266,6 +268,18 @@ class FakeSettingsDiskSource(
         get() = storedBrowserAutofillDialogReshowTime
         set(value) {
             storedBrowserAutofillDialogReshowTime = value
+        }
+
+    override var reviewPromptLastAttemptTime: Instant?
+        get() = storedReviewPromptLastAttemptTime
+        set(value) {
+            storedReviewPromptLastAttemptTime = value
+        }
+
+    override var reviewPromptAttemptCount: Int?
+        get() = storedReviewPromptAttemptCount
+        set(value) {
+            storedReviewPromptAttemptCount = value
         }
 
     override var isAutofillBannerOptedOut: Boolean?

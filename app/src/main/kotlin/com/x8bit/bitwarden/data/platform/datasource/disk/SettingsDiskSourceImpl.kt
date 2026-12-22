@@ -47,6 +47,8 @@ private const val IS_VAULT_REGISTERED_FOR_EXPORT = "isVaultRegisteredForExport"
 private const val ADD_ACTION_COUNT = "addActionCount"
 private const val COPY_ACTION_COUNT = "copyActionCount"
 private const val CREATE_ACTION_COUNT = "createActionCount"
+private const val REVIEW_PROMPT_LAST_ATTEMPT_TIME = "reviewPromptLastAttemptTime"
+private const val REVIEW_PROMPT_ATTEMPT_COUNT = "reviewPromptAttemptCount"
 private const val SHOULD_SHOW_ADD_LOGIN_COACH_MARK = "shouldShowAddLoginCoachMark"
 private const val SHOULD_SHOW_GENERATOR_COACH_MARK = "shouldShowGeneratorCoachMark"
 private const val RESUME_SCREEN = "resumeScreen"
@@ -279,6 +281,18 @@ class SettingsDiskSourceImpl(
         get() = getLong(key = BROWSER_AUTOFILL_DIALOG_RESHOW_TIME)?.let { Instant.ofEpochMilli(it) }
         set(value) {
             putLong(key = BROWSER_AUTOFILL_DIALOG_RESHOW_TIME, value = value?.toEpochMilli())
+        }
+
+    override var reviewPromptLastAttemptTime: Instant?
+        get() = getLong(key = REVIEW_PROMPT_LAST_ATTEMPT_TIME)?.let { Instant.ofEpochMilli(it) }
+        set(value) {
+            putLong(key = REVIEW_PROMPT_LAST_ATTEMPT_TIME, value = value?.toEpochMilli())
+        }
+
+    override var reviewPromptAttemptCount: Int?
+        get() = getInt(key = REVIEW_PROMPT_ATTEMPT_COUNT)
+        set(value) {
+            putInt(key = REVIEW_PROMPT_ATTEMPT_COUNT, value = value)
         }
 
     override var isAutofillBannerOptedOut: Boolean?

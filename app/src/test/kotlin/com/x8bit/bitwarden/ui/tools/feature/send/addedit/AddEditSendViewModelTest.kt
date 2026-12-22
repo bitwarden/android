@@ -23,6 +23,7 @@ import com.x8bit.bitwarden.data.auth.repository.model.UserState
 import com.x8bit.bitwarden.data.billing.manager.PremiumStateManager
 import com.x8bit.bitwarden.data.platform.manager.FeatureFlagManager
 import com.x8bit.bitwarden.data.platform.manager.PolicyManager
+import com.x8bit.bitwarden.data.platform.manager.ReviewPromptManager
 import com.x8bit.bitwarden.data.platform.manager.SpecialCircumstanceManager
 import com.x8bit.bitwarden.data.platform.manager.clipboard.BitwardenClipboardManager
 import com.x8bit.bitwarden.data.platform.manager.model.EffectiveSendPolicy
@@ -121,6 +122,10 @@ class AddEditSendViewModelTest : BaseViewModelTest() {
 
     private val premiumStateManager: PremiumStateManager = mockk {
         every { isInAppUpgradeAvailable() } returns false
+    }
+
+    private val reviewPromptManager: ReviewPromptManager = mockk {
+        every { markPendingReviewPrompt() } just runs
     }
 
     @BeforeEach
@@ -777,6 +782,46 @@ class AddEditSendViewModelTest : BaseViewModelTest() {
                 vaultRepository.createSend(sendView = mockSendView, fileUri = null)
                 specialCircumstanceManager.specialCircumstance = null
             }
+            verify(exactly = 0) {
+                reviewPromptManager.markPendingReviewPrompt()
+            }
+        }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `SaveClick with in-app createSend success should mark pending review prompt`() =
+        runTest {
+            val viewState = DEFAULT_VIEW_STATE.copy(
+                common = DEFAULT_COMMON_STATE.copy(name = "input"),
+                selectedType = VALID_TEXT_TYPE_STATE,
+            )
+            val initialState = DEFAULT_STATE.copy(
+                shouldFinishOnComplete = false,
+                isShared = false,
+                viewState = viewState,
+            )
+            val mockSendView = mockk<SendView>()
+            every { viewState.toSendView(clock) } returns mockSendView
+            val sendUrl = "www.test.com/send/test"
+            val resultSendView = mockk<SendView> {
+                every { toSendUrl(DEFAULT_ENVIRONMENT_URL) } returns sendUrl
+            }
+            coEvery {
+                vaultRepository.createSend(sendView = mockSendView, fileUri = null)
+            } returns CreateSendResult.Success(sendView = resultSendView)
+            val viewModel = createViewModel(initialState)
+
+            viewModel.eventFlow.test {
+                viewModel.trySendAction(AddEditSendAction.SaveClick)
+                assertEquals(AddEditSendEvent.NavigateBack, awaitItem())
+                assertEquals(
+                    AddEditSendEvent.ShowShareSheet(message = "www.test.com/send/test"),
+                    awaitItem(),
+                )
+            }
+            verify(exactly = 1) {
+                reviewPromptManager.markPendingReviewPrompt()
+            }
         }
 
     @Suppress("MaxLineLength")
@@ -815,6 +860,9 @@ class AddEditSendViewModelTest : BaseViewModelTest() {
             coVerify(exactly = 1) {
                 vaultRepository.createSend(sendView = mockSendView, fileUri = null)
                 specialCircumstanceManager.specialCircumstance = null
+            }
+            verify(exactly = 0) {
+                reviewPromptManager.markPendingReviewPrompt()
             }
         }
 
@@ -2361,6 +2409,7 @@ class AddEditSendViewModelTest : BaseViewModelTest() {
         snackbarRelayManager = snackbarRelayManager,
         generatorRepository = generatorRepository,
         premiumStateManager = premiumStateManager,
+        reviewPromptManager = reviewPromptManager,
     )
 }
 

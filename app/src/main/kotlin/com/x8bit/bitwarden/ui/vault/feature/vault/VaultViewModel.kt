@@ -130,7 +130,7 @@ class VaultViewModel @Inject constructor(
     private val credentialExchangeRegistryManager: CredentialExchangeRegistryManager,
     private val userNotificationPolicyManager: UserNotificationPolicyManager,
     buildInfoManager: BuildInfoManager,
-    featureFlagManager: FeatureFlagManager,
+    private val featureFlagManager: FeatureFlagManager,
     snackbarRelayManager: SnackbarRelayManager<SnackbarRelay>,
 ) : BaseViewModel<VaultState, VaultEvent, VaultAction>(
     initialState = run {
@@ -359,8 +359,7 @@ class VaultViewModel @Inject constructor(
                         .ThirdPartyBrowserAutofill(browserAutofillDialogManager.browserCount)
                         .takeIf {
                             vaultState.dialog == null &&
-                                !featureFlagManager.getFeatureFlag(FlagKey.AutofillOffBanner) &&
-                                browserAutofillDialogManager.shouldShowDialog
+                                shouldShowThirdPartyBrowserAutofillDialog()
                         }
                         ?: vaultState.dialog,
                 )
@@ -610,10 +609,23 @@ class VaultViewModel @Inject constructor(
             else -> Unit
         }
 
-        if (reviewPromptManager.shouldPromptForAppReview()) {
+        if (shouldPromptForAppReview()) {
+            reviewPromptManager.recordReviewPromptAttempt()
             sendEvent(VaultEvent.PromptForAppReview)
         }
     }
+
+    private fun shouldPromptForAppReview(): Boolean =
+        specialCircumstanceManager.specialCircumstance == null &&
+            state.viewState is VaultState.ViewState.Content &&
+            state.dialog == null &&
+            !needsKdfUpdateToMinimums() &&
+            !shouldShowThirdPartyBrowserAutofillDialog() &&
+            reviewPromptManager.shouldPromptForAppReview()
+
+    private fun shouldShowThirdPartyBrowserAutofillDialog(): Boolean =
+        !featureFlagManager.getFeatureFlag(FlagKey.AutofillOffBanner) &&
+            browserAutofillDialogManager.shouldShowDialog
 
     private fun handleIconLoadingSettingReceive(
         action: VaultAction.Internal.IconLoadingSettingReceive,

@@ -8,6 +8,7 @@ import com.bitwarden.ui.platform.resource.BitwardenString
 import com.bitwarden.ui.util.Text
 import com.bitwarden.ui.util.asText
 import com.x8bit.bitwarden.data.platform.manager.FirstTimeActionManager
+import com.x8bit.bitwarden.data.platform.manager.ReviewPromptManager
 import com.x8bit.bitwarden.data.platform.repository.EnvironmentRepository
 import com.x8bit.bitwarden.data.platform.util.toUriOrNull
 import com.x8bit.bitwarden.data.vault.manager.model.SyncVaultDataResult
@@ -28,6 +29,7 @@ class ImportLoginsViewModel @Inject constructor(
     private val firstTimeActionManager: FirstTimeActionManager,
     private val environmentRepository: EnvironmentRepository,
     private val snackbarRelayManager: SnackbarRelayManager<SnackbarRelay>,
+    private val reviewPromptManager: ReviewPromptManager,
 ) : BaseViewModel<ImportLoginsState, ImportLoginsEvent, ImportLoginsAction>(
     initialState = run {
         val vaultUrl = environmentRepository.environment.environmentUrlData.webVault
@@ -72,6 +74,7 @@ class ImportLoginsViewModel @Inject constructor(
                 showBottomSheet = false,
             )
         }
+        reviewPromptManager.markPendingReviewPrompt()
         snackbarRelayManager.sendSnackbarData(
             data = BitwardenSnackbarData(
                 messageHeader = BitwardenString.logins_imported.asText(),
