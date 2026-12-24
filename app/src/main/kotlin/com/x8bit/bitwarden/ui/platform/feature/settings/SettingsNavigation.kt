@@ -64,6 +64,7 @@ fun EntryProviderScope<SettingsGraph>.settingsDestinations(
     onNavigateToAboutPrivilegedApps: () -> Unit,
     onNavigateToManageDevices: () -> Unit,
     onNavigateToUpgradedToPremium: () -> Unit,
+    onNavigateToVault: () -> Unit,
 ) {
     rootPushEntry<SettingsGraph.SettingsRoute> {
         SettingsScreen(
@@ -120,6 +121,7 @@ fun EntryProviderScope<SettingsGraph>.settingsDestinations(
     planDestination(
         onNavigateBack = { navigationController.navigateBack() },
         onNavigateToUpgradedToPremium = onNavigateToUpgradedToPremium,
+        onNavigateToVault = onNavigateToVault,
     )
 }
 

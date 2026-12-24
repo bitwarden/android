@@ -27,6 +27,7 @@ data class PlanHandlers(
     val onRetryPortalClick: () -> Unit,
     val onRetrySubscriptionClick: () -> Unit,
     val onSeeWhatsIncludedClick: () -> Unit,
+    val onContinueWithFreePlanClick: () -> Unit,
 ) {
     @Suppress("UndocumentedPublicClass")
     companion object {
@@ -68,6 +69,9 @@ data class PlanHandlers(
             },
             onSeeWhatsIncludedClick = {
                 viewModel.trySendAction(PlanAction.SeeWhatsIncludedClick)
+            },
+            onContinueWithFreePlanClick = {
+                viewModel.trySendAction(PlanAction.ContinueWithFreePlanClick)
             },
         )
     }
