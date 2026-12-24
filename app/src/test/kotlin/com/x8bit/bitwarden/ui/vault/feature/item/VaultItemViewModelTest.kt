@@ -77,6 +77,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
@@ -192,6 +194,21 @@ class VaultItemViewModelTest : BaseViewModelTest() {
             )
         }
     }
+
+    @Test
+    fun `vault data updates should update isPremiumTrialActive from the active account`() =
+        runTest {
+            val viewModel = createViewModel(state = DEFAULT_STATE)
+            assertFalse(viewModel.stateFlow.value.isPremiumTrialActive)
+
+            mutableUserStateFlow.value = DEFAULT_USER_STATE.copy(
+                accounts = DEFAULT_USER_STATE.accounts.map {
+                    it.copy(isPremiumTrialActive = true)
+                },
+            )
+
+            assertTrue(viewModel.stateFlow.value.isPremiumTrialActive)
+        }
 
     @Test
     fun `snackbar relay emission should send ShowSnackbar`() = runTest {
@@ -4324,6 +4341,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                 ),
                 fido2CredentialCreationDateText = null,
                 canViewTotpCode = true,
+                isTotpProvidedByOrganization = false,
             )
 
         private val DEFAULT_CARD_TYPE: VaultItemState.ViewState.Content.ItemType.Card =

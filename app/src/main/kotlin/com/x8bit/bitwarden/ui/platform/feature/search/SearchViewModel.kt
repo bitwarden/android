@@ -151,6 +151,7 @@ class SearchViewModel @AssistedInject constructor(
                 totpData = specialCircumstance?.toTotpDataOrNull(),
                 hasMasterPassword = activeAccount.hasMasterPassword,
                 isPremium = activeAccount.isPremium,
+                isPremiumTrialActive = activeAccount.isPremiumTrialActive,
                 restrictItemTypesPolicyOrgIds = persistentListOf(),
                 policyDisablesRemovePassword = policyManager
                     .getEffectiveSendPolicy()
@@ -1225,6 +1226,7 @@ data class SearchState(
     val restrictItemTypesPolicyOrgIds: ImmutableList<String>,
     val policyDisablesRemovePassword: Boolean,
     val isVfo1FoundationEnabled: Boolean = false,
+    val isPremiumTrialActive: Boolean = false,
 ) : Parcelable {
 
     /**

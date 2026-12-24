@@ -239,6 +239,11 @@ class VaultAddEditViewModel @AssistedInject constructor(
                 shouldClearSpecialCircumstance = autofillSelectionData == null,
                 defaultUriMatchType = settingsRepository.defaultUriMatchType,
                 hasPremium = authRepository.userStateFlow.value?.activeAccount?.isPremium == true,
+                isPremiumTrialActive = authRepository
+                    .userStateFlow
+                    .value
+                    ?.activeAccount
+                    ?.isPremiumTrialActive == true,
             )
         },
 ) {
@@ -2844,6 +2849,7 @@ data class VaultAddEditState(
     val hasPremium: Boolean,
     val shouldExitOnSave: Boolean = false,
     val shouldClearSpecialCircumstance: Boolean = true,
+    val isPremiumTrialActive: Boolean = false,
     val totpData: TotpData? = null,
     val createCredentialRequest: CreateCredentialRequest? = null,
     val defaultUriMatchType: UriMatchType,

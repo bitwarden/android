@@ -33,6 +33,12 @@ sealed class ListingItemOverflowAction : Parcelable {
     abstract val speedBump: BitwardenTwoButtonDialogData?
 
     /**
+     * Whether the option is a Premium feature, which is marked as included in the user's Premium
+     * trial while the trial is active.
+     */
+    open val isPremiumFeature: Boolean get() = false
+
+    /**
      * Represents the send actions.
      */
     sealed class SendAction : ListingItemOverflowAction() {
@@ -295,6 +301,7 @@ sealed class ListingItemOverflowAction : Parcelable {
         data class ArchiveClick(val cipherId: String) : VaultAction() {
             override val title: Text get() = BitwardenString.archive_verb.asText()
             override val requiresPasswordReprompt: Boolean get() = true
+            override val isPremiumFeature: Boolean get() = true
             override val contentDescription: Text get() = title
             override val speedBump: BitwardenTwoButtonDialogData
                 get() = BitwardenTwoButtonDialogData(

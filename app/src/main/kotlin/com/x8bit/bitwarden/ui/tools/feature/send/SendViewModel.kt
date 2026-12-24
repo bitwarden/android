@@ -79,6 +79,11 @@ class SendViewModel @Inject constructor(
                 singleAllowedSendType = effectiveSendPolicy.singleAllowedSendType,
                 isRefreshing = false,
                 isPremiumUser = authRepo.userStateFlow.value?.activeAccount?.isPremium == true,
+                isPremiumTrialActive = authRepo
+                    .userStateFlow
+                    .value
+                    ?.activeAccount
+                    ?.isPremiumTrialActive == true,
                 isUpgradedToPremiumCardEligible = false,
             )
         },
@@ -198,7 +203,11 @@ class SendViewModel @Inject constructor(
 
     private fun handleUserStateReceive(action: SendAction.Internal.UserStateReceive) {
         mutableStateFlow.update {
-            it.copy(isPremiumUser = action.userState?.activeAccount?.isPremium == true)
+            val activeAccount = action.userState?.activeAccount
+            it.copy(
+                isPremiumUser = activeAccount?.isPremium == true,
+                isPremiumTrialActive = activeAccount?.isPremiumTrialActive == true,
+            )
         }
     }
 
@@ -548,6 +557,7 @@ data class SendState(
     val isRefreshing: Boolean,
     val isPremiumUser: Boolean,
     val isUpgradedToPremiumCardEligible: Boolean = false,
+    val isPremiumTrialActive: Boolean = false,
 ) : Parcelable {
     /**
      * Whether the search icon should be shown.

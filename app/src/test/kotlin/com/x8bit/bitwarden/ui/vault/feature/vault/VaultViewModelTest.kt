@@ -36,7 +36,6 @@ import com.x8bit.bitwarden.data.autofill.model.browser.BrowserPackage
 import com.x8bit.bitwarden.data.billing.manager.PremiumStateManager
 import com.x8bit.bitwarden.data.billing.manager.PremiumTrialManager
 import com.x8bit.bitwarden.data.billing.model.PremiumCard
-import com.x8bit.bitwarden.data.billing.repository.model.PremiumTrialState
 import com.x8bit.bitwarden.data.platform.manager.CredentialExchangeRegistryManager
 import com.x8bit.bitwarden.data.platform.manager.FeatureFlagManager
 import com.x8bit.bitwarden.data.platform.manager.FirstTimeActionManager
@@ -277,8 +276,6 @@ class VaultViewModelTest : BaseViewModelTest() {
     private val mutablePremiumUpgradeBannerEligibleFlow =
         MutableStateFlow(PremiumCard.NONE)
     private val mutableUpgradedToPremiumCardEligibleFlow = MutableStateFlow(false)
-    private val mutablePremiumTrialStateFlow =
-        MutableStateFlow<PremiumTrialState>(PremiumTrialState.None)
     private val mutableShouldShowPremiumTrialWelcomeFlow = MutableStateFlow(false)
     private val mutablePremiumTrialLengthDaysFlow = MutableStateFlow<Int?>(null)
     private val premiumStateManager: PremiumStateManager = mockk {
@@ -293,7 +290,6 @@ class VaultViewModelTest : BaseViewModelTest() {
         every { dismissUpgradedToPremiumCard() } just runs
     }
     private val premiumTrialManager: PremiumTrialManager = mockk {
-        every { premiumTrialStateFlow } returns mutablePremiumTrialStateFlow
         every {
             shouldShowPremiumTrialWelcomeFlow
         } returns mutableShouldShowPremiumTrialWelcomeFlow
@@ -4565,24 +4561,20 @@ class VaultViewModelTest : BaseViewModelTest() {
     }
 
     @Test
-    fun `premiumTrialStateFlow updates should update isPremiumTrialActive`() = runTest {
-        val viewModel = createViewModel()
+    fun `UserStateReceive should update isPremiumTrialActive from the active account`() =
+        runTest {
+            val viewModel = createViewModel()
+            viewModel.stateFlow.test {
+                assertEquals(DEFAULT_STATE, awaitItem())
 
-        viewModel.stateFlow.test {
-            assertEquals(DEFAULT_STATE, awaitItem())
-
-            mutablePremiumTrialStateFlow.value = PremiumTrialState.Active(
-                endDate = Instant.parse("2023-11-26T12:00:00Z"),
-                daysRemaining = 30,
-            )
-            assertEquals(DEFAULT_STATE.copy(isPremiumTrialActive = true), awaitItem())
-
-            mutablePremiumTrialStateFlow.value = PremiumTrialState.Ended(
-                endDate = Instant.parse("2023-11-26T12:00:00Z"),
-            )
-            assertEquals(DEFAULT_STATE, awaitItem())
+                mutableUserStateFlow.value = DEFAULT_USER_STATE.copy(
+                    accounts = DEFAULT_USER_STATE.accounts.map {
+                        it.copy(isPremiumTrialActive = true)
+                    },
+                )
+                assertEquals(DEFAULT_STATE.copy(isPremiumTrialActive = true), awaitItem())
+            }
         }
-    }
 
     @Test
     fun `shouldShowPremiumTrialWelcomeFlow should show the trial welcome after the delay`() =

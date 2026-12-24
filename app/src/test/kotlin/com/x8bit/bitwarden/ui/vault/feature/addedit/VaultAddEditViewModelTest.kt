@@ -356,6 +356,21 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
     }
 
     @Test
+    fun `initial state should set isPremiumTrialActive from the active account`() = runTest {
+        mutableUserStateFlow.update { userState ->
+            userState?.copy(
+                accounts = userState.accounts.map { it.copy(isPremiumTrialActive = true) },
+            )
+        }
+
+        val viewModel = createAddVaultItemViewModel(
+            savedStateHandle = createSavedStateHandleWithState(state = null),
+        )
+
+        assertTrue(viewModel.stateFlow.value.isPremiumTrialActive)
+    }
+
+    @Test
     fun `initial add state should be correct when not autofill`() = runTest {
         val initState = createVaultAddItemState()
         val viewModel = createAddVaultItemViewModel(

@@ -296,6 +296,7 @@ fun createLoginContent(isEmpty: Boolean): VaultItemState.ViewState.Content.ItemT
             .asText("Oct 27, 2023, 12:00\u202FPM")
             .takeUnless { isEmpty },
         canViewTotpCode = true,
+        isTotpProvidedByOrganization = false,
     )
 
 fun createIdentityContent(

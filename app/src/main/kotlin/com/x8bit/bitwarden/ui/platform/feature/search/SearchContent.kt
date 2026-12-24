@@ -17,6 +17,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.bitwarden.ui.platform.base.util.standardHorizontalMargin
 import com.bitwarden.ui.platform.base.util.toListItemCardStyle
+import com.bitwarden.ui.platform.components.badge.premiumTrialSupportingLabelData
 import com.bitwarden.ui.platform.components.dialog.BitwardenSelectionDialog
 import com.bitwarden.ui.platform.components.dialog.BitwardenTwoButtonDialog
 import com.bitwarden.ui.platform.components.dialog.row.BitwardenBasicDialogRow
@@ -32,6 +33,9 @@ import kotlinx.collections.immutable.toPersistentList
 
 /**
  * The contents state for the search screen.
+ *
+ * @param isPremiumTrialActive Whether the user's Premium trial is active, which marks the Premium
+ * feature options as included in the trial.
  */
 @Suppress("LongMethod", "CyclomaticComplexMethod")
 @Composable
@@ -40,7 +44,9 @@ fun SearchContent(
     searchHandlers: SearchHandlers,
     searchType: SearchTypeData,
     modifier: Modifier = Modifier,
+    isPremiumTrialActive: Boolean = false,
 ) {
+    val premiumTrialSupportingLabel = premiumTrialSupportingLabelData()
     var overflowSpeedBumpAction: ListingItemOverflowAction? by rememberSaveable {
         mutableStateOf(null)
     }
@@ -126,6 +132,9 @@ fun SearchContent(
                         SelectionItemData(
                             text = option.title(),
                             contentDescription = option.contentDescription(),
+                            supportingLabel = premiumTrialSupportingLabel.takeIf {
+                                isPremiumTrialActive && option.isPremiumFeature
+                            },
                             onClick = {
                                 when (option) {
                                     is ListingItemOverflowAction.SendAction -> {

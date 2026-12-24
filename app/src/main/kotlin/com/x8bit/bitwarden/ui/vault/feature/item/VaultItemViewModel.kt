@@ -118,6 +118,11 @@ class VaultItemViewModel @AssistedInject constructor(
         baseIconUrl = environmentRepository.environment.baseIconUrl,
         isIconLoadingDisabled = settingsRepository.isIconLoadingDisabled,
         hasPremium = authRepository.userStateFlow.value?.activeAccount?.isPremium == true,
+        isPremiumTrialActive = authRepository
+            .userStateFlow
+            .value
+            ?.activeAccount
+            ?.isPremiumTrialActive == true,
     ),
 ) {
     /**
@@ -1500,6 +1505,7 @@ class VaultItemViewModel @AssistedInject constructor(
                 mutableStateFlow.update {
                     it.copy(
                         hasPremium = userState.activeAccount.isPremium,
+                        isPremiumTrialActive = userState.activeAccount.isPremiumTrialActive,
                         viewState = vaultDataState.toViewStateOrError(
                             account = userState.activeAccount,
                             errorText = BitwardenString.generic_error_message.asText(),
@@ -1512,6 +1518,7 @@ class VaultItemViewModel @AssistedInject constructor(
                 mutableStateFlow.update {
                     it.copy(
                         hasPremium = userState.activeAccount.isPremium,
+                        isPremiumTrialActive = userState.activeAccount.isPremiumTrialActive,
                         viewState = vaultDataState.toViewStateOrError(
                             account = userState.activeAccount,
                             errorText = BitwardenString.generic_error_message.asText(),
@@ -1524,6 +1531,7 @@ class VaultItemViewModel @AssistedInject constructor(
                 mutableStateFlow.update {
                     it.copy(
                         hasPremium = userState.activeAccount.isPremium,
+                        isPremiumTrialActive = userState.activeAccount.isPremiumTrialActive,
                         viewState = VaultItemState.ViewState.Loading,
                     )
                 }
@@ -1533,6 +1541,7 @@ class VaultItemViewModel @AssistedInject constructor(
                 mutableStateFlow.update {
                     it.copy(
                         hasPremium = userState.activeAccount.isPremium,
+                        isPremiumTrialActive = userState.activeAccount.isPremiumTrialActive,
                         viewState = vaultDataState.toViewStateOrError(
                             account = userState.activeAccount,
                             errorText = BitwardenString.internet_connection_required_title
@@ -1550,6 +1559,7 @@ class VaultItemViewModel @AssistedInject constructor(
                 mutableStateFlow.update {
                     it.copy(
                         hasPremium = userState.activeAccount.isPremium,
+                        isPremiumTrialActive = userState.activeAccount.isPremiumTrialActive,
                         viewState = vaultDataState.toViewStateOrError(
                             account = userState.activeAccount,
                             errorText = BitwardenString.generic_error_message.asText(),
@@ -1870,6 +1880,7 @@ data class VaultItemState(
     val baseIconUrl: String,
     val isIconLoadingDisabled: Boolean,
     val hasPremium: Boolean,
+    val isPremiumTrialActive: Boolean = false,
 ) : Parcelable {
 
     /**
@@ -2135,6 +2146,8 @@ data class VaultItemState(
                  * @property isPremiumUser Indicates if the user has subscribed to a Premium
                  * account.
                  * @property canViewTotpCode Indicates if the user can view an associated TOTP code.
+                 * @property isTotpProvidedByOrganization Indicates if the item's organization
+                 * provides the TOTP code.
                  * @property fido2CredentialCreationDateText Optional creation date and time of the
                  * FIDO2 credential associated with the login item.
                  *
@@ -2154,6 +2167,7 @@ data class VaultItemState(
                     val totpCodeItemData: TotpCodeItemData?,
                     val isPremiumUser: Boolean,
                     val canViewTotpCode: Boolean,
+                    val isTotpProvidedByOrganization: Boolean,
                     val fido2CredentialCreationDateText: Text?,
                 ) : ItemType() {
 

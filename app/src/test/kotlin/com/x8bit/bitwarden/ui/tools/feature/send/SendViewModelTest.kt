@@ -951,6 +951,22 @@ class SendViewModelTest : BaseViewModelTest() {
     }
 
     @Test
+    fun `UserStateReceive should update isPremiumTrialActive from the active account`() =
+        runTest {
+            val viewModel = createViewModel()
+            viewModel.stateFlow.test {
+                assertEquals(DEFAULT_STATE, awaitItem())
+
+                mutableUserStateFlow.value = DEFAULT_USER_STATE.copy(
+                    accounts = DEFAULT_USER_STATE.accounts.map {
+                        it.copy(isPremiumTrialActive = true)
+                    },
+                )
+                assertEquals(DEFAULT_STATE.copy(isPremiumTrialActive = true), awaitItem())
+            }
+        }
+
+    @Test
     fun `Upgraded to Premium card eligibility flow updates state`() = runTest {
         val viewModel = createViewModel()
         viewModel.stateFlow.test {

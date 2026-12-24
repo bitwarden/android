@@ -204,6 +204,7 @@ class VaultItemListingViewModel @AssistedInject constructor(
             providerGetPasswordCredentialRequest = passwordGetCredentialRequest,
             getCredentialsRequest = providerGetCredentialsRequest,
             isPremium = activeAccount.isPremium,
+            isPremiumTrialActive = activeAccount.isPremiumTrialActive,
             isRefreshing = false,
         )
     },
@@ -3024,6 +3025,7 @@ data class VaultItemListingState(
     val isPremium: Boolean,
     val isRefreshing: Boolean,
     val isVfo1FoundationEnabled: Boolean = false,
+    val isPremiumTrialActive: Boolean = false,
 ) {
     /**
      * Indicates what action card to display.
