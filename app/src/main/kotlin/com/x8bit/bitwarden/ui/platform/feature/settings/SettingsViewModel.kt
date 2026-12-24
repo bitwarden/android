@@ -235,10 +235,11 @@ class SettingsViewModel @AssistedInject constructor(
         val showsPremiumView = isPremium ||
             premiumStateManager.subscriptionStatusStateFlow.value.isPremiumViewEligible()
         // The Plan screen shows the trial details even without the in-app upgrade.
-        val isTrialActive = premiumTrialManager.premiumTrialStateFlow.value is
-            PremiumTrialState.Active
+        val isTrialShown =
+            premiumTrialManager.premiumTrialStateFlow.value is PremiumTrialState.Active ||
+                premiumTrialManager.premiumTrialRowStateFlow.value is PremiumTrialRowState.Ended
         if (showsPremiumView ||
-            isTrialActive ||
+            isTrialShown ||
             premiumStateManager.isInAppUpgradeAvailable()
         ) {
             sendEvent(SettingsEvent.NavigatePlan)
