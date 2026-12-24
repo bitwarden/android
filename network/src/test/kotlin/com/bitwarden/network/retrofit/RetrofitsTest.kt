@@ -1,5 +1,6 @@
 package com.bitwarden.network.retrofit
 
+import com.bitwarden.network.api.DigitalAssetLinkStatementsApi
 import com.bitwarden.network.interceptor.AuthTokenManager
 import com.bitwarden.network.interceptor.BaseUrlInterceptors
 import com.bitwarden.network.interceptor.CookieInterceptor
@@ -27,6 +28,7 @@ import okhttp3.mockwebserver.MockWebServer
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import retrofit2.Retrofit
@@ -104,6 +106,33 @@ class RetrofitsTest {
         server.shutdown()
         unmockkConstructor(OkHttpClient.Builder::class)
     }
+
+    @Test
+    fun `website statement requests should reject redirects and omit Bitwarden credentials`() =
+        runTest {
+            val api = retrofits.digitalAssetLinkStatementsRetrofit
+                .create<DigitalAssetLinkStatementsApi>()
+            server.enqueue(
+                MockResponse()
+                    .setResponseCode(302)
+                    .setHeader("Location", "/redirected"),
+            )
+            server.enqueue(
+                MockResponse()
+                    .setHeader("Content-Type", "application/json")
+                    .setBody("[]"),
+            )
+
+            val result = api.getStatements(server.url("/.well-known/assetlinks.json"))
+
+            assertTrue(result is NetworkResult.Failure)
+            assertEquals(1, server.requestCount)
+            assertTrue(isPermissionInterceptorCalled)
+            assertFalse(isAuthInterceptorCalled)
+            assertFalse(isCookieInterceptorCalled)
+            assertFalse(isDeviceIdentifierInterceptorCalled)
+            assertFalse(isHeadersInterceptorCalled)
+        }
 
     @Test
     fun `authenticatedApiRetrofit should not invoke the RefreshAuthenticator on success`() =

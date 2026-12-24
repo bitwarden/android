@@ -43,6 +43,11 @@ internal interface Retrofits {
     val fillAssistRetrofit: Retrofit
 
     /**
+     * Fetches Digital Asset Links statements directly from relying-party websites.
+     */
+    val digitalAssetLinkStatementsRetrofit: Retrofit
+
+    /**
      * Allows access to static API calls (ex: external APIs).
      *
      * @param isAuthenticated Indicates if the [Retrofit] instance should use authentication.

@@ -143,6 +143,7 @@ internal class BitwardenServiceClientImpl(
             digitalAssetLinkApi = retrofits
                 .createStaticRetrofit(baseUrl = "https://digitalassetlinks.googleapis.com/")
                 .create(),
+            digitalAssetLinkStatementsApi = retrofits.digitalAssetLinkStatementsRetrofit.create(),
         )
     }
 
