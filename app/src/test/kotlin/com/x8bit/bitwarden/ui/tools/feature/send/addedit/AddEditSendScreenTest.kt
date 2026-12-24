@@ -11,6 +11,7 @@ import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.filterToOne
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -1564,6 +1565,9 @@ class AddEditSendScreenTest : BitwardenComposeTest() {
             .performScrollTo()
             .performClick()
 
+        composeTestRule
+            .onNodeWithText("Specific people")
+            .assert(hasText("Included in your trial"))
         composeTestRule
             .onAllNodesWithText("Included in your trial")
             .assertCountEquals(1)

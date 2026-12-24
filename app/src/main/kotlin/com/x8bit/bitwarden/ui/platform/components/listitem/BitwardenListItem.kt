@@ -193,8 +193,7 @@ fun BitwardenListItem(
  * @property onClick A callback for when the item is clicked.
  * @property contentDescription The content description of the item.
  * @property testTag The optional test tag for the item.
- * @property supportingLabel An optional label displayed beneath the [text], with an optional icon
- * at the end of the item.
+ * @property supportingLabel An optional label displayed beneath the [text].
  */
 data class SelectionItemData(
     val text: String,

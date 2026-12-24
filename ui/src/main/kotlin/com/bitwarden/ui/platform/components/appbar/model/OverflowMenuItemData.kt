@@ -12,8 +12,7 @@ import com.bitwarden.ui.platform.components.model.SupportingLabelData
  * @param isEnabled Indicates that this overflow item is enabled or not.
  * @param color The color of the content.
  * @param testTag The test tag applied to this item.
- * @param supportingLabel An optional label displayed beneath the [text], with an optional icon
- * at the end of the item.
+ * @param supportingLabel An optional label displayed beneath the [text].
  */
 data class OverflowMenuItemData(
     val text: String,
