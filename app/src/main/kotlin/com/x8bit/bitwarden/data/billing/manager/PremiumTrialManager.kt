@@ -1,5 +1,6 @@
 package com.x8bit.bitwarden.data.billing.manager
 
+import com.x8bit.bitwarden.data.billing.model.PremiumTrialRowState
 import com.x8bit.bitwarden.data.billing.repository.model.PremiumTrialState
 import kotlinx.coroutines.flow.StateFlow
 
@@ -14,6 +15,13 @@ interface PremiumTrialManager {
      * remaining count down and when the trial ends.
      */
     val premiumTrialStateFlow: StateFlow<PremiumTrialState>
+
+    /**
+     * Emits the [PremiumTrialRowState] of the row that tells a Free user about their reverse
+     * Premium trial on the vault. It changes on its own as the trial counts down. The vault does
+     * not offer the upgrade card while the row is shown.
+     */
+    val premiumTrialRowStateFlow: StateFlow<PremiumTrialRowState>
 
     /**
      * Emits the length in days of the active user's reverse Premium trial: the time from when the

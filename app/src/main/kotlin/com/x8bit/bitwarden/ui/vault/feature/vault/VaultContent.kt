@@ -42,9 +42,11 @@ private const val HIDDEN_TYPES_COUNT: Int = 2
  *
  * @param isPremiumTrialActive Whether the user's Premium trial is active, which marks the Premium
  * features as included in the trial.
+ * @param premiumTrialRow The reverse Premium trial row shown at the top of the list, or `null`
+ * when there is none.
  */
 @Composable
-@Suppress("LongMethod")
+@Suppress("LongMethod", "LongParameterList")
 fun VaultContent(
     state: VaultState.ViewState.Content,
     actionCardState: VaultState.ActionCardState?,
@@ -52,6 +54,7 @@ fun VaultContent(
     vaultHandlers: VaultHandlers,
     modifier: Modifier = Modifier,
     isPremiumTrialActive: Boolean = false,
+    premiumTrialRow: VaultState.PremiumTrialRow? = null,
 ) {
     // Handles the master password prompt for the row click
     var masterPasswordRepromptItem by rememberSaveable {
@@ -134,6 +137,20 @@ fun VaultContent(
     LazyColumn(
         modifier = modifier,
     ) {
+        premiumTrialRow?.let {
+            item(key = "premium_trial_row") {
+                Spacer(modifier = Modifier.height(height = 12.dp))
+                VaultPremiumTrialRow(
+                    premiumTrialRow = it,
+                    onClick = vaultHandlers.premiumTrialRowClick,
+                    modifier = Modifier
+                        .animateItem()
+                        .fillMaxWidth()
+                        .standardHorizontalMargin(),
+                )
+            }
+        }
+
         actionCardState?.let {
             item(key = "action_card") {
                 Spacer(modifier = Modifier.height(height = 12.dp))

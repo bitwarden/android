@@ -62,6 +62,12 @@ interface PremiumStateManager {
     val isSelfHosted: Boolean
 
     /**
+     * Emits whether the in-app upgrade flow is available. Reactive equivalent of
+     * [isInAppUpgradeAvailable].
+     */
+    val isInAppUpgradeAvailableFlow: StateFlow<Boolean>
+
+    /**
      * Returns `true` when the in-app upgrade flow is available, or `false` otherwise.
      */
     fun isInAppUpgradeAvailable(): Boolean

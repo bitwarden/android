@@ -16,8 +16,10 @@ import com.bitwarden.ui.platform.components.account.model.AccountSummary
 import com.bitwarden.ui.platform.components.snackbar.model.BitwardenSnackbarData
 import com.bitwarden.ui.platform.manager.snackbar.SnackbarRelayManager
 import com.bitwarden.ui.platform.resource.BitwardenDrawable
+import com.bitwarden.ui.platform.resource.BitwardenPlurals
 import com.bitwarden.ui.platform.resource.BitwardenString
 import com.bitwarden.ui.util.Text
+import com.bitwarden.ui.util.asPluralsText
 import com.bitwarden.ui.util.asText
 import com.bitwarden.vault.CipherListViewType
 import com.bitwarden.vault.CipherType
@@ -36,6 +38,7 @@ import com.x8bit.bitwarden.data.autofill.model.browser.BrowserPackage
 import com.x8bit.bitwarden.data.billing.manager.PremiumStateManager
 import com.x8bit.bitwarden.data.billing.manager.PremiumTrialManager
 import com.x8bit.bitwarden.data.billing.model.PremiumCard
+import com.x8bit.bitwarden.data.billing.model.PremiumTrialRowState
 import com.x8bit.bitwarden.data.platform.manager.CredentialExchangeRegistryManager
 import com.x8bit.bitwarden.data.platform.manager.FeatureFlagManager
 import com.x8bit.bitwarden.data.platform.manager.FirstTimeActionManager
@@ -109,6 +112,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -277,6 +281,8 @@ class VaultViewModelTest : BaseViewModelTest() {
         MutableStateFlow(PremiumCard.NONE)
     private val mutableUpgradedToPremiumCardEligibleFlow = MutableStateFlow(false)
     private val mutableShouldShowPremiumTrialWelcomeFlow = MutableStateFlow(false)
+    private val mutablePremiumTrialRowStateFlow =
+        MutableStateFlow<PremiumTrialRowState>(PremiumTrialRowState.None)
     private val mutablePremiumTrialLengthDaysFlow = MutableStateFlow<Int?>(null)
     private val premiumStateManager: PremiumStateManager = mockk {
         every {
@@ -295,6 +301,7 @@ class VaultViewModelTest : BaseViewModelTest() {
         } returns mutableShouldShowPremiumTrialWelcomeFlow
         every { premiumTrialLengthDaysFlow } returns mutablePremiumTrialLengthDaysFlow
         every { markPremiumTrialWelcomeShown() } just runs
+        every { premiumTrialRowStateFlow } returns mutablePremiumTrialRowStateFlow
     }
 
     @AfterEach
@@ -701,6 +708,31 @@ class VaultViewModelTest : BaseViewModelTest() {
         assertEquals(
             VaultState.ActionCardState.UpgradePremium,
             state.actionCard,
+        )
+    }
+
+    @Test
+    fun `actionCard should not return UpgradePremium while the Premium trial row is shown`() {
+        val trialRow = VaultState.PremiumTrialRow(
+            title = BitwardenString.premium_trial.asText(),
+            subtitle = BitwardenPlurals.x_days_left.asPluralsText(quantity = 30, 30),
+        )
+        val contentState = createMockVaultState(viewState = DEFAULT_CONTENT_VIEW_STATE).copy(
+            premiumCard = PremiumCard.UPGRADE,
+            premiumTrialRow = trialRow,
+        )
+        assertNotEquals(VaultState.ActionCardState.UpgradePremium, contentState.actionCard)
+
+        val noItemsState = createMockVaultState(viewState = VaultState.ViewState.NoItems).copy(
+            premiumCard = PremiumCard.UPGRADE,
+            premiumTrialRow = trialRow,
+        )
+        assertNotEquals(VaultState.ActionCardState.UpgradePremium, noItemsState.actionCard)
+
+        // Once the row is gone, the upgrade card is offered again.
+        assertEquals(
+            VaultState.ActionCardState.UpgradePremium,
+            contentState.copy(premiumTrialRow = null).actionCard,
         )
     }
 
@@ -4575,6 +4607,42 @@ class VaultViewModelTest : BaseViewModelTest() {
                 assertEquals(DEFAULT_STATE.copy(isPremiumTrialActive = true), awaitItem())
             }
         }
+
+    @Test
+    fun `premiumTrialRowStateFlow updates should update the Premium trial row`() = runTest {
+        val viewModel = createViewModel()
+
+        viewModel.stateFlow.test {
+            assertEquals(DEFAULT_STATE, awaitItem())
+
+            mutablePremiumTrialRowStateFlow.value = PremiumTrialRowState.Active(daysRemaining = 30)
+            assertEquals(
+                DEFAULT_STATE.copy(
+                    premiumTrialRow = VaultState.PremiumTrialRow(
+                        title = BitwardenString.premium_trial.asText(),
+                        subtitle = BitwardenPlurals.x_days_left.asPluralsText(
+                            quantity = 30,
+                            30,
+                        ),
+                    ),
+                ),
+                awaitItem(),
+            )
+
+            mutablePremiumTrialRowStateFlow.value = PremiumTrialRowState.None
+            assertEquals(DEFAULT_STATE, awaitItem())
+        }
+    }
+
+    @Test
+    fun `PremiumTrialRowClick should emit NavigateToPremiumTrial`() = runTest {
+        val viewModel = createViewModel()
+
+        viewModel.eventFlow.test {
+            viewModel.trySendAction(VaultAction.PremiumTrialRowClick)
+            assertEquals(VaultEvent.NavigateToPremiumTrial, awaitItem())
+        }
+    }
 
     @Test
     fun `shouldShowPremiumTrialWelcomeFlow should show the trial welcome after the delay`() =
