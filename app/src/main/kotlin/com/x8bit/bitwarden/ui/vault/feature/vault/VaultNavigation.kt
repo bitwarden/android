@@ -46,7 +46,7 @@ fun EntryProviderScope<VaultGraph>.vaultDestination(
             onNavigateToAboutScreen = onNavigateToAboutScreen,
             onNavigateToAutofillScreen = onNavigateToAutofillScreen,
             onNavigateToPlan = onNavigateToPlan,
-                onNavigateToPremiumTrial = onNavigateToPremiumTrial,
+            onNavigateToPremiumTrial = onNavigateToPremiumTrial,
         )
     }
 }
