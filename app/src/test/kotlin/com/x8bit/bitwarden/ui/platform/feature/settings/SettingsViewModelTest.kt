@@ -155,7 +155,10 @@ class SettingsViewModelTest : BaseViewModelTest() {
     @Test
     fun `on SettingsClick with PLAN for trial user without in-app upgrade emits NavigatePlan`() =
         runTest {
-            mutableUserStateFlow.value = createUserState(isPremium = true)
+            mutableUserStateFlow.value = createUserState(
+                isPremium = true,
+                isPremiumTrialActive = true,
+            )
             mutablePremiumTrialStateFlow.value = ACTIVE_TRIAL
             every { premiumStateManager.isInAppUpgradeAvailable() } returns false
             val viewModel = createViewModel()
@@ -200,7 +203,7 @@ class SettingsViewModelTest : BaseViewModelTest() {
         }
 
     @Test
-    fun `on SettingsClick with PLAN for trial user without in-app upgrade should open web vault`() =
+    fun `on SettingsClick with PLAN for trial user with trial flag off should open web vault`() =
         runTest {
             mutableUserStateFlow.value = createUserState(
                 isPremium = true,
