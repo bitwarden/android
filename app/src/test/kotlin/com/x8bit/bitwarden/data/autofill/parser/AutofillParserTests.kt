@@ -354,7 +354,6 @@ class AutofillParserTests {
         )
         every {
             loginViewNode.toAutofillView(
-                parentWebsite = any(),
                 isIdentityAutofillEnabled = any(),
                 isAutofillImprovementsEnabled = false,
             )
@@ -435,7 +434,6 @@ class AutofillParserTests {
         )
         every {
             loginViewNode.toAutofillView(
-                parentWebsite = any(),
                 isIdentityAutofillEnabled = any(),
                 isAutofillImprovementsEnabled = true,
             )
@@ -489,7 +487,6 @@ class AutofillParserTests {
             every { this@mockk.isFocused } returns false
             every {
                 this@mockk.toAutofillView(
-                    parentWebsite = any(),
                     isIdentityAutofillEnabled = any(),
                     isAutofillImprovementsEnabled = false,
                 )
@@ -508,7 +505,6 @@ class AutofillParserTests {
             every { this@mockk.isFocused } returns false
             every {
                 this@mockk.toAutofillView(
-                    parentWebsite = any(),
                     isIdentityAutofillEnabled = any(),
                     isAutofillImprovementsEnabled = false,
                 )
@@ -535,7 +531,6 @@ class AutofillParserTests {
             every { this@mockk.idPackage } returns null
             every {
                 this@mockk.toAutofillView(
-                    parentWebsite = any(),
                     isIdentityAutofillEnabled = any(),
                     isAutofillImprovementsEnabled = false,
                 )
@@ -878,7 +873,6 @@ class AutofillParserTests {
             every { this@mockk.website } returns null
             every {
                 this@mockk.toAutofillView(
-                    parentWebsite = any(),
                     isIdentityAutofillEnabled = any(),
                     isAutofillImprovementsEnabled = false,
                 )
@@ -895,7 +889,6 @@ class AutofillParserTests {
             every { this@mockk.website } returns null
             every {
                 this@mockk.toAutofillView(
-                    parentWebsite = any(),
                     isIdentityAutofillEnabled = any(),
                     isAutofillImprovementsEnabled = false,
                 )
@@ -911,7 +904,6 @@ class AutofillParserTests {
             every { this@mockk.website } returns null
             every {
                 this@mockk.toAutofillView(
-                    parentWebsite = any(),
                     isIdentityAutofillEnabled = any(),
                     isAutofillImprovementsEnabled = false,
                 )
@@ -979,7 +971,6 @@ class AutofillParserTests {
         )
         every {
             loginViewNode.toAutofillView(
-                parentWebsite = any(),
                 isIdentityAutofillEnabled = any(),
                 isAutofillImprovementsEnabled = false,
             )
@@ -1087,21 +1078,18 @@ class AutofillParserTests {
         )
         every {
             rootViewNode.toAutofillView(
-                parentWebsite = any(),
                 isIdentityAutofillEnabled = any(),
                 isAutofillImprovementsEnabled = false,
             )
         } returns null
         every {
             hiddenUserNameViewNode.toAutofillView(
-                parentWebsite = any(),
                 isIdentityAutofillEnabled = any(),
                 isAutofillImprovementsEnabled = false,
             )
         } returns unusedAutofillView
         every {
             passwordViewNode.toAutofillView(
-                parentWebsite = any(),
                 isIdentityAutofillEnabled = any(),
                 isAutofillImprovementsEnabled = false,
             )
@@ -1316,14 +1304,12 @@ class AutofillParserTests {
         )
         every {
             urlBarViewNode.toAutofillView(
-                parentWebsite = any(),
                 isIdentityAutofillEnabled = any(),
                 isAutofillImprovementsEnabled = false,
             )
         } returns unusedFocusedView
         every {
             loginViewNode.toAutofillView(
-                parentWebsite = any(),
                 isIdentityAutofillEnabled = any(),
                 isAutofillImprovementsEnabled = false,
             )
@@ -1584,7 +1570,6 @@ class AutofillParserTests {
         )
         every {
             cardViewNode.toAutofillView(
-                parentWebsite = any(),
                 isIdentityAutofillEnabled = any(),
                 isAutofillImprovementsEnabled = false,
             )
@@ -1647,7 +1632,6 @@ class AutofillParserTests {
         )
         every {
             loginViewNode.toAutofillView(
-                parentWebsite = any(),
                 isIdentityAutofillEnabled = any(),
                 isAutofillImprovementsEnabled = false,
             )
@@ -1726,7 +1710,6 @@ class AutofillParserTests {
         every { assistStructure.getWindowNodeAt(0) } returns loginWindowNode
         every {
             loginViewNode.toAutofillView(
-                parentWebsite = any(),
                 isIdentityAutofillEnabled = any(),
                 isAutofillImprovementsEnabled = false,
             )
@@ -1805,7 +1788,6 @@ class AutofillParserTests {
         every { assistStructure.getWindowNodeAt(0) } returns cardWindowNode
         every {
             cardViewNode.toAutofillView(
-                parentWebsite = any(),
                 isIdentityAutofillEnabled = any(),
                 isAutofillImprovementsEnabled = false,
             )
@@ -1871,7 +1853,6 @@ class AutofillParserTests {
         )
         every {
             identityViewNode.toAutofillView(
-                parentWebsite = any(),
                 isIdentityAutofillEnabled = any(),
                 isAutofillImprovementsEnabled = false,
             )
@@ -1954,7 +1935,6 @@ class AutofillParserTests {
             every { assistStructure.getWindowNodeAt(0) } returns identityWindowNode
             every {
                 identityViewNode.toAutofillView(
-                    parentWebsite = any(),
                     isIdentityAutofillEnabled = any(),
                     isAutofillImprovementsEnabled = false,
                 )
@@ -2039,7 +2019,6 @@ class AutofillParserTests {
         every { assistStructure.getWindowNodeAt(0) } returns loginWindowNode
         every {
             loginViewNode.toAutofillView(
-                parentWebsite = any(),
                 isIdentityAutofillEnabled = any(),
                 isAutofillImprovementsEnabled = false,
             )
@@ -2108,7 +2087,6 @@ class AutofillParserTests {
         every { assistStructure.getWindowNodeAt(0) } returns loginWindowNode
         every {
             loginViewNode.toAutofillView(
-                parentWebsite = any(),
                 isIdentityAutofillEnabled = any(),
                 isAutofillImprovementsEnabled = false,
             )
@@ -2184,7 +2162,6 @@ class AutofillParserTests {
         every { assistStructure.getWindowNodeAt(0) } returns loginWindowNode
         every {
             loginViewNode.toAutofillView(
-                parentWebsite = any(),
                 isIdentityAutofillEnabled = any(),
                 isAutofillImprovementsEnabled = false,
             )
@@ -2240,7 +2217,6 @@ class AutofillParserTests {
         every { assistStructure.getWindowNodeAt(0) } returns loginWindowNode
         every {
             loginViewNode.toAutofillView(
-                parentWebsite = any(),
                 isIdentityAutofillEnabled = any(),
                 isAutofillImprovementsEnabled = false,
             )
@@ -2297,7 +2273,6 @@ class AutofillParserTests {
         every { assistStructure.getWindowNodeAt(0) } returns loginWindowNode
         every {
             loginViewNode.toAutofillView(
-                parentWebsite = any(),
                 isIdentityAutofillEnabled = any(),
                 isAutofillImprovementsEnabled = false,
             )
@@ -2342,7 +2317,6 @@ class AutofillParserTests {
         every { assistStructure.getWindowNodeAt(0) } returns loginWindowNode
         every {
             loginViewNode.toAutofillView(
-                parentWebsite = any(),
                 isIdentityAutofillEnabled = any(),
                 isAutofillImprovementsEnabled = false,
             )
@@ -2382,7 +2356,6 @@ class AutofillParserTests {
         every { assistStructure.getWindowNodeAt(0) } returns loginWindowNode
         every {
             loginViewNode.toAutofillView(
-                parentWebsite = any(),
                 isIdentityAutofillEnabled = any(),
                 isAutofillImprovementsEnabled = false,
             )
@@ -2430,14 +2403,12 @@ class AutofillParserTests {
         )
         every {
             parentViewNode.toAutofillView(
-                parentWebsite = any(),
                 isIdentityAutofillEnabled = any(),
                 isAutofillImprovementsEnabled = false,
             )
         } returns sharedAutofillView
         every {
             childViewNode.toAutofillView(
-                parentWebsite = any(),
                 isIdentityAutofillEnabled = any(),
                 isAutofillImprovementsEnabled = false,
             )
@@ -2521,14 +2492,12 @@ class AutofillParserTests {
         )
         every {
             identityViewNode.toAutofillView(
-                parentWebsite = any(),
                 isIdentityAutofillEnabled = any(),
                 isAutofillImprovementsEnabled = false,
             )
         } returns identityAutofillView
         every {
             loginViewNode.toAutofillView(
-                parentWebsite = any(),
                 isIdentityAutofillEnabled = any(),
                 isAutofillImprovementsEnabled = any(),
             )
@@ -2624,14 +2593,12 @@ class AutofillParserTests {
         every { assistStructure.getWindowNodeAt(1) } returns loginWindowNode
         every {
             identityViewNode.toAutofillView(
-                parentWebsite = any(),
                 isIdentityAutofillEnabled = any(),
                 isAutofillImprovementsEnabled = any(),
             )
         } returns unusedIdentityView
         every {
             loginViewNode.toAutofillView(
-                parentWebsite = any(),
                 isIdentityAutofillEnabled = any(),
                 isAutofillImprovementsEnabled = any(),
             )
@@ -2706,14 +2673,12 @@ class AutofillParserTests {
         )
         every {
             phoneAbovePasswordNodes.phoneHintedViewNode.toAutofillView(
-                parentWebsite = any(),
                 isIdentityAutofillEnabled = false,
                 isAutofillImprovementsEnabled = false,
             )
         } returns unusedPhoneView
         every {
             phoneAbovePasswordNodes.passwordViewNode.toAutofillView(
-                parentWebsite = any(),
                 isIdentityAutofillEnabled = any(),
                 isAutofillImprovementsEnabled = false,
             )
@@ -2786,14 +2751,12 @@ class AutofillParserTests {
         )
         every {
             phoneAbovePasswordNodes.phoneHintedViewNode.toAutofillView(
-                parentWebsite = any(),
                 isIdentityAutofillEnabled = true,
                 isAutofillImprovementsEnabled = false,
             )
         } returns loginUsernameAutofillView
         every {
             phoneAbovePasswordNodes.passwordViewNode.toAutofillView(
-                parentWebsite = any(),
                 isIdentityAutofillEnabled = any(),
                 isAutofillImprovementsEnabled = false,
             )
@@ -2848,7 +2811,6 @@ class AutofillParserTests {
             every { this@mockk.getChildAt(1) } returns passwordViewNode
             every {
                 this@mockk.toAutofillView(
-                    parentWebsite = any(),
                     isIdentityAutofillEnabled = any(),
                     isAutofillImprovementsEnabled = any(),
                 )
@@ -2877,7 +2839,6 @@ class AutofillParserTests {
             card?.let {
                 every {
                     cardViewNode.toAutofillView(
-                        parentWebsite = any(),
                         isIdentityAutofillEnabled = any(),
                         isAutofillImprovementsEnabled = false,
                     )
@@ -2887,7 +2848,6 @@ class AutofillParserTests {
             login?.let {
                 every {
                     loginViewNode.toAutofillView(
-                        parentWebsite = any(),
                         isIdentityAutofillEnabled = any(),
                         isAutofillImprovementsEnabled = false,
                     )
@@ -2897,7 +2857,6 @@ class AutofillParserTests {
             identity?.let {
                 every {
                     identityViewNode.toAutofillView(
-                        parentWebsite = any(),
                         isIdentityAutofillEnabled = any(),
                         isAutofillImprovementsEnabled = false,
                     )
