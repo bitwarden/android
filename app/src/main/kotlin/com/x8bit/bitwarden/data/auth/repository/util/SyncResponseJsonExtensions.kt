@@ -199,10 +199,13 @@ val Policy.policyInformation: PolicyInformation?
                 JSON.decodeFromStringOrNull<PolicyInformation.OrganizationUserNotification>(it)
             }
 
+            PolicyType.ORGANIZATION_DATA_OWNERSHIP -> {
+                JSON.decodeFromStringOrNull<PolicyInformation.OrganizationDataOwnership>(it)
+            }
+
             PolicyType.TWO_FACTOR_AUTHENTICATION,
             PolicyType.SINGLE_ORG,
             PolicyType.REQUIRE_SSO,
-            PolicyType.ORGANIZATION_DATA_OWNERSHIP,
             PolicyType.DISABLE_SEND,
             PolicyType.RESET_PASSWORD,
             PolicyType.DISABLE_PERSONAL_VAULT_EXPORT,

@@ -15,6 +15,8 @@ import com.bitwarden.network.service.CiphersService
 import com.bitwarden.policies.PolicyType
 import com.bitwarden.vault.CipherView
 import com.x8bit.bitwarden.data.auth.datasource.disk.AuthDiskSource
+import com.x8bit.bitwarden.data.auth.repository.model.PolicyInformation
+import com.x8bit.bitwarden.data.auth.repository.util.policyInformation
 import com.x8bit.bitwarden.data.platform.datasource.disk.SettingsDiskSource
 import com.x8bit.bitwarden.data.platform.manager.FeatureFlagManager
 import com.x8bit.bitwarden.data.platform.manager.PolicyManager
@@ -131,15 +133,11 @@ class VaultMigrationManagerImpl(
         isNetworkConnected: Boolean,
     ) {
         mutableVaultMigrationDataStateFlow.update {
-            if (!shouldMigrateVault(
-                    hasPersonalCiphers = hasPersonalCiphers,
-                    isNetworkConnected = isNetworkConnected,
-                )
-            ) {
+            if (!isNetworkConnected || !hasPersonalCiphers) {
                 return@update VaultMigrationData.NoMigrationRequired
             }
 
-            val orgId = policyManager.getPersonalOwnershipPolicyOrganizationId()
+            val orgId = getItemsTransferPolicyOrganizationId()
                 ?: return@update VaultMigrationData.NoMigrationRequired
 
             val orgName = authDiskSource
@@ -157,20 +155,19 @@ class VaultMigrationManagerImpl(
     }
 
     /**
-     * Checks if the user should migrate their vault based on policies, feature flags,
-     * network connectivity, and whether they have personal items.
-     *
-     * @param hasPersonalCiphers Boolean indicating if the user has any personal ciphers.
-     * @param isNetworkConnected Boolean indicating if the device has network connectivity.
-     * @return true if migration conditions are met, false otherwise.
+     * Returns the organization ID of the oldest active organization data ownership policy that
+     * prompts users to transfer their individual items, or `null` if no such policy exists.
      */
-    private fun shouldMigrateVault(
-        hasPersonalCiphers: Boolean,
-        isNetworkConnected: Boolean,
-    ): Boolean =
-        policyManager.getActivePolicies(PolicyType.ORGANIZATION_DATA_OWNERSHIP).any() &&
-            isNetworkConnected &&
-            hasPersonalCiphers
+    private fun getItemsTransferPolicyOrganizationId(): String? =
+        policyManager
+            .getActivePolicies(PolicyType.ORGANIZATION_DATA_OWNERSHIP)
+            .filter {
+                (it.policyInformation as? PolicyInformation.OrganizationDataOwnership)
+                    ?.shouldEnableIndividualItemsTransfer == true
+            }
+            .sortedBy { it.revisionDate }
+            .firstOrNull()
+            ?.organizationId
 
     override suspend fun migratePersonalVault(
         userId: String,

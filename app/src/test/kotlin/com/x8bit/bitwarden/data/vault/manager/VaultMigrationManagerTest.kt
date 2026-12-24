@@ -74,7 +74,6 @@ class VaultMigrationManagerTest {
 
     private val policyManager: PolicyManager = mockk {
         every { getActivePolicies(any()) } returns emptyList()
-        every { getPersonalOwnershipPolicyOrganizationId() } returns null
     }
 
     private val fakeNetworkConnectionManager = FakeNetworkConnectionManager(
@@ -134,13 +133,14 @@ class VaultMigrationManagerTest {
         fakeAuthDiskSource.userState = MOCK_USER_STATE
 
         // Setup conditions for migration
-        val mockPolicy = createMockSdkPolicy(type = PolicyType.ORGANIZATION_DATA_OWNERSHIP)
+        val mockPolicy = createMockSdkPolicy(
+            type = PolicyType.ORGANIZATION_DATA_OWNERSHIP,
+            organizationId = "mockId-1",
+            data = MOCK_TRANSFER_ENABLED_DATA,
+        )
         every {
             policyManager.getActivePolicies(PolicyType.ORGANIZATION_DATA_OWNERSHIP)
         } returns listOf(mockPolicy)
-        every {
-            policyManager.getPersonalOwnershipPolicyOrganizationId()
-        } returns "mockId-1"
 
         // Store organizations
         val syncResponse = createMockSyncResponse(number = 1)
@@ -206,18 +206,197 @@ class VaultMigrationManagerTest {
     }
 
     @Test
+    fun `should emit NoMigrationRequired when individual items transfer is disabled`() = runTest {
+        val userId = "mockId-1"
+        fakeAuthDiskSource.userState = MOCK_USER_STATE
+
+        val mockPolicy = createMockSdkPolicy(
+            type = PolicyType.ORGANIZATION_DATA_OWNERSHIP,
+            organizationId = "mockId-1",
+            data = MOCK_TRANSFER_DISABLED_DATA,
+        )
+        every {
+            policyManager.getActivePolicies(PolicyType.ORGANIZATION_DATA_OWNERSHIP)
+        } returns listOf(mockPolicy)
+
+        val syncResponse = createMockSyncResponse(number = 1)
+        fakeAuthDiskSource.storeOrganizations(
+            userId = userId,
+            organizations = syncResponse.profile.organizations,
+        )
+
+        val vaultMigrationManager = createVaultMigrationManager()
+
+        vaultMigrationManager.vaultMigrationDataStateFlow.test {
+            assertEquals(VaultMigrationData.NoMigrationRequired, awaitItem())
+
+            mutableVaultUnlockDataStateFlow.value = listOf(
+                VaultUnlockData(
+                    userId = userId,
+                    status = VaultUnlockData.Status.UNLOCKED,
+                ),
+            )
+            mutableHasPersonalCiphersFlow.value = true
+
+            // Should remain NoMigrationRequired since the policy does not prompt for transfer
+            expectNoEvents()
+        }
+    }
+
+    @Test
+    fun `should emit NoMigrationRequired when policy data is null`() = runTest {
+        val userId = "mockId-1"
+        fakeAuthDiskSource.userState = MOCK_USER_STATE
+
+        val mockPolicy = createMockSdkPolicy(
+            type = PolicyType.ORGANIZATION_DATA_OWNERSHIP,
+            organizationId = "mockId-1",
+            data = null,
+        )
+        every {
+            policyManager.getActivePolicies(PolicyType.ORGANIZATION_DATA_OWNERSHIP)
+        } returns listOf(mockPolicy)
+
+        val syncResponse = createMockSyncResponse(number = 1)
+        fakeAuthDiskSource.storeOrganizations(
+            userId = userId,
+            organizations = syncResponse.profile.organizations,
+        )
+
+        val vaultMigrationManager = createVaultMigrationManager()
+
+        vaultMigrationManager.vaultMigrationDataStateFlow.test {
+            assertEquals(VaultMigrationData.NoMigrationRequired, awaitItem())
+
+            mutableVaultUnlockDataStateFlow.value = listOf(
+                VaultUnlockData(
+                    userId = userId,
+                    status = VaultUnlockData.Status.UNLOCKED,
+                ),
+            )
+            mutableHasPersonalCiphersFlow.value = true
+
+            // Should remain NoMigrationRequired since the policy does not prompt for transfer
+            expectNoEvents()
+        }
+    }
+
+    @Test
+    fun `should emit NoMigrationRequired when policy data omits individual items transfer`() =
+        runTest {
+            val userId = "mockId-1"
+            fakeAuthDiskSource.userState = MOCK_USER_STATE
+
+            val mockPolicy = createMockSdkPolicy(
+                type = PolicyType.ORGANIZATION_DATA_OWNERSHIP,
+                organizationId = "mockId-1",
+                data = "{}",
+            )
+            every {
+                policyManager.getActivePolicies(PolicyType.ORGANIZATION_DATA_OWNERSHIP)
+            } returns listOf(mockPolicy)
+
+            val syncResponse = createMockSyncResponse(number = 1)
+            fakeAuthDiskSource.storeOrganizations(
+                userId = userId,
+                organizations = syncResponse.profile.organizations,
+            )
+
+            val vaultMigrationManager = createVaultMigrationManager()
+
+            vaultMigrationManager.vaultMigrationDataStateFlow.test {
+                assertEquals(VaultMigrationData.NoMigrationRequired, awaitItem())
+
+                mutableVaultUnlockDataStateFlow.value = listOf(
+                    VaultUnlockData(
+                        userId = userId,
+                        status = VaultUnlockData.Status.UNLOCKED,
+                    ),
+                )
+                mutableHasPersonalCiphersFlow.value = true
+
+                // Should remain NoMigrationRequired since the policy does not prompt for transfer
+                expectNoEvents()
+            }
+        }
+
+    @Test
+    fun `should emit MigrationRequired for oldest policy with items transfer enabled`() =
+        runTest {
+            val userId = "mockId-1"
+            fakeAuthDiskSource.userState = MOCK_USER_STATE
+
+            // Oldest policy overall, but it does not prompt for transfer.
+            val disabledPolicy = createMockSdkPolicy(
+                number = 2,
+                type = PolicyType.ORGANIZATION_DATA_OWNERSHIP,
+                organizationId = "mockOrganizationId-2",
+                data = MOCK_TRANSFER_DISABLED_DATA,
+                revisionDate = Instant.parse("2023-01-01T00:00:00Z"),
+            )
+            // Oldest policy that prompts for transfer.
+            val enabledPolicy = createMockSdkPolicy(
+                number = 1,
+                type = PolicyType.ORGANIZATION_DATA_OWNERSHIP,
+                organizationId = "mockId-1",
+                data = MOCK_TRANSFER_ENABLED_DATA,
+                revisionDate = Instant.parse("2024-01-01T00:00:00Z"),
+            )
+            // Newer policy that prompts for transfer.
+            val newerEnabledPolicy = createMockSdkPolicy(
+                number = 3,
+                type = PolicyType.ORGANIZATION_DATA_OWNERSHIP,
+                organizationId = "mockOrganizationId-3",
+                data = MOCK_TRANSFER_ENABLED_DATA,
+                revisionDate = Instant.parse("2025-01-01T00:00:00Z"),
+            )
+            every {
+                policyManager.getActivePolicies(PolicyType.ORGANIZATION_DATA_OWNERSHIP)
+            } returns listOf(newerEnabledPolicy, enabledPolicy, disabledPolicy)
+
+            val syncResponse = createMockSyncResponse(number = 1)
+            fakeAuthDiskSource.storeOrganizations(
+                userId = userId,
+                organizations = syncResponse.profile.organizations,
+            )
+
+            val vaultMigrationManager = createVaultMigrationManager()
+
+            vaultMigrationManager.vaultMigrationDataStateFlow.test {
+                assertEquals(VaultMigrationData.NoMigrationRequired, awaitItem())
+
+                mutableVaultUnlockDataStateFlow.value = listOf(
+                    VaultUnlockData(
+                        userId = userId,
+                        status = VaultUnlockData.Status.UNLOCKED,
+                    ),
+                )
+                mutableHasPersonalCiphersFlow.value = true
+
+                assertEquals(
+                    VaultMigrationData.MigrationRequired(
+                        organizationId = "mockId-1",
+                        organizationName = "mockName-1",
+                    ),
+                    awaitItem(),
+                )
+            }
+        }
+
+    @Test
     fun `should emit NoMigrationRequired when no network connection`() = runTest {
         val userId = "mockId-1"
         fakeAuthDiskSource.userState = MOCK_USER_STATE
         fakeNetworkConnectionManager.fakeIsNetworkConnected = false
 
-        val mockPolicy = createMockSdkPolicy(type = PolicyType.ORGANIZATION_DATA_OWNERSHIP)
+        val mockPolicy = createMockSdkPolicy(
+            type = PolicyType.ORGANIZATION_DATA_OWNERSHIP,
+            organizationId = "mockId-1",
+            data = MOCK_TRANSFER_ENABLED_DATA,
+        )
         every {
             policyManager.getActivePolicies(PolicyType.ORGANIZATION_DATA_OWNERSHIP)
         } returns listOf(mockPolicy)
-        every {
-            policyManager.getPersonalOwnershipPolicyOrganizationId()
-        } returns "mockId-1"
 
         val syncResponse = createMockSyncResponse(number = 1)
         fakeAuthDiskSource.storeOrganizations(
@@ -251,7 +430,11 @@ class VaultMigrationManagerTest {
         val userId = "mockId-1"
         fakeAuthDiskSource.userState = MOCK_USER_STATE
 
-        val mockPolicy = createMockSdkPolicy(type = PolicyType.ORGANIZATION_DATA_OWNERSHIP)
+        val mockPolicy = createMockSdkPolicy(
+            type = PolicyType.ORGANIZATION_DATA_OWNERSHIP,
+            organizationId = "mockId-1",
+            data = MOCK_TRANSFER_ENABLED_DATA,
+        )
         every {
             policyManager.getActivePolicies(PolicyType.ORGANIZATION_DATA_OWNERSHIP)
         } returns listOf(mockPolicy)
@@ -286,9 +469,6 @@ class VaultMigrationManagerTest {
         every {
             policyManager.getActivePolicies(PolicyType.ORGANIZATION_DATA_OWNERSHIP)
         } returns listOf(mockPolicy)
-        every {
-            policyManager.getPersonalOwnershipPolicyOrganizationId()
-        } returns null
 
         val vaultMigrationManager = createVaultMigrationManager()
 
@@ -316,13 +496,14 @@ class VaultMigrationManagerTest {
         val userId = "mockId-1"
         fakeAuthDiskSource.userState = MOCK_USER_STATE
 
-        val mockPolicy = createMockSdkPolicy(type = PolicyType.ORGANIZATION_DATA_OWNERSHIP)
+        val mockPolicy = createMockSdkPolicy(
+            type = PolicyType.ORGANIZATION_DATA_OWNERSHIP,
+            organizationId = "mockId-1",
+            data = MOCK_TRANSFER_ENABLED_DATA,
+        )
         every {
             policyManager.getActivePolicies(PolicyType.ORGANIZATION_DATA_OWNERSHIP)
         } returns listOf(mockPolicy)
-        every {
-            policyManager.getPersonalOwnershipPolicyOrganizationId()
-        } returns "mockId-1"
 
         // Store organizations as null in authDiskSource
         fakeAuthDiskSource.storeOrganizations(userId = userId, organizations = null)
@@ -353,14 +534,15 @@ class VaultMigrationManagerTest {
         val userId = "mockId-1"
         fakeAuthDiskSource.userState = MOCK_USER_STATE
 
-        val mockPolicy = createMockSdkPolicy(type = PolicyType.ORGANIZATION_DATA_OWNERSHIP)
+        val mockPolicy = createMockSdkPolicy(
+            type = PolicyType.ORGANIZATION_DATA_OWNERSHIP,
+            organizationId = "non-existent-org-id",
+            data = MOCK_TRANSFER_ENABLED_DATA,
+        )
         every {
             policyManager.getActivePolicies(PolicyType.ORGANIZATION_DATA_OWNERSHIP)
         } returns listOf(mockPolicy)
         // Return a different org ID that doesn't match the one in the sync response
-        every {
-            policyManager.getPersonalOwnershipPolicyOrganizationId()
-        } returns "non-existent-org-id"
 
         // Store organizations with a different ID
         val syncResponse = createMockSyncResponse(number = 1)
@@ -395,13 +577,14 @@ class VaultMigrationManagerTest {
         val userId = "mockId-1"
         fakeAuthDiskSource.userState = MOCK_USER_STATE
 
-        val mockPolicy = createMockSdkPolicy(type = PolicyType.ORGANIZATION_DATA_OWNERSHIP)
+        val mockPolicy = createMockSdkPolicy(
+            type = PolicyType.ORGANIZATION_DATA_OWNERSHIP,
+            organizationId = "mockId-1",
+            data = MOCK_TRANSFER_ENABLED_DATA,
+        )
         every {
             policyManager.getActivePolicies(PolicyType.ORGANIZATION_DATA_OWNERSHIP)
         } returns listOf(mockPolicy)
-        every {
-            policyManager.getPersonalOwnershipPolicyOrganizationId()
-        } returns "mockId-1"
 
         val syncResponse = createMockSyncResponse(number = 1)
         fakeAuthDiskSource.storeOrganizations(
@@ -434,13 +617,14 @@ class VaultMigrationManagerTest {
         // Set sync time as null (never synced)
         mutableLastSyncTimeFlow.value = null
 
-        val mockPolicy = createMockSdkPolicy(type = PolicyType.ORGANIZATION_DATA_OWNERSHIP)
+        val mockPolicy = createMockSdkPolicy(
+            type = PolicyType.ORGANIZATION_DATA_OWNERSHIP,
+            organizationId = "mockId-1",
+            data = MOCK_TRANSFER_ENABLED_DATA,
+        )
         every {
             policyManager.getActivePolicies(PolicyType.ORGANIZATION_DATA_OWNERSHIP)
         } returns listOf(mockPolicy)
-        every {
-            policyManager.getPersonalOwnershipPolicyOrganizationId()
-        } returns "mockId-1"
 
         val syncResponse = createMockSyncResponse(number = 1)
         fakeAuthDiskSource.storeOrganizations(
@@ -478,13 +662,14 @@ class VaultMigrationManagerTest {
         // where lastSyncTime was cleared without clearing cipher data
         mutableLastSyncTimeFlow.value = null
 
-        val mockPolicy = createMockSdkPolicy(type = PolicyType.ORGANIZATION_DATA_OWNERSHIP)
+        val mockPolicy = createMockSdkPolicy(
+            type = PolicyType.ORGANIZATION_DATA_OWNERSHIP,
+            organizationId = "mockId-1",
+            data = MOCK_TRANSFER_ENABLED_DATA,
+        )
         every {
             policyManager.getActivePolicies(PolicyType.ORGANIZATION_DATA_OWNERSHIP)
         } returns listOf(mockPolicy)
-        every {
-            policyManager.getPersonalOwnershipPolicyOrganizationId()
-        } returns "mockId-1"
 
         val syncResponse = createMockSyncResponse(number = 1)
         fakeAuthDiskSource.storeOrganizations(
@@ -531,13 +716,14 @@ class VaultMigrationManagerTest {
             fakeAuthDiskSource.userState = MOCK_USER_STATE
             fakeNetworkConnectionManager.fakeIsNetworkConnected = false
 
-            val mockPolicy = createMockSdkPolicy(type = PolicyType.ORGANIZATION_DATA_OWNERSHIP)
+            val mockPolicy = createMockSdkPolicy(
+                type = PolicyType.ORGANIZATION_DATA_OWNERSHIP,
+                organizationId = "mockId-1",
+                data = MOCK_TRANSFER_ENABLED_DATA,
+            )
             every {
                 policyManager.getActivePolicies(PolicyType.ORGANIZATION_DATA_OWNERSHIP)
             } returns listOf(mockPolicy)
-            every {
-                policyManager.getPersonalOwnershipPolicyOrganizationId()
-            } returns "mockId-1"
 
             val syncResponse = createMockSyncResponse(number = 1)
             fakeAuthDiskSource.storeOrganizations(
@@ -584,13 +770,14 @@ class VaultMigrationManagerTest {
             val userId = "mockId-1"
             fakeAuthDiskSource.userState = MOCK_USER_STATE
 
-            val mockPolicy = createMockSdkPolicy(type = PolicyType.ORGANIZATION_DATA_OWNERSHIP)
+            val mockPolicy = createMockSdkPolicy(
+                type = PolicyType.ORGANIZATION_DATA_OWNERSHIP,
+                organizationId = "mockId-1",
+                data = MOCK_TRANSFER_ENABLED_DATA,
+            )
             every {
                 policyManager.getActivePolicies(PolicyType.ORGANIZATION_DATA_OWNERSHIP)
             } returns listOf(mockPolicy)
-            every {
-                policyManager.getPersonalOwnershipPolicyOrganizationId()
-            } returns "mockId-1"
 
             val syncResponse = createMockSyncResponse(number = 1)
             fakeAuthDiskSource.storeOrganizations(
@@ -1212,6 +1399,9 @@ private fun createVaultData(
         folderViewList = folderViewList,
         sendViewList = sendViewList,
     )
+
+private const val MOCK_TRANSFER_ENABLED_DATA = """{"enableIndividualItemsTransfer":true}"""
+private const val MOCK_TRANSFER_DISABLED_DATA = """{"enableIndividualItemsTransfer":false}"""
 
 private val MOCK_USER_STATE = UserStateJson(
     activeUserId = "mockId-1",
