@@ -1,7 +1,9 @@
 package com.bitwarden.network.model
 
+import kotlinx.serialization.Contextual
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import java.math.BigDecimal
 
 /**
  * Response object returned when retrieving the premium plan pricing.
@@ -42,8 +44,9 @@ data class PremiumPlanResponseJson(
         @SerialName("stripePriceId")
         val stripePriceId: String,
 
+        @Contextual
         @SerialName("price")
-        val price: Double,
+        val price: BigDecimal,
 
         @SerialName("provided")
         val provided: Int,

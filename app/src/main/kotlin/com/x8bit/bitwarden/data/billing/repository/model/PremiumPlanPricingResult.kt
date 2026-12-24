@@ -1,6 +1,7 @@
 package com.x8bit.bitwarden.data.billing.repository.model
 
 import com.x8bit.bitwarden.data.platform.util.userFriendlyMessage
+import java.math.BigDecimal
 
 /**
  * Models the result of retrieving premium plan pricing.
@@ -13,7 +14,7 @@ sealed class PremiumPlanPricingResult {
      * @property annualPrice The annual price in the plan's currency.
      */
     data class Success(
-        val annualPrice: Double,
+        val annualPrice: BigDecimal,
     ) : PremiumPlanPricingResult()
 
     /**
