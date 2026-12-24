@@ -16,4 +16,9 @@ interface FeatureFlagOverrideDiskSource {
      * Get a feature flag value based on the associated [FlagKey] from disk.
      */
     fun <T : Any> getFeatureFlag(key: FlagKey<T>): T?
+
+    /**
+     * Remove the saved feature flag override for the associated [FlagKey], if one exists.
+     */
+    fun <T : Any> clearFeatureFlag(key: FlagKey<T>)
 }
