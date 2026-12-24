@@ -81,12 +81,14 @@ object BillingModule {
     @Singleton
     fun providePremiumTrialManager(
         authDiskSource: AuthDiskSource,
+        settingsDiskSource: SettingsDiskSource,
         featureFlagManager: FeatureFlagManager,
         appStateManager: AppStateManager,
         clock: Clock,
         dispatcherManager: DispatcherManager,
     ): PremiumTrialManager = PremiumTrialManagerImpl(
         authDiskSource = authDiskSource,
+        settingsDiskSource = settingsDiskSource,
         featureFlagManager = featureFlagManager,
         appStateManager = appStateManager,
         clock = clock,

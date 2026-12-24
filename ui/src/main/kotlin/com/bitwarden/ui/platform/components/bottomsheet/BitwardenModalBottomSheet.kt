@@ -59,15 +59,10 @@ fun BitwardenModalBottomSheet(
     sheetContent: @Composable (animatedOnDismiss: () -> Unit) -> Unit,
 ) {
     if (!showBottomSheet) return
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        modifier = modifier.semantics { this.IsBottomSheet = true },
-        dragHandle = null,
+    BitwardenModalBottomSheetContainer(
+        onDismiss = onDismiss,
         sheetState = sheetState,
-        contentWindowInsets = {
-            WindowInsets(left = 0, top = 0, right = 0, bottom = 0)
-        },
-        shape = BitwardenTheme.shapes.bottomSheet,
+        modifier = modifier,
     ) {
         val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
         val animatedOnDismiss = sheetState.createAnimatedDismissAction(onDismiss = onDismiss)
@@ -93,6 +88,69 @@ fun BitwardenModalBottomSheet(
         ) {
             sheetContent(animatedOnDismiss)
         }
+    }
+}
+
+/**
+ * A reusable modal bottom sheet with the same appearance and behavior as
+ * [BitwardenModalBottomSheet], but without a top app bar, title, or close icon. The
+ * [sheetContent] is responsible for its own layout, including any way of dismissing the sheet.
+ *
+ * @param onDismiss The action to perform when the bottom sheet is dismissed, by swiping it down,
+ * pressing back, or calling the `animatedOnDismiss` lambda given to the [sheetContent]. This will
+ * be invoked _after_ the sheet has been animated away.
+ * @param showBottomSheet Whether to show the bottom sheet, by default this is true assuming
+ * the showing/hiding will be handled by the caller.
+ * @param sheetContent Content to display in the bottom sheet. The content is passed a
+ * `animatedOnDismiss` lambda to be used for manual dismissal that will include the dismissal
+ * animation.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun BitwardenModalBottomSheetWithoutTopBar(
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+    showBottomSheet: Boolean = true,
+    sheetState: SheetState = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden,
+        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+    ),
+    sheetContent: @Composable (animatedOnDismiss: () -> Unit) -> Unit,
+) {
+    if (!showBottomSheet) return
+    BitwardenModalBottomSheetContainer(
+        onDismiss = onDismiss,
+        sheetState = sheetState,
+        modifier = modifier,
+    ) {
+        val animatedOnDismiss = sheetState.createAnimatedDismissAction(onDismiss = onDismiss)
+        BitwardenScaffold(
+            modifier = Modifier.fillMaxSize(),
+        ) {
+            sheetContent(animatedOnDismiss)
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun BitwardenModalBottomSheetContainer(
+    onDismiss: () -> Unit,
+    sheetState: SheetState,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        modifier = modifier.semantics { this.IsBottomSheet = true },
+        dragHandle = null,
+        sheetState = sheetState,
+        contentWindowInsets = {
+            WindowInsets(left = 0, top = 0, right = 0, bottom = 0)
+        },
+        shape = BitwardenTheme.shapes.bottomSheet,
+    ) {
+        content()
     }
 }
 
