@@ -1,0 +1,1972 @@
+{
+    "schemaVersion": 1,
+    "expectedResult": {
+        "type": "fillable",
+        "partition": "Login",
+        "packageName": "com.android.chrome",
+        "uri": "https://www.ac-0001.example",
+        "views": [
+            {
+                "nodeId": 7,
+                "type": "Login.Username",
+                "isFocused": true,
+                "website": "https://www.ac-0001.example"
+            },
+            {
+                "nodeId": 8,
+                "type": "Login.Password",
+                "isFocused": false,
+                "website": "https://www.ac-0001.example"
+            }
+        ],
+        "ignoredNodeIds": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64,
+            65,
+            66,
+            67,
+            68,
+            69,
+            70,
+            71,
+            72,
+            73,
+            74,
+            75,
+            76,
+            77,
+            78,
+            79,
+            80,
+            81,
+            82,
+            83,
+            84,
+            85,
+            86
+        ]
+    },
+    "metadata": {
+        "requestType": "SAVE",
+        "capturedAt": "2026-12-10T00:59:12.253426Z",
+        "packageName": "com.android.chrome",
+        "packageVersion": "158.0.8127.107",
+        "website": "www.ac-0001.example",
+        "sdkInt": 37,
+        "deviceManufacturer": "Google",
+        "deviceModel": "Pixel 11 Pro XL",
+        "bitwardenVersion": "2026.11.0 (1)",
+        "featureFlags": {
+            "pm-38138-mobile-identity-autofill": false,
+            "fill-assist-targeting-rules": true
+        }
+    },
+    "windows": [
+        {
+            "title": "com.android.chrome/com.google.android.apps.chrome.Main",
+            "displayId": 0,
+            "root": {
+                "nodeId": 0,
+                "autofillId": "1073741825@2100356150",
+                "className": "android.widget.FrameLayout",
+                "autofillType": 0,
+                "inputType": 0,
+                "isFocused": false,
+                "bounds": {
+                    "left": 0,
+                    "top": 0,
+                    "width": 1080,
+                    "height": 2404
+                },
+                "children": [
+                    {
+                        "nodeId": 1,
+                        "autofillId": "1073741828@2100356150",
+                        "className": "android.widget.FrameLayout",
+                        "idEntry": "action_bar_root",
+                        "idPackage": "com.android.chrome",
+                        "autofillType": 0,
+                        "inputType": 0,
+                        "isFocused": false,
+                        "bounds": {
+                            "left": 0,
+                            "top": 0,
+                            "width": 1080,
+                            "height": 2404
+                        },
+                        "children": [
+                            {
+                                "nodeId": 2,
+                                "autofillId": "1073741830@2100356150",
+                                "className": "android.widget.FrameLayout",
+                                "idEntry": "edge_to_edge_base_layout",
+                                "idPackage": "com.android.chrome",
+                                "autofillType": 0,
+                                "inputType": 0,
+                                "isFocused": false,
+                                "bounds": {
+                                    "left": 0,
+                                    "top": 0,
+                                    "width": 1080,
+                                    "height": 2404
+                                },
+                                "children": [
+                                    {
+                                        "nodeId": 3,
+                                        "autofillId": "1073742070@2100356150",
+                                        "className": "android.view.View",
+                                        "idEntry": "custom_tabs_handle_view_stub",
+                                        "idPackage": "com.android.chrome",
+                                        "autofillType": 0,
+                                        "inputType": 0,
+                                        "isFocused": false,
+                                        "bounds": {
+                                            "left": 0,
+                                            "top": 161,
+                                            "width": 0,
+                                            "height": 0
+                                        },
+                                        "children": []
+                                    },
+                                    {
+                                        "nodeId": 4,
+                                        "autofillId": "1073741832@2100356150",
+                                        "className": "android.view.ViewGroup",
+                                        "idEntry": "coordinator",
+                                        "idPackage": "com.android.chrome",
+                                        "autofillType": 0,
+                                        "inputType": 0,
+                                        "isFocused": false,
+                                        "bounds": {
+                                            "left": 0,
+                                            "top": 161,
+                                            "width": 1080,
+                                            "height": 2243
+                                        },
+                                        "children": [
+                                            {
+                                                "nodeId": 5,
+                                                "autofillId": "1073741875@2100356150",
+                                                "className": "android.widget.FrameLayout",
+                                                "idEntry": "compositor_view_holder",
+                                                "idPackage": "com.android.chrome",
+                                                "autofillType": 0,
+                                                "inputType": 0,
+                                                "isFocused": false,
+                                                "bounds": {
+                                                    "left": 0,
+                                                    "top": 0,
+                                                    "width": 1080,
+                                                    "height": 2243
+                                                },
+                                                "children": [
+                                                    {
+                                                        "nodeId": 6,
+                                                        "autofillId": "3@2100356150",
+                                                        "className": "android.widget.FrameLayout",
+                                                        "autofillType": 0,
+                                                        "inputType": 0,
+                                                        "isFocused": true,
+                                                        "webDomain": "www.ac-0001.example",
+                                                        "webScheme": "https",
+                                                        "htmlInfo": {
+                                                            "tag": "form",
+                                                            "attributes": [
+                                                                {
+                                                                    "name": "name",
+                                                                    "value": ""
+                                                                }
+                                                            ]
+                                                        },
+                                                        "bounds": {
+                                                            "left": 0,
+                                                            "top": 0,
+                                                            "width": 1080,
+                                                            "height": 2243
+                                                        },
+                                                        "children": [
+                                                            {
+                                                                "nodeId": 7,
+                                                                "autofillId": "3:i131072@2100356150",
+                                                                "hint": "",
+                                                                "autofillHints": [
+                                                                    "username",
+                                                                    "webauthn"
+                                                                ],
+                                                                "autofillType": 1,
+                                                                "inputType": 0,
+                                                                "isFocused": true,
+                                                                "webDomain": "www.ac-0001.example",
+                                                                "webScheme": "https",
+                                                                "htmlInfo": {
+                                                                    "tag": "input",
+                                                                    "attributes": [
+                                                                        {
+                                                                            "name": "name",
+                                                                            "value": "username"
+                                                                        },
+                                                                        {
+                                                                            "name": "type",
+                                                                            "value": "text"
+                                                                        },
+                                                                        {
+                                                                            "name": "label",
+                                                                            "value": ""
+                                                                        },
+                                                                        {
+                                                                            "name": "ua-autofill-hints",
+                                                                            "value": ""
+                                                                        },
+                                                                        {
+                                                                            "name": "id",
+                                                                            "value": ""
+                                                                        },
+                                                                        {
+                                                                            "name": "crowdsourcing-autofill-hints",
+                                                                            "value": "USERNAME"
+                                                                        },
+                                                                        {
+                                                                            "name": "computed-autofill-hints",
+                                                                            "value": "HTML_TYPE_EMAIL"
+                                                                        },
+                                                                        {
+                                                                            "name": "visibility",
+                                                                            "value": "visible"
+                                                                        },
+                                                                        {
+                                                                            "name": "crowdsourcing-predictions-autofill-hints",
+                                                                            "value": "USERNAME"
+                                                                        },
+                                                                        {
+                                                                            "name": "maxlength",
+                                                                            "value": "-1"
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                "bounds": {
+                                                                    "left": 78,
+                                                                    "top": 1121,
+                                                                    "width": 923,
+                                                                    "height": 46
+                                                                },
+                                                                "children": []
+                                                            },
+                                                            {
+                                                                "nodeId": 8,
+                                                                "autofillId": "3:i131073@2100356150",
+                                                                "hint": "",
+                                                                "autofillHints": [
+                                                                    "current-password"
+                                                                ],
+                                                                "autofillType": 1,
+                                                                "inputType": 0,
+                                                                "isFocused": false,
+                                                                "webDomain": "www.ac-0001.example",
+                                                                "webScheme": "https",
+                                                                "htmlInfo": {
+                                                                    "tag": "input",
+                                                                    "attributes": [
+                                                                        {
+                                                                            "name": "name",
+                                                                            "value": "password"
+                                                                        },
+                                                                        {
+                                                                            "name": "type",
+                                                                            "value": "password"
+                                                                        },
+                                                                        {
+                                                                            "name": "label",
+                                                                            "value": ""
+                                                                        },
+                                                                        {
+                                                                            "name": "ua-autofill-hints",
+                                                                            "value": ""
+                                                                        },
+                                                                        {
+                                                                            "name": "id",
+                                                                            "value": ""
+                                                                        },
+                                                                        {
+                                                                            "name": "crowdsourcing-autofill-hints",
+                                                                            "value": "PASSWORD"
+                                                                        },
+                                                                        {
+                                                                            "name": "computed-autofill-hints",
+                                                                            "value": "PASSWORD"
+                                                                        },
+                                                                        {
+                                                                            "name": "visibility",
+                                                                            "value": "visible"
+                                                                        },
+                                                                        {
+                                                                            "name": "crowdsourcing-predictions-autofill-hints",
+                                                                            "value": "PASSWORD"
+                                                                        },
+                                                                        {
+                                                                            "name": "maxlength",
+                                                                            "value": "-1"
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                "bounds": {
+                                                                    "left": 78,
+                                                                    "top": 1304,
+                                                                    "width": 845,
+                                                                    "height": 48
+                                                                },
+                                                                "children": []
+                                                            },
+                                                            {
+                                                                "nodeId": 9,
+                                                                "autofillId": "3:i131074@2100356150",
+                                                                "hint": "",
+                                                                "autofillHints": [
+                                                                    "one-time-code"
+                                                                ],
+                                                                "autofillType": 1,
+                                                                "inputType": 0,
+                                                                "isFocused": false,
+                                                                "webDomain": "www.ac-0001.example",
+                                                                "webScheme": "https",
+                                                                "htmlInfo": {
+                                                                    "tag": "input",
+                                                                    "attributes": [
+                                                                        {
+                                                                            "name": "name",
+                                                                            "value": "appOtp"
+                                                                        },
+                                                                        {
+                                                                            "name": "type",
+                                                                            "value": "tel"
+                                                                        },
+                                                                        {
+                                                                            "name": "label",
+                                                                            "value": ""
+                                                                        },
+                                                                        {
+                                                                            "name": "ua-autofill-hints",
+                                                                            "value": ""
+                                                                        },
+                                                                        {
+                                                                            "name": "id",
+                                                                            "value": ""
+                                                                        },
+                                                                        {
+                                                                            "name": "crowdsourcing-autofill-hints",
+                                                                            "value": "NO_SERVER_DATA"
+                                                                        },
+                                                                        {
+                                                                            "name": "computed-autofill-hints",
+                                                                            "value": "HTML_TYPE_ONE_TIME_CODE"
+                                                                        },
+                                                                        {
+                                                                            "name": "visibility",
+                                                                            "value": "invisible"
+                                                                        },
+                                                                        {
+                                                                            "name": "crowdsourcing-predictions-autofill-hints",
+                                                                            "value": "NO_SERVER_DATA"
+                                                                        },
+                                                                        {
+                                                                            "name": "maxlength",
+                                                                            "value": "6"
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                "bounds": {
+                                                                    "left": 0,
+                                                                    "top": 0,
+                                                                    "width": 0,
+                                                                    "height": 0
+                                                                },
+                                                                "children": []
+                                                            },
+                                                            {
+                                                                "nodeId": 10,
+                                                                "autofillId": "3:i131075@2100356150",
+                                                                "hint": "",
+                                                                "autofillHints": [
+                                                                    "one-time-code"
+                                                                ],
+                                                                "autofillType": 1,
+                                                                "inputType": 0,
+                                                                "isFocused": false,
+                                                                "webDomain": "www.ac-0001.example",
+                                                                "webScheme": "https",
+                                                                "htmlInfo": {
+                                                                    "tag": "input",
+                                                                    "attributes": [
+                                                                        {
+                                                                            "name": "name",
+                                                                            "value": "backupOtp"
+                                                                        },
+                                                                        {
+                                                                            "name": "type",
+                                                                            "value": "text"
+                                                                        },
+                                                                        {
+                                                                            "name": "label",
+                                                                            "value": ""
+                                                                        },
+                                                                        {
+                                                                            "name": "ua-autofill-hints",
+                                                                            "value": ""
+                                                                        },
+                                                                        {
+                                                                            "name": "id",
+                                                                            "value": ""
+                                                                        },
+                                                                        {
+                                                                            "name": "crowdsourcing-autofill-hints",
+                                                                            "value": "NO_SERVER_DATA"
+                                                                        },
+                                                                        {
+                                                                            "name": "computed-autofill-hints",
+                                                                            "value": "HTML_TYPE_ONE_TIME_CODE"
+                                                                        },
+                                                                        {
+                                                                            "name": "visibility",
+                                                                            "value": "invisible"
+                                                                        },
+                                                                        {
+                                                                            "name": "crowdsourcing-predictions-autofill-hints",
+                                                                            "value": "NO_SERVER_DATA"
+                                                                        },
+                                                                        {
+                                                                            "name": "maxlength",
+                                                                            "value": "-1"
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                "bounds": {
+                                                                    "left": 0,
+                                                                    "top": 0,
+                                                                    "width": 0,
+                                                                    "height": 0
+                                                                },
+                                                                "children": []
+                                                            },
+                                                            {
+                                                                "nodeId": 11,
+                                                                "autofillId": "3:i131076@2100356150",
+                                                                "hint": "",
+                                                                "autofillType": 1,
+                                                                "inputType": 0,
+                                                                "isFocused": false,
+                                                                "webDomain": "www.ac-0001.example",
+                                                                "webScheme": "https",
+                                                                "htmlInfo": {
+                                                                    "tag": "input",
+                                                                    "attributes": [
+                                                                        {
+                                                                            "name": "name",
+                                                                            "value": "g-recaptcha-response"
+                                                                        },
+                                                                        {
+                                                                            "name": "type",
+                                                                            "value": "textarea"
+                                                                        },
+                                                                        {
+                                                                            "name": "label",
+                                                                            "value": ""
+                                                                        },
+                                                                        {
+                                                                            "name": "ua-autofill-hints",
+                                                                            "value": ""
+                                                                        },
+                                                                        {
+                                                                            "name": "id",
+                                                                            "value": "g-recaptcha-response-100000"
+                                                                        },
+                                                                        {
+                                                                            "name": "crowdsourcing-autofill-hints",
+                                                                            "value": "NO_SERVER_DATA"
+                                                                        },
+                                                                        {
+                                                                            "name": "computed-autofill-hints",
+                                                                            "value": "UNKNOWN_TYPE"
+                                                                        },
+                                                                        {
+                                                                            "name": "visibility",
+                                                                            "value": "invisible"
+                                                                        },
+                                                                        {
+                                                                            "name": "crowdsourcing-predictions-autofill-hints",
+                                                                            "value": "NO_SERVER_DATA"
+                                                                        },
+                                                                        {
+                                                                            "name": "maxlength",
+                                                                            "value": "-1"
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                "bounds": {
+                                                                    "left": 0,
+                                                                    "top": 0,
+                                                                    "width": 0,
+                                                                    "height": 0
+                                                                },
+                                                                "children": []
+                                                            }
+                                                        ]
+                                                    },
+                                                    {
+                                                        "nodeId": 12,
+                                                        "autofillId": "1073742071@2100356150",
+                                                        "className": "android.widget.FrameLayout",
+                                                        "autofillType": 0,
+                                                        "inputType": 0,
+                                                        "isFocused": false,
+                                                        "bounds": {
+                                                            "left": 0,
+                                                            "top": 0,
+                                                            "width": 1080,
+                                                            "height": 2243
+                                                        },
+                                                        "children": []
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "nodeId": 13,
+                                                "autofillId": "1073742072@2100356150",
+                                                "className": "android.widget.FrameLayout",
+                                                "idEntry": "ar_view_holder",
+                                                "idPackage": "com.android.chrome",
+                                                "autofillType": 0,
+                                                "inputType": 0,
+                                                "isFocused": false,
+                                                "bounds": {
+                                                    "left": 0,
+                                                    "top": 0,
+                                                    "width": 0,
+                                                    "height": 0
+                                                },
+                                                "children": []
+                                            },
+                                            {
+                                                "nodeId": 14,
+                                                "autofillId": "1073742073@2100356150",
+                                                "className": "android.view.View",
+                                                "idEntry": "capture_overlay",
+                                                "idPackage": "com.android.chrome",
+                                                "autofillType": 0,
+                                                "inputType": 0,
+                                                "isFocused": false,
+                                                "bounds": {
+                                                    "left": 0,
+                                                    "top": 0,
+                                                    "width": 0,
+                                                    "height": 0
+                                                },
+                                                "children": []
+                                            },
+                                            {
+                                                "nodeId": 15,
+                                                "autofillId": "1073742074@2100356150",
+                                                "className": "android.view.View",
+                                                "idEntry": "edge_to_edge_bottom_chin",
+                                                "idPackage": "com.android.chrome",
+                                                "autofillType": 0,
+                                                "inputType": 0,
+                                                "isFocused": false,
+                                                "bounds": {
+                                                    "left": 0,
+                                                    "top": 2184,
+                                                    "width": 1080,
+                                                    "height": 59
+                                                },
+                                                "children": []
+                                            },
+                                            {
+                                                "nodeId": 16,
+                                                "autofillId": "1073742075@2100356150",
+                                                "className": "android.view.View",
+                                                "idEntry": "keyboard_accessory_stub",
+                                                "idPackage": "com.android.chrome",
+                                                "autofillType": 0,
+                                                "inputType": 0,
+                                                "isFocused": false,
+                                                "bounds": {
+                                                    "left": 0,
+                                                    "top": 0,
+                                                    "width": 0,
+                                                    "height": 0
+                                                },
+                                                "children": []
+                                            },
+                                            {
+                                                "nodeId": 17,
+                                                "autofillId": "1073742076@2100356150",
+                                                "className": "android.view.View",
+                                                "idEntry": "keyboard_accessory_sheet_stub",
+                                                "idPackage": "com.android.chrome",
+                                                "autofillType": 0,
+                                                "inputType": 0,
+                                                "isFocused": false,
+                                                "bounds": {
+                                                    "left": 0,
+                                                    "top": 0,
+                                                    "width": 0,
+                                                    "height": 0
+                                                },
+                                                "children": []
+                                            },
+                                            {
+                                                "nodeId": 18,
+                                                "autofillId": "1073742077@2100356150",
+                                                "className": "android.view.View",
+                                                "idEntry": "bottombar_stub",
+                                                "idPackage": "com.android.chrome",
+                                                "autofillType": 0,
+                                                "inputType": 0,
+                                                "isFocused": false,
+                                                "bounds": {
+                                                    "left": 0,
+                                                    "top": 0,
+                                                    "width": 0,
+                                                    "height": 0
+                                                },
+                                                "children": []
+                                            },
+                                            {
+                                                "nodeId": 19,
+                                                "autofillId": "1073742078@2100356150",
+                                                "className": "android.view.View",
+                                                "idEntry": "tab_modal_dialog_container_stub",
+                                                "idPackage": "com.android.chrome",
+                                                "autofillType": 0,
+                                                "inputType": 0,
+                                                "isFocused": false,
+                                                "bounds": {
+                                                    "left": 0,
+                                                    "top": 0,
+                                                    "width": 0,
+                                                    "height": 0
+                                                },
+                                                "children": []
+                                            },
+                                            {
+                                                "nodeId": 20,
+                                                "autofillId": "1073742079@2100356150",
+                                                "className": "android.view.View",
+                                                "idEntry": "tab_modal_dialog_container_sibling_view",
+                                                "idPackage": "com.android.chrome",
+                                                "autofillType": 0,
+                                                "inputType": 0,
+                                                "isFocused": false,
+                                                "bounds": {
+                                                    "left": 0,
+                                                    "top": 0,
+                                                    "width": 0,
+                                                    "height": 0
+                                                },
+                                                "children": []
+                                            },
+                                            {
+                                                "nodeId": 21,
+                                                "autofillId": "1073742080@2100356150",
+                                                "className": "android.view.View",
+                                                "idEntry": "bookmark_bar_stub",
+                                                "idPackage": "com.android.chrome",
+                                                "autofillType": 0,
+                                                "inputType": 0,
+                                                "isFocused": false,
+                                                "bounds": {
+                                                    "left": 0,
+                                                    "top": 0,
+                                                    "width": 0,
+                                                    "height": 0
+                                                },
+                                                "children": []
+                                            },
+                                            {
+                                                "nodeId": 22,
+                                                "autofillId": "1073741986@2100356150",
+                                                "className": "android.widget.FrameLayout",
+                                                "idEntry": "omnibox_suggestions_container",
+                                                "idPackage": "com.android.chrome",
+                                                "autofillType": 0,
+                                                "inputType": 0,
+                                                "isFocused": false,
+                                                "bounds": {
+                                                    "left": 0,
+                                                    "top": 137,
+                                                    "width": 1080,
+                                                    "height": 1259
+                                                },
+                                                "children": [
+                                                    {
+                                                        "nodeId": 23,
+                                                        "autofillId": "1073741960@2100356150",
+                                                        "className": "androidx.recyclerview.widget.RecyclerView",
+                                                        "idEntry": "omnibox_suggestions_dropdown",
+                                                        "idPackage": "com.android.chrome",
+                                                        "autofillType": 0,
+                                                        "inputType": 0,
+                                                        "isFocused": false,
+                                                        "bounds": {
+                                                            "left": 0,
+                                                            "top": 0,
+                                                            "width": 1080,
+                                                            "height": 1259
+                                                        },
+                                                        "children": [
+                                                            {
+                                                                "nodeId": 24,
+                                                                "autofillId": "1073742081@2100356150",
+                                                                "className": "androidx.recyclerview.widget.RecyclerView",
+                                                                "idEntry": "omnibox_actions_carousel",
+                                                                "idPackage": "com.android.chrome",
+                                                                "autofillType": 0,
+                                                                "inputType": 0,
+                                                                "isFocused": false,
+                                                                "bounds": {
+                                                                    "left": 20,
+                                                                    "top": 0,
+                                                                    "width": 0,
+                                                                    "height": 0
+                                                                },
+                                                                "children": []
+                                                            },
+                                                            {
+                                                                "nodeId": 25,
+                                                                "autofillId": "1073742194@2100356150",
+                                                                "className": "androidx.recyclerview.widget.RecyclerView",
+                                                                "idEntry": "omnibox_actions_carousel",
+                                                                "idPackage": "com.android.chrome",
+                                                                "autofillType": 0,
+                                                                "inputType": 0,
+                                                                "isFocused": false,
+                                                                "bounds": {
+                                                                    "left": 20,
+                                                                    "top": 147,
+                                                                    "width": 0,
+                                                                    "height": 0
+                                                                },
+                                                                "children": []
+                                                            },
+                                                            {
+                                                                "nodeId": 26,
+                                                                "autofillId": "1073742088@2100356150",
+                                                                "className": "androidx.recyclerview.widget.RecyclerView",
+                                                                "idEntry": "omnibox_actions_carousel",
+                                                                "idPackage": "com.android.chrome",
+                                                                "autofillType": 0,
+                                                                "inputType": 0,
+                                                                "isFocused": false,
+                                                                "bounds": {
+                                                                    "left": 20,
+                                                                    "top": 294,
+                                                                    "width": 0,
+                                                                    "height": 0
+                                                                },
+                                                                "children": []
+                                                            },
+                                                            {
+                                                                "nodeId": 27,
+                                                                "autofillId": "1073742084@2100356150",
+                                                                "className": "androidx.recyclerview.widget.RecyclerView",
+                                                                "idEntry": "omnibox_actions_carousel",
+                                                                "idPackage": "com.android.chrome",
+                                                                "autofillType": 0,
+                                                                "inputType": 0,
+                                                                "isFocused": false,
+                                                                "bounds": {
+                                                                    "left": 20,
+                                                                    "top": 431,
+                                                                    "width": 0,
+                                                                    "height": 0
+                                                                },
+                                                                "children": []
+                                                            },
+                                                            {
+                                                                "nodeId": 28,
+                                                                "autofillId": "1073742083@2100356150",
+                                                                "className": "androidx.recyclerview.widget.RecyclerView",
+                                                                "idEntry": "omnibox_actions_carousel",
+                                                                "idPackage": "com.android.chrome",
+                                                                "autofillType": 0,
+                                                                "inputType": 0,
+                                                                "isFocused": false,
+                                                                "bounds": {
+                                                                    "left": 20,
+                                                                    "top": 568,
+                                                                    "width": 0,
+                                                                    "height": 0
+                                                                },
+                                                                "children": []
+                                                            },
+                                                            {
+                                                                "nodeId": 29,
+                                                                "autofillId": "1073742086@2100356150",
+                                                                "className": "androidx.recyclerview.widget.RecyclerView",
+                                                                "idEntry": "omnibox_actions_carousel",
+                                                                "idPackage": "com.android.chrome",
+                                                                "autofillType": 0,
+                                                                "inputType": 0,
+                                                                "isFocused": false,
+                                                                "bounds": {
+                                                                    "left": 20,
+                                                                    "top": 705,
+                                                                    "width": 0,
+                                                                    "height": 0
+                                                                },
+                                                                "children": []
+                                                            },
+                                                            {
+                                                                "nodeId": 30,
+                                                                "autofillId": "1073742195@2100356150",
+                                                                "className": "androidx.recyclerview.widget.RecyclerView",
+                                                                "idEntry": "omnibox_actions_carousel",
+                                                                "idPackage": "com.android.chrome",
+                                                                "autofillType": 0,
+                                                                "inputType": 0,
+                                                                "isFocused": false,
+                                                                "bounds": {
+                                                                    "left": 20,
+                                                                    "top": 842,
+                                                                    "width": 0,
+                                                                    "height": 0
+                                                                },
+                                                                "children": []
+                                                            },
+                                                            {
+                                                                "nodeId": 31,
+                                                                "autofillId": "1073742085@2100356150",
+                                                                "className": "androidx.recyclerview.widget.RecyclerView",
+                                                                "idEntry": "omnibox_actions_carousel",
+                                                                "idPackage": "com.android.chrome",
+                                                                "autofillType": 0,
+                                                                "inputType": 0,
+                                                                "isFocused": false,
+                                                                "bounds": {
+                                                                    "left": 20,
+                                                                    "top": 989,
+                                                                    "width": 0,
+                                                                    "height": 0
+                                                                },
+                                                                "children": []
+                                                            },
+                                                            {
+                                                                "nodeId": 32,
+                                                                "autofillId": "1073742082@2100356150",
+                                                                "className": "androidx.recyclerview.widget.RecyclerView",
+                                                                "idEntry": "omnibox_actions_carousel",
+                                                                "idPackage": "com.android.chrome",
+                                                                "autofillType": 0,
+                                                                "inputType": 0,
+                                                                "isFocused": false,
+                                                                "bounds": {
+                                                                    "left": 20,
+                                                                    "top": 1126,
+                                                                    "width": 0,
+                                                                    "height": 0
+                                                                },
+                                                                "children": []
+                                                            }
+                                                        ]
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "nodeId": 33,
+                                                "autofillId": "1073742090@2100356150",
+                                                "className": "android.view.View",
+                                                "idEntry": "ntp_realbox_results_container_stub",
+                                                "idPackage": "com.android.chrome",
+                                                "autofillType": 0,
+                                                "inputType": 0,
+                                                "isFocused": false,
+                                                "bounds": {
+                                                    "left": 0,
+                                                    "top": 0,
+                                                    "width": 0,
+                                                    "height": 0
+                                                },
+                                                "children": []
+                                            },
+                                            {
+                                                "nodeId": 34,
+                                                "autofillId": "1073742091@2100356150",
+                                                "className": "android.view.View",
+                                                "idEntry": "action_bar_black_background",
+                                                "idPackage": "com.android.chrome",
+                                                "autofillType": 0,
+                                                "inputType": 0,
+                                                "isFocused": false,
+                                                "bounds": {
+                                                    "left": 0,
+                                                    "top": 0,
+                                                    "width": 0,
+                                                    "height": 0
+                                                },
+                                                "children": []
+                                            },
+                                            {
+                                                "nodeId": 35,
+                                                "autofillId": "1073741869@2100356150",
+                                                "className": "android.widget.FrameLayout",
+                                                "idEntry": "tab_group_ui_container",
+                                                "idPackage": "com.android.chrome",
+                                                "autofillType": 0,
+                                                "inputType": 0,
+                                                "isFocused": false,
+                                                "bounds": {
+                                                    "left": 0,
+                                                    "top": 2106,
+                                                    "width": 1080,
+                                                    "height": 137
+                                                },
+                                                "children": [
+                                                    {
+                                                        "nodeId": 36,
+                                                        "autofillId": "1073741868@2100356150",
+                                                        "className": "android.widget.LinearLayout",
+                                                        "idEntry": "bottom_controls_wrapper",
+                                                        "idPackage": "com.android.chrome",
+                                                        "autofillType": 0,
+                                                        "inputType": 0,
+                                                        "isFocused": false,
+                                                        "bounds": {
+                                                            "left": 0,
+                                                            "top": 0,
+                                                            "width": 1080,
+                                                            "height": 137
+                                                        },
+                                                        "children": [
+                                                            {
+                                                                "nodeId": 37,
+                                                                "autofillId": "1073742092@2100356150",
+                                                                "className": "android.widget.FrameLayout",
+                                                                "idEntry": "bottom_container_slot",
+                                                                "idPackage": "com.android.chrome",
+                                                                "autofillType": 0,
+                                                                "inputType": 0,
+                                                                "isFocused": false,
+                                                                "bounds": {
+                                                                    "left": 0,
+                                                                    "top": 20,
+                                                                    "width": 1080,
+                                                                    "height": 117
+                                                                },
+                                                                "children": []
+                                                            }
+                                                        ]
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "nodeId": 38,
+                                                "autofillId": "1073741833@2100356150",
+                                                "className": "android.widget.FrameLayout",
+                                                "idEntry": "toolbar_progress_bar_container",
+                                                "idPackage": "com.android.chrome",
+                                                "autofillType": 0,
+                                                "inputType": 0,
+                                                "isFocused": false,
+                                                "bounds": {
+                                                    "left": 0,
+                                                    "top": 137,
+                                                    "width": 1080,
+                                                    "height": 5
+                                                },
+                                                "children": []
+                                            },
+                                            {
+                                                "nodeId": 39,
+                                                "autofillId": "1073741836@2100356150",
+                                                "className": "android.widget.FrameLayout",
+                                                "idEntry": "control_container",
+                                                "idPackage": "com.android.chrome",
+                                                "autofillType": 0,
+                                                "inputType": 0,
+                                                "isFocused": false,
+                                                "bounds": {
+                                                    "left": 0,
+                                                    "top": 0,
+                                                    "width": 1080,
+                                                    "height": 139
+                                                },
+                                                "children": [
+                                                    {
+                                                        "nodeId": 40,
+                                                        "autofillId": "1073741837@2100356150",
+                                                        "className": "android.view.ViewGroup",
+                                                        "idEntry": "toolbar_container",
+                                                        "idPackage": "com.android.chrome",
+                                                        "autofillType": 0,
+                                                        "inputType": 0,
+                                                        "isFocused": false,
+                                                        "bounds": {
+                                                            "left": 0,
+                                                            "top": 0,
+                                                            "width": 1080,
+                                                            "height": 139
+                                                        },
+                                                        "children": [
+                                                            {
+                                                                "nodeId": 41,
+                                                                "autofillId": "1073741838@2100356150",
+                                                                "className": "android.widget.FrameLayout",
+                                                                "idEntry": "toolbar",
+                                                                "idPackage": "com.android.chrome",
+                                                                "autofillType": 0,
+                                                                "inputType": 0,
+                                                                "isFocused": false,
+                                                                "bounds": {
+                                                                    "left": 0,
+                                                                    "top": 0,
+                                                                    "width": 1080,
+                                                                    "height": 137
+                                                                },
+                                                                "children": [
+                                                                    {
+                                                                        "nodeId": 42,
+                                                                        "autofillId": "1073742093@2100356150",
+                                                                        "className": "android.view.View",
+                                                                        "idEntry": "location_bar_background_view",
+                                                                        "idPackage": "com.android.chrome",
+                                                                        "autofillType": 0,
+                                                                        "inputType": 0,
+                                                                        "isFocused": false,
+                                                                        "bounds": {
+                                                                            "left": 0,
+                                                                            "top": 0,
+                                                                            "width": 0,
+                                                                            "height": 0
+                                                                        },
+                                                                        "children": []
+                                                                    },
+                                                                    {
+                                                                        "nodeId": 43,
+                                                                        "autofillId": "1073741841@2100356150",
+                                                                        "className": "android.view.ViewGroup",
+                                                                        "idEntry": "location_bar",
+                                                                        "idPackage": "com.android.chrome",
+                                                                        "autofillType": 0,
+                                                                        "inputType": 0,
+                                                                        "isFocused": false,
+                                                                        "bounds": {
+                                                                            "left": 117,
+                                                                            "top": 0,
+                                                                            "width": 602,
+                                                                            "height": 137
+                                                                        },
+                                                                        "children": [
+                                                                            {
+                                                                                "nodeId": 44,
+                                                                                "autofillId": "1073742094@2100356150",
+                                                                                "className": "android.view.View",
+                                                                                "idEntry": "back_button_barrier",
+                                                                                "idPackage": "com.android.chrome",
+                                                                                "autofillType": 0,
+                                                                                "inputType": 0,
+                                                                                "isFocused": false,
+                                                                                "bounds": {
+                                                                                    "left": 0,
+                                                                                    "top": 0,
+                                                                                    "width": 0,
+                                                                                    "height": 0
+                                                                                },
+                                                                                "children": []
+                                                                            },
+                                                                            {
+                                                                                "nodeId": 45,
+                                                                                "autofillId": "1073741843@2100356150",
+                                                                                "className": "android.widget.LinearLayout",
+                                                                                "idEntry": "location_bar_status",
+                                                                                "idPackage": "com.android.chrome",
+                                                                                "autofillType": 0,
+                                                                                "inputType": 0,
+                                                                                "isFocused": false,
+                                                                                "bounds": {
+                                                                                    "left": 0,
+                                                                                    "top": 0,
+                                                                                    "width": 79,
+                                                                                    "height": 137
+                                                                                },
+                                                                                "children": [
+                                                                                    {
+                                                                                        "nodeId": 46,
+                                                                                        "autofillId": "1073742095@2100356150",
+                                                                                        "className": "android.view.View",
+                                                                                        "idEntry": "location_bar_incognito_badge_stub",
+                                                                                        "idPackage": "com.android.chrome",
+                                                                                        "autofillType": 0,
+                                                                                        "inputType": 0,
+                                                                                        "isFocused": false,
+                                                                                        "bounds": {
+                                                                                            "left": 0,
+                                                                                            "top": 0,
+                                                                                            "width": 0,
+                                                                                            "height": 0
+                                                                                        },
+                                                                                        "children": []
+                                                                                    },
+                                                                                    {
+                                                                                        "nodeId": 47,
+                                                                                        "autofillId": "1073741844@2100356150",
+                                                                                        "className": "android.widget.LinearLayout",
+                                                                                        "idEntry": "location_bar_status_icon_view",
+                                                                                        "idPackage": "com.android.chrome",
+                                                                                        "autofillType": 0,
+                                                                                        "inputType": 0,
+                                                                                        "isFocused": false,
+                                                                                        "bounds": {
+                                                                                            "left": 10,
+                                                                                            "top": 0,
+                                                                                            "width": 59,
+                                                                                            "height": 137
+                                                                                        },
+                                                                                        "children": [
+                                                                                            {
+                                                                                                "nodeId": 48,
+                                                                                                "autofillId": "1073742096@2100356150",
+                                                                                                "className": "android.view.View",
+                                                                                                "idEntry": "location_bar_status_icon_holding_space",
+                                                                                                "idPackage": "com.android.chrome",
+                                                                                                "autofillType": 0,
+                                                                                                "inputType": 0,
+                                                                                                "isFocused": false,
+                                                                                                "bounds": {
+                                                                                                    "left": 0,
+                                                                                                    "top": 0,
+                                                                                                    "width": 20,
+                                                                                                    "height": 137
+                                                                                                },
+                                                                                                "children": []
+                                                                                            }
+                                                                                        ]
+                                                                                    },
+                                                                                    {
+                                                                                        "nodeId": 49,
+                                                                                        "autofillId": "1073741846@2100356150",
+                                                                                        "className": "android.widget.TextView",
+                                                                                        "idEntry": "location_bar_verbose_status",
+                                                                                        "idPackage": "com.android.chrome",
+                                                                                        "autofillType": 0,
+                                                                                        "inputType": 0,
+                                                                                        "isFocused": false,
+                                                                                        "bounds": {
+                                                                                            "left": 0,
+                                                                                            "top": 0,
+                                                                                            "width": 0,
+                                                                                            "height": 0
+                                                                                        },
+                                                                                        "children": []
+                                                                                    },
+                                                                                    {
+                                                                                        "nodeId": 50,
+                                                                                        "autofillId": "1073742097@2100356150",
+                                                                                        "className": "android.view.View",
+                                                                                        "idEntry": "location_bar_verbose_status_separator",
+                                                                                        "idPackage": "com.android.chrome",
+                                                                                        "autofillType": 0,
+                                                                                        "inputType": 0,
+                                                                                        "isFocused": false,
+                                                                                        "bounds": {
+                                                                                            "left": 0,
+                                                                                            "top": 0,
+                                                                                            "width": 0,
+                                                                                            "height": 0
+                                                                                        },
+                                                                                        "children": []
+                                                                                    },
+                                                                                    {
+                                                                                        "nodeId": 51,
+                                                                                        "autofillId": "1073742098@2100356150",
+                                                                                        "className": "android.view.View",
+                                                                                        "idEntry": "location_bar_verbose_status_extra_space",
+                                                                                        "idPackage": "com.android.chrome",
+                                                                                        "autofillType": 0,
+                                                                                        "inputType": 0,
+                                                                                        "isFocused": false,
+                                                                                        "bounds": {
+                                                                                            "left": 0,
+                                                                                            "top": 0,
+                                                                                            "width": 0,
+                                                                                            "height": 0
+                                                                                        },
+                                                                                        "children": []
+                                                                                    }
+                                                                                ]
+                                                                            },
+                                                                            {
+                                                                                "nodeId": 52,
+                                                                                "autofillId": "1073741847@2100356150",
+                                                                                "className": "androidx.recyclerview.widget.RecyclerView",
+                                                                                "idEntry": "location_bar_attachments",
+                                                                                "idPackage": "com.android.chrome",
+                                                                                "autofillType": 0,
+                                                                                "inputType": 0,
+                                                                                "isFocused": false,
+                                                                                "bounds": {
+                                                                                    "left": 0,
+                                                                                    "top": 0,
+                                                                                    "width": 0,
+                                                                                    "height": 0
+                                                                                },
+                                                                                "children": []
+                                                                            },
+                                                                            {
+                                                                                "nodeId": 53,
+                                                                                "autofillId": "1073741849@2100356150",
+                                                                                "className": "android.widget.Button",
+                                                                                "idEntry": "fusebox_request_type",
+                                                                                "idPackage": "com.android.chrome",
+                                                                                "autofillType": 0,
+                                                                                "inputType": 0,
+                                                                                "isFocused": false,
+                                                                                "bounds": {
+                                                                                    "left": 0,
+                                                                                    "top": 0,
+                                                                                    "width": 0,
+                                                                                    "height": 0
+                                                                                },
+                                                                                "children": []
+                                                                            },
+                                                                            {
+                                                                                "nodeId": 54,
+                                                                                "autofillId": "1073741851@2100356150",
+                                                                                "className": "android.widget.LinearLayout",
+                                                                                "idEntry": "fusebox_activation_chip",
+                                                                                "idPackage": "com.android.chrome",
+                                                                                "autofillType": 0,
+                                                                                "inputType": 0,
+                                                                                "isFocused": false,
+                                                                                "bounds": {
+                                                                                    "left": 0,
+                                                                                    "top": 0,
+                                                                                    "width": 0,
+                                                                                    "height": 0
+                                                                                },
+                                                                                "children": []
+                                                                            },
+                                                                            {
+                                                                                "nodeId": 55,
+                                                                                "autofillId": "1073742099@2100356150",
+                                                                                "className": "android.view.View",
+                                                                                "idEntry": "optional_button_location_bar_stub",
+                                                                                "idPackage": "com.android.chrome",
+                                                                                "autofillType": 0,
+                                                                                "inputType": 0,
+                                                                                "isFocused": false,
+                                                                                "bounds": {
+                                                                                    "left": 0,
+                                                                                    "top": 0,
+                                                                                    "width": 0,
+                                                                                    "height": 0
+                                                                                },
+                                                                                "children": []
+                                                                            },
+                                                                            {
+                                                                                "nodeId": 56,
+                                                                                "autofillId": "1073742100@2100356150",
+                                                                                "className": "android.widget.LinearLayout",
+                                                                                "idEntry": "omnibox_chip_container",
+                                                                                "idPackage": "com.android.chrome",
+                                                                                "autofillType": 0,
+                                                                                "inputType": 0,
+                                                                                "isFocused": false,
+                                                                                "bounds": {
+                                                                                    "left": 0,
+                                                                                    "top": 0,
+                                                                                    "width": 0,
+                                                                                    "height": 0
+                                                                                },
+                                                                                "children": []
+                                                                            },
+                                                                            {
+                                                                                "nodeId": 57,
+                                                                                "autofillId": "1073742101@2100356150",
+                                                                                "className": "android.view.View",
+                                                                                "idEntry": "margin_spacer",
+                                                                                "idPackage": "com.android.chrome",
+                                                                                "autofillType": 0,
+                                                                                "inputType": 0,
+                                                                                "isFocused": false,
+                                                                                "bounds": {
+                                                                                    "left": 602,
+                                                                                    "top": 0,
+                                                                                    "width": 20,
+                                                                                    "height": 0
+                                                                                },
+                                                                                "children": []
+                                                                            },
+                                                                            {
+                                                                                "nodeId": 58,
+                                                                                "autofillId": "1073742102@2100356150",
+                                                                                "className": "android.view.View",
+                                                                                "idEntry": "action_buttons_segment",
+                                                                                "idPackage": "com.android.chrome",
+                                                                                "autofillType": 0,
+                                                                                "inputType": 0,
+                                                                                "isFocused": false,
+                                                                                "bounds": {
+                                                                                    "left": 602,
+                                                                                    "top": 0,
+                                                                                    "width": 0,
+                                                                                    "height": 0
+                                                                                },
+                                                                                "children": []
+                                                                            },
+                                                                            {
+                                                                                "nodeId": 59,
+                                                                                "autofillId": "1073742103@2100356150",
+                                                                                "className": "android.view.View",
+                                                                                "idEntry": "action_buttons_segment_multimodal",
+                                                                                "idPackage": "com.android.chrome",
+                                                                                "autofillType": 0,
+                                                                                "inputType": 0,
+                                                                                "isFocused": false,
+                                                                                "bounds": {
+                                                                                    "left": 602,
+                                                                                    "top": 0,
+                                                                                    "width": 0,
+                                                                                    "height": 0
+                                                                                },
+                                                                                "children": []
+                                                                            },
+                                                                            {
+                                                                                "nodeId": 60,
+                                                                                "autofillId": "1073742057@2100356150",
+                                                                                "className": "android.view.View",
+                                                                                "idEntry": "focus_thief",
+                                                                                "idPackage": "com.android.chrome",
+                                                                                "autofillType": 0,
+                                                                                "inputType": 0,
+                                                                                "isFocused": false,
+                                                                                "bounds": {
+                                                                                    "left": 0,
+                                                                                    "top": 0,
+                                                                                    "width": 1,
+                                                                                    "height": 1
+                                                                                },
+                                                                                "children": []
+                                                                            }
+                                                                        ]
+                                                                    },
+                                                                    {
+                                                                        "nodeId": 61,
+                                                                        "autofillId": "1073741858@2100356150",
+                                                                        "className": "android.widget.LinearLayout",
+                                                                        "idEntry": "toolbar_buttons",
+                                                                        "idPackage": "com.android.chrome",
+                                                                        "autofillType": 0,
+                                                                        "inputType": 0,
+                                                                        "isFocused": false,
+                                                                        "bounds": {
+                                                                            "left": 719,
+                                                                            "top": 0,
+                                                                            "width": 361,
+                                                                            "height": 137
+                                                                        },
+                                                                        "children": [
+                                                                            {
+                                                                                "nodeId": 62,
+                                                                                "autofillId": "1073742059@2100356150",
+                                                                                "className": "android.widget.FrameLayout",
+                                                                                "idEntry": "optional_toolbar_button_container",
+                                                                                "idPackage": "com.android.chrome",
+                                                                                "autofillType": 0,
+                                                                                "inputType": 0,
+                                                                                "isFocused": false,
+                                                                                "bounds": {
+                                                                                    "left": 0,
+                                                                                    "top": 0,
+                                                                                    "width": 127,
+                                                                                    "height": 137
+                                                                                },
+                                                                                "children": [
+                                                                                    {
+                                                                                        "nodeId": 63,
+                                                                                        "autofillId": "1073742104@2100356150",
+                                                                                        "className": "android.widget.TextView",
+                                                                                        "idEntry": "action_chip_label",
+                                                                                        "idPackage": "com.android.chrome",
+                                                                                        "autofillType": 0,
+                                                                                        "inputType": 0,
+                                                                                        "isFocused": false,
+                                                                                        "bounds": {
+                                                                                            "left": 0,
+                                                                                            "top": 0,
+                                                                                            "width": 0,
+                                                                                            "height": 0
+                                                                                        },
+                                                                                        "children": []
+                                                                                    }
+                                                                                ]
+                                                                            },
+                                                                            {
+                                                                                "nodeId": 64,
+                                                                                "autofillId": "1073741867@2100356150",
+                                                                                "className": "android.widget.FrameLayout",
+                                                                                "idEntry": "signin_button",
+                                                                                "idPackage": "com.android.chrome",
+                                                                                "autofillType": 0,
+                                                                                "inputType": 0,
+                                                                                "isFocused": false,
+                                                                                "bounds": {
+                                                                                    "left": 127,
+                                                                                    "top": 0,
+                                                                                    "width": 127,
+                                                                                    "height": 137
+                                                                                },
+                                                                                "children": []
+                                                                            },
+                                                                            {
+                                                                                "nodeId": 65,
+                                                                                "autofillId": "1073741860@2100356150",
+                                                                                "className": "android.widget.FrameLayout",
+                                                                                "idEntry": "menu_button_wrapper",
+                                                                                "idPackage": "com.android.chrome",
+                                                                                "autofillType": 0,
+                                                                                "inputType": 0,
+                                                                                "isFocused": false,
+                                                                                "bounds": {
+                                                                                    "left": 244,
+                                                                                    "top": 0,
+                                                                                    "width": 117,
+                                                                                    "height": 137
+                                                                                },
+                                                                                "children": []
+                                                                            }
+                                                                        ]
+                                                                    }
+                                                                ]
+                                                            },
+                                                            {
+                                                                "nodeId": 66,
+                                                                "autofillId": "1073742105@2100356150",
+                                                                "className": "android.view.View",
+                                                                "idEntry": "find_toolbar_stub",
+                                                                "idPackage": "com.android.chrome",
+                                                                "autofillType": 0,
+                                                                "inputType": 0,
+                                                                "isFocused": false,
+                                                                "bounds": {
+                                                                    "left": 0,
+                                                                    "top": 0,
+                                                                    "width": 0,
+                                                                    "height": 0
+                                                                },
+                                                                "children": []
+                                                            }
+                                                        ]
+                                                    },
+                                                    {
+                                                        "nodeId": 67,
+                                                        "autofillId": "1073742106@2100356150",
+                                                        "className": "android.view.View",
+                                                        "idEntry": "find_toolbar_tablet_stub",
+                                                        "idPackage": "com.android.chrome",
+                                                        "autofillType": 0,
+                                                        "inputType": 0,
+                                                        "isFocused": false,
+                                                        "bounds": {
+                                                            "left": 0,
+                                                            "top": 0,
+                                                            "width": 0,
+                                                            "height": 0
+                                                        },
+                                                        "children": []
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "nodeId": 68,
+                                                "autofillId": "1073742107@2100356150",
+                                                "className": "android.view.View",
+                                                "idEntry": "actor_overlay_stub",
+                                                "idPackage": "com.android.chrome",
+                                                "autofillType": 0,
+                                                "inputType": 0,
+                                                "isFocused": false,
+                                                "bounds": {
+                                                    "left": 0,
+                                                    "top": 0,
+                                                    "width": 0,
+                                                    "height": 0
+                                                },
+                                                "children": []
+                                            },
+                                            {
+                                                "nodeId": 69,
+                                                "autofillId": "1073742108@2100356150",
+                                                "className": "android.widget.FrameLayout",
+                                                "idEntry": "bottom_container",
+                                                "idPackage": "com.android.chrome",
+                                                "autofillType": 0,
+                                                "inputType": 0,
+                                                "isFocused": false,
+                                                "bounds": {
+                                                    "left": 0,
+                                                    "top": 2243,
+                                                    "width": 1080,
+                                                    "height": 0
+                                                },
+                                                "children": []
+                                            },
+                                            {
+                                                "nodeId": 70,
+                                                "autofillId": "1073742109@2100356150",
+                                                "className": "android.view.View",
+                                                "idEntry": "bottom_app_bar_container_stub",
+                                                "idPackage": "com.android.chrome",
+                                                "autofillType": 0,
+                                                "inputType": 0,
+                                                "isFocused": false,
+                                                "bounds": {
+                                                    "left": 0,
+                                                    "top": 0,
+                                                    "width": 0,
+                                                    "height": 0
+                                                },
+                                                "children": []
+                                            },
+                                            {
+                                                "nodeId": 71,
+                                                "autofillId": "1073742110@2100356150",
+                                                "className": "android.view.View",
+                                                "idEntry": "tab_switcher_view_holder_stub",
+                                                "idPackage": "com.android.chrome",
+                                                "autofillType": 0,
+                                                "inputType": 0,
+                                                "isFocused": false,
+                                                "bounds": {
+                                                    "left": 0,
+                                                    "top": 0,
+                                                    "width": 0,
+                                                    "height": 0
+                                                },
+                                                "children": []
+                                            },
+                                            {
+                                                "nodeId": 72,
+                                                "autofillId": "1073742111@2100356150",
+                                                "className": "android.view.View",
+                                                "idEntry": "tab_hover_card_holder_stub",
+                                                "idPackage": "com.android.chrome",
+                                                "autofillType": 0,
+                                                "inputType": 0,
+                                                "isFocused": false,
+                                                "bounds": {
+                                                    "left": 0,
+                                                    "top": 0,
+                                                    "width": 0,
+                                                    "height": 0
+                                                },
+                                                "children": []
+                                            },
+                                            {
+                                                "nodeId": 73,
+                                                "autofillId": "1073742112@2100356150",
+                                                "className": "android.view.View",
+                                                "idEntry": "vertical_tab_hover_card_holder_stub",
+                                                "idPackage": "com.android.chrome",
+                                                "autofillType": 0,
+                                                "inputType": 0,
+                                                "isFocused": false,
+                                                "bounds": {
+                                                    "left": 0,
+                                                    "top": 0,
+                                                    "width": 0,
+                                                    "height": 0
+                                                },
+                                                "children": []
+                                            },
+                                            {
+                                                "nodeId": 74,
+                                                "autofillId": "1073742113@2100356150",
+                                                "className": "android.view.View",
+                                                "idEntry": "vertical_tab_group_hover_card_holder_stub",
+                                                "idPackage": "com.android.chrome",
+                                                "autofillType": 0,
+                                                "inputType": 0,
+                                                "isFocused": false,
+                                                "bounds": {
+                                                    "left": 0,
+                                                    "top": 0,
+                                                    "width": 0,
+                                                    "height": 0
+                                                },
+                                                "children": []
+                                            },
+                                            {
+                                                "nodeId": 75,
+                                                "autofillId": "1073741864@2100356150",
+                                                "className": "android.widget.FrameLayout",
+                                                "idEntry": "message_container",
+                                                "idPackage": "com.android.chrome",
+                                                "autofillType": 0,
+                                                "inputType": 0,
+                                                "isFocused": false,
+                                                "bounds": {
+                                                    "left": 0,
+                                                    "top": 0,
+                                                    "width": 0,
+                                                    "height": 0
+                                                },
+                                                "children": []
+                                            },
+                                            {
+                                                "nodeId": 76,
+                                                "autofillId": "1073742114@2100356150",
+                                                "className": "android.view.View",
+                                                "idEntry": "status_indicator_stub",
+                                                "idPackage": "com.android.chrome",
+                                                "autofillType": 0,
+                                                "inputType": 0,
+                                                "isFocused": false,
+                                                "bounds": {
+                                                    "left": 0,
+                                                    "top": 0,
+                                                    "width": 0,
+                                                    "height": 0
+                                                },
+                                                "children": []
+                                            },
+                                            {
+                                                "nodeId": 77,
+                                                "autofillId": "1073742115@2100356150",
+                                                "className": "android.view.View",
+                                                "idEntry": "readaloud_mini_player_stub",
+                                                "idPackage": "com.android.chrome",
+                                                "autofillType": 0,
+                                                "inputType": 0,
+                                                "isFocused": false,
+                                                "bounds": {
+                                                    "left": 0,
+                                                    "top": 0,
+                                                    "width": 0,
+                                                    "height": 0
+                                                },
+                                                "children": []
+                                            },
+                                            {
+                                                "nodeId": 78,
+                                                "autofillId": "1073742116@2100356150",
+                                                "className": "android.widget.FrameLayout",
+                                                "idEntry": "survey_container",
+                                                "idPackage": "com.android.chrome",
+                                                "autofillType": 0,
+                                                "inputType": 0,
+                                                "isFocused": false,
+                                                "bounds": {
+                                                    "left": 0,
+                                                    "top": 0,
+                                                    "width": 0,
+                                                    "height": 0
+                                                },
+                                                "children": []
+                                            },
+                                            {
+                                                "nodeId": 79,
+                                                "autofillId": "1073742117@2100356150",
+                                                "className": "android.view.View",
+                                                "idEntry": "page_zoom_container",
+                                                "idPackage": "com.android.chrome",
+                                                "autofillType": 0,
+                                                "inputType": 0,
+                                                "isFocused": false,
+                                                "bounds": {
+                                                    "left": 0,
+                                                    "top": 0,
+                                                    "width": 0,
+                                                    "height": 0
+                                                },
+                                                "children": []
+                                            },
+                                            {
+                                                "nodeId": 80,
+                                                "autofillId": "1073742118@2100356150",
+                                                "className": "android.view.View",
+                                                "idEntry": "link_hover_status_bar_stub",
+                                                "idPackage": "com.android.chrome",
+                                                "autofillType": 0,
+                                                "inputType": 0,
+                                                "isFocused": false,
+                                                "bounds": {
+                                                    "left": 0,
+                                                    "top": 0,
+                                                    "width": 0,
+                                                    "height": 0
+                                                },
+                                                "children": []
+                                            },
+                                            {
+                                                "nodeId": 81,
+                                                "autofillId": "1073742119@2100356150",
+                                                "className": "android.widget.FrameLayout",
+                                                "idEntry": "sheet_container",
+                                                "idPackage": "com.android.chrome",
+                                                "autofillType": 0,
+                                                "inputType": 0,
+                                                "isFocused": false,
+                                                "bounds": {
+                                                    "left": 0,
+                                                    "top": 0,
+                                                    "width": 1080,
+                                                    "height": 2184
+                                                },
+                                                "children": []
+                                            },
+                                            {
+                                                "nodeId": 82,
+                                                "autofillId": "1073742120@2100356150",
+                                                "className": "android.widget.FrameLayout",
+                                                "idEntry": "tab_group_ui_dialog_container",
+                                                "idPackage": "com.android.chrome",
+                                                "autofillType": 0,
+                                                "inputType": 0,
+                                                "isFocused": false,
+                                                "bounds": {
+                                                    "left": 0,
+                                                    "top": 0,
+                                                    "width": 0,
+                                                    "height": 0
+                                                },
+                                                "children": []
+                                            },
+                                            {
+                                                "nodeId": 83,
+                                                "autofillId": "1073742121@2100356150",
+                                                "className": "android.view.View",
+                                                "idEntry": "loading_stub",
+                                                "idPackage": "com.android.chrome",
+                                                "autofillType": 0,
+                                                "inputType": 0,
+                                                "isFocused": false,
+                                                "bounds": {
+                                                    "left": 0,
+                                                    "top": 0,
+                                                    "width": 0,
+                                                    "height": 0
+                                                },
+                                                "children": []
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "nodeId": 84,
+                                        "autofillId": "1073742122@2100356150",
+                                        "className": "android.view.View",
+                                        "idEntry": "menu_anchor_stub",
+                                        "idPackage": "com.android.chrome",
+                                        "autofillType": 0,
+                                        "inputType": 0,
+                                        "isFocused": false,
+                                        "bounds": {
+                                            "left": 0,
+                                            "top": 2404,
+                                            "width": 0,
+                                            "height": 0
+                                        },
+                                        "children": []
+                                    },
+                                    {
+                                        "nodeId": 85,
+                                        "autofillId": "1073742123@2100356150",
+                                        "className": "android.view.View",
+                                        "idEntry": "navigation_popup_anchor_stub",
+                                        "idPackage": "com.android.chrome",
+                                        "autofillType": 0,
+                                        "inputType": 0,
+                                        "isFocused": false,
+                                        "bounds": {
+                                            "left": 0,
+                                            "top": 2404,
+                                            "width": 1080,
+                                            "height": 0
+                                        },
+                                        "children": []
+                                    }
+                                ]
+                            },
+                            {
+                                "nodeId": 86,
+                                "autofillId": "1073742124@2100356150",
+                                "className": "android.view.View",
+                                "idEntry": "action_mode_bar_stub",
+                                "idPackage": "com.android.chrome",
+                                "autofillType": 0,
+                                "inputType": 0,
+                                "isFocused": false,
+                                "bounds": {
+                                    "left": 0,
+                                    "top": 0,
+                                    "width": 0,
+                                    "height": 0
+                                },
+                                "children": []
+                            }
+                        ]
+                    }
+                ]
+            }
+        }
+    ],
+    "recordedResult": {
+        "type": "fillable",
+        "partition": "Login",
+        "packageName": "com.android.chrome",
+        "uri": "https://www.ac-0001.example",
+        "views": [
+            {
+                "nodeId": 7,
+                "type": "Login.Username",
+                "isFocused": true,
+                "website": "https://www.ac-0001.example"
+            },
+            {
+                "nodeId": 8,
+                "type": "Login.Password",
+                "isFocused": false,
+                "website": "https://www.ac-0001.example"
+            }
+        ],
+        "ignoredNodeIds": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64,
+            65,
+            66,
+            67,
+            68,
+            69,
+            70,
+            71,
+            72,
+            73,
+            74,
+            75,
+            76,
+            77,
+            78,
+            79,
+            80,
+            81,
+            82,
+            83,
+            84,
+            85,
+            86
+        ]
+    }
+}

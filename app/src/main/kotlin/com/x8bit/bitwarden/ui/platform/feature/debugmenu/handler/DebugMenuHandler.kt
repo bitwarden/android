@@ -27,6 +27,7 @@ class DebugMenuHandler(
     val onShareSettingsClick: () -> Unit,
     val onGenerateErrorReportClick: () -> Unit,
     val onGenerateCrashClick: () -> Unit,
+    val onAutofillCaptureToggle: (isEnabled: Boolean) -> Unit,
 ) {
     @Suppress("UndocumentedPublicClass")
     companion object {
@@ -69,6 +70,9 @@ class DebugMenuHandler(
                 viewModel.trySendAction(DebugMenuAction.GenerateErrorReportClick)
             },
             onGenerateCrashClick = { viewModel.trySendAction(DebugMenuAction.GenerateCrashClick) },
+            onAutofillCaptureToggle = {
+                viewModel.trySendAction(DebugMenuAction.AutofillCaptureToggle(isEnabled = it))
+            },
         )
 
         /**
@@ -91,6 +95,7 @@ class DebugMenuHandler(
             onShareSettingsClick = { },
             onGenerateErrorReportClick = { },
             onGenerateCrashClick = { },
+            onAutofillCaptureToggle = { },
         )
     }
 }

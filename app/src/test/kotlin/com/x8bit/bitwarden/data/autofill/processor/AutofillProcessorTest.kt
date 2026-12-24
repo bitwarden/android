@@ -17,6 +17,7 @@ import com.bitwarden.policies.PolicyType
 import com.x8bit.bitwarden.data.autofill.builder.FillResponseBuilder
 import com.x8bit.bitwarden.data.autofill.builder.FilledDataBuilder
 import com.x8bit.bitwarden.data.autofill.builder.SaveInfoBuilder
+import com.x8bit.bitwarden.data.autofill.capture.manager.AutofillCaptureManager
 import com.x8bit.bitwarden.data.autofill.model.AutofillAppInfo
 import com.x8bit.bitwarden.data.autofill.model.AutofillPartition
 import com.x8bit.bitwarden.data.autofill.model.AutofillRequest
@@ -52,6 +53,7 @@ import timber.log.Timber
 class AutofillProcessorTest {
     private lateinit var autofillProcessor: AutofillProcessor
 
+    private val autofillCaptureManager: AutofillCaptureManager = mockk(relaxed = true)
     private val testDispatcher = StandardTestDispatcher()
     private val dispatcherManager: FakeDispatcherManager =
         FakeDispatcherManager(unconfined = testDispatcher)
@@ -80,6 +82,7 @@ class AutofillProcessorTest {
         mockkStatic(AutofillRequest.Fillable::toAutofillSaveItem)
 
         autofillProcessor = AutofillProcessorImpl(
+            autofillCaptureManager = autofillCaptureManager,
             dispatcherManager = dispatcherManager,
             featureFlagManager = featureFlagManager,
             filledDataBuilder = filledDataBuilder,

@@ -1,0 +1,425 @@
+{
+    "schemaVersion": 1,
+    "knownIssue": "Same capture as AC-0002-step2.json, replayed with the autofill improvements flag off. Without the improvements, the username field (node 5) is parsed as a password because it uses the visible-password input type (0x80090), so the password is filled into the username field. Fixed by the autofill improvements flag.",
+    "featureFlagOverrides": {
+        "pm-47903-mobile-autofill-improvements-v1": false
+    },
+    "expectedResult": {
+        "type": "fillable",
+        "partition": "Login",
+        "packageName": "com.example.ac0002",
+        "uri": "androidapp://com.example.ac0002",
+        "views": [
+            {
+                "nodeId": 5,
+                "type": "Login.Username",
+                "isFocused": false
+            },
+            {
+                "nodeId": 7,
+                "type": "Login.Password",
+                "isFocused": true
+            }
+        ],
+        "ignoredNodeIds": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            6,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+        ]
+    },
+    "metadata": {
+        "requestType": "FILL",
+        "capturedAt": "2026-12-11T17:04:56.580066Z",
+        "packageName": "com.example.ac0002",
+        "sdkInt": 37,
+        "deviceManufacturer": "Google",
+        "deviceModel": "Pixel 11 Pro XL",
+        "bitwardenVersion": "2026.11.0 (1)",
+        "featureFlags": {
+            "pm-38138-mobile-identity-autofill": false,
+            "fill-assist-targeting-rules": true,
+            "pm-47903-mobile-autofill-improvements-v1": true
+        },
+        "fillAssist": {
+            "isEnabled": true,
+            "hasHostRules": false
+        }
+    },
+    "windows": [
+        {
+            "title": "com.example.ac0002/com.example.ac0002.MainActivity",
+            "displayId": 0,
+            "root": {
+                "nodeId": 0,
+                "autofillId": "1073741824@944236567",
+                "className": "android.widget.FrameLayout",
+                "autofillType": 0,
+                "inputType": 0,
+                "isFocused": false,
+                "visibility": "VISIBLE",
+                "alpha": 1.0,
+                "isEnabled": true,
+                "bounds": {
+                    "left": 0,
+                    "top": 0,
+                    "width": 1080,
+                    "height": 2404
+                },
+                "children": [
+                    {
+                        "nodeId": 1,
+                        "autofillId": "1073741829@944236567",
+                        "className": "android.widget.LinearLayout",
+                        "idEntry": "action_bar_root",
+                        "idPackage": "com.example.ac0002",
+                        "autofillType": 0,
+                        "inputType": 0,
+                        "isFocused": false,
+                        "visibility": "VISIBLE",
+                        "alpha": 1.0,
+                        "isEnabled": true,
+                        "bounds": {
+                            "left": 0,
+                            "top": 0,
+                            "width": 1080,
+                            "height": 2404
+                        },
+                        "children": [
+                            {
+                                "nodeId": 2,
+                                "autofillId": "1073741830@944236567",
+                                "className": "android.view.View",
+                                "idEntry": "action_mode_bar_stub",
+                                "idPackage": "com.example.ac0002",
+                                "autofillType": 0,
+                                "inputType": 0,
+                                "isFocused": false,
+                                "visibility": "GONE",
+                                "alpha": 1.0,
+                                "isEnabled": true,
+                                "bounds": {
+                                    "left": 0,
+                                    "top": 0,
+                                    "width": 0,
+                                    "height": 0
+                                },
+                                "children": []
+                            },
+                            {
+                                "nodeId": 3,
+                                "autofillId": "1073741831@944236567",
+                                "className": "android.widget.TextView",
+                                "contentDescription": "LOG IN",
+                                "autofillType": 0,
+                                "inputType": 0,
+                                "isFocused": false,
+                                "visibility": "VISIBLE",
+                                "alpha": 1.0,
+                                "isEnabled": true,
+                                "bounds": {
+                                    "left": 127,
+                                    "top": 215,
+                                    "width": 127,
+                                    "height": 48
+                                },
+                                "children": []
+                            },
+                            {
+                                "nodeId": 4,
+                                "autofillId": "1073741832@944236567",
+                                "className": "android.widget.TextView",
+                                "contentDescription": "Username",
+                                "autofillType": 0,
+                                "inputType": 0,
+                                "isFocused": false,
+                                "visibility": "VISIBLE",
+                                "alpha": 1.0,
+                                "isEnabled": true,
+                                "bounds": {
+                                    "left": 77,
+                                    "top": 440,
+                                    "width": 135,
+                                    "height": 37
+                                },
+                                "children": []
+                            },
+                            {
+                                "nodeId": 5,
+                                "autofillId": "1073741828@944236567",
+                                "className": "android.widget.EditText",
+                                "hint": "",
+                                "contentDescription": "Username",
+                                "autofillType": 1,
+                                "inputType": 524432,
+                                "isFocused": false,
+                                "visibility": "VISIBLE",
+                                "alpha": 1.0,
+                                "isEnabled": true,
+                                "bounds": {
+                                    "left": 41,
+                                    "top": 477,
+                                    "width": 998,
+                                    "height": 95
+                                },
+                                "children": []
+                            },
+                            {
+                                "nodeId": 6,
+                                "autofillId": "1073741833@944236567",
+                                "className": "android.widget.TextView",
+                                "contentDescription": "Password",
+                                "autofillType": 0,
+                                "inputType": 0,
+                                "isFocused": false,
+                                "visibility": "VISIBLE",
+                                "alpha": 1.0,
+                                "isEnabled": true,
+                                "bounds": {
+                                    "left": 77,
+                                    "top": 655,
+                                    "width": 124,
+                                    "height": 37
+                                },
+                                "children": []
+                            },
+                            {
+                                "nodeId": 7,
+                                "autofillId": "1073741885@944236567",
+                                "className": "android.widget.EditText",
+                                "hint": "",
+                                "contentDescription": "Password",
+                                "autofillHints": [
+                                    "passwordAuto"
+                                ],
+                                "autofillType": 1,
+                                "inputType": 524417,
+                                "isFocused": true,
+                                "visibility": "VISIBLE",
+                                "alpha": 1.0,
+                                "isEnabled": true,
+                                "bounds": {
+                                    "left": 41,
+                                    "top": 692,
+                                    "width": 864,
+                                    "height": 96
+                                },
+                                "children": []
+                            },
+                            {
+                                "nodeId": 8,
+                                "autofillId": "1073741825@944236567",
+                                "className": "android.widget.CompoundButton",
+                                "contentDescription": "Switch Off",
+                                "autofillType": 2,
+                                "inputType": 0,
+                                "isFocused": false,
+                                "visibility": "VISIBLE",
+                                "alpha": 1.0,
+                                "isEnabled": true,
+                                "bounds": {
+                                    "left": 39,
+                                    "top": 843,
+                                    "width": 114,
+                                    "height": 66
+                                },
+                                "children": []
+                            },
+                            {
+                                "nodeId": 9,
+                                "autofillId": "1073741834@944236567",
+                                "className": "android.widget.TextView",
+                                "autofillType": 0,
+                                "inputType": 0,
+                                "isFocused": false,
+                                "visibility": "VISIBLE",
+                                "alpha": 1.0,
+                                "isEnabled": true,
+                                "bounds": {
+                                    "left": 172,
+                                    "top": 854,
+                                    "width": 242,
+                                    "height": 43
+                                },
+                                "children": []
+                            },
+                            {
+                                "nodeId": 10,
+                                "autofillId": "1073741835@944236567",
+                                "className": "android.widget.TextView",
+                                "autofillType": 0,
+                                "inputType": 0,
+                                "isFocused": false,
+                                "visibility": "VISIBLE",
+                                "alpha": 1.0,
+                                "isEnabled": true,
+                                "bounds": {
+                                    "left": 806,
+                                    "top": 861,
+                                    "width": 198,
+                                    "height": 31
+                                },
+                                "children": []
+                            },
+                            {
+                                "nodeId": 11,
+                                "autofillId": "1073741836@944236567",
+                                "className": "android.widget.TextView",
+                                "contentDescription": "LOG IN",
+                                "autofillType": 0,
+                                "inputType": 0,
+                                "isFocused": false,
+                                "visibility": "VISIBLE",
+                                "alpha": 1.0,
+                                "isEnabled": false,
+                                "bounds": {
+                                    "left": 476,
+                                    "top": 995,
+                                    "width": 128,
+                                    "height": 48
+                                },
+                                "children": []
+                            },
+                            {
+                                "nodeId": 12,
+                                "autofillId": "1073741837@944236567",
+                                "className": "android.widget.TextView",
+                                "autofillType": 0,
+                                "inputType": 0,
+                                "isFocused": false,
+                                "visibility": "VISIBLE",
+                                "alpha": 1.0,
+                                "isEnabled": true,
+                                "bounds": {
+                                    "left": 58,
+                                    "top": 1153,
+                                    "width": 501,
+                                    "height": 43
+                                },
+                                "children": []
+                            },
+                            {
+                                "nodeId": 13,
+                                "autofillId": "1073741838@944236567",
+                                "className": "android.widget.TextView",
+                                "autofillType": 0,
+                                "inputType": 0,
+                                "isFocused": false,
+                                "visibility": "VISIBLE",
+                                "alpha": 1.0,
+                                "isEnabled": true,
+                                "bounds": {
+                                    "left": 600,
+                                    "top": 1153,
+                                    "width": 441,
+                                    "height": 43
+                                },
+                                "children": []
+                            },
+                            {
+                                "nodeId": 14,
+                                "autofillId": "1073741839@944236567",
+                                "className": "android.widget.TextView",
+                                "autofillType": 0,
+                                "inputType": 0,
+                                "isFocused": false,
+                                "visibility": "VISIBLE",
+                                "alpha": 1.0,
+                                "isEnabled": true,
+                                "bounds": {
+                                    "left": 201,
+                                    "top": 2250,
+                                    "width": 379,
+                                    "height": 43
+                                },
+                                "children": []
+                            },
+                            {
+                                "nodeId": 15,
+                                "autofillId": "1073741840@944236567",
+                                "className": "android.widget.TextView",
+                                "autofillType": 0,
+                                "inputType": 0,
+                                "isFocused": false,
+                                "visibility": "VISIBLE",
+                                "alpha": 1.0,
+                                "isEnabled": true,
+                                "bounds": {
+                                    "left": 580,
+                                    "top": 2250,
+                                    "width": 300,
+                                    "height": 43
+                                },
+                                "children": []
+                            },
+                            {
+                                "nodeId": 16,
+                                "autofillId": "1073741841@944236567",
+                                "className": "android.widget.TextView",
+                                "autofillType": 0,
+                                "inputType": 0,
+                                "isFocused": false,
+                                "visibility": "VISIBLE",
+                                "alpha": 1.0,
+                                "isEnabled": true,
+                                "bounds": {
+                                    "left": 147,
+                                    "top": 49,
+                                    "width": 837,
+                                    "height": 50
+                                },
+                                "children": []
+                            }
+                        ]
+                    }
+                ]
+            }
+        }
+    ],
+    "recordedResult": {
+        "type": "fillable",
+        "partition": "Login",
+        "packageName": "com.example.ac0002",
+        "uri": "androidapp://com.example.ac0002",
+        "views": [
+            {
+                "nodeId": 5,
+                "type": "Login.Username",
+                "isFocused": false
+            },
+            {
+                "nodeId": 7,
+                "type": "Login.Password",
+                "isFocused": true
+            }
+        ],
+        "ignoredNodeIds": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            6,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+        ]
+    }
+}
