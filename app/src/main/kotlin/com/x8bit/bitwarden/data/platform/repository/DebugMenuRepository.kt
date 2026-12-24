@@ -29,7 +29,7 @@ interface DebugMenuRepository {
     fun <T : Any> getFeatureFlag(key: FlagKey<T>): T?
 
     /**
-     * Reset all feature flag overrides to their default values or values from the network.
+     * Remove all feature flag overrides so that each flag uses its non-overridden value.
      */
     fun resetFeatureFlagOverrides()
 

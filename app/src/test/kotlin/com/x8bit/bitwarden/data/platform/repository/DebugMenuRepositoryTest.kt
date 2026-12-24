@@ -2,8 +2,6 @@ package com.x8bit.bitwarden.data.platform.repository
 
 import app.cash.turbine.test
 import com.bitwarden.core.data.manager.model.FlagKey
-import com.bitwarden.data.datasource.disk.model.ServerConfig
-import com.bitwarden.data.repository.ServerConfigRepository
 import com.x8bit.bitwarden.data.auth.datasource.disk.AuthDiskSource
 import com.x8bit.bitwarden.data.auth.datasource.disk.model.UserStateJson
 import com.x8bit.bitwarden.data.platform.datasource.disk.CookieDiskSource
@@ -14,7 +12,6 @@ import io.mockk.just
 import io.mockk.mockk
 import io.mockk.runs
 import io.mockk.verify
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
@@ -27,10 +24,7 @@ class DebugMenuRepositoryTest {
         every { getFeatureFlag(FlagKey.DummyString) } returns TEST_STRING_VALUE
         every { getFeatureFlag(FlagKey.DummyInt) } returns TEST_INT_VALUE
         every { saveFeatureFlag(any(), any()) } just runs
-    }
-    private val mutableServerConfigStateFlow = MutableStateFlow<ServerConfig?>(null)
-    private val mockServerConfigRepository = mockk<ServerConfigRepository> {
-        every { serverConfigStateFlow } returns mutableServerConfigStateFlow
+        every { clearFeatureFlag<Any>(any()) } just runs
     }
 
     private val mockAuthDiskSource = mockk<AuthDiskSource>(relaxed = true) {
@@ -48,7 +42,6 @@ class DebugMenuRepositoryTest {
 
     private val debugMenuRepository = DebugMenuRepositoryImpl(
         featureFlagOverrideDiskSource = mockFeatureFlagOverrideDiskSource,
-        serverConfigRepository = mockServerConfigRepository,
         settingsDiskSource = mockSettingsDiskSource,
         authDiskSource = mockAuthDiskSource,
         cookieDiskSource = mockCookieDiskSource,
@@ -97,23 +90,29 @@ class DebugMenuRepositoryTest {
         assertNull(debugMenuRepository.getFeatureFlag(FlagKey.DummyBoolean))
     }
 
-    @Suppress("MaxLineLength")
     @Test
-    fun `resetFeatureFlagOverrides should reset flags to default values if they don't exist in server config`() =
-        runTest {
-            debugMenuRepository.resetFeatureFlagOverrides()
-            verify(exactly = 1) {
-                mockFeatureFlagOverrideDiskSource.saveFeatureFlag(
-                    FlagKey.AttachmentUpdates,
-                    FlagKey.AttachmentUpdates.defaultValue,
-                )
-            }
-            debugMenuRepository.featureFlagOverridesUpdatedFlow.test {
-                awaitItem() // initial value on subscription
-                awaitItem()
-                expectNoEvents()
-            }
+    fun `resetFeatureFlagOverrides should clear the override of every active flag`() {
+        debugMenuRepository.resetFeatureFlagOverrides()
+
+        FlagKey.activePasswordManagerFlags.forEach { flagKey ->
+            verify(exactly = 1) { mockFeatureFlagOverrideDiskSource.clearFeatureFlag(flagKey) }
         }
+        verify(exactly = 0) {
+            mockFeatureFlagOverrideDiskSource.saveFeatureFlag<Any>(any(), any())
+        }
+    }
+
+    @Test
+    fun `resetFeatureFlagOverrides should emit the overrides updated flow once`() = runTest {
+        debugMenuRepository.featureFlagOverridesUpdatedFlow.test {
+            awaitItem() // initial value on subscription
+
+            debugMenuRepository.resetFeatureFlagOverrides()
+
+            awaitItem()
+            expectNoEvents()
+        }
+    }
 
     @Test
     fun `resetOnboardingStatusForCurrentUser should clear the onboarding status`() {

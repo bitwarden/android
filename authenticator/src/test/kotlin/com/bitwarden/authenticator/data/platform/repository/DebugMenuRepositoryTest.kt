@@ -3,13 +3,10 @@ package com.bitwarden.authenticator.data.platform.repository
 import app.cash.turbine.test
 import com.bitwarden.authenticator.data.platform.datasource.disk.FeatureFlagOverrideDiskSource
 import com.bitwarden.core.data.manager.model.FlagKey
-import com.bitwarden.data.datasource.disk.model.ServerConfig
-import com.bitwarden.data.repository.ServerConfigRepository
 import io.mockk.every
 import io.mockk.just
 import io.mockk.mockk
 import io.mockk.verify
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
@@ -21,20 +18,12 @@ class DebugMenuRepositoryTest {
             every { getFeatureFlag(FlagKey.DummyString) } returns TEST_STRING_VALUE
             every { getFeatureFlag(FlagKey.DummyInt) } returns TEST_INT_VALUE
             every { saveFeatureFlag(any(), any()) } just io.mockk.runs
-        }
-    private val mutableServerConfigStateFlow =
-        MutableStateFlow<ServerConfig?>(
-            null,
-        )
-    private val mockServerConfigRepository =
-        mockk<ServerConfigRepository> {
-            every { serverConfigStateFlow } returns mutableServerConfigStateFlow
+            every { clearFeatureFlag<Any>(any()) } just io.mockk.runs
         }
 
     private val debugMenuRepository =
         DebugMenuRepositoryImpl(
             featureFlagOverrideDiskSource = mockFeatureFlagOverrideDiskSource,
-            serverConfigRepository = mockServerConfigRepository,
         )
 
     @Test
@@ -92,23 +81,29 @@ class DebugMenuRepositoryTest {
         Assertions.assertNull(debugMenuRepository.getFeatureFlag(FlagKey.DummyBoolean))
     }
 
-    @Suppress("MaxLineLength")
     @Test
-    fun `resetFeatureFlagOverrides should reset flags to default values if they don't exist in server config`() =
-        runTest {
-            debugMenuRepository.resetFeatureFlagOverrides()
-            verify(exactly = 1) {
-                mockFeatureFlagOverrideDiskSource.saveFeatureFlag(
-                    FlagKey.BitwardenAuthenticationEnabled,
-                    FlagKey.BitwardenAuthenticationEnabled.defaultValue,
-                )
-            }
-            debugMenuRepository.featureFlagOverridesUpdatedFlow.test {
-                awaitItem() // initial value on subscription
-                awaitItem()
-                expectNoEvents()
-            }
+    fun `resetFeatureFlagOverrides should clear the override of every active flag`() {
+        debugMenuRepository.resetFeatureFlagOverrides()
+
+        FlagKey.activeAuthenticatorFlags.forEach { flagKey ->
+            verify(exactly = 1) { mockFeatureFlagOverrideDiskSource.clearFeatureFlag(flagKey) }
         }
+        verify(exactly = 0) {
+            mockFeatureFlagOverrideDiskSource.saveFeatureFlag<Any>(any(), any())
+        }
+    }
+
+    @Test
+    fun `resetFeatureFlagOverrides should emit the overrides updated flow once`() = runTest {
+        debugMenuRepository.featureFlagOverridesUpdatedFlow.test {
+            awaitItem() // initial value on subscription
+
+            debugMenuRepository.resetFeatureFlagOverrides()
+
+            awaitItem()
+            expectNoEvents()
+        }
+    }
 }
 
 private const val TEST_STRING_VALUE = "test"
