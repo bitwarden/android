@@ -142,6 +142,21 @@ class SettingsRepositoryImpl(
             initialValue = isShowNextCodeEnabled,
         )
 
+    override var isIconLoadingDisabled: Boolean
+        get() = settingsDiskSource.isIconLoadingDisabled ?: false
+        set(value) {
+            settingsDiskSource.isIconLoadingDisabled = value
+        }
+
+    override val isIconLoadingDisabledFlow: Flow<Boolean> = settingsDiskSource
+        .isIconLoadingDisabledFlow
+        .map { it ?: isIconLoadingDisabled }
+        .stateIn(
+            scope = unconfinedScope,
+            started = SharingStarted.Eagerly,
+            initialValue = isIconLoadingDisabled,
+        )
+
     override var hasUserDismissedDownloadBitwardenCard: Boolean
         get() = settingsDiskSource.hasUserDismissedDownloadBitwardenCard ?: false
         set(value) {

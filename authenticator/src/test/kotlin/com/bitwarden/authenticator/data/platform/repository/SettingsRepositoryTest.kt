@@ -26,6 +26,7 @@ class SettingsRepositoryTest {
     private val mutableAppTimeoutInMinutesFlow = MutableStateFlow<Int?>(null)
     private val mutableDynamicColorsFlow = bufferedMutableSharedFlow<Boolean?>()
     private val mutableShowNextCodeFlow = bufferedMutableSharedFlow<Boolean?>()
+    private val mutableIconLoadingDisabledFlow = bufferedMutableSharedFlow<Boolean?>()
     private val settingsDiskSource: SettingsDiskSource = mockk {
         // The repository eagerly shares these flows when it is constructed.
         every { getAlertThresholdSeconds() } returns 7
@@ -42,6 +43,8 @@ class SettingsRepositoryTest {
         every { isCrashLoggingEnabledFlow } returns emptyFlow()
         every { isShowNextCodeEnabled } returns null
         every { isShowNextCodeEnabledFlow } returns mutableShowNextCodeFlow
+        every { isIconLoadingDisabled } returns null
+        every { isIconLoadingDisabledFlow } returns mutableIconLoadingDisabledFlow
         every { appTimeoutInMinutesFlow } returns mutableAppTimeoutInMinutesFlow
         every { appTimeoutInMinutes } answers { mutableAppTimeoutInMinutesFlow.value }
     }
@@ -209,6 +212,39 @@ class SettingsRepositoryTest {
             mutableShowNextCodeFlow.emit(true)
             assertTrue(awaitItem())
             mutableShowNextCodeFlow.emit(false)
+            assertFalse(awaitItem())
+            expectNoEvents()
+        }
+    }
+
+    @Test
+    fun `isIconLoadingDisabled should default to false when disk source returns null`() {
+        every { settingsDiskSource.isIconLoadingDisabled } returns null
+        assertFalse(settingsRepository.isIconLoadingDisabled)
+    }
+
+    @Test
+    fun `isIconLoadingDisabled should return disk source value when set`() {
+        every { settingsDiskSource.isIconLoadingDisabled } returns true
+        assertTrue(settingsRepository.isIconLoadingDisabled)
+    }
+
+    @Test
+    fun `isIconLoadingDisabled setter should write to disk source`() {
+        every { settingsDiskSource.isIconLoadingDisabled = true } just runs
+        settingsRepository.isIconLoadingDisabled = true
+        verify { settingsDiskSource.isIconLoadingDisabled = true }
+    }
+
+    @Test
+    fun `isIconLoadingDisabledFlow should map null to false and emit updates`() = runTest {
+        every { settingsDiskSource.isIconLoadingDisabled } returns null
+
+        settingsRepository.isIconLoadingDisabledFlow.test {
+            assertFalse(awaitItem())
+            mutableIconLoadingDisabledFlow.emit(true)
+            assertTrue(awaitItem())
+            mutableIconLoadingDisabledFlow.emit(false)
             assertFalse(awaitItem())
             expectNoEvents()
         }

@@ -104,6 +104,16 @@ interface SettingsRepository : FlightRecorderManager {
     val isShowNextCodeEnabledFlow: Flow<Boolean>
 
     /**
+     * Whether website icon loading is disabled.
+     */
+    var isIconLoadingDisabled: Boolean
+
+    /**
+     * Emits updates that track the [isIconLoadingDisabled] value.
+     */
+    val isIconLoadingDisabledFlow: Flow<Boolean>
+
+    /**
      * Whether the user has previously dismissed the download Bitwarden action card.
      */
     var hasUserDismissedDownloadBitwardenCard: Boolean

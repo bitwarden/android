@@ -41,6 +41,7 @@ import org.junit.jupiter.api.Test
 class ItemListingViewModelTest : BaseViewModelTest() {
 
     private val mutableIsShowNextCodeEnabledFlow = MutableStateFlow(false)
+    private val mutableIsIconLoadingDisabledFlow = MutableStateFlow(false)
     private val mutableAuthenticatorAlertThresholdFlow =
         MutableStateFlow(AUTHENTICATOR_ALERT_SECONDS)
     private val mutableVerificationCodesFlow =
@@ -67,6 +68,8 @@ class ItemListingViewModelTest : BaseViewModelTest() {
         } returns mutableAuthenticatorAlertThresholdFlow
         every { isShowNextCodeEnabled } returns false
         every { isShowNextCodeEnabledFlow } returns mutableIsShowNextCodeEnabledFlow
+        every { isIconLoadingDisabled } returns false
+        every { isIconLoadingDisabledFlow } returns mutableIsIconLoadingDisabledFlow
         every { hasUserDismissedDownloadBitwardenCard } returns false
     }
     private val mutableSnackbarFlow = bufferedMutableSharedFlow<BitwardenSnackbarData>()
@@ -582,6 +585,7 @@ private const val AUTHENTICATOR_ALERT_SECONDS = 7
 private val DEFAULT_STATE = ItemListingState(
     alertThresholdSeconds = AUTHENTICATOR_ALERT_SECONDS,
     isShowNextCodeEnabled = false,
+    isIconLoadingDisabled = false,
     viewState = ItemListingState.ViewState.Loading,
     dialog = null,
 )
@@ -647,6 +651,7 @@ private val LOCAL_DISPLAY_ITEMS = LOCAL_VERIFICATION_ITEMS.map {
     it.toDisplayItem(
         alertThresholdSeconds = AUTHENTICATOR_ALERT_SECONDS,
         isShowNextCodeEnabled = false,
+        isIconLoadingDisabled = false,
         sharedVerificationCodesState = SharedVerificationCodesState.AppNotInstalled,
         showOverflow = true,
     )
@@ -656,6 +661,7 @@ private val SHARED_DISPLAY_ITEMS = SharedVerificationCodesState.Success(SHARED_V
     .toSharedCodesDisplayState(
         alertThresholdSeconds = AUTHENTICATOR_ALERT_SECONDS,
         isShowNextCodeEnabled = false,
+        isIconLoadingDisabled = false,
     )
 
 private val LOCAL_FAVORITE_ITEMS = LOCAL_DISPLAY_ITEMS.filter { it.favorite }.toImmutableList()
