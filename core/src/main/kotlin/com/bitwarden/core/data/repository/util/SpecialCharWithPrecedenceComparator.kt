@@ -26,8 +26,8 @@ object SpecialCharWithPrecedenceComparator : Comparator<String> {
  * Compare two characters, where a special character is considered with higher precedence over
  * letters and numbers. If both characters are a letter and they are equal ignoring the case,
  * give priority to the lowercase instance. If they are both a digit or a non-equal letter
- * use the default [String.compareTo] converting the chars to the [Locale] specific uppercase
- * String.
+ * use the default [String.compareTo] converting the case-folded chars to the [Locale] specific
+ * uppercase String.
  */
 private fun compareCharsSpecialCharsWithPrecedence(c1: Char, c2: Char): Int {
     return when {
@@ -38,10 +38,18 @@ private fun compareCharsSpecialCharsWithPrecedence(c1: Char, c2: Char): Int {
         }
 
         else -> {
+            // Compare the case-folded chars, so that letters which are equal ignoring case
+            // (such as 'I' and U+0130, 'I' with a dot above) are ordered the same way against
+            // every other char. Otherwise the comparator is not transitive and sorting throws.
+            val foldedChar1 = c1.uppercaseChar().lowercaseChar()
+            val foldedChar2 = c2.uppercaseChar().lowercaseChar()
             // Use Locale.ROOT for consistent, locale-insensitive comparison
-            val upperCaseStr1 = c1.toString().uppercase(Locale.ROOT)
-            val upperCaseStr2 = c2.toString().uppercase(Locale.ROOT)
-            upperCaseStr1.compareTo(upperCaseStr2)
+            val upperCaseStr1 = foldedChar1.toString().uppercase(Locale.ROOT)
+            val upperCaseStr2 = foldedChar2.toString().uppercase(Locale.ROOT)
+            upperCaseStr1
+                .compareTo(upperCaseStr2)
+                .takeIf { it != 0 }
+                ?: foldedChar1.compareTo(foldedChar2)
         }
     }
 }
