@@ -476,6 +476,7 @@
     <string name="specific_people">特定人員</string>
     <string name="specific_people_verification_info">分享此 Send 連結後，收件者需使用驗證碼驗證其電子郵件，才能檢視此 Send</string>
     <string name="anyone_with_password">任何持有您設定之密碼的人</string>
+    <string name="individuals_will_need_to_enter_this_password_to_view_this_send">對方必須輸入此密碼才能檢視此 Send</string>
     <string name="add_email">新增電子郵件</string>
     <string name="pending_delete">等待刪除</string>
     <string name="expired">已逾期</string>
@@ -1440,5 +1441,10 @@ Do you want to switch to this account?</string>
     <string name="turn_on_in_x">Turn on in %1$s</string>
     <string name="having_trouble_get_help">Having trouble? Get help</string>
     <string name="text_to_share_required">要分享的文字（必填）</string>
+    <string name="desktop_app">Desktop app</string>
     <string name="invalid_app_pairing">Invalid app pairing</string>
+    <string name="desktop_app_autofill_can_only_be_used_on_the_bitwarden_desktop_app_learn_more">Desktop app autofill can only be used on the Bitwarden desktop app. <annotation link="learnMore">Learn more</annotation></string>
+    <string name="remove_desktop_app">Remove desktop app</string>
+    <string name="remove_desktop_app_format">Remove desktop app %1$s</string>
+    <string name="this_pairing_cant_be_read">This pairing can’t be read. Remove it, then pair the app again on the Bitwarden desktop app.</string>
 </resources>

@@ -478,6 +478,7 @@
     <string name="specific_people">Συγκεκριμένα άτομα</string>
     <string name="specific_people_verification_info">Μετά την κοινοποίηση αυτού του συνδέσμου Send, τα άτομα θα πρέπει να επαληθεύσουν το email τους με έναν κωδικό για να δουν αυτό το Send</string>
     <string name="anyone_with_password">Οποιοσδήποτε με κωδικό πρόσβασης που ορίσατε εσείς</string>
+    <string name="individuals_will_need_to_enter_this_password_to_view_this_send">Τα άτομα θα πρέπει να εισαγάγουν αυτόν τον κωδικό πρόσβασης για να δουν αυτό το Send</string>
     <string name="add_email">Προσθήκη email</string>
     <string name="pending_delete">Εκκρεμεί διαγραφή</string>
     <string name="expired">Έληξε</string>
@@ -1436,7 +1437,7 @@ Do you want to switch to this account?</string>
     <string name="use_this_username">Use this username</string>
     <string name="create_login">Create login</string>
     <string name="keep_unlocking_with_biometrics">Keep unlocking with biometrics</string>
-    <string name="confirm_your_biometrics_again_to_keep_using_them">Confirm your biometrics again to keep using them to unlock Bitwarden.</string>
+    <string name="confirm_your_biometrics_again_to_keep_using_them">Επιβεβαιώστε ξανά τα βιομετρικά σας για να συνεχίσετε να τα χρησιμοποιείτε για το ξεκλείδωμα του Bitwarden.</string>
     <string name="turn_off">Turn off</string>
     <string name="turn_off_biometric_question">Turn off biometrics?</string>
     <string name="unlocking_will_require_your_master_password">Unlocking will require your master password. You can turn biometrics back on in Settings.</string>
@@ -1448,5 +1449,10 @@ Do you want to switch to this account?</string>
     <string name="turn_on_in_x">Turn on in %1$s</string>
     <string name="having_trouble_get_help">Having trouble? Get help</string>
     <string name="text_to_share_required">Text to share (required)</string>
-    <string name="invalid_app_pairing">Invalid app pairing</string>
+    <string name="desktop_app">Εφαρμογή υπολογιστή</string>
+    <string name="invalid_app_pairing">Μη έγκυρη σύζευξη εφαρμογής</string>
+    <string name="desktop_app_autofill_can_only_be_used_on_the_bitwarden_desktop_app_learn_more">Η αυτόματη συμπλήρωση σε εφαρμογές υπολογιστή μπορεί να χρησιμοποιηθεί μόνο στην εφαρμογή Bitwarden για υπολογιστές. <annotation link="learnMore">Μάθετε περισσότερα</annotation></string>
+    <string name="remove_desktop_app">Αφαίρεση εφαρμογής υπολογιστή</string>
+    <string name="remove_desktop_app_format">Αφαίρεση εφαρμογής υπολογιστή %1$s</string>
+    <string name="this_pairing_cant_be_read">Δεν είναι δυνατή η ανάγνωση αυτής της σύζευξης. Αφαιρέστε την και, στη συνέχεια, κάντε ξανά σύζευξη της εφαρμογής στην εφαρμογή Bitwarden για υπολογιστές.</string>
 </resources>

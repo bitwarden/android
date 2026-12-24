@@ -151,7 +151,7 @@
     <string name="bank_account_saved">银行账户已保存</string>
     <string name="card_saved">支付卡已保存</string>
     <string name="identity_saved">身份已保存</string>
-    <string name="license_saved">许可证已保存</string>
+    <string name="license_saved">驾驶证已保存</string>
     <string name="login_saved">登录已保存</string>
     <string name="passport_saved">护照已保存</string>
     <string name="secure_note_saved">安全笔记已保存</string>
@@ -403,7 +403,7 @@
     <string name="biometrics_direction">生物识别验证</string>
     <string name="device_verification">设备验证</string>
     <string name="biometrics_failed">生物识别失败</string>
-    <string name="biometrics_decoding_failure">使用您的主密码或 PIN 码登录后在「设置」中重新启用生物识别登录。</string>
+    <string name="biometrics_decoding_failure">使用您的主密码或 PIN 码登录，然后在「设置」中重新启用生物识别登录。</string>
     <string name="use_biometrics_to_unlock">使用生物识别解锁</string>
     <string name="file_format">文件格式</string>
     <string name="export_vault_master_password_description">输入您的主密码以导出您的密码库数据。</string>
@@ -476,6 +476,7 @@
     <string name="specific_people">指定的人员</string>
     <string name="specific_people_verification_info">分享此 Send 链接后，个人需要使用验证码验证他们的电子邮箱才能查看此 Send</string>
     <string name="anyone_with_password">拥有您设置的密码的任何人</string>
+    <string name="individuals_will_need_to_enter_this_password_to_view_this_send">个人需要输入此密码才能查看此 Send</string>
     <string name="add_email">添加电子邮箱</string>
     <string name="pending_delete">待删除</string>
     <string name="expired">已过期</string>
@@ -1439,5 +1440,10 @@
     <string name="turn_on_in_x">在 %1$s 中开启</string>
     <string name="having_trouble_get_help">遇到问题了吗？获取帮助</string>
     <string name="text_to_share_required">要分享的文本（必填）</string>
+    <string name="desktop_app">桌面 App</string>
     <string name="invalid_app_pairing">无效的 App 配对</string>
+    <string name="desktop_app_autofill_can_only_be_used_on_the_bitwarden_desktop_app_learn_more">桌面 App 自动填充只能在 Bitwarden 桌面 App 上使用。<annotation link="learnMore">进一步了解</annotation></string>
+    <string name="remove_desktop_app">移除桌面 App</string>
+    <string name="remove_desktop_app_format">移除桌面 App %1$s</string>
+    <string name="this_pairing_cant_be_read">此配对无法读取。请移除它，然后在 Bitwarden 桌面 App 上重新配对此 App。</string>
 </resources>

@@ -482,6 +482,7 @@
     <string name="specific_people">Конкретные пользователи</string>
     <string name="specific_people_verification_info">После того, как вы поделитесь ссылкой на Send, пользователю нужно будет подтвердить свой email кодом, чтобы просмотреть эту Send</string>
     <string name="anyone_with_password">Любой, у кого есть установленный вами пароль</string>
+    <string name="individuals_will_need_to_enter_this_password_to_view_this_send">Пользователям необходимо будет ввести этот пароль для просмотра этой Send</string>
     <string name="add_email">Добавить email</string>
     <string name="pending_delete">Ожидание удаления</string>
     <string name="expired">Срок истек</string>
@@ -1468,5 +1469,10 @@
     <string name="turn_on_in_x">Включить в %1$s</string>
     <string name="having_trouble_get_help">Проблемы? Получить помощь</string>
     <string name="text_to_share_required">Текст для обмена (обязательно)</string>
+    <string name="desktop_app">Приложение для компьютера</string>
     <string name="invalid_app_pairing">Неверное сопряжение приложения</string>
+    <string name="desktop_app_autofill_can_only_be_used_on_the_bitwarden_desktop_app_learn_more">Функция автозаполнения в приложении для ПК доступна только в приложении Bitwarden для компьютера. <annotation link="learnMore">Узнать больше</annotation></string>
+    <string name="remove_desktop_app">Удалить приложение для компьютера</string>
+    <string name="remove_desktop_app_format">Удалить приложение для компьютера %1$s</string>
+    <string name="this_pairing_cant_be_read">Это сопряжение не может быть распознано. Удалите его, а затем выполните повторно в приложении Bitwarden для компьютера.</string>
 </resources>

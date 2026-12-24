@@ -478,6 +478,7 @@
     <string name="specific_people">Определени хора</string>
     <string name="specific_people_verification_info">След като споделите тази връзка към Изпращане, хората ще трябва да потвърдят е-пощата си чрез код, за да могат да видят това Изпращане</string>
     <string name="anyone_with_password">Всеки с парола, зададена от Вас</string>
+    <string name="individuals_will_need_to_enter_this_password_to_view_this_send">Хората ще трябва да въведат тази парола, за да видят това Изпращане</string>
     <string name="add_email">Добавяне на е-поща</string>
     <string name="pending_delete">Предстои изтриване</string>
     <string name="expired">Изтекъл</string>
@@ -1450,5 +1451,10 @@
     <string name="turn_on_in_x">Включване в %1$s</string>
     <string name="having_trouble_get_help">Изпитвате ли затруднения? Получете помощ</string>
     <string name="text_to_share_required">Текст за споделяне (задължително)</string>
+    <string name="desktop_app">Настолно приложение</string>
     <string name="invalid_app_pairing">Неправилно сдвояване на приложението</string>
+    <string name="desktop_app_autofill_can_only_be_used_on_the_bitwarden_desktop_app_learn_more">Автоматичното попълване чрез настолното приложение може да бъде ползвано само в настолното приложение на Битуорден. <annotation link="learnMore">Научете повече</annotation></string>
+    <string name="remove_desktop_app">Премахване на настолното приложение</string>
+    <string name="remove_desktop_app_format">Премахване на настолното приложение %1$s</string>
+    <string name="this_pairing_cant_be_read">Това сдвояване не може да бъде прочетено. Премахнете го, а след това сдвоете приложението отново в настолното приложение на Битуорден.</string>
 </resources>

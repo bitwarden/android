@@ -478,6 +478,7 @@ Das Scannen erfolgt automatisch.</string>
     <string name="specific_people">Bestimmte Personen</string>
     <string name="specific_people_verification_info">Nach dem Teilen dieses Send-Links müssen Personen ihre E-Mail-Adresse mit einem Code verifizieren, um dieses Send anzuzeigen</string>
     <string name="anyone_with_password">Alle mit einem von dir festgelegtem Passwort</string>
+    <string name="individuals_will_need_to_enter_this_password_to_view_this_send">Personen müssen dieses Passwort eingeben, um dieses Send anzusehen</string>
     <string name="add_email">E-Mail hinzufügen</string>
     <string name="pending_delete">Ausstehende Löschung</string>
     <string name="expired">Abgelaufen</string>
@@ -1447,5 +1448,10 @@ Möchtest du zu diesem Konto wechseln?</string>
     <string name="turn_on_in_x">Einschalten in %1$s</string>
     <string name="having_trouble_get_help">Hast du Probleme? Hole dir Hilfe</string>
     <string name="text_to_share_required">Text zum Teilen (erforderlich)</string>
-    <string name="invalid_app_pairing">Invalid app pairing</string>
+    <string name="desktop_app">Desktop-App</string>
+    <string name="invalid_app_pairing">Ungültige App-Kopplung</string>
+    <string name="desktop_app_autofill_can_only_be_used_on_the_bitwarden_desktop_app_learn_more">Desktop Auto-Ausfüllen kann nur in der Bitwarden-Desktop-App genutzt werden. <annotation link="learnMore">Mehr erfahren</annotation></string>
+    <string name="remove_desktop_app">Desktop-App entfernen</string>
+    <string name="remove_desktop_app_format">Desktop-App %1$s entfernen</string>
+    <string name="this_pairing_cant_be_read">Diese Kopplung kann nicht gelesen werden. Lösche sie und koppel die App anschließend erneut über die Bitwarden-Desktop-App.</string>
 </resources>

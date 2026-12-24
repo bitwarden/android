@@ -482,6 +482,7 @@ Načtení proběhne automaticky.</string>
     <string name="specific_people">Vybraní lidé</string>
     <string name="specific_people_verification_info">Po sdílení tohoto odkazu Send budou muset jednotlivci ověřit svůj e-mail pomocí kódu pro zobrazení tohoto Send</string>
     <string name="anyone_with_password">Kdokoli s heslem od Vás</string>
+    <string name="individuals_will_need_to_enter_this_password_to_view_this_send">Pro zobrazení tohoto Send budou muset jednotlivci zadat heslo</string>
     <string name="add_email">Přidat e-mail</string>
     <string name="pending_delete">Čeká na smazání</string>
     <string name="expired">Vypršela platnost</string>
@@ -1257,8 +1258,8 @@ při opakování problémů.</string>
     <string name="to_manage_your_premium_subscription_youll_need_to_login_to_your_web_vault_on_a_computer">Pro správu předplatného Premium se musíte přihlásit do svého webového trezoru na počítači.</string>
     <string name="unlock_advanced_security_features">Odemknout pokročilé bezpečnostní funkce</string>
     <string name="your_subscription_needs_attention">Vaše předplatné vyžaduje pozornost</string>
-    <string name="check_your_plan_for_details">Podívejte se na svůj tarif pro podrobnosti.</string>
-    <string name="view_plan">Zobrazit tarif</string>
+    <string name="check_your_plan_for_details">Podívejte se na svůj plán pro podrobnosti.</string>
+    <string name="view_plan">Zobrazit plán</string>
     <string name="a_premium_plan_gives_you_more_tools_to_stay_secure_and_in_control">Předplatné Premium Vám dává více nástrojů k bezpečí a kontrole.</string>
     <string name="this_item_is_archived">Tato položka je archivována.</string>
     <string name="introducing_archive">Představujeme Archiv</string>
@@ -1311,7 +1312,7 @@ při opakování problémů.</string>
     <string name="you_now_have_access_to_advanced_security_features_learn_more_about_premium">Nyní máte přístup k pokročilým bezpečnostním funkcím. Přečtěte si více o tom, co je zahrnuto v Premium.</string>
     <string name="confirming_your_upgrade">Potvrzování Vaší aktualizace…</string>
     <string name="upgrade_pending">Nevyřízená aktualizace</string>
-    <string name="upgrade_pending_message">Vaše aktualizace je zpracovávána. Zůstanete na bezplatném tarifu, dokud nebude dokončena. Synchronizujte pro kontrolu, nebo pokračujte a aktualizace se provede automaticky.</string>
+    <string name="upgrade_pending_message">Vaše aktualizace je zpracovávána. Zůstanete na bezplatném plánu, dokud nebude dokončena. Synchronizujte pro kontrolu, nebo pokračujte a aktualizace se provede automaticky.</string>
     <string name="unlock_premium_features">Odemkněte pokročilejší funkce s předplatným Premium.</string>
     <string name="per_month_cancel_anytime">/ měsíčně · lze zrušit kdykoli</string>
     <string name="per_month_cancel_anytime_content_description">%1$s měsíčně, lze zrušit kdykoli</string>
@@ -1469,5 +1470,10 @@ při opakování problémů.</string>
     <string name="turn_on_in_x">Zapnout v %1$s</string>
     <string name="having_trouble_get_help">Máte potíže? Získejte pomoc</string>
     <string name="text_to_share_required">Text ke sdílení (povinný)</string>
+    <string name="desktop_app">Aplikace pro počítač</string>
     <string name="invalid_app_pairing">Neplatné párování aplikace</string>
+    <string name="desktop_app_autofill_can_only_be_used_on_the_bitwarden_desktop_app_learn_more">Funkci automatického vyplňování lze použít jen v aplikaci pro počítač Bitwarden. <annotation link="learnMore">Více informací</annotation></string>
+    <string name="remove_desktop_app">Odebrat desktopovou aplikaci</string>
+    <string name="remove_desktop_app_format">Odebrat aplikaci pro počítač %1$s</string>
+    <string name="this_pairing_cant_be_read">Toto párování nelze načíst. Odeberte jej a poté aplikaci znovu spárujte v desktopové aplikaci Bitwarden.</string>
 </resources>
