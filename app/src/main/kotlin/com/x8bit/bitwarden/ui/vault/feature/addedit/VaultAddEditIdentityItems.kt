@@ -301,18 +301,22 @@ private fun TitleMultiSelectButton(
     modifier: Modifier = Modifier,
     resources: Resources = LocalResources.current,
 ) {
+    // Some locales translate multiple titles to the same string (e.g. both "Mrs"
+    // and "Ms" become "Frau" in German), so deduplicate the options by their
+    // localized value to avoid showing indistinguishable duplicate rows.
+    val localizedTitles = VaultIdentityTitle
+        .entries
+        .map { title -> title to title.value.toString(resources) }
+        .distinctBy { it.second }
     BitwardenMultiSelectButton(
         label = stringResource(id = BitwardenString.title),
-        options = VaultIdentityTitle
-            .entries
-            .map { it.value() }
+        options = localizedTitles
+            .map { it.second }
             .toImmutableList(),
         selectedOption = selectedTitle.value(),
         onOptionSelected = { selectedString ->
             onTitleSelected(
-                VaultIdentityTitle
-                    .entries
-                    .first { it.value.toString(resources) == selectedString },
+                localizedTitles.first { it.second == selectedString }.first,
             )
         },
         cardStyle = CardStyle.Top(),
