@@ -482,6 +482,7 @@ Skanowanie nastąpi automatycznie.</string>
     <string name="specific_people">Konkretni użytkownicy</string>
     <string name="specific_people_verification_info">Aby wyświetlić wysyłkę, odbiorcy będą musieli zweryfikować adres e-mail za pomocą kodu</string>
     <string name="anyone_with_password">Każdy, kto ma hasło wysyłki</string>
+    <string name="individuals_will_need_to_enter_this_password_to_view_this_send">Odbiorca będzie musiał wpisać hasło, aby zobaczyć tekst wysyłki</string>
     <string name="add_email">Dodaj adres e-mail</string>
     <string name="pending_delete">Oczekiwanie na usunięcie</string>
     <string name="expired">Wygasła</string>
@@ -1467,5 +1468,19 @@ Czy chcesz przełączyć się na to konto?</string>
     <string name="turn_on_in_x">Włącz w %1$s</string>
     <string name="having_trouble_get_help">Masz problem? Uzyskaj pomoc</string>
     <string name="text_to_share_required">Tekst do udostępnienia (wymagane)</string>
-    <string name="invalid_app_pairing">Invalid app pairing</string>
+    <string name="desktop_app">Aplikacja desktopowa</string>
+    <string name="invalid_app_pairing">Adres jest nieprawidłowy</string>
+    <string name="welcome_to_your_free_bitwarden_vault">Witaj w darmowym sejfie Bitwarden</string>
+    <plurals name="weve_unlocked_premium_for_your_first_x_days_no_card_needed">
+        <item quantity="one">We’ve unlocked Premium for your first %1$d day. No card needed. After that, you’ll switch to the Free plan and can upgrade anytime to keep using Premium features.</item>
+        <item quantity="few">We’ve unlocked Premium for your first %1$d days. No card needed. After that, you’ll switch to the Free plan and can upgrade anytime to keep using Premium features.</item>
+        <item quantity="many">We’ve unlocked Premium for your first %1$d days. No card needed. After that, you’ll switch to the Free plan and can upgrade anytime to keep using Premium features.</item>
+        <item quantity="other">We’ve unlocked Premium for your first %1$d days. No card needed. After that, you’ll switch to the Free plan and can upgrade anytime to keep using Premium features.</item>
+    </plurals>
+    <string name="archive_items_you_dont_need_without_deleting_them">Archiwizuj elementy, których nie potrzebujesz bez ich usuwania</string>
+    <string name="add_logins_ids_cards_and_other_items_to_get_started_using_premium">Dodaj dane logowania, identyfikatory, karty i inne elementy za pomocą funkcji Premium.</string>
+    <string name="desktop_app_autofill_can_only_be_used_on_the_bitwarden_desktop_app_learn_more">Autouzupełnianie aplikacji desktopowej nie jest tutaj obsługiwane. <annotation link="learnMore">Dowiedz się więcej</annotation></string>
+    <string name="remove_desktop_app">Usuń aplikację desktopową</string>
+    <string name="remove_desktop_app_format">Usuń aplikację desktopową %1$s</string>
+    <string name="this_pairing_cant_be_read">Nie można odczytać tego adresu. Usuń go i połącz z aplikacją desktopową Bitwarden.</string>
 </resources>
