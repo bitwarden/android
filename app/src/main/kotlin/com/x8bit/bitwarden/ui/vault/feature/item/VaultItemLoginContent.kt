@@ -1,5 +1,6 @@
 package com.x8bit.bitwarden.ui.vault.feature.item
 
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -284,6 +285,9 @@ private fun TotpField(
     modifier: Modifier = Modifier,
 ) {
     if (enabled) {
+        val premiumTrialLabel: @Composable ColumnScope.() -> Unit = {
+            BitwardenPremiumTrialLabel(modifier = Modifier.fillMaxWidth())
+        }
         BitwardenTextField(
             label = stringResource(id = BitwardenString.authenticator_key),
             value = totpCodeItemData.verificationCode
@@ -311,11 +315,7 @@ private fun TotpField(
                 )
             },
             textFieldTestTag = "LoginTotpEntry",
-            supportingContent = if (isPremiumTrialActive) {
-                { BitwardenPremiumTrialLabel(modifier = Modifier.fillMaxWidth()) }
-            } else {
-                null
-            },
+            supportingContent = premiumTrialLabel.takeIf { isPremiumTrialActive },
             cardStyle = CardStyle.Full,
             modifier = modifier,
         )
