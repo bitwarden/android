@@ -2804,7 +2804,6 @@ class VaultScreenTest : BitwardenComposeTest() {
             .assertCountEquals(0)
     }
 
-    @Suppress("MaxLineLength")
     @Test
     fun `vault item options should mark Archive as included in the trial during an active trial`() {
         val itemText = "Test Item"
@@ -2891,23 +2890,6 @@ class VaultScreenTest : BitwardenComposeTest() {
             .onAllNodesWithText(text = "Included in your trial")
             .assertCountEquals(0)
     }
-
-    private fun createTrialLabelVaultItem(name: String): VaultState.ViewState.VaultItem.Login =
-        VaultState.ViewState.VaultItem.Login(
-            id = "12345",
-            name = name.asText(),
-            username = "Bitwarden".asText(),
-            overflowOptions = persistentListOf(
-                ListingItemOverflowAction.VaultAction.ViewClick(
-                    cipherId = "12345",
-                    cipherType = CipherType.LOGIN,
-                    requiresPasswordReprompt = false,
-                ),
-                ListingItemOverflowAction.VaultAction.ArchiveClick(cipherId = "12345"),
-            ),
-            shouldShowMasterPasswordReprompt = false,
-            hasDecryptionError = false,
-        )
 
     @Test
     fun `trash count should update according to state`() {
@@ -3855,3 +3837,20 @@ private val DEFAULT_CONTENT_VIEW_STATE: VaultState.ViewState.Content = VaultStat
     showPassportGroup = false,
     isPremiumTrialActive = false,
 )
+
+private fun createTrialLabelVaultItem(name: String): VaultState.ViewState.VaultItem.Login =
+    VaultState.ViewState.VaultItem.Login(
+        id = "12345",
+        name = name.asText(),
+        username = "Bitwarden".asText(),
+        overflowOptions = persistentListOf(
+            ListingItemOverflowAction.VaultAction.ViewClick(
+                cipherId = "12345",
+                cipherType = CipherType.LOGIN,
+                requiresPasswordReprompt = false,
+            ),
+            ListingItemOverflowAction.VaultAction.ArchiveClick(cipherId = "12345"),
+        ),
+        shouldShowMasterPasswordReprompt = false,
+        hasDecryptionError = false,
+    )

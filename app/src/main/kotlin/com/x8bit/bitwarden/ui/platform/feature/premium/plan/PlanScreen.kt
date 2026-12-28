@@ -716,7 +716,6 @@ private fun PremiumTrialCard(
     }
 }
 
-@Suppress("MaxLineLength")
 @Composable
 private fun PremiumTrialHeader(
     premiumTrial: PlanState.PremiumTrialDetails,
