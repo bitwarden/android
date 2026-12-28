@@ -1100,6 +1100,7 @@ class VaultScreenTest : BitwardenComposeTest() {
                     showBankAccountGroup = false,
                     showLicenseGroup = false,
                     showPassportGroup = false,
+                    isPremiumTrialActive = false,
                 ),
             )
         }
@@ -2682,8 +2683,10 @@ class VaultScreenTest : BitwardenComposeTest() {
         val rowText = "Archive"
         mutableStateFlow.update {
             it.copy(
-                viewState = DEFAULT_CONTENT_VIEW_STATE.copy(archivedItemsCount = 7),
-                isPremiumTrialActive = true,
+                viewState = DEFAULT_CONTENT_VIEW_STATE.copy(
+                    archivedItemsCount = 7,
+                    isPremiumTrialActive = true,
+                ),
             )
         }
 
@@ -2698,8 +2701,10 @@ class VaultScreenTest : BitwardenComposeTest() {
         val rowText = "Archive"
         mutableStateFlow.update {
             it.copy(
-                viewState = DEFAULT_CONTENT_VIEW_STATE.copy(archivedItemsCount = 7),
-                isPremiumTrialActive = false,
+                viewState = DEFAULT_CONTENT_VIEW_STATE.copy(
+                    archivedItemsCount = 7,
+                    isPremiumTrialActive = false,
+                ),
             )
         }
 
@@ -2719,8 +2724,8 @@ class VaultScreenTest : BitwardenComposeTest() {
             it.copy(
                 viewState = DEFAULT_CONTENT_VIEW_STATE.copy(
                     favoriteItems = listOf(createTrialLabelVaultItem(name = itemText)),
+                    isPremiumTrialActive = true,
                 ),
-                isPremiumTrialActive = true,
             )
         }
 
@@ -2745,6 +2750,32 @@ class VaultScreenTest : BitwardenComposeTest() {
             .assertIsDisplayed()
     }
 
+    @Suppress("MaxLineLength")
+    @Test
+    fun `no folder item options should mark Archive as included in the trial during an active trial`() {
+        val itemText = "Test Item"
+        mutableStateFlow.update {
+            it.copy(
+                viewState = DEFAULT_CONTENT_VIEW_STATE.copy(
+                    noFolderItems = listOf(createTrialLabelVaultItem(name = itemText)),
+                    isPremiumTrialActive = true,
+                ),
+            )
+        }
+
+        composeTestRule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(itemText))
+        composeTestRule
+            .onNodeWithText(text = itemText)
+            .onChildren()
+            .filterToOne(hasContentDescription(value = "More options"))
+            .performSemanticsAction(SemanticsActions.OnClick)
+
+        composeTestRule
+            .onNodeWithContentDescription(label = "Archive, Included in your trial")
+            .assert(hasAnyAncestor(isDialog()))
+            .assertIsDisplayed()
+    }
+
     @Test
     fun `vault item options should not mark Archive as included in the trial without a trial`() {
         val itemText = "Test Item"
@@ -2752,8 +2783,8 @@ class VaultScreenTest : BitwardenComposeTest() {
             it.copy(
                 viewState = DEFAULT_CONTENT_VIEW_STATE.copy(
                     favoriteItems = listOf(createTrialLabelVaultItem(name = itemText)),
+                    isPremiumTrialActive = false,
                 ),
-                isPremiumTrialActive = false,
             )
         }
 
@@ -3512,4 +3543,5 @@ private val DEFAULT_CONTENT_VIEW_STATE: VaultState.ViewState.Content = VaultStat
     showBankAccountGroup = false,
     showLicenseGroup = false,
     showPassportGroup = false,
+    isPremiumTrialActive = false,
 )
