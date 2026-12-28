@@ -50,8 +50,8 @@ fun VaultContent(
     actionCardState: VaultState.ActionCardState?,
     collapsedSections: ImmutableSet<VaultSection>,
     vaultHandlers: VaultHandlers,
+    premiumTrialRow: VaultState.PremiumTrialRow?,
     modifier: Modifier = Modifier,
-    premiumTrialRow: VaultState.PremiumTrialRow? = null,
 ) {
     // Handles the master password prompt for the row click
     var masterPasswordRepromptItem by rememberSaveable {
