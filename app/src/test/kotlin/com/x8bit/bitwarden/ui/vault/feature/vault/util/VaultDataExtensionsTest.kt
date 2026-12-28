@@ -37,6 +37,8 @@ import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
 import kotlinx.collections.immutable.persistentListOf
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.time.Clock
 import java.time.Instant
@@ -368,6 +370,35 @@ class VaultDataExtensionsTest {
             VaultState.ViewState.NoItems,
             actual,
         )
+    }
+
+    @Test
+    fun `toViewState should mark Archive as included in the trial during an active trial`() {
+        val vaultData = VaultData(
+            decryptCipherListResult = createMockDecryptCipherListResult(
+                number = 1,
+                successes = listOf(createMockCipherListView(number = 1)),
+            ),
+            collectionViewList = listOf(),
+            folderViewList = listOf(),
+            sendViewList = listOf(),
+        )
+
+        val actual = vaultData.toViewState(
+            isPremium = true,
+            isPremiumTrialActive = true,
+            vaultFilterType = VaultFilterType.AllVaults,
+            isIconLoadingDisabled = false,
+            baseIconUrl = Environment.Prod.Us.baseIconUrl,
+            hasMasterPassword = true,
+            restrictItemTypesPolicyOrgIds = emptyList(),
+            validTotpIds = emptySet(),
+            isNewItemTypesEnabled = false,
+        ) as VaultState.ViewState.Content
+
+        assertTrue(actual.isPremiumTrialActive)
+        assertEquals(BitwardenString.included_in_your_trial.asText(), actual.archiveSubText)
+        assertNull(actual.archiveEndIcon)
     }
 
     @Suppress("MaxLineLength")
