@@ -2126,7 +2126,6 @@ class PlanViewModelTest : BaseViewModelTest() {
         }
     }
 
-    @Suppress("MaxLineLength")
     @Test
     fun `US trial user completing checkout should be celebrated and moved to the Premium view`() =
         runTest {
