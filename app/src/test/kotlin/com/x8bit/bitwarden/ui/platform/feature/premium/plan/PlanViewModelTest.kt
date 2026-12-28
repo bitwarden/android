@@ -41,7 +41,6 @@ import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 import java.math.BigDecimal
 import java.time.Clock
@@ -1988,7 +1987,13 @@ class PlanViewModelTest : BaseViewModelTest() {
 
         val viewModel = createViewModel()
 
-        assertNull(viewModel.stateFlow.value.premiumTrialEnded)
+        assertEquals(
+            DEFAULT_FREE_STATE.copy(
+                viewState = PlanState.ViewState.Content.Free.SelfHosted,
+                isSelfHosted = true,
+            ),
+            viewModel.stateFlow.value,
+        )
     }
 
     @Suppress("MaxLineLength")

@@ -32,6 +32,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.time.Instant
 
+@Suppress("LargeClass")
 class SettingsViewModelTest : BaseViewModelTest() {
 
     private val mutableAutofillBadgeCountFlow = MutableStateFlow(0)
@@ -597,6 +598,14 @@ class SettingsViewModelTest : BaseViewModelTest() {
 
         mutableIsInAppUpgradeAvailableFlow.value = true
         val usState = createViewModel().stateFlow.value
+        assertEquals(
+            DEFAULT_STATE.copy(
+                isPlanRowEligible = true,
+                isPremiumTrialEnded = true,
+                isInAppUpgradeAvailable = true,
+            ),
+            usState,
+        )
         assertFalse(usState.isPlanRowDescriptionAccented)
         assertEquals(BitwardenString.plan.asText(), usState.planRowText)
         assertEquals(
@@ -606,6 +615,13 @@ class SettingsViewModelTest : BaseViewModelTest() {
 
         mutableIsInAppUpgradeAvailableFlow.value = false
         val nonUsState = createViewModel().stateFlow.value
+        assertEquals(
+            DEFAULT_STATE.copy(
+                isPlanRowEligible = true,
+                isPremiumTrialEnded = true,
+            ),
+            nonUsState,
+        )
         assertEquals(BitwardenString.premium_trial.asText(), nonUsState.planRowText)
         assertEquals(
             BitwardenString.trial_ended_dot_free_plan.asText(),
