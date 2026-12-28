@@ -2849,7 +2849,7 @@ data class VaultAddEditState(
     val hasPremium: Boolean,
     val shouldExitOnSave: Boolean = false,
     val shouldClearSpecialCircumstance: Boolean = true,
-    val isPremiumTrialActive: Boolean = false,
+    val isPremiumTrialActive: Boolean,
     val totpData: TotpData? = null,
     val createCredentialRequest: CreateCredentialRequest? = null,
     val defaultUriMatchType: UriMatchType,

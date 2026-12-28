@@ -253,7 +253,6 @@ private fun LazyListScope.totpSection(
 /**
  * Adds the favorite items section to the list.
  */
-@Suppress("LongParameterList")
 private fun LazyListScope.favoritesSection(
     state: VaultState.ViewState.Content,
     collapsedSections: ImmutableSet<VaultSection>,
@@ -513,7 +512,6 @@ private fun LazyListScope.foldersSection(
 /**
  * Adds the items without a folder section to the list.
  */
-@Suppress("LongParameterList")
 private fun LazyListScope.noFolderSection(
     state: VaultState.ViewState.Content,
     collapsedSections: ImmutableSet<VaultSection>,

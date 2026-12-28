@@ -3025,7 +3025,7 @@ data class VaultItemListingState(
     val isPremium: Boolean,
     val isRefreshing: Boolean,
     val isVfo1FoundationEnabled: Boolean = false,
-    val isPremiumTrialActive: Boolean = false,
+    val isPremiumTrialActive: Boolean,
 ) {
     /**
      * Indicates what action card to display.

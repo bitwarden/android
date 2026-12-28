@@ -292,6 +292,7 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
             shouldShowCoachMarkTour = false,
             defaultUriMatchType = UriMatchTypeModel.EXACT,
             hasPremium = true,
+            isPremiumTrialActive = false,
             isCardScannerEnabled = false,
             isVfo1FoundationEnabled = true,
             isDesktopAutoTypeEnabled = false,
@@ -333,6 +334,7 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
             shouldShowCoachMarkTour = false,
             defaultUriMatchType = UriMatchTypeModel.EXACT,
             hasPremium = true,
+            isPremiumTrialActive = false,
             isCardScannerEnabled = false,
             isVfo1FoundationEnabled = true,
             isDesktopAutoTypeEnabled = true,
@@ -367,7 +369,15 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
             savedStateHandle = createSavedStateHandleWithState(state = null),
         )
 
-        assertTrue(viewModel.stateFlow.value.isPremiumTrialActive)
+        assertEquals(
+            createVaultAddItemState(
+                commonContentViewState = VaultAddEditState.ViewState.Content.Common(),
+                typeContentViewState = VaultAddEditState.ViewState.Content.ItemType.Login(),
+                hasPremium = true,
+            )
+                .copy(isPremiumTrialActive = true),
+            viewModel.stateFlow.value,
+        )
     }
 
     @Test
@@ -434,6 +444,7 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
                 shouldShowCoachMarkTour = false,
                 defaultUriMatchType = UriMatchTypeModel.EXACT,
                 hasPremium = true,
+                isPremiumTrialActive = false,
                 isCardScannerEnabled = false,
                 isVfo1FoundationEnabled = true,
                 isDesktopAutoTypeEnabled = false,
@@ -6567,6 +6578,7 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
             createCredentialRequest = createCredentialRequest,
             defaultUriMatchType = UriMatchTypeModel.EXACT,
             hasPremium = hasPremium,
+            isPremiumTrialActive = false,
             isCardScannerEnabled = false,
             isVfo1FoundationEnabled = true,
             isDesktopAutoTypeEnabled = false,

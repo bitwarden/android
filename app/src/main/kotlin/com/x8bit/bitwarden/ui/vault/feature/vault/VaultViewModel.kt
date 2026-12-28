@@ -2067,7 +2067,7 @@ data class VaultState(
     val autofillPromptStatus: AutofillPromptStatus? = null,
     val premiumCard: PremiumCard = PremiumCard.NONE,
     val isUpgradedToPremiumCardEligible: Boolean = false,
-    val isPremiumTrialActive: Boolean = false,
+    val isPremiumTrialActive: Boolean,
     val premiumTrialRow: PremiumTrialRow? = null,
     val shouldShowPremiumTrialWelcome: Boolean = false,
     val premiumTrialLengthDays: Int? = null,
