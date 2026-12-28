@@ -110,6 +110,7 @@ class PlanViewModel @AssistedInject constructor(
             planMode = planMode,
             premiumTrial = premiumTrial,
             premiumTrialEnded = premiumTrialEnded,
+            isShowingIncludedFeatures = false,
             viewState = when {
                 showsPremiumView -> {
                     // We are loading the premium data.
@@ -929,9 +930,9 @@ data class PlanState(
     val showsPremiumView: Boolean,
     val isSelfHosted: Boolean,
     val isInAppUpgradeAvailable: Boolean,
-    val premiumTrial: PremiumTrialDetails? = null,
+    val premiumTrial: PremiumTrialDetails?,
     val premiumTrialEnded: PremiumTrialEndedDetails? = null,
-    val isShowingIncludedFeatures: Boolean = false,
+    val isShowingIncludedFeatures: Boolean,
 ) : Parcelable {
 
     /**

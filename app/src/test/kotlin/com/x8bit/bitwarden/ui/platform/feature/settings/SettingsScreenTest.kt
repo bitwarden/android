@@ -352,4 +352,6 @@ private val DEFAULT_STATE = SettingsState(
     vaultCount = 0,
     showPlanBadge = false,
     isPlanRowEligible = false,
+    premiumTrialDaysRemaining = null,
+    isInAppUpgradeAvailable = false,
 )

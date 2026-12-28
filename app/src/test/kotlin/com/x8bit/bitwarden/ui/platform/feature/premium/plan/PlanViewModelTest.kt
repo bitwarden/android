@@ -774,6 +774,8 @@ class PlanViewModelTest : BaseViewModelTest() {
                     showsPremiumView = false,
                     isSelfHosted = true,
                     isInAppUpgradeAvailable = true,
+                    premiumTrial = null,
+                    isShowingIncludedFeatures = false,
                 ),
                 awaitItem(),
             )
@@ -832,6 +834,8 @@ class PlanViewModelTest : BaseViewModelTest() {
                         showsPremiumView = false,
                         isSelfHosted = false,
                         isInAppUpgradeAvailable = true,
+                        premiumTrial = null,
+                        isShowingIncludedFeatures = false,
                     ),
                     awaitItem(),
                 )
@@ -859,6 +863,8 @@ class PlanViewModelTest : BaseViewModelTest() {
                         showsPremiumView = false,
                         isSelfHosted = false,
                         isInAppUpgradeAvailable = true,
+                        premiumTrial = null,
+                        isShowingIncludedFeatures = false,
                     ),
                     awaitItem(),
                 )
@@ -886,6 +892,8 @@ class PlanViewModelTest : BaseViewModelTest() {
                         showsPremiumView = false,
                         isSelfHosted = false,
                         isInAppUpgradeAvailable = true,
+                        premiumTrial = null,
+                        isShowingIncludedFeatures = false,
                     ),
                     awaitItem(),
                 )
@@ -907,6 +915,8 @@ class PlanViewModelTest : BaseViewModelTest() {
                         showsPremiumView = false,
                         isSelfHosted = false,
                         isInAppUpgradeAvailable = true,
+                        premiumTrial = null,
+                        isShowingIncludedFeatures = false,
                     ),
                     awaitItem(),
                 )
@@ -2344,6 +2354,8 @@ private val DEFAULT_FREE_STATE = PlanState(
     showsPremiumView = false,
     isSelfHosted = false,
     isInAppUpgradeAvailable = true,
+    premiumTrial = null,
+    isShowingIncludedFeatures = false,
 )
 
 private const val ANNUAL_PRICE = 19.99
@@ -2394,6 +2406,8 @@ private val DEFAULT_PREMIUM_LOADED_STATE = PlanState(
     showsPremiumView = true,
     isSelfHosted = false,
     isInAppUpgradeAvailable = true,
+    premiumTrial = null,
+    isShowingIncludedFeatures = false,
 )
 
 private val TRIAL_START_DATE: Instant = Instant.parse("2026-12-03T10:00:00Z")
@@ -2445,4 +2459,6 @@ private val DEFAULT_PREMIUM_LOADING_STATE = PlanState(
     showsPremiumView = true,
     isSelfHosted = false,
     isInAppUpgradeAvailable = true,
+    premiumTrial = null,
+    isShowingIncludedFeatures = false,
 )

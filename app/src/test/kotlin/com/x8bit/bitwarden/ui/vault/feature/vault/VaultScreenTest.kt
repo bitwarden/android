@@ -3796,6 +3796,7 @@ private val DEFAULT_STATE: VaultState = VaultState(
     viewState = VaultState.ViewState.Loading,
     isPremium = false,
     isPremiumTrialActive = false,
+    premiumTrialRow = null,
     isPullToRefreshSettingEnabled = false,
     baseIconUrl = Environment.Prod.Us.baseIconUrl,
     isIconLoadingDisabled = false,

@@ -295,9 +295,9 @@ data class SettingsState(
     private val isPlanRowEligible: Boolean,
     private val isSelfHosted: Boolean = false,
     private val isUpgradedToPremiumCardEligible: Boolean = false,
-    private val premiumTrialDaysRemaining: Int? = null,
+    private val premiumTrialDaysRemaining: Int?,
     private val isPremiumTrialEnded: Boolean = false,
-    private val isInAppUpgradeAvailable: Boolean = false,
+    private val isInAppUpgradeAvailable: Boolean,
 ) {
     val shouldShowCloseButton: Boolean = isPreAuth
 
