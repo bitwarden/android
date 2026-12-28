@@ -4658,8 +4658,20 @@ class VaultViewModelTest : BaseViewModelTest() {
                 mutableVaultDataStateFlow.value = dataState
                 advanceTimeBy(1000.milliseconds)
 
-                val viewState = viewModel.stateFlow.value.viewState
-                assertTrue((viewState as VaultState.ViewState.Content).isPremiumTrialActive)
+                assertEquals(
+                    vaultData.toViewState(
+                        isPremium = true,
+                        isPremiumTrialActive = true,
+                        vaultFilterType = VaultFilterType.AllVaults,
+                        isIconLoadingDisabled = viewModel.stateFlow.value.isIconLoadingDisabled,
+                        baseIconUrl = viewModel.stateFlow.value.baseIconUrl,
+                        hasMasterPassword = true,
+                        restrictItemTypesPolicyOrgIds = emptyList(),
+                        validTotpIds = emptySet(),
+                        isNewItemTypesEnabled = false,
+                    ),
+                    viewModel.stateFlow.value.viewState,
+                )
             }
         }
 
