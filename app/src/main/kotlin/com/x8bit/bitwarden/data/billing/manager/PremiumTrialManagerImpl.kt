@@ -80,7 +80,7 @@ class PremiumTrialManagerImpl(
             )
 
     /**
-     * Only Free users are shown the row, so that it is gone while a purchase is being confirmed.
+     * Only Free users are shown the row. It is hidden while a purchase is being confirmed.
      */
     override val premiumTrialRowStateFlow: StateFlow<PremiumTrialRowState> =
         combine(
