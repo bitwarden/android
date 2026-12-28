@@ -4758,18 +4758,30 @@ class VaultViewModelTest : BaseViewModelTest() {
     @Test
     fun `UserStateReceive should update the Content viewState when isPremiumTrialActive changes`() =
         runTest {
-            mutableVaultDataStateFlow.value = DataState.Loaded(
-                data = VaultData(
-                    decryptCipherListResult = createMockDecryptCipherListResult(number = 1),
-                    collectionViewList = emptyList(),
-                    folderViewList = emptyList(),
-                    sendViewList = emptyList(),
+            val vaultData = VaultData(
+                decryptCipherListResult = createMockDecryptCipherListResult(
+                    number = 1,
+                    failures = emptyList(),
                 ),
+                collectionViewList = emptyList(),
+                folderViewList = emptyList(),
+                sendViewList = emptyList(),
             )
+            mutableVaultDataStateFlow.value = DataState.Loaded(data = vaultData)
+            val initialViewState = vaultData.toViewState(
+                isPremium = true,
+                isPremiumTrialActive = false,
+                vaultFilterType = VaultFilterType.AllVaults,
+                isIconLoadingDisabled = false,
+                baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                hasMasterPassword = true,
+                restrictItemTypesPolicyOrgIds = emptyList(),
+                validTotpIds = emptySet(),
+                isNewItemTypesEnabled = false,
+            ) as VaultState.ViewState.Content
+            val initialState = createMockVaultState(viewState = initialViewState)
             val viewModel = createViewModel()
-            val initialState = viewModel.stateFlow.value
-            val initialViewState = initialState.viewState as VaultState.ViewState.Content
-            assertFalse(initialViewState.isPremiumTrialActive)
+            assertEquals(initialState, viewModel.stateFlow.value)
 
             mutableUserStateFlow.value = DEFAULT_USER_STATE.copy(
                 accounts = DEFAULT_USER_STATE.accounts.map {
@@ -4803,28 +4815,50 @@ class VaultViewModelTest : BaseViewModelTest() {
                 },
             )
             val vaultData = VaultData(
-                decryptCipherListResult = createMockDecryptCipherListResult(number = 1),
+                decryptCipherListResult = createMockDecryptCipherListResult(
+                    number = 1,
+                    failures = emptyList(),
+                ),
                 collectionViewList = emptyList(),
                 folderViewList = emptyList(),
                 sendViewList = emptyList(),
             )
+            val loadingState = DEFAULT_STATE.copy(isPremiumTrialActive = true)
+            val contentState = loadingState.copy(
+                viewState = vaultData.toViewState(
+                    isPremium = true,
+                    isPremiumTrialActive = true,
+                    vaultFilterType = VaultFilterType.AllVaults,
+                    isIconLoadingDisabled = false,
+                    baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                    hasMasterPassword = true,
+                    restrictItemTypesPolicyOrgIds = emptyList(),
+                    validTotpIds = emptySet(),
+                    isNewItemTypesEnabled = false,
+                ),
+            )
             val viewModel = createViewModel()
 
             listOf(
-                DataState.Loaded(data = vaultData),
-                DataState.Pending(data = vaultData),
-                DataState.NoNetwork(data = vaultData),
-                DataState.Error(data = vaultData, error = IllegalStateException()),
-            ).forEach { dataState ->
+                DataState.Loaded(data = vaultData) to contentState,
+                DataState.Pending(data = vaultData) to contentState,
+                DataState.NoNetwork(data = vaultData) to contentState,
+                DataState.Error(data = vaultData, error = IllegalStateException()) to
+                    contentState.copy(
+                        dialog = VaultState.DialogState.SyncError(
+                            title = BitwardenString.vault_sync_unsuccessful.asText(),
+                            message = BitwardenString.vault_sync_failed_description.asText(),
+                        ),
+                    ),
+            ).forEach { (dataState, expectedState) ->
                 mutableVaultDataStateFlow.value = DataState.Loading
                 advanceTimeBy(1000.milliseconds)
-                assertEquals(VaultState.ViewState.Loading, viewModel.stateFlow.value.viewState)
+                assertEquals(loadingState, viewModel.stateFlow.value)
 
                 mutableVaultDataStateFlow.value = dataState
                 advanceTimeBy(1000.milliseconds)
 
-                val viewState = viewModel.stateFlow.value.viewState
-                assertTrue((viewState as VaultState.ViewState.Content).isPremiumTrialActive)
+                assertEquals(expectedState, viewModel.stateFlow.value)
             }
         }
 
@@ -6080,6 +6114,7 @@ private fun createMockVaultState(
         dialog = dialog,
         isSwitchingAccounts = false,
         isPremium = true,
+        isPremiumTrialActive = false,
         isPullToRefreshSettingEnabled = false,
         baseIconUrl = Environment.Prod.Us.baseIconUrl,
         isIconLoadingDisabled = false,

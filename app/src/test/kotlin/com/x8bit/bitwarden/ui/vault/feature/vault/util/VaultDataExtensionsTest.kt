@@ -37,8 +37,6 @@ import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
 import kotlinx.collections.immutable.persistentListOf
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertNull
-import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.time.Clock
 import java.time.Instant
@@ -394,11 +392,36 @@ class VaultDataExtensionsTest {
             restrictItemTypesPolicyOrgIds = emptyList(),
             validTotpIds = emptySet(),
             isNewItemTypesEnabled = false,
-        ) as VaultState.ViewState.Content
+        )
 
-        assertTrue(actual.isPremiumTrialActive)
-        assertEquals(BitwardenString.included_in_your_trial.asText(), actual.archiveSubText)
-        assertNull(actual.archiveEndIcon)
+        assertEquals(
+            VaultState.ViewState.Content(
+                loginItemsCount = 1,
+                cardItemsCount = 0,
+                identityItemsCount = 0,
+                secureNoteItemsCount = 0,
+                favoriteItems = listOf(),
+                folderItems = listOf(),
+                collectionItems = listOf(),
+                noFolderItems = listOf(),
+                trashItemsCount = 0,
+                totpItemsCount = 0,
+                itemTypesCount = CipherType.entries.size,
+                sshKeyItemsCount = 0,
+                bankAccountItemsCount = 0,
+                licenseItemsCount = 0,
+                passportItemsCount = 0,
+                archivedItemsCount = 0,
+                archiveSubText = BitwardenString.included_in_your_trial.asText(),
+                archiveEndIcon = null,
+                showCardGroup = true,
+                showBankAccountGroup = false,
+                showLicenseGroup = false,
+                showPassportGroup = false,
+                isPremiumTrialActive = true,
+            ),
+            actual,
+        )
     }
 
     @Suppress("MaxLineLength")

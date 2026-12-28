@@ -549,6 +549,14 @@ class SettingsViewModelTest : BaseViewModelTest() {
             mutablePremiumTrialStateFlow.value = ACTIVE_TRIAL
             val state = createViewModel().stateFlow.value
 
+            assertEquals(
+                DEFAULT_STATE.copy(
+                    isPlanRowEligible = true,
+                    premiumTrialDaysRemaining = 30,
+                    isInAppUpgradeAvailable = true,
+                ),
+                state,
+            )
             assertTrue(state.settingRows.contains(Settings.PLAN))
             assertEquals(BitwardenString.plan.asText(), state.planRowText)
             assertEquals(
@@ -565,6 +573,14 @@ class SettingsViewModelTest : BaseViewModelTest() {
             mutablePremiumTrialStateFlow.value = ACTIVE_TRIAL
             val state = createViewModel().stateFlow.value
 
+            assertEquals(
+                DEFAULT_STATE.copy(
+                    isPlanRowEligible = true,
+                    premiumTrialDaysRemaining = 30,
+                    isInAppUpgradeAvailable = false,
+                ),
+                state,
+            )
             assertTrue(state.settingRows.contains(Settings.PLAN))
             assertEquals(BitwardenString.premium_trial.asText(), state.planRowText)
             assertEquals(
@@ -605,6 +621,13 @@ class SettingsViewModelTest : BaseViewModelTest() {
             mutableIsInAppUpgradeAvailableFlow.value = isInAppUpgradeAvailable
             val state = createViewModel().stateFlow.value
 
+            assertEquals(
+                DEFAULT_STATE.copy(
+                    isPlanRowEligible = true,
+                    isInAppUpgradeAvailable = isInAppUpgradeAvailable,
+                ),
+                state,
+            )
             assertEquals(BitwardenString.plan.asText(), state.planRowText)
             assertNull(state.planRowDescription)
         }
@@ -617,6 +640,13 @@ class SettingsViewModelTest : BaseViewModelTest() {
             mutableIsInAppUpgradeAvailableFlow.value = isInAppUpgradeAvailable
             val state = createViewModel().stateFlow.value
 
+            assertEquals(
+                DEFAULT_STATE.copy(
+                    isPlanRowEligible = true,
+                    isInAppUpgradeAvailable = isInAppUpgradeAvailable,
+                ),
+                state,
+            )
             assertEquals(BitwardenString.plan.asText(), state.planRowText)
             assertNull(state.planRowDescription)
         }

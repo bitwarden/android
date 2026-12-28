@@ -2356,7 +2356,10 @@ class SearchViewModelTest : BaseViewModelTest() {
 
         val viewModel = createViewModel()
 
-        assertTrue(viewModel.stateFlow.value.isPremiumTrialActive)
+        assertEquals(
+            DEFAULT_STATE.copy(isPremiumTrialActive = true),
+            viewModel.stateFlow.value,
+        )
     }
 
     @Test
@@ -2548,6 +2551,7 @@ private val DEFAULT_STATE: SearchState = SearchState(
     totpData = null,
     autofillSelectionData = null,
     isPremium = true,
+    isPremiumTrialActive = false,
     restrictItemTypesPolicyOrgIds = persistentListOf(),
     policyDisablesRemovePassword = false,
     isVfo1FoundationEnabled = true,

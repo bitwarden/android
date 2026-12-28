@@ -3974,7 +3974,10 @@ class VaultItemListingViewModelTest : BaseViewModelTest() {
 
         val viewModel = createVaultItemListingViewModel()
 
-        assertTrue(viewModel.stateFlow.value.isPremiumTrialActive)
+        assertEquals(
+            initialState.copy(isPremiumTrialActive = true),
+            viewModel.stateFlow.value,
+        )
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -6938,6 +6941,7 @@ class VaultItemListingViewModelTest : BaseViewModelTest() {
             hasMasterPassword = true,
             createCredentialRequest = null,
             isPremium = isPremium,
+            isPremiumTrialActive = false,
             isRefreshing = false,
             restrictItemTypesPolicyOrgIds = persistentListOf(),
             isVfo1FoundationEnabled = isVfo1FoundationEnabled,
