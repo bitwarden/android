@@ -663,6 +663,8 @@ private val DEFAULT_STATE = SettingsState(
     vaultCount = 0,
     showPlanBadge = false,
     isPlanRowEligible = false,
+    premiumTrialDaysRemaining = null,
+    isInAppUpgradeAvailable = false,
 )
 
 private val TRIAL_END_DATE: Instant = Instant.parse("2027-01-02T12:00:00Z")

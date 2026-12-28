@@ -5754,6 +5754,7 @@ private fun createMockVaultState(
         isSwitchingAccounts = false,
         isPremium = true,
         isPremiumTrialActive = false,
+        premiumTrialRow = null,
         isPullToRefreshSettingEnabled = false,
         baseIconUrl = Environment.Prod.Us.baseIconUrl,
         isIconLoadingDisabled = false,
