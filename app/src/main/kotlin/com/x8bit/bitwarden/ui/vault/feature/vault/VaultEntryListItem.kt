@@ -41,10 +41,10 @@ fun VaultEntryListItem(
     overflowOptions: ImmutableList<ListingItemOverflowAction.VaultAction>,
     onOverflowOptionClick: (ListingItemOverflowAction.VaultAction) -> Unit,
     cardStyle: CardStyle,
+    isPremiumTrialActive: Boolean,
     modifier: Modifier = Modifier,
     trailingLabelIcons: ImmutableList<IconData> = persistentListOf(),
     supportingLabel: String? = null,
-    isPremiumTrialActive: Boolean = false,
 ) {
     val premiumTrialSupportingLabel = premiumTrialSupportingLabelData()
     BitwardenListItem(
@@ -84,6 +84,7 @@ private fun VaultEntryListItem_preview() {
             overflowOptions = persistentListOf(),
             onOverflowOptionClick = {},
             cardStyle = CardStyle.Full,
+            isPremiumTrialActive = false,
             modifier = Modifier,
         )
     }

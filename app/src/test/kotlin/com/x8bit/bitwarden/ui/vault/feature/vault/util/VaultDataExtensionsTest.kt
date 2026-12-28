@@ -83,6 +83,7 @@ class VaultDataExtensionsTest {
 
         val actual = vaultData.toViewState(
             isPremium = true,
+            isPremiumTrialActive = false,
             isIconLoadingDisabled = false,
             baseIconUrl = Environment.Prod.Us.baseIconUrl,
             vaultFilterType = VaultFilterType.AllVaults,
@@ -155,6 +156,7 @@ class VaultDataExtensionsTest {
                 showBankAccountGroup = false,
                 showLicenseGroup = false,
                 showPassportGroup = false,
+                isPremiumTrialActive = false,
             ),
             actual,
         )
@@ -178,6 +180,7 @@ class VaultDataExtensionsTest {
 
         val actual = vaultData.toViewState(
             isPremium = true,
+            isPremiumTrialActive = false,
             isIconLoadingDisabled = false,
             baseIconUrl = Environment.Prod.Us.baseIconUrl,
             vaultFilterType = VaultFilterType.MyVault,
@@ -217,6 +220,7 @@ class VaultDataExtensionsTest {
                 showBankAccountGroup = false,
                 showLicenseGroup = false,
                 showPassportGroup = false,
+                isPremiumTrialActive = false,
             ),
             actual,
         )
@@ -246,6 +250,7 @@ class VaultDataExtensionsTest {
 
         val actual = vaultData.toViewState(
             isPremium = true,
+            isPremiumTrialActive = false,
             isIconLoadingDisabled = false,
             baseIconUrl = Environment.Prod.Us.baseIconUrl,
             vaultFilterType = VaultFilterType.OrganizationVault(
@@ -299,6 +304,7 @@ class VaultDataExtensionsTest {
                 showBankAccountGroup = false,
                 showLicenseGroup = false,
                 showPassportGroup = false,
+                isPremiumTrialActive = false,
             ),
             actual,
         )
@@ -318,6 +324,7 @@ class VaultDataExtensionsTest {
 
         val actual = vaultData.toViewState(
             isPremium = true,
+            isPremiumTrialActive = false,
             isIconLoadingDisabled = false,
             baseIconUrl = Environment.Prod.Us.baseIconUrl,
             vaultFilterType = VaultFilterType.AllVaults,
@@ -347,6 +354,7 @@ class VaultDataExtensionsTest {
 
         val actual = vaultData.toViewState(
             isPremium = true,
+            isPremiumTrialActive = false,
             isIconLoadingDisabled = false,
             baseIconUrl = Environment.Prod.Us.baseIconUrl,
             vaultFilterType = VaultFilterType.AllVaults,
@@ -377,6 +385,7 @@ class VaultDataExtensionsTest {
 
         val actual = vaultData.toViewState(
             isPremium = true,
+            isPremiumTrialActive = false,
             isIconLoadingDisabled = false,
             baseIconUrl = Environment.Prod.Us.baseIconUrl,
             vaultFilterType = VaultFilterType.AllVaults,
@@ -410,6 +419,7 @@ class VaultDataExtensionsTest {
                 showBankAccountGroup = false,
                 showLicenseGroup = false,
                 showPassportGroup = false,
+                isPremiumTrialActive = false,
             ),
             actual,
         )
@@ -430,6 +440,7 @@ class VaultDataExtensionsTest {
 
         val actual = vaultData.toViewState(
             isPremium = false,
+            isPremiumTrialActive = false,
             vaultFilterType = VaultFilterType.AllVaults,
             isIconLoadingDisabled = false,
             baseIconUrl = Environment.Prod.Us.baseIconUrl,
@@ -463,6 +474,7 @@ class VaultDataExtensionsTest {
                 showBankAccountGroup = false,
                 showLicenseGroup = false,
                 showPassportGroup = false,
+                isPremiumTrialActive = false,
             ),
             actual,
         )
@@ -485,6 +497,7 @@ class VaultDataExtensionsTest {
 
         val actual = vaultData.toViewState(
             isPremium = false,
+            isPremiumTrialActive = false,
             vaultFilterType = VaultFilterType.AllVaults,
             isIconLoadingDisabled = false,
             baseIconUrl = Environment.Prod.Us.baseIconUrl,
@@ -518,6 +531,7 @@ class VaultDataExtensionsTest {
                 showBankAccountGroup = false,
                 showLicenseGroup = false,
                 showPassportGroup = false,
+                isPremiumTrialActive = false,
             ),
             actual,
         )
@@ -540,6 +554,7 @@ class VaultDataExtensionsTest {
 
         val actual = vaultData.toViewState(
             isPremium = false,
+            isPremiumTrialActive = false,
             vaultFilterType = VaultFilterType.AllVaults,
             isIconLoadingDisabled = false,
             baseIconUrl = Environment.Prod.Us.baseIconUrl,
@@ -573,6 +588,7 @@ class VaultDataExtensionsTest {
                 showBankAccountGroup = false,
                 showLicenseGroup = false,
                 showPassportGroup = false,
+                isPremiumTrialActive = false,
             ),
             actual,
         )
@@ -779,6 +795,7 @@ class VaultDataExtensionsTest {
 
         val actual = vaultData.toViewState(
             isPremium = true,
+            isPremiumTrialActive = false,
             isIconLoadingDisabled = false,
             baseIconUrl = Environment.Prod.Us.baseIconUrl,
             vaultFilterType = VaultFilterType.AllVaults,
@@ -812,6 +829,7 @@ class VaultDataExtensionsTest {
                 showBankAccountGroup = false,
                 showLicenseGroup = false,
                 showPassportGroup = false,
+                isPremiumTrialActive = false,
             ),
             actual,
         )
@@ -834,6 +852,7 @@ class VaultDataExtensionsTest {
 
         val actual = vaultData.toViewState(
             isPremium = true,
+            isPremiumTrialActive = false,
             isIconLoadingDisabled = false,
             baseIconUrl = Environment.Prod.Us.baseIconUrl,
             vaultFilterType = VaultFilterType.AllVaults,
@@ -867,6 +886,7 @@ class VaultDataExtensionsTest {
                 showBankAccountGroup = false,
                 showLicenseGroup = false,
                 showPassportGroup = false,
+                isPremiumTrialActive = false,
             ),
             actual,
         )
@@ -892,6 +912,7 @@ class VaultDataExtensionsTest {
 
         val actual = vaultData.toViewState(
             isPremium = true,
+            isPremiumTrialActive = false,
             isIconLoadingDisabled = false,
             baseIconUrl = Environment.Prod.Us.baseIconUrl,
             vaultFilterType = VaultFilterType.AllVaults,
@@ -931,6 +952,7 @@ class VaultDataExtensionsTest {
                 showBankAccountGroup = false,
                 showLicenseGroup = false,
                 showPassportGroup = false,
+                isPremiumTrialActive = false,
             ),
             actual,
         )
@@ -957,6 +979,7 @@ class VaultDataExtensionsTest {
 
         val actual = vaultData.toViewState(
             isPremium = true,
+            isPremiumTrialActive = false,
             isIconLoadingDisabled = false,
             baseIconUrl = Environment.Prod.Us.baseIconUrl,
             vaultFilterType = VaultFilterType.AllVaults,
@@ -1008,6 +1031,7 @@ class VaultDataExtensionsTest {
                 showBankAccountGroup = false,
                 showLicenseGroup = false,
                 showPassportGroup = false,
+                isPremiumTrialActive = false,
             ),
             actual,
         )
@@ -1040,6 +1064,7 @@ class VaultDataExtensionsTest {
 
         val actual = vaultData.toViewState(
             isPremium = true,
+            isPremiumTrialActive = false,
             isIconLoadingDisabled = false,
             baseIconUrl = Environment.Prod.Us.baseIconUrl,
             vaultFilterType = VaultFilterType.AllVaults,
@@ -1105,6 +1130,7 @@ class VaultDataExtensionsTest {
                 showBankAccountGroup = false,
                 showLicenseGroup = false,
                 showPassportGroup = false,
+                isPremiumTrialActive = false,
             ),
             actual,
         )
@@ -1145,6 +1171,7 @@ class VaultDataExtensionsTest {
 
         val actual = vaultData.toViewState(
             isPremium = true,
+            isPremiumTrialActive = false,
             isIconLoadingDisabled = false,
             baseIconUrl = Environment.Prod.Us.baseIconUrl,
             vaultFilterType = VaultFilterType.AllVaults,
@@ -1178,6 +1205,7 @@ class VaultDataExtensionsTest {
                 showBankAccountGroup = false,
                 showLicenseGroup = false,
                 showPassportGroup = false,
+                isPremiumTrialActive = false,
             ),
             actual,
         )
@@ -1214,6 +1242,7 @@ class VaultDataExtensionsTest {
 
         val actual = vaultData.toViewState(
             isPremium = true,
+            isPremiumTrialActive = false,
             isIconLoadingDisabled = false,
             baseIconUrl = Environment.Prod.Us.baseIconUrl,
             vaultFilterType = VaultFilterType.AllVaults,
@@ -1247,6 +1276,7 @@ class VaultDataExtensionsTest {
                 showBankAccountGroup = false,
                 showLicenseGroup = false,
                 showPassportGroup = false,
+                isPremiumTrialActive = false,
             ),
             actual,
         )
@@ -1269,6 +1299,7 @@ class VaultDataExtensionsTest {
 
         val actual = vaultData.toViewState(
             isPremium = true,
+            isPremiumTrialActive = false,
             isIconLoadingDisabled = false,
             baseIconUrl = Environment.Prod.Us.baseIconUrl,
             vaultFilterType = VaultFilterType.AllVaults,
@@ -1304,6 +1335,7 @@ class VaultDataExtensionsTest {
                 showBankAccountGroup = false,
                 showLicenseGroup = false,
                 showPassportGroup = false,
+                isPremiumTrialActive = false,
             ),
             actual,
         )
@@ -1332,6 +1364,7 @@ class VaultDataExtensionsTest {
         )
         val actual = vaultData.toViewState(
             isPremium = true,
+            isPremiumTrialActive = false,
             isIconLoadingDisabled = false,
             baseIconUrl = Environment.Prod.Us.baseIconUrl,
             vaultFilterType = VaultFilterType.AllVaults,
@@ -1382,6 +1415,7 @@ class VaultDataExtensionsTest {
         )
         val actual = vaultData.toViewState(
             isPremium = true,
+            isPremiumTrialActive = false,
             isIconLoadingDisabled = false,
             baseIconUrl = Environment.Prod.Us.baseIconUrl,
             vaultFilterType = VaultFilterType.AllVaults,
@@ -1421,6 +1455,7 @@ class VaultDataExtensionsTest {
                 showBankAccountGroup = false,
                 showLicenseGroup = false,
                 showPassportGroup = false,
+                isPremiumTrialActive = false,
             ),
             actual,
         )
@@ -1472,6 +1507,7 @@ class VaultDataExtensionsTest {
         )
         val actual = vaultData.toViewState(
             isPremium = true,
+            isPremiumTrialActive = false,
             isIconLoadingDisabled = false,
             baseIconUrl = Environment.Prod.Us.baseIconUrl,
             vaultFilterType = VaultFilterType.AllVaults,
@@ -1511,6 +1547,7 @@ class VaultDataExtensionsTest {
                 showBankAccountGroup = true,
                 showLicenseGroup = true,
                 showPassportGroup = true,
+                isPremiumTrialActive = false,
             ),
             actual,
         )
@@ -1547,6 +1584,7 @@ class VaultDataExtensionsTest {
         )
         val actual = vaultData.toViewState(
             isPremium = true,
+            isPremiumTrialActive = false,
             isIconLoadingDisabled = false,
             baseIconUrl = Environment.Prod.Us.baseIconUrl,
             vaultFilterType = VaultFilterType.AllVaults,
@@ -1586,6 +1624,7 @@ class VaultDataExtensionsTest {
                 showBankAccountGroup = true,
                 showLicenseGroup = true,
                 showPassportGroup = true,
+                isPremiumTrialActive = false,
             ),
             actual,
         )
@@ -1622,6 +1661,7 @@ class VaultDataExtensionsTest {
         )
         val actual = vaultData.toViewState(
             isPremium = true,
+            isPremiumTrialActive = false,
             isIconLoadingDisabled = false,
             baseIconUrl = Environment.Prod.Us.baseIconUrl,
             vaultFilterType = VaultFilterType.AllVaults,
@@ -1661,6 +1701,7 @@ class VaultDataExtensionsTest {
                 showBankAccountGroup = true,
                 showLicenseGroup = true,
                 showPassportGroup = true,
+                isPremiumTrialActive = false,
             ),
             actual,
         )

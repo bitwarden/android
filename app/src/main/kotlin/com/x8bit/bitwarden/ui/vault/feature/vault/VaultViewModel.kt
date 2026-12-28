@@ -1654,6 +1654,7 @@ class VaultViewModel @Inject constructor(
         mutableStateFlow.update {
             val accountSummaries = userState.toAccountSummaries()
             val activeAccountSummary = userState.toActiveAccountSummary()
+            val isPremiumTrialActive = userState.activeAccount.isPremiumTrialActive
             it.copy(
                 appBarTitle = appBarTitle,
                 initials = activeAccountSummary.initials,
@@ -1661,8 +1662,18 @@ class VaultViewModel @Inject constructor(
                 accountSummaries = accountSummaries,
                 vaultFilterData = vaultFilterData,
                 isPremium = nextIsPremium,
-                isPremiumTrialActive = userState.activeAccount.isPremiumTrialActive,
+                isPremiumTrialActive = isPremiumTrialActive,
                 showImportActionCard = firstTimeState.showImportLoginsCard,
+                viewState = when (val viewState = it.viewState) {
+                    is VaultState.ViewState.Content -> {
+                        viewState.copy(isPremiumTrialActive = isPremiumTrialActive)
+                    }
+
+                    is VaultState.ViewState.Error,
+                    VaultState.ViewState.Loading,
+                    VaultState.ViewState.NoItems,
+                        -> viewState
+                },
             )
         }
 
@@ -1730,6 +1741,7 @@ class VaultViewModel @Inject constructor(
                         viewState = it.toViewState(
                             baseIconUrl = state.baseIconUrl,
                             isPremium = state.isPremium,
+                            isPremiumTrialActive = state.isPremiumTrialActive,
                             hasMasterPassword = state.hasMasterPassword,
                             vaultFilterType = vaultFilterTypeOrDefault,
                             isIconLoadingDisabled = state.isIconLoadingDisabled,
@@ -1816,6 +1828,7 @@ class VaultViewModel @Inject constructor(
                     baseIconUrl = state.baseIconUrl,
                     isIconLoadingDisabled = state.isIconLoadingDisabled,
                     isPremium = state.isPremium,
+                    isPremiumTrialActive = state.isPremiumTrialActive,
                     hasMasterPassword = state.hasMasterPassword,
                     vaultFilterType = vaultFilterTypeOrDefault,
                     restrictItemTypesPolicyOrgIds = state.restrictItemTypesPolicyOrgIds,
@@ -1876,6 +1889,7 @@ class VaultViewModel @Inject constructor(
                     baseIconUrl = state.baseIconUrl,
                     isIconLoadingDisabled = state.isIconLoadingDisabled,
                     isPremium = state.isPremium,
+                    isPremiumTrialActive = state.isPremiumTrialActive,
                     hasMasterPassword = state.hasMasterPassword,
                     vaultFilterType = vaultFilterTypeOrDefault,
                     restrictItemTypesPolicyOrgIds = state.restrictItemTypesPolicyOrgIds,
@@ -2252,6 +2266,7 @@ data class VaultState(
          * @property showBankAccountGroup Is the bank account group available for display.
          * @property showLicenseGroup Is the license group available for display.
          * @property showPassportGroup Is the passport group available for display.
+         * @property isPremiumTrialActive Whether the user's Premium trial is active.
          */
         @Parcelize
         data class Content(
@@ -2277,6 +2292,7 @@ data class VaultState(
             val showBankAccountGroup: Boolean,
             val showLicenseGroup: Boolean,
             val showPassportGroup: Boolean,
+            val isPremiumTrialActive: Boolean,
         ) : ViewState() {
             override val hasFab: Boolean get() = true
             override val isPullToRefreshEnabled: Boolean get() = true

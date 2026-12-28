@@ -40,20 +40,17 @@ private const val HIDDEN_TYPES_COUNT: Int = 2
 /**
  * Content view for the [VaultScreen].
  *
- * @param isPremiumTrialActive Whether the user's Premium trial is active, which marks the Premium
- * features as included in the trial.
  * @param premiumTrialRow The reverse Premium trial row shown at the top of the list, or `null`
  * when there is none.
  */
 @Composable
-@Suppress("LongMethod", "LongParameterList")
+@Suppress("LongMethod")
 fun VaultContent(
     state: VaultState.ViewState.Content,
     actionCardState: VaultState.ActionCardState?,
     collapsedSections: ImmutableSet<VaultSection>,
     vaultHandlers: VaultHandlers,
     modifier: Modifier = Modifier,
-    isPremiumTrialActive: Boolean = false,
     premiumTrialRow: VaultState.PremiumTrialRow? = null,
 ) {
     // Handles the master password prompt for the row click
@@ -175,7 +172,6 @@ fun VaultContent(
             state = state,
             collapsedSections = collapsedSections,
             vaultHandlers = vaultHandlers,
-            isPremiumTrialActive = isPremiumTrialActive,
             onVaultItemClick = onVaultItemClick,
             onVaultItemOverflowOptionClick = onVaultItemOverflowOptionClick,
         )
@@ -197,7 +193,6 @@ fun VaultContent(
             state = state,
             collapsedSections = collapsedSections,
             vaultHandlers = vaultHandlers,
-            isPremiumTrialActive = isPremiumTrialActive,
             onVaultItemClick = onVaultItemClick,
             onVaultItemOverflowOptionClick = onVaultItemOverflowOptionClick,
         )
@@ -213,7 +208,6 @@ fun VaultContent(
             state = state,
             collapsedSections = collapsedSections,
             vaultHandlers = vaultHandlers,
-            isPremiumTrialActive = isPremiumTrialActive,
         )
 
         item(key = "bottom_padding") {
@@ -264,7 +258,6 @@ private fun LazyListScope.favoritesSection(
     state: VaultState.ViewState.Content,
     collapsedSections: ImmutableSet<VaultSection>,
     vaultHandlers: VaultHandlers,
-    isPremiumTrialActive: Boolean,
     onVaultItemClick: (VaultState.ViewState.VaultItem) -> Unit,
     onVaultItemOverflowOptionClick: (
         VaultState.ViewState.VaultItem,
@@ -295,7 +288,7 @@ private fun LazyListScope.favoritesSection(
             onOverflowOptionClick = { action ->
                 onVaultItemOverflowOptionClick(favoriteItem, action)
             },
-            isPremiumTrialActive = isPremiumTrialActive,
+            isPremiumTrialActive = state.isPremiumTrialActive,
             cardStyle = state
                 .favoriteItems
                 .toListItemCardStyle(index = index, dividerPadding = 56.dp),
@@ -525,7 +518,6 @@ private fun LazyListScope.noFolderSection(
     state: VaultState.ViewState.Content,
     collapsedSections: ImmutableSet<VaultSection>,
     vaultHandlers: VaultHandlers,
-    isPremiumTrialActive: Boolean,
     onVaultItemClick: (VaultState.ViewState.VaultItem) -> Unit,
     onVaultItemOverflowOptionClick: (
         VaultState.ViewState.VaultItem,
@@ -556,7 +548,7 @@ private fun LazyListScope.noFolderSection(
             onOverflowOptionClick = { action ->
                 onVaultItemOverflowOptionClick(noFolderItem, action)
             },
-            isPremiumTrialActive = isPremiumTrialActive,
+            isPremiumTrialActive = state.isPremiumTrialActive,
             cardStyle = state
                 .noFolderItems
                 .toListItemCardStyle(index = index, dividerPadding = 56.dp),
@@ -620,7 +612,6 @@ private fun LazyListScope.hiddenItemsSection(
     state: VaultState.ViewState.Content,
     collapsedSections: ImmutableSet<VaultSection>,
     vaultHandlers: VaultHandlers,
-    isPremiumTrialActive: Boolean,
 ) {
     expandingSectionHeader(
         section = VaultSection.HIDDEN_ITEMS,
@@ -635,15 +626,15 @@ private fun LazyListScope.hiddenItemsSection(
             startIcon = IconData.Local(iconRes = BitwardenDrawable.ic_archive),
             endIcon = state
                 .archiveEndIcon
-                ?.takeUnless { isPremiumTrialActive }
+                ?.takeUnless { state.isPremiumTrialActive }
                 ?.let { IconData.Local(iconRes = it) },
             label = stringResource(id = BitwardenString.archive_noun),
-            subLabel = if (isPremiumTrialActive) {
+            subLabel = if (state.isPremiumTrialActive) {
                 stringResource(id = BitwardenString.included_in_your_trial)
             } else {
                 state.archiveSubText?.invoke()
             },
-            subLabelColor = if (isPremiumTrialActive) {
+            subLabelColor = if (state.isPremiumTrialActive) {
                 BitwardenTheme.colorScheme.accent.foregroundPrimaryStrong
             } else {
                 BitwardenTheme.colorScheme.text.secondary

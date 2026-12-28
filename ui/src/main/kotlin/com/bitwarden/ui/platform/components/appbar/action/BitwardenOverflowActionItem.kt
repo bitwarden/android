@@ -36,6 +36,7 @@ import com.bitwarden.ui.platform.components.appbar.model.OverflowMenuItemData
 import com.bitwarden.ui.platform.components.badge.premiumTrialSupportingLabelData
 import com.bitwarden.ui.platform.components.button.BitwardenStandardIconButton
 import com.bitwarden.ui.platform.components.model.SupportingLabelData
+import com.bitwarden.ui.platform.components.model.util.withSupportingLabel
 import com.bitwarden.ui.platform.resource.BitwardenDrawable
 import com.bitwarden.ui.platform.resource.BitwardenString
 import com.bitwarden.ui.platform.theme.BitwardenTheme
@@ -116,8 +117,7 @@ private fun BitwardenDropdownMenuItem(
         data.text
     }
     // The content description replaces the text for screen readers, so it must include the label.
-    val contentDescriptionText = listOfNotNull(itemContentDescription, data.supportingLabel?.text)
-        .joinToString(separator = ", ")
+    val contentDescriptionText = itemContentDescription.withSupportingLabel(data.supportingLabel)
     DropdownMenuItem(
         modifier = modifier
             .semantics(mergeDescendants = true) {
