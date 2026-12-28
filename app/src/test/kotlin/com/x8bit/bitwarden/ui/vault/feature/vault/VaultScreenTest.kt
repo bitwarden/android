@@ -2717,7 +2717,6 @@ class VaultScreenTest : BitwardenComposeTest() {
             .assertCountEquals(0)
     }
 
-    @Suppress("MaxLineLength")
     @Test
     fun `vault item options should mark Archive as included in the trial during an active trial`() {
         val itemText = "Test Item"
