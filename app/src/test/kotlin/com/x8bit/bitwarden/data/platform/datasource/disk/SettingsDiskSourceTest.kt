@@ -1222,7 +1222,6 @@ class SettingsDiskSourceTest {
         assertTrue(fakeSharedPreferences.getBoolean(key, false))
     }
 
-    @Suppress("MaxLineLength")
     @Test
     fun `getPremiumTrialEndAcknowledgedFlow should react to storePremiumTrialEndAcknowledged`() =
         runTest {

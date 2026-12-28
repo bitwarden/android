@@ -3122,7 +3122,6 @@ class VaultScreenTest : BitwardenComposeTest() {
         }
     }
 
-    @Suppress("MaxLineLength")
     @Test
     fun `US Free plan dialog should show based on state with where to upgrade`() {
         val title = "You’re on a Free plan now"

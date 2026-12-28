@@ -5031,7 +5031,6 @@ class VaultViewModelTest : BaseViewModelTest() {
         assertEquals(NO_ITEMS_STATE.copy(premiumTrialLengthDays = 30), viewModel.stateFlow.value)
     }
 
-    @Suppress("MaxLineLength")
     @Test
     fun `the monthly price should be fetched once for a US user shown the last day reminder`() =
         runTest {
@@ -5304,7 +5303,6 @@ class VaultViewModelTest : BaseViewModelTest() {
             assertFalse(viewModel.stateFlow.value.isPremiumTrialLastDayDialogVisible)
         }
 
-    @Suppress("MaxLineLength")
     @Test
     fun `buying Premium should clear the last day reminder`() = runTest {
         mutableIsInAppUpgradeAvailableFlow.value = true
