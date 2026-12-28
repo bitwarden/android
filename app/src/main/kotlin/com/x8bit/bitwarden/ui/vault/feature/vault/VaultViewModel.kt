@@ -2341,8 +2341,7 @@ data class VaultState(
 
     /**
      * Whether the reminder shown on the last day of the reverse Premium trial should be
-     * displayed. It waits for any dialog and for the trial welcome to be dismissed so that it
-     * never shows at the same time as either.
+     * displayed. It waits for any dialog and for the trial welcome to be dismissed.
      */
     val isPremiumTrialLastDayDialogVisible: Boolean
         get() = shouldShowPremiumTrialLastDayDialog &&

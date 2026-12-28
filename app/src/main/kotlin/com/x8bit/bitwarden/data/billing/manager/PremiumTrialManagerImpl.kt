@@ -195,8 +195,7 @@ class PremiumTrialManagerImpl(
             )
 
     /**
-     * Only Free users are reminded, so that a user whose purchase is still being confirmed is
-     * not asked to upgrade again.
+     * Only Free users are reminded. A user whose purchase is still being confirmed is not.
      */
     @OptIn(ExperimentalCoroutinesApi::class)
     override val shouldShowPremiumTrialLastDayDialogFlow: StateFlow<Boolean> =
@@ -284,8 +283,7 @@ class PremiumTrialManagerImpl(
 
     /**
      * Emits the [PremiumTrialRowState] for the given [inputs]. When that is
-     * [PremiumTrialRowState.Ended], emits again once the row's 7 days are over, so that it goes
-     * away without waiting for anything else to change.
+     * [PremiumTrialRowState.Ended], emits again once the row's 7 days are over.
      */
     private fun premiumTrialRowStateChangesFlow(
         inputs: PremiumTrialRowInputs,
