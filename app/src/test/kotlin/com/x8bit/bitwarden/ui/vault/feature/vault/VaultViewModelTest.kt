@@ -4591,7 +4591,7 @@ class VaultViewModelTest : BaseViewModelTest() {
         }
 
     @Test
-    fun `UserStateReceive should update isPremiumTrialActive in the Content viewState`() =
+    fun `UserStateReceive should update the Content viewState when isPremiumTrialActive changes`() =
         runTest {
             mutableVaultDataStateFlow.value = DataState.Loaded(
                 data = VaultData(
@@ -4615,10 +4615,17 @@ class VaultViewModelTest : BaseViewModelTest() {
             assertEquals(
                 initialState.copy(
                     isPremiumTrialActive = true,
-                    viewState = initialViewState.copy(isPremiumTrialActive = true),
+                    viewState = initialViewState.copy(
+                        archiveSubText = BitwardenString.included_in_your_trial.asText(),
+                        isPremiumTrialActive = true,
+                    ),
                 ),
                 viewModel.stateFlow.value,
             )
+
+            mutableUserStateFlow.value = DEFAULT_USER_STATE
+
+            assertEquals(initialState, viewModel.stateFlow.value)
         }
 
     @Suppress("MaxLineLength")

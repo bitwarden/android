@@ -606,16 +606,9 @@ private fun LazyListScope.hiddenItemsSection(
     item(key = "archive_group") {
         BitwardenGroupItem(
             startIcon = IconData.Local(iconRes = BitwardenDrawable.ic_archive),
-            endIcon = state
-                .archiveEndIcon
-                ?.takeUnless { state.isPremiumTrialActive }
-                ?.let { IconData.Local(iconRes = it) },
+            endIcon = state.archiveEndIcon?.let { IconData.Local(iconRes = it) },
             label = stringResource(id = BitwardenString.archive_noun),
-            subLabel = if (state.isPremiumTrialActive) {
-                stringResource(id = BitwardenString.included_in_your_trial)
-            } else {
-                state.archiveSubText?.invoke()
-            },
+            subLabel = state.archiveSubText?.invoke(),
             subLabelColor = if (state.isPremiumTrialActive) {
                 BitwardenTheme.colorScheme.accent.foregroundPrimaryStrong
             } else {

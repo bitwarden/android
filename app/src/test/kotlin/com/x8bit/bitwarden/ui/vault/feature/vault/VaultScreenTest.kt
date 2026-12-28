@@ -2685,6 +2685,7 @@ class VaultScreenTest : BitwardenComposeTest() {
             it.copy(
                 viewState = DEFAULT_CONTENT_VIEW_STATE.copy(
                     archivedItemsCount = 7,
+                    archiveSubText = BitwardenString.included_in_your_trial.asText(),
                     isPremiumTrialActive = true,
                 ),
             )

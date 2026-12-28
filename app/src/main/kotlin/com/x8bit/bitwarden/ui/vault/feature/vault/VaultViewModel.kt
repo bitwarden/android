@@ -1626,11 +1626,12 @@ class VaultViewModel @Inject constructor(
         val appBarTitle = vaultFilterData.toAppBarTitle()
         val previousIsPremium = state.isPremium
         val nextIsPremium = userState.activeAccount.isPremium
+        val previousIsPremiumTrialActive = state.isPremiumTrialActive
+        val nextIsPremiumTrialActive = userState.activeAccount.isPremiumTrialActive
 
         mutableStateFlow.update {
             val accountSummaries = userState.toAccountSummaries()
             val activeAccountSummary = userState.toActiveAccountSummary()
-            val isPremiumTrialActive = userState.activeAccount.isPremiumTrialActive
             it.copy(
                 appBarTitle = appBarTitle,
                 initials = activeAccountSummary.initials,
@@ -1638,25 +1639,17 @@ class VaultViewModel @Inject constructor(
                 accountSummaries = accountSummaries,
                 vaultFilterData = vaultFilterData,
                 isPremium = nextIsPremium,
-                isPremiumTrialActive = isPremiumTrialActive,
+                isPremiumTrialActive = nextIsPremiumTrialActive,
                 showImportActionCard = firstTimeState.showImportLoginsCard,
-                viewState = when (val viewState = it.viewState) {
-                    is VaultState.ViewState.Content -> {
-                        viewState.copy(isPremiumTrialActive = isPremiumTrialActive)
-                    }
-
-                    is VaultState.ViewState.Error,
-                    VaultState.ViewState.Loading,
-                    VaultState.ViewState.NoItems,
-                        -> viewState
-                },
             )
         }
 
-        // Archive UI fields (count, lock icon, "Premium required" subtext) are precomputed
-        // from isPremium when the viewState is built. Recompute when isPremium transitions
-        // so the row reflects the new entitlement immediately after upgrade.
-        if (previousIsPremium != nextIsPremium) {
+        // Archive UI fields (count, lock icon, subtext) are precomputed from isPremium and
+        // isPremiumTrialActive when the viewState is built. Recompute when either transitions
+        // so the row reflects the new entitlement immediately.
+        if (previousIsPremium != nextIsPremium ||
+            previousIsPremiumTrialActive != nextIsPremiumTrialActive
+        ) {
             updateViewState(
                 vaultData = vaultRepository.vaultDataStateFlow.value,
                 validTotpIds = state.validTotpIds,
