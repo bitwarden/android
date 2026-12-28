@@ -369,7 +369,15 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
             savedStateHandle = createSavedStateHandleWithState(state = null),
         )
 
-        assertTrue(viewModel.stateFlow.value.isPremiumTrialActive)
+        assertEquals(
+            createVaultAddItemState(
+                commonContentViewState = VaultAddEditState.ViewState.Content.Common(),
+                typeContentViewState = VaultAddEditState.ViewState.Content.ItemType.Login(),
+                hasPremium = true,
+            )
+                .copy(isPremiumTrialActive = true),
+            viewModel.stateFlow.value,
+        )
     }
 
     @Test

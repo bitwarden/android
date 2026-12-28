@@ -77,8 +77,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertFalse
-import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
@@ -199,7 +197,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
     fun `vault data updates should update isPremiumTrialActive from the active account`() =
         runTest {
             val viewModel = createViewModel(state = DEFAULT_STATE)
-            assertFalse(viewModel.stateFlow.value.isPremiumTrialActive)
+            assertEquals(DEFAULT_STATE, viewModel.stateFlow.value)
 
             mutableUserStateFlow.value = DEFAULT_USER_STATE.copy(
                 accounts = DEFAULT_USER_STATE.accounts.map {
@@ -207,7 +205,10 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                 },
             )
 
-            assertTrue(viewModel.stateFlow.value.isPremiumTrialActive)
+            assertEquals(
+                DEFAULT_STATE.copy(isPremiumTrialActive = true),
+                viewModel.stateFlow.value,
+            )
         }
 
     @Test

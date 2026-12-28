@@ -2356,7 +2356,10 @@ class SearchViewModelTest : BaseViewModelTest() {
 
         val viewModel = createViewModel()
 
-        assertTrue(viewModel.stateFlow.value.isPremiumTrialActive)
+        assertEquals(
+            DEFAULT_STATE.copy(isPremiumTrialActive = true),
+            viewModel.stateFlow.value,
+        )
     }
 
     @Test

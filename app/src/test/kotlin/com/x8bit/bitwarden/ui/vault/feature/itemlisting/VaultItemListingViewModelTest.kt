@@ -3974,7 +3974,10 @@ class VaultItemListingViewModelTest : BaseViewModelTest() {
 
         val viewModel = createVaultItemListingViewModel()
 
-        assertTrue(viewModel.stateFlow.value.isPremiumTrialActive)
+        assertEquals(
+            initialState.copy(isPremiumTrialActive = true),
+            viewModel.stateFlow.value,
+        )
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
