@@ -722,6 +722,7 @@ private val DEFAULT_STATE = SettingsState(
     showPlanBadge = false,
     isPlanRowEligible = false,
     premiumTrialDaysRemaining = null,
+    isPremiumTrialEnded = false,
     isInAppUpgradeAvailable = false,
 )
 

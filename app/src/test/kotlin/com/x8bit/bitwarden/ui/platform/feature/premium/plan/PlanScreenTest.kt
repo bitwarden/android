@@ -1591,6 +1591,7 @@ private val US_TRIAL_STATE = PlanState(
     isSelfHosted = false,
     isInAppUpgradeAvailable = true,
     premiumTrial = US_TRIAL_DETAILS,
+    premiumTrialEnded = null,
     isShowingIncludedFeatures = false,
 )
 
@@ -1629,6 +1630,7 @@ private val DEFAULT_FREE_STATE = PlanState(
     isSelfHosted = false,
     isInAppUpgradeAvailable = true,
     premiumTrial = null,
+    premiumTrialEnded = null,
     isShowingIncludedFeatures = false,
 )
 

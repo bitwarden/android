@@ -931,7 +931,7 @@ data class PlanState(
     val isSelfHosted: Boolean,
     val isInAppUpgradeAvailable: Boolean,
     val premiumTrial: PremiumTrialDetails?,
-    val premiumTrialEnded: PremiumTrialEndedDetails? = null,
+    val premiumTrialEnded: PremiumTrialEndedDetails?,
     val isShowingIncludedFeatures: Boolean,
 ) : Parcelable {
 
