@@ -4,6 +4,7 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
+import androidx.compose.ui.test.filter
 import androidx.compose.ui.test.filterToOne
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
@@ -1537,6 +1538,67 @@ class VaultItemListingScreenTest : BitwardenComposeTest() {
         }
     }
 
+    @Test
+    fun `item options should mark Archive as included in the trial during an active trial`() {
+        setUpArchiveOptionContent(isPremiumTrialActive = true)
+
+        composeTestRule
+            .onNodeWithText(text = "mockTitle-1")
+            .onChildren()
+            .filterToOne(hasContentDescription(value = "More options"))
+            .performClick()
+
+        composeTestRule
+            .onAllNodesWithText(text = "Included in your trial")
+            .filter(hasAnyAncestor(isDialog()))
+            .assertCountEquals(1)
+        composeTestRule
+            .onNodeWithContentDescription(label = "Archive, Included in your trial")
+            .assert(hasAnyAncestor(isDialog()))
+            .assertIsDisplayed()
+    }
+
+    @Test
+    fun `item options should not mark Archive as included in the trial without a trial`() {
+        setUpArchiveOptionContent(isPremiumTrialActive = false)
+
+        composeTestRule
+            .onNodeWithText(text = "mockTitle-1")
+            .onChildren()
+            .filterToOne(hasContentDescription(value = "More options"))
+            .performClick()
+
+        composeTestRule
+            .onNodeWithContentDescription(label = "Archive")
+            .assert(hasAnyAncestor(isDialog()))
+            .assertIsDisplayed()
+        composeTestRule
+            .onAllNodesWithText(text = "Included in your trial")
+            .assertCountEquals(0)
+    }
+
+    private fun setUpArchiveOptionContent(isPremiumTrialActive: Boolean) {
+        mutableStateFlow.update {
+            it.copy(
+                itemListingType = VaultItemListingState.ItemListingType.Vault.Login,
+                viewState = VaultItemListingState.ViewState.Content(
+                    displayCollectionList = emptyList(),
+                    displayItemList = listOf(
+                        createCipherDisplayItem(number = 1).copy(
+                            overflowOptions = listOf(
+                                ListingItemOverflowAction.VaultAction.ArchiveClick(
+                                    cipherId = "mockId-1",
+                                ),
+                            ),
+                        ),
+                    ),
+                    displayFolderList = emptyList(),
+                ),
+                isPremiumTrialActive = isPremiumTrialActive,
+            )
+        }
+    }
+
     @Suppress("MaxLineLength")
     @Test
     fun `on cipher item overflow option click when reprompt is required should show the master password dialog`() {
@@ -2720,6 +2782,7 @@ private val DEFAULT_STATE = VaultItemListingState(
     policyDisablesSend = false,
     hasMasterPassword = true,
     isPremium = false,
+    isPremiumTrialActive = false,
     isRefreshing = false,
     restrictItemTypesPolicyOrgIds = persistentListOf(),
 )

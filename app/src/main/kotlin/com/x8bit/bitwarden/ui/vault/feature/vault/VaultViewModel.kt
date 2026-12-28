@@ -40,7 +40,6 @@ import com.x8bit.bitwarden.data.billing.manager.PremiumStateManager
 import com.x8bit.bitwarden.data.billing.manager.PremiumTrialManager
 import com.x8bit.bitwarden.data.billing.manager.UPGRADED_TO_PREMIUM_LEARN_MORE_URL
 import com.x8bit.bitwarden.data.billing.model.PremiumCard
-import com.x8bit.bitwarden.data.billing.repository.model.PremiumTrialState
 import com.x8bit.bitwarden.data.platform.manager.CredentialExchangeRegistryManager
 import com.x8bit.bitwarden.data.platform.manager.FeatureFlagManager
 import com.x8bit.bitwarden.data.platform.manager.FirstTimeActionManager
@@ -161,6 +160,7 @@ class VaultViewModel @Inject constructor(
             viewState = VaultState.ViewState.Loading,
             isIconLoadingDisabled = settingsRepository.isIconLoadingDisabled,
             isPremium = activeAccount.isPremium,
+            isPremiumTrialActive = activeAccount.isPremiumTrialActive,
             isPullToRefreshSettingEnabled = settingsRepository.getPullToRefreshEnabledFlow().value,
             baseIconUrl = activeAccount.environment.baseIconUrl,
             hasMasterPassword = activeAccount.hasMasterPassword,
@@ -329,12 +329,6 @@ class VaultViewModel @Inject constructor(
             .map {
                 VaultAction.Internal.UpgradedToPremiumCardEligibilityReceive(isEligible = it)
             }
-            .onEach(::sendAction)
-            .launchIn(viewModelScope)
-
-        premiumTrialManager
-            .premiumTrialStateFlow
-            .map { VaultAction.Internal.PremiumTrialStateReceive(premiumTrialState = it) }
             .onEach(::sendAction)
             .launchIn(viewModelScope)
 
@@ -1301,10 +1295,6 @@ class VaultViewModel @Inject constructor(
                 handleUpgradedToPremiumCardEligibilityReceive(action)
             }
 
-            is VaultAction.Internal.PremiumTrialStateReceive -> {
-                handlePremiumTrialStateReceive(action)
-            }
-
             is VaultAction.Internal.PremiumTrialWelcomeEligibilityReceive -> {
                 handlePremiumTrialWelcomeEligibilityReceive(action)
             }
@@ -1518,14 +1508,6 @@ class VaultViewModel @Inject constructor(
         }
     }
 
-    private fun handlePremiumTrialStateReceive(
-        action: VaultAction.Internal.PremiumTrialStateReceive,
-    ) {
-        mutableStateFlow.update {
-            it.copy(isPremiumTrialActive = action.premiumTrialState is PremiumTrialState.Active)
-        }
-    }
-
     private fun handlePremiumTrialWelcomeEligibilityReceive(
         action: VaultAction.Internal.PremiumTrialWelcomeEligibilityReceive,
     ) {
@@ -1644,6 +1626,8 @@ class VaultViewModel @Inject constructor(
         val appBarTitle = vaultFilterData.toAppBarTitle()
         val previousIsPremium = state.isPremium
         val nextIsPremium = userState.activeAccount.isPremium
+        val previousIsPremiumTrialActive = state.isPremiumTrialActive
+        val nextIsPremiumTrialActive = userState.activeAccount.isPremiumTrialActive
 
         mutableStateFlow.update {
             val accountSummaries = userState.toAccountSummaries()
@@ -1655,14 +1639,17 @@ class VaultViewModel @Inject constructor(
                 accountSummaries = accountSummaries,
                 vaultFilterData = vaultFilterData,
                 isPremium = nextIsPremium,
+                isPremiumTrialActive = nextIsPremiumTrialActive,
                 showImportActionCard = firstTimeState.showImportLoginsCard,
             )
         }
 
-        // Archive UI fields (count, lock icon, "Premium required" subtext) are precomputed
-        // from isPremium when the viewState is built. Recompute when isPremium transitions
-        // so the row reflects the new entitlement immediately after upgrade.
-        if (previousIsPremium != nextIsPremium) {
+        // Archive UI fields (count, lock icon, subtext) are precomputed from isPremium and
+        // isPremiumTrialActive when the viewState is built. Recompute when either transitions
+        // so the row reflects the new entitlement immediately.
+        if (previousIsPremium != nextIsPremium ||
+            previousIsPremiumTrialActive != nextIsPremiumTrialActive
+        ) {
             updateViewState(
                 vaultData = vaultRepository.vaultDataStateFlow.value,
                 validTotpIds = state.validTotpIds,
@@ -1723,6 +1710,7 @@ class VaultViewModel @Inject constructor(
                         viewState = it.toViewState(
                             baseIconUrl = state.baseIconUrl,
                             isPremium = state.isPremium,
+                            isPremiumTrialActive = state.isPremiumTrialActive,
                             hasMasterPassword = state.hasMasterPassword,
                             vaultFilterType = vaultFilterTypeOrDefault,
                             isIconLoadingDisabled = state.isIconLoadingDisabled,
@@ -1809,6 +1797,7 @@ class VaultViewModel @Inject constructor(
                     baseIconUrl = state.baseIconUrl,
                     isIconLoadingDisabled = state.isIconLoadingDisabled,
                     isPremium = state.isPremium,
+                    isPremiumTrialActive = state.isPremiumTrialActive,
                     hasMasterPassword = state.hasMasterPassword,
                     vaultFilterType = vaultFilterTypeOrDefault,
                     restrictItemTypesPolicyOrgIds = state.restrictItemTypesPolicyOrgIds,
@@ -1869,6 +1858,7 @@ class VaultViewModel @Inject constructor(
                     baseIconUrl = state.baseIconUrl,
                     isIconLoadingDisabled = state.isIconLoadingDisabled,
                     isPremium = state.isPremium,
+                    isPremiumTrialActive = state.isPremiumTrialActive,
                     hasMasterPassword = state.hasMasterPassword,
                     vaultFilterType = vaultFilterTypeOrDefault,
                     restrictItemTypesPolicyOrgIds = state.restrictItemTypesPolicyOrgIds,
@@ -2053,7 +2043,7 @@ data class VaultState(
     val autofillPromptStatus: AutofillPromptStatus? = null,
     val premiumCard: PremiumCard = PremiumCard.NONE,
     val isUpgradedToPremiumCardEligible: Boolean = false,
-    val isPremiumTrialActive: Boolean = false,
+    val isPremiumTrialActive: Boolean,
     val shouldShowPremiumTrialWelcome: Boolean = false,
     val premiumTrialLengthDays: Int? = null,
     val isAwaitingKdfSync: Boolean = false,
@@ -2238,6 +2228,7 @@ data class VaultState(
          * @property showBankAccountGroup Is the bank account group available for display.
          * @property showLicenseGroup Is the license group available for display.
          * @property showPassportGroup Is the passport group available for display.
+         * @property isPremiumTrialActive Whether the user's Premium trial is active.
          */
         @Parcelize
         data class Content(
@@ -2263,6 +2254,7 @@ data class VaultState(
             val showBankAccountGroup: Boolean,
             val showLicenseGroup: Boolean,
             val showPassportGroup: Boolean,
+            val isPremiumTrialActive: Boolean,
         ) : ViewState() {
             override val hasFab: Boolean get() = true
             override val isPullToRefreshEnabled: Boolean get() = true
@@ -3245,13 +3237,6 @@ sealed class VaultAction {
          */
         data class UpgradedToPremiumCardEligibilityReceive(
             val isEligible: Boolean,
-        ) : Internal()
-
-        /**
-         * Indicates that the reverse Premium trial state has been updated.
-         */
-        data class PremiumTrialStateReceive(
-            val premiumTrialState: PremiumTrialState,
         ) : Internal()
 
         /**

@@ -95,5 +95,6 @@ class VaultStateExtensionsTest {
             showBankAccountGroup = false,
             showLicenseGroup = false,
             showPassportGroup = false,
+            isPremiumTrialActive = false,
         )
 }

@@ -4835,6 +4835,44 @@ class VaultAddEditScreenTest : BitwardenComposeTest() {
     }
 
     @Test
+    fun `Menu should label Attachments and Archive as included in an active Premium trial`() {
+        mutableStateFlow.update {
+            it.copy(
+                vaultAddEditType = VaultAddEditType.EditItem(vaultItemId = "mockId-1"),
+                viewState = VaultAddEditState.ViewState.Content(
+                    common = VaultAddEditState.ViewState.Content.Common(
+                        originalCipher = createMockCipherView(1).copy(archivedDate = null),
+                    ),
+                    type = VaultAddEditState.ViewState.Content.ItemType.SecureNotes,
+                    isIndividualVaultDisabled = false,
+                ),
+            )
+        }
+        composeTestRule
+            .onNodeWithContentDescription("More options")
+            .performClick()
+        composeTestRule
+            .onAllNodesWithText(text = "Included in your trial")
+            .filter(hasAnyAncestor(isPopup()))
+            .assertCountEquals(0)
+
+        mutableStateFlow.update { it.copy(isPremiumTrialActive = true) }
+
+        composeTestRule
+            .onAllNodesWithText(text = "Included in your trial")
+            .filter(hasAnyAncestor(isPopup()))
+            .assertCountEquals(2)
+        composeTestRule
+            .onNodeWithContentDescription(label = "Attachments, Included in your trial")
+            .assert(hasAnyAncestor(isPopup()))
+            .assertIsDisplayed()
+        composeTestRule
+            .onNodeWithContentDescription(label = "Archive, Included in your trial")
+            .assert(hasAnyAncestor(isPopup()))
+            .assertIsDisplayed()
+    }
+
+    @Test
     fun `Menu should display correct items when cipher is in a collection`() {
         mutableStateFlow.update {
             it.copy(
@@ -5842,6 +5880,7 @@ class VaultAddEditScreenTest : BitwardenComposeTest() {
             shouldShowCoachMarkTour = false,
             defaultUriMatchType = UriMatchTypeModel.EXACT,
             hasPremium = false,
+            isPremiumTrialActive = false,
             isCardScannerEnabled = false,
             isVfo1FoundationEnabled = true,
             isDesktopAutoTypeEnabled = false,
@@ -5860,6 +5899,7 @@ class VaultAddEditScreenTest : BitwardenComposeTest() {
             shouldShowCoachMarkTour = false,
             defaultUriMatchType = UriMatchTypeModel.EXACT,
             hasPremium = false,
+            isPremiumTrialActive = false,
             isCardScannerEnabled = false,
             isVfo1FoundationEnabled = true,
             isDesktopAutoTypeEnabled = false,
@@ -5878,6 +5918,7 @@ class VaultAddEditScreenTest : BitwardenComposeTest() {
             shouldShowCoachMarkTour = false,
             defaultUriMatchType = UriMatchTypeModel.EXACT,
             hasPremium = false,
+            isPremiumTrialActive = false,
             isCardScannerEnabled = false,
             isVfo1FoundationEnabled = true,
             isDesktopAutoTypeEnabled = false,
@@ -5896,6 +5937,7 @@ class VaultAddEditScreenTest : BitwardenComposeTest() {
             shouldShowCoachMarkTour = false,
             defaultUriMatchType = UriMatchTypeModel.EXACT,
             hasPremium = false,
+            isPremiumTrialActive = false,
             isCardScannerEnabled = false,
             isVfo1FoundationEnabled = true,
             isDesktopAutoTypeEnabled = false,
@@ -5914,6 +5956,7 @@ class VaultAddEditScreenTest : BitwardenComposeTest() {
             shouldShowCoachMarkTour = false,
             defaultUriMatchType = UriMatchTypeModel.EXACT,
             hasPremium = false,
+            isPremiumTrialActive = false,
             isCardScannerEnabled = false,
             isVfo1FoundationEnabled = true,
             isDesktopAutoTypeEnabled = false,
@@ -5932,6 +5975,7 @@ class VaultAddEditScreenTest : BitwardenComposeTest() {
             shouldShowCoachMarkTour = false,
             defaultUriMatchType = UriMatchTypeModel.EXACT,
             hasPremium = false,
+            isPremiumTrialActive = false,
             isCardScannerEnabled = false,
             isVfo1FoundationEnabled = true,
             isDesktopAutoTypeEnabled = false,
@@ -5950,6 +5994,7 @@ class VaultAddEditScreenTest : BitwardenComposeTest() {
             shouldShowCoachMarkTour = false,
             defaultUriMatchType = UriMatchTypeModel.EXACT,
             hasPremium = false,
+            isPremiumTrialActive = false,
             isCardScannerEnabled = false,
             isVfo1FoundationEnabled = true,
             isDesktopAutoTypeEnabled = false,
@@ -5978,6 +6023,7 @@ class VaultAddEditScreenTest : BitwardenComposeTest() {
             shouldShowCoachMarkTour = false,
             defaultUriMatchType = UriMatchTypeModel.EXACT,
             hasPremium = false,
+            isPremiumTrialActive = false,
             isCardScannerEnabled = false,
             isVfo1FoundationEnabled = true,
             isDesktopAutoTypeEnabled = false,
@@ -5996,6 +6042,7 @@ class VaultAddEditScreenTest : BitwardenComposeTest() {
             shouldShowCoachMarkTour = false,
             defaultUriMatchType = UriMatchTypeModel.EXACT,
             hasPremium = false,
+            isPremiumTrialActive = false,
             isCardScannerEnabled = false,
             isVfo1FoundationEnabled = true,
             isDesktopAutoTypeEnabled = false,
@@ -6014,6 +6061,7 @@ class VaultAddEditScreenTest : BitwardenComposeTest() {
             shouldShowCoachMarkTour = false,
             defaultUriMatchType = UriMatchTypeModel.EXACT,
             hasPremium = false,
+            isPremiumTrialActive = false,
             isCardScannerEnabled = false,
             isVfo1FoundationEnabled = true,
             isDesktopAutoTypeEnabled = false,

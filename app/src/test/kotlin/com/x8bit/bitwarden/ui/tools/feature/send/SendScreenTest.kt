@@ -13,6 +13,7 @@ import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isPopup
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onChildren
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -1010,6 +1011,59 @@ class SendScreenTest : BitwardenComposeTest() {
             .assertIsDisplayed()
     }
 
+    @Suppress("MaxLineLength")
+    @Test
+    fun `SelectSendAddType dialog should mark File as included in the trial during an active trial`() {
+        mutableStateFlow.update {
+            it.copy(
+                dialogState = SendState.DialogState.SelectSendAddType,
+                isPremiumTrialActive = true,
+            )
+        }
+
+        composeTestRule
+            .onNodeWithText(text = "File")
+            .assert(hasAnyAncestor(isDialog()))
+            .assert(hasText("Included in your trial"))
+        composeTestRule
+            .onNodeWithText(text = "Text")
+            .assert(hasAnyAncestor(isDialog()))
+            .assert(!hasText("Included in your trial"))
+    }
+
+    @Test
+    fun `SelectSendAddType dialog should not mark File as included in the trial without a trial`() {
+        mutableStateFlow.update {
+            it.copy(
+                dialogState = SendState.DialogState.SelectSendAddType,
+                isPremiumTrialActive = false,
+            )
+        }
+
+        composeTestRule
+            .onNodeWithText(text = "File")
+            .assert(hasAnyAncestor(isDialog()))
+            .assertIsDisplayed()
+        composeTestRule
+            .onAllNodesWithText(text = "Included in your trial")
+            .assertCountEquals(0)
+    }
+
+    @Test
+    fun `SelectSendAddType dialog should list Text before File`() {
+        mutableStateFlow.update {
+            it.copy(dialogState = SendState.DialogState.SelectSendAddType)
+        }
+
+        composeTestRule
+            .onAllNodesWithTag(testTag = "AlertSelectionOption")
+            .filter(hasAnyAncestor(isDialog()))
+            .apply {
+                get(index = 0).assert(hasText("Text"))
+                get(index = 1).assert(hasText("File"))
+            }
+    }
+
     @Test
     fun `select file type from dialog should send appropriate AddSendSelected event`() {
         composeTestRule.assertNoDialogExists()
@@ -1222,6 +1276,7 @@ private val DEFAULT_STATE: SendState = SendState(
     singleAllowedSendType = null,
     isRefreshing = false,
     isPremiumUser = false,
+    isPremiumTrialActive = false,
 )
 
 private val DEFAULT_SEND_OVERFLOW_ITEMS: ImmutableList<ListingItemOverflowAction.SendAction> =

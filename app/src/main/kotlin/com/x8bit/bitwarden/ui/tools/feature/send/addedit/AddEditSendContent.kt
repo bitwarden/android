@@ -70,6 +70,7 @@ fun AddEditSendContent(
     shouldHideEmailAddressToggle: Boolean,
     isNewSend: Boolean,
     isShared: Boolean,
+    isPremiumTrialActive: Boolean,
     addSendHandlers: AddEditSendHandlers,
     permissionsManager: PermissionsManager,
     modifier: Modifier = Modifier,
@@ -179,6 +180,7 @@ fun AddEditSendContent(
             isEnabled = !policyDisablesSend && enforcedWhoCanAccess == null,
             isExistingPasswordLocked = state.common.hasPassword,
             isSendsRestrictedByPolicy = policyDisablesSend,
+            isPremiumTrialActive = isPremiumTrialActive,
             modifier = Modifier
                 .testTag("SendAuthTypeChooser")
                 .fillMaxWidth()

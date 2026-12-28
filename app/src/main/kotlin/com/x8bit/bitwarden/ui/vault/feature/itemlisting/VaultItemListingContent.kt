@@ -19,6 +19,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.bitwarden.ui.platform.base.util.standardHorizontalMargin
 import com.bitwarden.ui.platform.base.util.toListItemCardStyle
+import com.bitwarden.ui.platform.components.badge.premiumTrialSupportingLabelData
 import com.bitwarden.ui.platform.components.button.model.BitwardenButtonData
 import com.bitwarden.ui.platform.components.card.BitwardenActionCard
 import com.bitwarden.ui.platform.components.card.BitwardenInfoCalloutCard
@@ -39,6 +40,9 @@ import kotlinx.collections.immutable.toImmutableList
 
 /**
  * Content view for the [VaultItemListingScreen].
+ *
+ * @param isPremiumTrialActive Whether the user's Premium trial is active, which marks the Premium
+ * feature options as included in the trial.
  */
 @Suppress("LongMethod", "CyclomaticComplexMethod")
 @Composable
@@ -48,8 +52,10 @@ fun VaultItemListingContent(
     policyDisablesSend: Boolean,
     showAddTotpBanner: Boolean,
     vaultItemListingHandlers: VaultItemListingHandlers,
+    isPremiumTrialActive: Boolean,
     modifier: Modifier = Modifier,
 ) {
+    val premiumTrialSupportingLabel = premiumTrialSupportingLabelData()
     var overflowSpeedBumpAction: ListingItemOverflowAction? by rememberSaveable {
         mutableStateOf(null)
     }
@@ -264,6 +270,9 @@ fun VaultItemListingContent(
                             SelectionItemData(
                                 text = option.title(),
                                 contentDescription = option.contentDescription(),
+                                supportingLabel = premiumTrialSupportingLabel.takeIf {
+                                    isPremiumTrialActive && option.isPremiumFeature
+                                },
                                 onClick = {
                                     when (option) {
                                         is ListingItemOverflowAction.SendAction -> {

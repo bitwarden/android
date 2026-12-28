@@ -2349,6 +2349,20 @@ class SearchViewModelTest : BaseViewModelTest() {
     }
 
     @Test
+    fun `initial state should set isPremiumTrialActive from the active account`() = runTest {
+        mutableUserStateFlow.value = DEFAULT_USER_STATE.copy(
+            accounts = DEFAULT_USER_STATE.accounts.map { it.copy(isPremiumTrialActive = true) },
+        )
+
+        val viewModel = createViewModel()
+
+        assertEquals(
+            DEFAULT_STATE.copy(isPremiumTrialActive = true),
+            viewModel.stateFlow.value,
+        )
+    }
+
+    @Test
     fun `SnackbarDataReceive should update emit ShowSnackbar`() = runTest {
         val viewModel = createViewModel()
         val snackbarData = BitwardenSnackbarData(message = "Test".asText())
@@ -2537,6 +2551,7 @@ private val DEFAULT_STATE: SearchState = SearchState(
     totpData = null,
     autofillSelectionData = null,
     isPremium = true,
+    isPremiumTrialActive = false,
     restrictItemTypesPolicyOrgIds = persistentListOf(),
     policyDisablesRemovePassword = false,
     isVfo1FoundationEnabled = true,

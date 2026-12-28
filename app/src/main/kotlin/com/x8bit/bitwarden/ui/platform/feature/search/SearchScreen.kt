@@ -165,6 +165,7 @@ fun SearchScreen(
                 viewState = viewState,
                 searchHandlers = searchHandlers,
                 searchType = state.searchType,
+                isPremiumTrialActive = state.isPremiumTrialActive,
                 modifier = Modifier
                     .fillMaxSize(),
             )

@@ -36,9 +36,10 @@ private const val NO_FOLDER_ITEM_THRESHOLD: Int = 100
 /**
  * Transforms [VaultData] into [VaultState.ViewState] using the given [vaultFilterType].
  */
-@Suppress("LongMethod", "LongParameterList")
+@Suppress("CyclomaticComplexMethod", "LongMethod", "LongParameterList")
 fun VaultData.toViewState(
     isPremium: Boolean,
+    isPremiumTrialActive: Boolean,
     hasMasterPassword: Boolean,
     isIconLoadingDisabled: Boolean,
     baseIconUrl: String,
@@ -222,14 +223,19 @@ fun VaultData.toViewState(
             trashItemsCount = allCipherViews.count { it.deletedDate != null },
             archivedItemsCount = archiveCount.takeIf { isPremium || archiveCount > 0 },
             archiveEndIcon = BitwardenDrawable.ic_locked.takeIf { !isPremium && archiveCount == 0 },
-            archiveSubText = BitwardenString
-                .premium_subscription_required
-                .asText()
-                .takeIf { !isPremium && archiveCount == 0 },
+            archiveSubText = when {
+                isPremiumTrialActive -> BitwardenString.included_in_your_trial.asText()
+                !isPremium && archiveCount == 0 -> {
+                    BitwardenString.premium_subscription_required.asText()
+                }
+
+                else -> null
+            },
             showCardGroup = cardCount != 0 || restrictItemTypesPolicyOrgIds.isEmpty(),
             showBankAccountGroup = isNewItemTypesEnabled,
             showLicenseGroup = isNewItemTypesEnabled,
             showPassportGroup = isNewItemTypesEnabled,
+            isPremiumTrialActive = isPremiumTrialActive,
         )
     }
 }

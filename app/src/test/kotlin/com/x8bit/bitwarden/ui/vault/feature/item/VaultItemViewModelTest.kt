@@ -194,6 +194,24 @@ class VaultItemViewModelTest : BaseViewModelTest() {
     }
 
     @Test
+    fun `vault data updates should update isPremiumTrialActive from the active account`() =
+        runTest {
+            val viewModel = createViewModel(state = DEFAULT_STATE)
+            assertEquals(DEFAULT_STATE, viewModel.stateFlow.value)
+
+            mutableUserStateFlow.value = DEFAULT_USER_STATE.copy(
+                accounts = DEFAULT_USER_STATE.accounts.map {
+                    it.copy(isPremiumTrialActive = true)
+                },
+            )
+
+            assertEquals(
+                DEFAULT_STATE.copy(isPremiumTrialActive = true),
+                viewModel.stateFlow.value,
+            )
+        }
+
+    @Test
     fun `snackbar relay emission should send ShowSnackbar`() = runTest {
         val viewModel = createViewModel(DEFAULT_STATE)
         val snackbarData = mockk<BitwardenSnackbarData>()
@@ -4260,6 +4278,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
             baseIconUrl = Environment.Prod.Us.baseIconUrl,
             isIconLoadingDisabled = false,
             hasPremium = true,
+            isPremiumTrialActive = false,
         )
 
         private val DEFAULT_USER_ACCOUNT = UserState.Account(
@@ -4324,6 +4343,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                 ),
                 fido2CredentialCreationDateText = null,
                 canViewTotpCode = true,
+                isTotpProvidedByOrganization = false,
             )
 
         private val DEFAULT_CARD_TYPE: VaultItemState.ViewState.Content.ItemType.Card =

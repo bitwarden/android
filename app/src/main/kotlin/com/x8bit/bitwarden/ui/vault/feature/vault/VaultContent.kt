@@ -25,6 +25,7 @@ import com.bitwarden.ui.platform.components.icon.model.IconData
 import com.bitwarden.ui.platform.components.model.CardStyle
 import com.bitwarden.ui.platform.resource.BitwardenDrawable
 import com.bitwarden.ui.platform.resource.BitwardenString
+import com.bitwarden.ui.platform.theme.BitwardenTheme
 import com.x8bit.bitwarden.data.platform.repository.model.VaultSection
 import com.x8bit.bitwarden.ui.platform.components.dialog.BitwardenMasterPasswordDialog
 import com.x8bit.bitwarden.ui.platform.components.listitem.BitwardenGroupItem
@@ -268,6 +269,7 @@ private fun LazyListScope.favoritesSection(
             onOverflowOptionClick = { action ->
                 onVaultItemOverflowOptionClick(favoriteItem, action)
             },
+            isPremiumTrialActive = state.isPremiumTrialActive,
             cardStyle = state
                 .favoriteItems
                 .toListItemCardStyle(index = index, dividerPadding = 56.dp),
@@ -526,6 +528,7 @@ private fun LazyListScope.noFolderSection(
             onOverflowOptionClick = { action ->
                 onVaultItemOverflowOptionClick(noFolderItem, action)
             },
+            isPremiumTrialActive = state.isPremiumTrialActive,
             cardStyle = state
                 .noFolderItems
                 .toListItemCardStyle(index = index, dividerPadding = 56.dp),
@@ -604,7 +607,15 @@ private fun LazyListScope.hiddenItemsSection(
             endIcon = state.archiveEndIcon?.let { IconData.Local(iconRes = it) },
             label = stringResource(id = BitwardenString.archive_noun),
             subLabel = state.archiveSubText?.invoke(),
-            supportingLabel = state.archivedItemsCount?.toString().orEmpty(),
+            subLabelColor = if (state.isPremiumTrialActive) {
+                BitwardenTheme.colorScheme.accent.foregroundPrimaryStrong
+            } else {
+                BitwardenTheme.colorScheme.text.secondary
+            },
+            supportingLabel = state
+                .archivedItemsCount
+                ?.toString()
+                .orEmpty(),
             onClick = vaultHandlers.archiveClick,
             cardStyle = CardStyle.Top(dividerPadding = 56.dp),
             modifier = Modifier

@@ -1,5 +1,6 @@
 package com.x8bit.bitwarden.ui.vault.feature.item
 
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,6 +21,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.bitwarden.ui.platform.base.util.standardHorizontalMargin
 import com.bitwarden.ui.platform.base.util.toListItemCardStyle
+import com.bitwarden.ui.platform.components.badge.BitwardenPremiumTrialLabel
 import com.bitwarden.ui.platform.components.button.BitwardenStandardIconButton
 import com.bitwarden.ui.platform.components.button.model.BitwardenHelpButtonData
 import com.bitwarden.ui.platform.components.field.BitwardenHiddenPasswordField
@@ -49,6 +51,9 @@ private const val AUTH_CODE_SPACING_INTERVAL = 3
 
 /**
  * The top level content UI state for the [VaultItemScreen] when viewing a Login cipher.
+ *
+ * @param isPremiumTrialActive Whether the user's Premium trial is active, which marks the
+ * verification code as included in the trial.
  */
 @Suppress("LongMethod")
 @Composable
@@ -57,6 +62,7 @@ fun VaultItemLoginContent(
     loginItemState: VaultItemState.ViewState.Content.ItemType.Login,
     vaultCommonItemTypeHandlers: VaultCommonItemTypeHandlers,
     vaultLoginItemTypeHandlers: VaultLoginItemTypeHandlers,
+    isPremiumTrialActive: Boolean,
     modifier: Modifier = Modifier,
 ) {
     var isExpanded by rememberSaveable { mutableStateOf(value = false) }
@@ -148,6 +154,8 @@ fun VaultItemLoginContent(
                 TotpField(
                     totpCodeItemData = totpCodeItemData,
                     enabled = loginItemState.canViewTotpCode,
+                    isPremiumTrialActive = isPremiumTrialActive &&
+                        !loginItemState.isTotpProvidedByOrganization,
                     onCopyTotpClick = vaultLoginItemTypeHandlers.onCopyTotpCodeClick,
                     onAuthenticatorHelpToolTipClick = vaultLoginItemTypeHandlers
                         .onAuthenticatorHelpToolTipClick,
@@ -270,12 +278,16 @@ private fun PasswordField(
 private fun TotpField(
     totpCodeItemData: TotpCodeItemData,
     enabled: Boolean,
+    isPremiumTrialActive: Boolean,
     onCopyTotpClick: () -> Unit,
     onAuthenticatorHelpToolTipClick: () -> Unit,
     onPremiumRequiredClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     if (enabled) {
+        val premiumTrialLabel: @Composable ColumnScope.() -> Unit = {
+            BitwardenPremiumTrialLabel(modifier = Modifier.fillMaxWidth())
+        }
         BitwardenTextField(
             label = stringResource(id = BitwardenString.authenticator_key),
             value = totpCodeItemData.verificationCode
@@ -303,6 +315,7 @@ private fun TotpField(
                 )
             },
             textFieldTestTag = "LoginTotpEntry",
+            supportingContent = premiumTrialLabel.takeIf { isPremiumTrialActive },
             cardStyle = CardStyle.Full,
             modifier = modifier,
         )

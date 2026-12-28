@@ -21,6 +21,7 @@ data class BitwardenColorScheme(
     val status: StatusColors,
     val statusBadge: StatusBadgeColors,
     val illustration: IllustrationColors,
+    val accent: AccentColors,
 ) {
     /**
      * Defines all the text colors for the app.
@@ -161,5 +162,20 @@ data class BitwardenColorScheme(
         val fillTertiary: Color,
         val fillAccent: Color,
         val logo: Color,
+    )
+
+    /**
+     * Defines the accent colors for the app, which match the accent tokens of the other Bitwarden
+     * clients.
+     *
+     * @property foregroundPrimaryStrong The color for accented text and icons.
+     * @property backgroundPrimarySoft The color for accented backgrounds.
+     * @property borderPrimarySoft The color for accented borders.
+     */
+    @Immutable
+    data class AccentColors(
+        val foregroundPrimaryStrong: Color,
+        val backgroundPrimarySoft: Color,
+        val borderPrimarySoft: Color,
     )
 }

@@ -292,6 +292,7 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
             shouldShowCoachMarkTour = false,
             defaultUriMatchType = UriMatchTypeModel.EXACT,
             hasPremium = true,
+            isPremiumTrialActive = false,
             isCardScannerEnabled = false,
             isVfo1FoundationEnabled = true,
             isDesktopAutoTypeEnabled = false,
@@ -333,6 +334,7 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
             shouldShowCoachMarkTour = false,
             defaultUriMatchType = UriMatchTypeModel.EXACT,
             hasPremium = true,
+            isPremiumTrialActive = false,
             isCardScannerEnabled = false,
             isVfo1FoundationEnabled = true,
             isDesktopAutoTypeEnabled = true,
@@ -353,6 +355,29 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
         verify {
             policyManager.getActivePolicies(type = PolicyType.ORGANIZATION_DATA_OWNERSHIP)
         }
+    }
+
+    @Test
+    fun `initial state should set isPremiumTrialActive from the active account`() = runTest {
+        mutableUserStateFlow.update { userState ->
+            userState?.copy(
+                accounts = userState.accounts.map { it.copy(isPremiumTrialActive = true) },
+            )
+        }
+
+        val viewModel = createAddVaultItemViewModel(
+            savedStateHandle = createSavedStateHandleWithState(state = null),
+        )
+
+        assertEquals(
+            createVaultAddItemState(
+                commonContentViewState = VaultAddEditState.ViewState.Content.Common(),
+                typeContentViewState = VaultAddEditState.ViewState.Content.ItemType.Login(),
+                hasPremium = true,
+            )
+                .copy(isPremiumTrialActive = true),
+            viewModel.stateFlow.value,
+        )
     }
 
     @Test
@@ -419,6 +444,7 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
                 shouldShowCoachMarkTour = false,
                 defaultUriMatchType = UriMatchTypeModel.EXACT,
                 hasPremium = true,
+                isPremiumTrialActive = false,
                 isCardScannerEnabled = false,
                 isVfo1FoundationEnabled = true,
                 isDesktopAutoTypeEnabled = false,
@@ -6552,6 +6578,7 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
             createCredentialRequest = createCredentialRequest,
             defaultUriMatchType = UriMatchTypeModel.EXACT,
             hasPremium = hasPremium,
+            isPremiumTrialActive = false,
             isCardScannerEnabled = false,
             isVfo1FoundationEnabled = true,
             isDesktopAutoTypeEnabled = false,

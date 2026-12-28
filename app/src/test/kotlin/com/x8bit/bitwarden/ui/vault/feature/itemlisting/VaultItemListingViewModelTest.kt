@@ -3966,6 +3966,20 @@ class VaultItemListingViewModelTest : BaseViewModelTest() {
         assertTrue(viewModel.stateFlow.value.isIconLoadingDisabled)
     }
 
+    @Test
+    fun `initial state should set isPremiumTrialActive from the active account`() = runTest {
+        mutableUserStateFlow.value = DEFAULT_USER_STATE.copy(
+            accounts = DEFAULT_USER_STATE.accounts.map { it.copy(isPremiumTrialActive = true) },
+        )
+
+        val viewModel = createVaultItemListingViewModel()
+
+        assertEquals(
+            initialState.copy(isPremiumTrialActive = true),
+            viewModel.stateFlow.value,
+        )
+    }
+
     @OptIn(ExperimentalCoroutinesApi::class)
     @Test
     fun `RefreshPull should call vault repository sync`() = runTest {
@@ -6927,6 +6941,7 @@ class VaultItemListingViewModelTest : BaseViewModelTest() {
             hasMasterPassword = true,
             createCredentialRequest = null,
             isPremium = isPremium,
+            isPremiumTrialActive = false,
             isRefreshing = false,
             restrictItemTypesPolicyOrgIds = persistentListOf(),
             isVfo1FoundationEnabled = isVfo1FoundationEnabled,

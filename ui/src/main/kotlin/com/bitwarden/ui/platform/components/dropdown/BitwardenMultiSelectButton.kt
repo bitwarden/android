@@ -226,6 +226,7 @@ fun ColumnScope.BitwardenMultiSelectDialogContent(
                     isSelected = it == selectedOption,
                     onClick = { onOptionSelected(it) },
                     modifier = Modifier.nullableTestTag(tag = it.testTag),
+                    supportingLabel = it.supportingLabel,
                 )
             }
         }
