@@ -34,6 +34,7 @@ import com.bitwarden.ui.platform.components.icon.BitwardenIcon
 import com.bitwarden.ui.platform.components.icon.model.IconData
 import com.bitwarden.ui.platform.components.model.CardStyle
 import com.bitwarden.ui.platform.components.model.SupportingLabelData
+import com.bitwarden.ui.platform.components.model.util.withSupportingLabel
 import com.bitwarden.ui.platform.resource.BitwardenDrawable
 import com.bitwarden.ui.platform.resource.BitwardenString
 import com.bitwarden.ui.platform.theme.BitwardenTheme
@@ -166,11 +167,9 @@ fun BitwardenListItem(
                             .semantics {
                                 // The content description replaces the row's text for screen
                                 // readers, so it must include the supporting label.
-                                contentDescription = listOfNotNull(
-                                    itemData.contentDescription,
-                                    itemData.supportingLabel?.text,
-                                )
-                                    .joinToString(separator = ", ")
+                                contentDescription = itemData
+                                    .contentDescription
+                                    .withSupportingLabel(itemData.supportingLabel)
                             }
                             .testTag(tag = "AlertSelectionOption"),
                         text = itemData.text,

@@ -1837,6 +1837,7 @@ class VaultViewModelTest : BaseViewModelTest() {
         val initialState = createMockVaultState(
             viewState = vaultData.toViewState(
                 isPremium = true,
+                isPremiumTrialActive = false,
                 vaultFilterType = VaultFilterType.AllVaults,
                 isIconLoadingDisabled = viewModel.stateFlow.value.isIconLoadingDisabled,
                 baseIconUrl = viewModel.stateFlow.value.baseIconUrl,
@@ -1864,6 +1865,7 @@ class VaultViewModelTest : BaseViewModelTest() {
                 ),
                 viewState = vaultData.toViewState(
                     isPremium = true,
+                    isPremiumTrialActive = false,
                     vaultFilterType = VaultFilterType.MyVault,
                     isIconLoadingDisabled = viewModel.stateFlow.value.isIconLoadingDisabled,
                     baseIconUrl = viewModel.stateFlow.value.baseIconUrl,
@@ -2015,6 +2017,7 @@ class VaultViewModelTest : BaseViewModelTest() {
                     showBankAccountGroup = false,
                     showLicenseGroup = false,
                     showPassportGroup = false,
+                    isPremiumTrialActive = false,
                 ),
             ),
             viewModel.stateFlow.value,
@@ -2050,6 +2053,7 @@ class VaultViewModelTest : BaseViewModelTest() {
                     showBankAccountGroup = false,
                     showLicenseGroup = false,
                     showPassportGroup = false,
+                    isPremiumTrialActive = false,
                 ),
             )
             val viewModel = createViewModel()
@@ -2196,6 +2200,7 @@ class VaultViewModelTest : BaseViewModelTest() {
                     showBankAccountGroup = false,
                     showLicenseGroup = false,
                     showPassportGroup = false,
+                    isPremiumTrialActive = false,
                 ),
             ),
             viewModel.stateFlow.value,
@@ -2341,6 +2346,7 @@ class VaultViewModelTest : BaseViewModelTest() {
                         showBankAccountGroup = false,
                         showLicenseGroup = false,
                         showPassportGroup = false,
+                        isPremiumTrialActive = false,
                     ),
                     dialog = VaultState.DialogState.SyncError(
                         title = BitwardenString.vault_sync_unsuccessful.asText(),
@@ -2416,6 +2422,7 @@ class VaultViewModelTest : BaseViewModelTest() {
                         showBankAccountGroup = false,
                         showLicenseGroup = false,
                         showPassportGroup = false,
+                        isPremiumTrialActive = false,
                     ),
                     dialog = VaultState.DialogState.SyncError(
                         title = BitwardenString.vault_sync_unsuccessful.asText(),
@@ -2537,6 +2544,7 @@ class VaultViewModelTest : BaseViewModelTest() {
                         showBankAccountGroup = false,
                         showLicenseGroup = false,
                         showPassportGroup = false,
+                        isPremiumTrialActive = false,
                     ),
                     dialog = null,
                 ),
@@ -2669,6 +2677,7 @@ class VaultViewModelTest : BaseViewModelTest() {
                         showBankAccountGroup = false,
                         showLicenseGroup = false,
                         showPassportGroup = false,
+                        isPremiumTrialActive = false,
                     ),
                 ),
                 viewModel.stateFlow.value,
@@ -2951,6 +2960,7 @@ class VaultViewModelTest : BaseViewModelTest() {
                         showBankAccountGroup = false,
                         showLicenseGroup = false,
                         showPassportGroup = false,
+                        isPremiumTrialActive = false,
                     ),
                 ),
                 viewModel.stateFlow.value,
@@ -3010,6 +3020,7 @@ class VaultViewModelTest : BaseViewModelTest() {
                     showBankAccountGroup = false,
                     showLicenseGroup = false,
                     showPassportGroup = false,
+                    isPremiumTrialActive = false,
                 ),
                 viewModel.stateFlow.value.viewState,
             )
@@ -3047,6 +3058,7 @@ class VaultViewModelTest : BaseViewModelTest() {
                     showBankAccountGroup = false,
                     showLicenseGroup = false,
                     showPassportGroup = false,
+                    isPremiumTrialActive = false,
                 ),
                 viewModel.stateFlow.value.viewState,
             )
@@ -3158,6 +3170,7 @@ class VaultViewModelTest : BaseViewModelTest() {
                         showBankAccountGroup = false,
                         showLicenseGroup = false,
                         showPassportGroup = false,
+                        isPremiumTrialActive = false,
                     ),
                     dialog = VaultState.DialogState.VaultLoadCipherDecryptionError(
                         title = BitwardenString.decryption_error.asText(),
@@ -3236,6 +3249,7 @@ class VaultViewModelTest : BaseViewModelTest() {
                         showBankAccountGroup = false,
                         showLicenseGroup = false,
                         showPassportGroup = false,
+                        isPremiumTrialActive = false,
                     ),
                     dialog = null,
                 ).copy(
@@ -4742,6 +4756,72 @@ class VaultViewModelTest : BaseViewModelTest() {
     }
 
     @Test
+    fun `UserStateReceive should update isPremiumTrialActive in the Content viewState`() =
+        runTest {
+            mutableVaultDataStateFlow.value = DataState.Loaded(
+                data = VaultData(
+                    decryptCipherListResult = createMockDecryptCipherListResult(number = 1),
+                    collectionViewList = emptyList(),
+                    folderViewList = emptyList(),
+                    sendViewList = emptyList(),
+                ),
+            )
+            val viewModel = createViewModel()
+            val initialState = viewModel.stateFlow.value
+            val initialViewState = initialState.viewState as VaultState.ViewState.Content
+            assertFalse(initialViewState.isPremiumTrialActive)
+
+            mutableUserStateFlow.value = DEFAULT_USER_STATE.copy(
+                accounts = DEFAULT_USER_STATE.accounts.map {
+                    it.copy(isPremiumTrialActive = true)
+                },
+            )
+
+            assertEquals(
+                initialState.copy(
+                    isPremiumTrialActive = true,
+                    viewState = initialViewState.copy(isPremiumTrialActive = true),
+                ),
+                viewModel.stateFlow.value,
+            )
+        }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `vaultDataStateFlow updates with items should set isPremiumTrialActive in the Content viewState`() =
+        runTest {
+            mutableUserStateFlow.value = DEFAULT_USER_STATE.copy(
+                accounts = DEFAULT_USER_STATE.accounts.map {
+                    it.copy(isPremiumTrialActive = true)
+                },
+            )
+            val vaultData = VaultData(
+                decryptCipherListResult = createMockDecryptCipherListResult(number = 1),
+                collectionViewList = emptyList(),
+                folderViewList = emptyList(),
+                sendViewList = emptyList(),
+            )
+            val viewModel = createViewModel()
+
+            listOf(
+                DataState.Loaded(data = vaultData),
+                DataState.Pending(data = vaultData),
+                DataState.NoNetwork(data = vaultData),
+                DataState.Error(data = vaultData, error = IllegalStateException()),
+            ).forEach { dataState ->
+                mutableVaultDataStateFlow.value = DataState.Loading
+                advanceTimeBy(1000.milliseconds)
+                assertEquals(VaultState.ViewState.Loading, viewModel.stateFlow.value.viewState)
+
+                mutableVaultDataStateFlow.value = dataState
+                advanceTimeBy(1000.milliseconds)
+
+                val viewState = viewModel.stateFlow.value.viewState
+                assertTrue((viewState as VaultState.ViewState.Content).isPremiumTrialActive)
+            }
+        }
+
+    @Test
     fun `shouldShowPremiumTrialWelcomeFlow should show the trial welcome after the delay`() =
         runTest {
             emitNoItemsVaultData()
@@ -5560,6 +5640,7 @@ class VaultViewModelTest : BaseViewModelTest() {
                         showBankAccountGroup = false,
                         showLicenseGroup = false,
                         showPassportGroup = false,
+                        isPremiumTrialActive = false,
                     ),
                     dialog = VaultState.DialogState.VaultLoadKdfUpdateRequired(
                         title = BitwardenString.update_your_encryption_settings.asText(),
@@ -5629,6 +5710,7 @@ class VaultViewModelTest : BaseViewModelTest() {
                         showBankAccountGroup = false,
                         showLicenseGroup = false,
                         showPassportGroup = false,
+                        isPremiumTrialActive = false,
                     ),
                     dialog = null,
                 ),
@@ -6030,4 +6112,5 @@ private val DEFAULT_CONTENT_VIEW_STATE = VaultState.ViewState.Content(
     showBankAccountGroup = false,
     showLicenseGroup = false,
     showPassportGroup = false,
+    isPremiumTrialActive = false,
 )

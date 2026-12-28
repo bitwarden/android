@@ -262,7 +262,7 @@ private fun SendDialogs(
             onDismissRequest = onDismissRequest,
         ) {
             val premiumTrialSupportingLabel = premiumTrialSupportingLabelData()
-            listOf(SendItemType.TEXT, SendItemType.FILE).forEach { sendItemType ->
+            SendItemType.entries.forEach { sendItemType ->
                 BitwardenBasicDialogRow(
                     text = sendItemType.selectionText(),
                     onClick = { onAddSendSelected(sendItemType) },

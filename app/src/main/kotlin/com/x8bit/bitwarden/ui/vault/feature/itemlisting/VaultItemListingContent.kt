@@ -52,8 +52,8 @@ fun VaultItemListingContent(
     policyDisablesSend: Boolean,
     showAddTotpBanner: Boolean,
     vaultItemListingHandlers: VaultItemListingHandlers,
+    isPremiumTrialActive: Boolean,
     modifier: Modifier = Modifier,
-    isPremiumTrialActive: Boolean = false,
 ) {
     val premiumTrialSupportingLabel = premiumTrialSupportingLabelData()
     var overflowSpeedBumpAction: ListingItemOverflowAction? by rememberSaveable {

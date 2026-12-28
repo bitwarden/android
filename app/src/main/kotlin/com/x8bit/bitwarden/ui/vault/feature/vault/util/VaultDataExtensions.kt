@@ -39,6 +39,7 @@ private const val NO_FOLDER_ITEM_THRESHOLD: Int = 100
 @Suppress("LongMethod", "LongParameterList")
 fun VaultData.toViewState(
     isPremium: Boolean,
+    isPremiumTrialActive: Boolean,
     hasMasterPassword: Boolean,
     isIconLoadingDisabled: Boolean,
     baseIconUrl: String,
@@ -230,6 +231,7 @@ fun VaultData.toViewState(
             showBankAccountGroup = isNewItemTypesEnabled,
             showLicenseGroup = isNewItemTypesEnabled,
             showPassportGroup = isNewItemTypesEnabled,
+            isPremiumTrialActive = isPremiumTrialActive,
         )
     }
 }
