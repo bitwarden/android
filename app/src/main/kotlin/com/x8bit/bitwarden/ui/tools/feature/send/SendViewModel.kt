@@ -557,7 +557,7 @@ data class SendState(
     val isRefreshing: Boolean,
     val isPremiumUser: Boolean,
     val isUpgradedToPremiumCardEligible: Boolean = false,
-    val isPremiumTrialActive: Boolean = false,
+    val isPremiumTrialActive: Boolean,
 ) : Parcelable {
     /**
      * Whether the search icon should be shown.

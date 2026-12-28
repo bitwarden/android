@@ -1039,6 +1039,7 @@ private val DEFAULT_STATE: SendState = SendState(
     singleAllowedSendType = null,
     isRefreshing = false,
     isPremiumUser = false,
+    isPremiumTrialActive = false,
 )
 
 private val DEFAULT_EFFECTIVE_SEND_POLICY = EffectiveSendPolicy(

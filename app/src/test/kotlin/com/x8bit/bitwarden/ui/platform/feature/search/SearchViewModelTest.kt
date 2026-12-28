@@ -2548,6 +2548,7 @@ private val DEFAULT_STATE: SearchState = SearchState(
     totpData = null,
     autofillSelectionData = null,
     isPremium = true,
+    isPremiumTrialActive = false,
     restrictItemTypesPolicyOrgIds = persistentListOf(),
     policyDisablesRemovePassword = false,
     isVfo1FoundationEnabled = true,

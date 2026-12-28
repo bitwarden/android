@@ -1276,6 +1276,7 @@ private val DEFAULT_STATE: SendState = SendState(
     singleAllowedSendType = null,
     isRefreshing = false,
     isPremiumUser = false,
+    isPremiumTrialActive = false,
 )
 
 private val DEFAULT_SEND_OVERFLOW_ITEMS: ImmutableList<ListingItemOverflowAction.SendAction> =

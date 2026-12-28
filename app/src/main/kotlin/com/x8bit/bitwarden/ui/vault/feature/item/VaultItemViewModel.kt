@@ -1880,7 +1880,7 @@ data class VaultItemState(
     val baseIconUrl: String,
     val isIconLoadingDisabled: Boolean,
     val hasPremium: Boolean,
-    val isPremiumTrialActive: Boolean = false,
+    val isPremiumTrialActive: Boolean,
 ) : Parcelable {
 
     /**

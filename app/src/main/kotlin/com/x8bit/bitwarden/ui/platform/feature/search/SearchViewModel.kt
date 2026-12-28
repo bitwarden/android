@@ -1226,7 +1226,7 @@ data class SearchState(
     val restrictItemTypesPolicyOrgIds: ImmutableList<String>,
     val policyDisablesRemovePassword: Boolean,
     val isVfo1FoundationEnabled: Boolean = false,
-    val isPremiumTrialActive: Boolean = false,
+    val isPremiumTrialActive: Boolean,
 ) : Parcelable {
 
     /**

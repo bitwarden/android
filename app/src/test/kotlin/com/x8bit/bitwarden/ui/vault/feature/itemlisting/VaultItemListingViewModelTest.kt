@@ -6938,6 +6938,7 @@ class VaultItemListingViewModelTest : BaseViewModelTest() {
             hasMasterPassword = true,
             createCredentialRequest = null,
             isPremium = isPremium,
+            isPremiumTrialActive = false,
             isRefreshing = false,
             restrictItemTypesPolicyOrgIds = persistentListOf(),
             isVfo1FoundationEnabled = isVfo1FoundationEnabled,

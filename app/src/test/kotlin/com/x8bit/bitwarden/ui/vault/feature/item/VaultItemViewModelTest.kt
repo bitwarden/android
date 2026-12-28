@@ -4277,6 +4277,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
             baseIconUrl = Environment.Prod.Us.baseIconUrl,
             isIconLoadingDisabled = false,
             hasPremium = true,
+            isPremiumTrialActive = false,
         )
 
         private val DEFAULT_USER_ACCOUNT = UserState.Account(

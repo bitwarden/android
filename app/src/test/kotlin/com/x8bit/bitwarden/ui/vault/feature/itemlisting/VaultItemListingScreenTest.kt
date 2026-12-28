@@ -2782,6 +2782,7 @@ private val DEFAULT_STATE = VaultItemListingState(
     policyDisablesSend = false,
     hasMasterPassword = true,
     isPremium = false,
+    isPremiumTrialActive = false,
     isRefreshing = false,
     restrictItemTypesPolicyOrgIds = persistentListOf(),
 )
