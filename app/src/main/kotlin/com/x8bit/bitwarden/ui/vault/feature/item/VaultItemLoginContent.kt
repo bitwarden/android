@@ -62,8 +62,8 @@ fun VaultItemLoginContent(
     loginItemState: VaultItemState.ViewState.Content.ItemType.Login,
     vaultCommonItemTypeHandlers: VaultCommonItemTypeHandlers,
     vaultLoginItemTypeHandlers: VaultLoginItemTypeHandlers,
+    isPremiumTrialActive: Boolean,
     modifier: Modifier = Modifier,
-    isPremiumTrialActive: Boolean = false,
 ) {
     var isExpanded by rememberSaveable { mutableStateOf(value = false) }
     LazyColumn(

@@ -43,8 +43,8 @@ fun SearchContent(
     viewState: SearchState.ViewState.Content,
     searchHandlers: SearchHandlers,
     searchType: SearchTypeData,
+    isPremiumTrialActive: Boolean,
     modifier: Modifier = Modifier,
-    isPremiumTrialActive: Boolean = false,
 ) {
     val premiumTrialSupportingLabel = premiumTrialSupportingLabelData()
     var overflowSpeedBumpAction: ListingItemOverflowAction? by rememberSaveable {
