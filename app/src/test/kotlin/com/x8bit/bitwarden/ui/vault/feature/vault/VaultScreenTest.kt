@@ -2053,9 +2053,8 @@ class VaultScreenTest : BitwardenComposeTest() {
         )
 
         composeTestRule
-            .onNodeWithTag(testTag = "PremiumTrialRow")
+            .onNodeWithText(text = "Premium trial has ended")
             .assertIsDisplayed()
-            .assert(hasText("Premium trial has ended"))
             .assert(!hasText("left", substring = true))
     }
 
