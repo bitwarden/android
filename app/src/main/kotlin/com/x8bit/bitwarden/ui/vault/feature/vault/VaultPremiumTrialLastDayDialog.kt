@@ -35,7 +35,7 @@ fun VaultPremiumTrialLastDayDialog(
         BitwardenTwoButtonDialog(
             title = title,
             message = withMonthlyPrice(
-                text = stringResource(id = BitwardenString.premium_trial_last_day_message),
+                text = stringResource(id = BitwardenString.upgrade_now_to_keep_using_premium),
                 monthlyPriceText = monthlyPriceText,
             ),
             confirmButtonText = stringResource(id = BitwardenString.keep_premium),
@@ -47,7 +47,9 @@ fun VaultPremiumTrialLastDayDialog(
     } else {
         BitwardenBasicDialog(
             title = title,
-            message = stringResource(id = BitwardenString.premium_trial_last_day_message_web_app),
+            message = stringResource(
+                id = BitwardenString.when_your_trial_ends_youll_switch_to_the_free_plan,
+            ),
             confirmButtonLabel = stringResource(id = BitwardenString.got_it),
             onDismissRequest = onDismiss,
         )

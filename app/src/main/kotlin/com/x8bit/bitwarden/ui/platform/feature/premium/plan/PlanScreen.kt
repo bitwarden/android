@@ -630,9 +630,9 @@ private fun PremiumTrialEndedHeader(
         Spacer(modifier = Modifier.height(height = 4.dp))
         Text(
             text = if (isInAppUpgradeAvailable) {
-                stringResource(id = BitwardenString.premium_trial_ended_plan_message)
+                stringResource(id = BitwardenString.you_can_still_upgrade_to_keep_using_premium)
             } else {
-                stringResource(id = BitwardenString.premium_trial_ended_plan_message_web_app)
+                stringResource(id = BitwardenString.you_can_upgrade_in_the_bitwarden_web_app)
             },
             style = BitwardenTheme.typography.labelLargeRegular,
             color = BitwardenTheme.colorScheme.text.secondary,

@@ -1486,20 +1486,20 @@ Do you want to switch to this account?</string>
         <item quantity="one">Your Premium trial ends in %1$d day</item>
         <item quantity="other">Your Premium trial ends in %1$d days</item>
     </plurals>
-    <string name="premium_trial_last_day_message">Upgrade now to keep using the Premium features you love. If you choose not to, you’ll be downgraded to the Free plan.</string>
-    <string name="premium_trial_last_day_message_web_app">When your trial ends, you’ll switch to the Free plan. To keep Premium, upgrade in the Bitwarden web app.</string>
+    <string name="upgrade_now_to_keep_using_premium">Upgrade now to keep using the Premium features you love. If you choose not to, you’ll be downgraded to the Free plan.</string>
+    <string name="when_your_trial_ends_youll_switch_to_the_free_plan">When your trial ends, you’ll switch to the Free plan. To keep Premium, upgrade in the Bitwarden web app.</string>
     <string name="premium_trial_ends_soon">Premium trial ends soon</string>
     <string name="premium_trial_has_ended">Premium trial has ended</string>
     <string name="trial_ended">Trial ended</string>
     <string name="trial_ended_dot_free_plan">Trial ended · Free plan</string>
-    <string name="premium_trial_ended_plan_message">You can still upgrade to keep using the Premium features you love, or downgrade to the Bitwarden Free plan.</string>
-    <string name="premium_trial_ended_plan_message_web_app">You can upgrade in the Bitwarden web app to keep using the Premium features you love, or continue on the Free plan.</string>
+    <string name="you_can_still_upgrade_to_keep_using_premium">You can still upgrade to keep using the Premium features you love, or downgrade to the Bitwarden Free plan.</string>
+    <string name="you_can_upgrade_in_the_bitwarden_web_app">You can upgrade in the Bitwarden web app to keep using the Premium features you love, or continue on the Free plan.</string>
     <string name="downgrade_to_free">Downgrade to Free</string>
     <string name="continue_with_free_plan">Continue with Free plan</string>
     <string name="youre_on_a_free_plan_now">You’re on a Free plan now</string>
-    <string name="premium_trial_free_plan_message">Nothing was deleted. Your Premium data is just paused. Upgrade anytime to pick up where you left off.</string>
+    <string name="nothing_was_deleted_upgrade_anytime">Nothing was deleted. Your Premium data is just paused. Upgrade anytime to pick up where you left off.</string>
     <string name="to_upgrade_go_to_settings_and_select_plan">To upgrade, go to Settings and select Plan.</string>
-    <string name="premium_trial_free_plan_message_web_app">Nothing was deleted. Your Premium data is just paused. Upgrade anytime in the Bitwarden web app to pick up where you left off.</string>
+    <string name="nothing_was_deleted_upgrade_anytime_in_the_web_app">Nothing was deleted. Your Premium data is just paused. Upgrade anytime in the Bitwarden web app to pick up where you left off.</string>
     <string name="desktop_app_autofill_can_only_be_used_on_the_bitwarden_desktop_app_learn_more">Desktop app autofill can only be used on the Bitwarden desktop app. <annotation link="learnMore">Learn more</annotation></string>
     <string name="remove_desktop_app">Remove desktop app</string>
     <string name="remove_desktop_app_format">Remove desktop app %1$s</string>
