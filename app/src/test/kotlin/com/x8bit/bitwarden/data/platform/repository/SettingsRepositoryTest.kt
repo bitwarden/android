@@ -406,6 +406,14 @@ class SettingsRepositoryTest {
             settingsRepository.hasShownAccessibilityDisclaimerFlow,
             settingsRepository.hasShownAccessibilityDisclaimerFlow,
         )
+        assertSame(
+            settingsRepository.defaultItemOrganizationIdStateFlow,
+            settingsRepository.defaultItemOrganizationIdStateFlow,
+        )
+        assertSame(
+            settingsRepository.defaultItemCollectionIdStateFlow,
+            settingsRepository.defaultItemCollectionIdStateFlow,
+        )
     }
 
     @Test
@@ -711,6 +719,121 @@ class SettingsRepositoryTest {
             )
         }
     }
+
+    @Test
+    fun `defaultItem org and collection should isolate per user and clear on org change`() {
+        val secondUserId = "secondUserId"
+        fakeAuthDiskSource.userState = null
+        assertNull(settingsRepository.defaultItemOrganizationId)
+        assertNull(settingsRepository.defaultItemCollectionId)
+
+        fakeAuthDiskSource.userState = MOCK_USER_STATE
+        settingsRepository.defaultItemOrganizationId = "org-1"
+        settingsRepository.defaultItemCollectionId = "col-1"
+
+        assertEquals("org-1", settingsRepository.defaultItemOrganizationId)
+        assertEquals("col-1", settingsRepository.defaultItemCollectionId)
+        fakeSettingsDiskSource.assertDefaultItemOrganizationId(userId = USER_ID, expected = "org-1")
+        fakeSettingsDiskSource.assertDefaultItemCollectionId(userId = USER_ID, expected = "col-1")
+
+        // Setting the same org keeps the collection intact.
+        settingsRepository.defaultItemOrganizationId = "org-1"
+        assertEquals("col-1", settingsRepository.defaultItemCollectionId)
+
+        // Switching to a different org clears the collection.
+        settingsRepository.defaultItemOrganizationId = "org-2"
+        assertEquals("org-2", settingsRepository.defaultItemOrganizationId)
+        assertNull(settingsRepository.defaultItemCollectionId)
+        fakeSettingsDiskSource.assertDefaultItemCollectionId(userId = USER_ID, expected = null)
+
+        settingsRepository.defaultItemCollectionId = "col-2"
+        assertEquals("col-2", settingsRepository.defaultItemCollectionId)
+
+        // Setting org to null also clears the collection.
+        settingsRepository.defaultItemOrganizationId = null
+        assertNull(settingsRepository.defaultItemOrganizationId)
+        assertNull(settingsRepository.defaultItemCollectionId)
+
+        // Setting a non-null collection with no org clears any stale orphan and ignores the write.
+        fakeSettingsDiskSource.storeDefaultItemCollectionId(
+            userId = USER_ID,
+            collectionId = "col-orphan",
+        )
+        settingsRepository.defaultItemCollectionId = "col-ignored"
+        assertNull(settingsRepository.defaultItemOrganizationId)
+        assertNull(settingsRepository.defaultItemCollectionId)
+        fakeSettingsDiskSource.assertDefaultItemCollectionId(userId = USER_ID, expected = null)
+
+        // Switching active user isolates values.
+        fakeSettingsDiskSource.storeDefaultItemOrganizationId(
+            userId = USER_ID,
+            organizationId = "org-user1",
+        )
+        fakeSettingsDiskSource.storeDefaultItemCollectionId(
+            userId = USER_ID,
+            collectionId = "col-user1",
+        )
+        fakeSettingsDiskSource.storeDefaultItemOrganizationId(
+            userId = secondUserId,
+            organizationId = "org-user2",
+        )
+        fakeSettingsDiskSource.storeDefaultItemCollectionId(
+            userId = secondUserId,
+            collectionId = "col-user2",
+        )
+        fakeAuthDiskSource.userState = MOCK_USER_STATE.copy(
+            activeUserId = secondUserId,
+            accounts = MOCK_USER_STATE.accounts + (secondUserId to MOCK_ACCOUNT),
+        )
+        assertEquals("org-user2", settingsRepository.defaultItemOrganizationId)
+        assertEquals("col-user2", settingsRepository.defaultItemCollectionId)
+    }
+
+    @Test
+    fun `defaultItem org and collection StateFlows should follow active user changes`() =
+        runTest {
+            val secondUserId = "secondUserId"
+            fakeSettingsDiskSource.storeDefaultItemOrganizationId(
+                userId = USER_ID,
+                organizationId = "org-1",
+            )
+            fakeSettingsDiskSource.storeDefaultItemOrganizationId(
+                userId = secondUserId,
+                organizationId = "org-2",
+            )
+            fakeSettingsDiskSource.storeDefaultItemCollectionId(
+                userId = USER_ID,
+                collectionId = "col-1",
+            )
+            fakeSettingsDiskSource.storeDefaultItemCollectionId(
+                userId = secondUserId,
+                collectionId = "col-2",
+            )
+            fakeAuthDiskSource.userState = MOCK_USER_STATE
+
+            settingsRepository.defaultItemOrganizationIdStateFlow.test {
+                assertEquals("org-1", expectMostRecentItem())
+                fakeAuthDiskSource.userState = MOCK_USER_STATE.copy(
+                    activeUserId = secondUserId,
+                    accounts = MOCK_USER_STATE.accounts + (secondUserId to MOCK_ACCOUNT),
+                )
+                assertEquals("org-2", awaitItem())
+                fakeSettingsDiskSource.storeDefaultItemOrganizationId(
+                    userId = USER_ID,
+                    organizationId = "org-ignored",
+                )
+                expectNoEvents()
+            }
+
+            settingsRepository.defaultItemCollectionIdStateFlow.test {
+                assertEquals("col-2", expectMostRecentItem())
+                fakeSettingsDiskSource.storeDefaultItemCollectionId(
+                    userId = secondUserId,
+                    collectionId = "col-2-updated",
+                )
+                assertEquals("col-2-updated", awaitItem())
+            }
+        }
 
     @Suppress("MaxLineLength")
     @Test

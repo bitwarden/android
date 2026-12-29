@@ -272,6 +272,74 @@ class SettingsRepositoryImpl(
             )
         }
 
+    override var defaultItemOrganizationId: String?
+        get() = defaultItemOrganizationIdStateFlow.value
+        set(value) {
+            val userId = activeUserId ?: return
+            val currentOrgId = settingsDiskSource.getDefaultItemOrganizationId(userId = userId)
+            // Clear the collection first so observers never see a mismatched org/collection pair.
+            if (value == null || value != currentOrgId) {
+                settingsDiskSource.storeDefaultItemCollectionId(
+                    userId = userId,
+                    collectionId = null,
+                )
+            }
+            settingsDiskSource.storeDefaultItemOrganizationId(
+                userId = userId,
+                organizationId = value,
+            )
+        }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    override val defaultItemOrganizationIdStateFlow: StateFlow<String?> = authDiskSource
+        .activeUserIdChangesFlow
+        .flatMapLatest { userId ->
+            userId
+                ?.let { settingsDiskSource.getDefaultItemOrganizationIdFlow(userId = it) }
+                ?: flowOf(value = null)
+        }
+        .stateIn(
+            scope = unconfinedScope,
+            started = SharingStarted.Eagerly,
+            initialValue = activeUserId
+                ?.let { settingsDiskSource.getDefaultItemOrganizationId(userId = it) },
+        )
+
+    override var defaultItemCollectionId: String?
+        get() = defaultItemCollectionIdStateFlow.value
+        set(value) {
+            val userId = activeUserId ?: return
+            if (
+                value != null &&
+                settingsDiskSource.getDefaultItemOrganizationId(userId = userId) == null
+            ) {
+                settingsDiskSource.storeDefaultItemCollectionId(
+                    userId = userId,
+                    collectionId = null,
+                )
+                return
+            }
+            settingsDiskSource.storeDefaultItemCollectionId(
+                userId = userId,
+                collectionId = value,
+            )
+        }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    override val defaultItemCollectionIdStateFlow: StateFlow<String?> = authDiskSource
+        .activeUserIdChangesFlow
+        .flatMapLatest { userId ->
+            userId
+                ?.let { settingsDiskSource.getDefaultItemCollectionIdFlow(userId = it) }
+                ?: flowOf(value = null)
+        }
+        .stateIn(
+            scope = unconfinedScope,
+            started = SharingStarted.Eagerly,
+            initialValue = activeUserId
+                ?.let { settingsDiskSource.getDefaultItemCollectionId(userId = it) },
+        )
+
     override val isUnlockWithBiometricsEnabled: Boolean
         get() = activeUserId
             ?.let { authDiskSource.getUserBiometricUnlockKey(userId = it) != null }
