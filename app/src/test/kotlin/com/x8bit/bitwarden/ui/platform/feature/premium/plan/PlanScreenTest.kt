@@ -2,6 +2,7 @@ package com.x8bit.bitwarden.ui.platform.feature.premium.plan
 
 import android.content.Intent
 import androidx.activity.result.ActivityResultLauncher
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsNodeInteraction
@@ -20,6 +21,10 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.text.font.FontWeight
 import androidx.core.net.toUri
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LifecycleRegistry
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.bitwarden.core.data.repository.util.bufferedMutableSharedFlow
 import com.bitwarden.ui.platform.manager.IntentManager
 import com.bitwarden.ui.platform.manager.intent.model.AuthTabData
@@ -35,6 +40,7 @@ import io.mockk.runs
 import io.mockk.verify
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -47,6 +53,9 @@ class PlanScreenTest : BitwardenComposeTest() {
     private val premiumCheckoutLauncher: ActivityResultLauncher<Intent> = mockk()
     private val stripePortalLauncher: ActivityResultLauncher<Intent> = mockk()
 
+    private val lifecycleOwner = object : LifecycleOwner {
+        override val lifecycle = LifecycleRegistry(this)
+    }
     private val mutableEventFlow = bufferedMutableSharedFlow<PlanEvent>()
     private val mutableStateFlow = MutableStateFlow(DEFAULT_FREE_STATE)
     private val viewModel = mockk<PlanViewModel>(relaxed = true) {
@@ -62,6 +71,7 @@ class PlanScreenTest : BitwardenComposeTest() {
 
     @Before
     fun setUp() {
+        lifecycleOwner.lifecycle.currentState = Lifecycle.State.RESUMED
         setContent(
             authTabLaunchers = AuthTabLaunchers(
                 duo = mockk(),
@@ -73,11 +83,13 @@ class PlanScreenTest : BitwardenComposeTest() {
             ),
             intentManager = intentManager,
         ) {
-            PlanScreen(
-                onNavigateBack = { onNavigateBackCalled = true },
-                onNavigateToUpgradedToPremium = { onNavigateToUpgradedToPremiumCalled = true },
-                viewModel = viewModel,
-            )
+            CompositionLocalProvider(LocalLifecycleOwner provides lifecycleOwner) {
+                PlanScreen(
+                    onNavigateBack = { onNavigateBackCalled = true },
+                    onNavigateToUpgradedToPremium = { onNavigateToUpgradedToPremiumCalled = true },
+                    viewModel = viewModel,
+                )
+            }
         }
     }
 
@@ -86,6 +98,18 @@ class PlanScreenTest : BitwardenComposeTest() {
     @Test
     fun `NavigateBack event should call onNavigateBack`() {
         mutableEventFlow.tryEmit(PlanEvent.NavigateBack)
+        assertTrue(onNavigateBackCalled)
+    }
+
+    @Test
+    fun `NavigateBack event while the screen is paused should call onNavigateBack on resume`() {
+        lifecycleOwner.lifecycle.currentState = Lifecycle.State.STARTED
+        mutableEventFlow.tryEmit(PlanEvent.NavigateBack)
+        composeTestRule.waitForIdle()
+        assertFalse(onNavigateBackCalled)
+
+        lifecycleOwner.lifecycle.currentState = Lifecycle.State.RESUMED
+        composeTestRule.waitForIdle()
         assertTrue(onNavigateBackCalled)
     }
 
