@@ -36,8 +36,8 @@ import java.time.temporal.ChronoUnit
 class PremiumTrialManagerImpl(
     private val authDiskSource: AuthDiskSource,
     private val settingsDiskSource: SettingsDiskSource,
-    private val featureFlagManager: FeatureFlagManager,
-    private val premiumStateManager: PremiumStateManager,
+    featureFlagManager: FeatureFlagManager,
+    premiumStateManager: PremiumStateManager,
     appStateManager: AppStateManager,
     private val clock: Clock,
     dispatcherManager: DispatcherManager,
