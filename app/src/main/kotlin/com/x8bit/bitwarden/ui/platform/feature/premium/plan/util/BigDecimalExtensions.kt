@@ -38,9 +38,9 @@ fun BigDecimal?.toPresentMoneyText(currencyFormatter: NumberFormat): String? =
     this?.let { currencyFormatter.format(it) }
 
 /**
- * Formats this amount as a negative money string for the Discount line item (e.g. "-$5.00"),
- * returning `null` when the amount is `null` or non-positive so the row is omitted when there is
- * no discount.
+ * Formats this amount as a negative money string for a deduction line item, such as a discount
+ * or applied balance (e.g. "-$5.00"), returning `null` when the amount is `null` or non-positive
+ * so the row is omitted when there is nothing to deduct.
  */
 fun BigDecimal?.toDiscountMoneyText(currencyFormatter: NumberFormat): String? =
     this
