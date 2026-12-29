@@ -21,8 +21,16 @@ class SyncResponseJsonExtensionsTest {
     @Test
     fun `toOrganization should output the correct organization`() {
         assertEquals(
-            createMockOrganization(number = 1),
+            createMockOrganization(number = 1, isEnabled = false),
             createMockOrganizationNetwork(number = 1).toOrganization(),
+        )
+    }
+
+    @Test
+    fun `toOrganization should preserve isEnabled true`() {
+        assertEquals(
+            createMockOrganization(number = 1, isEnabled = true),
+            createMockOrganizationNetwork(number = 1, isEnabled = true).toOrganization(),
         )
     }
 
@@ -33,11 +41,13 @@ class SyncResponseJsonExtensionsTest {
                 createMockOrganization(
                     number = 1,
                     shouldUseKeyConnector = true,
+                    isEnabled = false,
                 ),
                 createMockOrganization(
                     number = 2,
                     shouldManageResetPassword = true,
                     role = OrganizationType.USER,
+                    isEnabled = false,
                 ),
             ),
             listOf(

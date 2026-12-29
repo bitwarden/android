@@ -187,19 +187,19 @@ class AuthDiskSourceExtensionsTest {
                 UserOrganizations(
                     userId = "userId1",
                     organizations = listOf(
-                        createMockOrganization(number = 1),
+                        createMockOrganization(number = 1, isEnabled = false),
                     ),
                 ),
                 UserOrganizations(
                     userId = "userId2",
                     organizations = listOf(
-                        createMockOrganization(number = 2),
+                        createMockOrganization(number = 2, isEnabled = false),
                     ),
                 ),
                 UserOrganizations(
                     userId = "userId3",
                     organizations = listOf(
-                        createMockOrganization(number = 3),
+                        createMockOrganization(number = 3, isEnabled = false),
                     ),
                 ),
             ),
@@ -340,7 +340,7 @@ class AuthDiskSourceExtensionsTest {
                         UserOrganizations(
                             userId = "userId1",
                             organizations = listOf(
-                                createMockOrganization(number = 1),
+                                createMockOrganization(number = 1, isEnabled = false),
                             ),
                         ),
                         UserOrganizations(
@@ -365,13 +365,13 @@ class AuthDiskSourceExtensionsTest {
                         UserOrganizations(
                             userId = "userId1",
                             organizations = listOf(
-                                createMockOrganization(number = 1),
+                                createMockOrganization(number = 1, isEnabled = false),
                             ),
                         ),
                         UserOrganizations(
                             userId = "userId2",
                             organizations = listOf(
-                                createMockOrganization(number = 2),
+                                createMockOrganization(number = 2, isEnabled = false),
                             ),
                         ),
                         UserOrganizations(
