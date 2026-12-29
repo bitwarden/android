@@ -78,7 +78,6 @@ class PremiumTrialManagerImpl(
                     ?: PremiumTrialState.None,
             )
 
-    // Declared before premiumTrialRowStateFlow, which reads it while being initialized.
     @OptIn(ExperimentalCoroutinesApi::class)
     override val isPremiumTrialEndAcknowledgedFlow: StateFlow<Boolean> =
         authDiskSource
