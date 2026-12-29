@@ -8,6 +8,7 @@ import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.filter
 import androidx.compose.ui.test.filterToOne
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -90,6 +91,7 @@ class VaultScreenTest : BitwardenComposeTest() {
     private var onNavigateToAboutCalled = false
     private var onNavigateToAutofillCalled = false
     private var onNavigateToPlanCalled = false
+    private var onNavigateToPremiumTrialCalled = false
     private var onNavigateToImportLoginsCalled = false
     private var onNavigateToSetupAutofillCalled = false
     private var onNavigateToSetupBrowserAutofillCalled = false
@@ -140,6 +142,7 @@ class VaultScreenTest : BitwardenComposeTest() {
                 onNavigateToAboutScreen = { onNavigateToAboutCalled = true },
                 onNavigateToAutofillScreen = { onNavigateToAutofillCalled = true },
                 onNavigateToPlan = { onNavigateToPlanCalled = true },
+                onNavigateToPremiumTrial = { onNavigateToPremiumTrialCalled = true },
             )
         }
     }
@@ -2003,6 +2006,78 @@ class VaultScreenTest : BitwardenComposeTest() {
     }
 
     @Test
+    fun `Premium trial row should display its title and subtitle above the vault content`() {
+        mutableStateFlow.value = DEFAULT_STATE.copy(
+            premiumTrialRow = VaultState.PremiumTrialRow(
+                title = "Premium trial".asText(),
+                subtitle = "30 days left".asText(),
+            ),
+            viewState = DEFAULT_CONTENT_VIEW_STATE,
+        )
+
+        val trialRowBottom = composeTestRule
+            .onNodeWithText(text = "Premium trial")
+            .assertIsDisplayed()
+            .getUnclippedBoundsInRoot()
+            .bottom
+        composeTestRule
+            .onNodeWithText(text = "30 days left")
+            .assertIsDisplayed()
+        val firstSectionTop = composeTestRule
+            .onNodeWithText(text = "TYPES")
+            .getUnclippedBoundsInRoot()
+            .top
+        assertTrue(trialRowBottom <= firstSectionTop)
+    }
+
+    @Test
+    fun `Premium trial row should not be displayed when the vault has no items`() {
+        mutableStateFlow.value = DEFAULT_STATE.copy(
+            premiumTrialRow = VaultState.PremiumTrialRow(
+                title = "Premium trial".asText(),
+                subtitle = "1 day left".asText(),
+            ),
+            viewState = VaultState.ViewState.NoItems,
+        )
+
+        composeTestRule
+            .onNodeWithText(text = "Premium trial")
+            .assertDoesNotExist()
+        composeTestRule
+            .onNodeWithText(text = "1 day left")
+            .assertDoesNotExist()
+    }
+
+    @Test
+    fun `Premium trial row should not be displayed when there is none`() {
+        mutableStateFlow.value = DEFAULT_STATE.copy(
+            premiumTrialRow = null,
+            viewState = DEFAULT_CONTENT_VIEW_STATE,
+        )
+
+        composeTestRule
+            .onNodeWithText(text = "Premium trial")
+            .assertDoesNotExist()
+    }
+
+    @Test
+    fun `Premium trial row click should send PremiumTrialRowClick`() {
+        mutableStateFlow.value = DEFAULT_STATE.copy(
+            premiumTrialRow = VaultState.PremiumTrialRow(
+                title = "Premium trial".asText(),
+                subtitle = "30 days left".asText(),
+            ),
+            viewState = DEFAULT_CONTENT_VIEW_STATE,
+        )
+
+        composeTestRule
+            .onNodeWithText(text = "Premium trial")
+            .performClick()
+
+        verify(exactly = 1) { viewModel.trySendAction(VaultAction.PremiumTrialRowClick) }
+    }
+
+    @Test
     fun `PremiumNeedsAttention action card should display when eligible`() {
         mutableStateFlow.value = DEFAULT_STATE.copy(
             premiumCard = PremiumCard.NEEDS_ATTENTION,
@@ -3070,6 +3145,12 @@ class VaultScreenTest : BitwardenComposeTest() {
     }
 
     @Test
+    fun `when NavigateToPremiumTrial is sent, it should call onNavigateToPremiumTrial`() {
+        mutableEventFlow.tryEmit(VaultEvent.NavigateToPremiumTrial)
+        assertTrue(onNavigateToPremiumTrialCalled)
+    }
+
+    @Test
     fun `when ShowSnackbar is sent snackbar should be displayed`() {
         val data = BitwardenSnackbarData("message".asText())
         mutableEventFlow.tryEmit(VaultEvent.ShowSnackbar(data))
@@ -3487,6 +3568,7 @@ private val DEFAULT_STATE: VaultState = VaultState(
     viewState = VaultState.ViewState.Loading,
     isPremium = false,
     isPremiumTrialActive = false,
+    premiumTrialRow = null,
     isPullToRefreshSettingEnabled = false,
     baseIconUrl = Environment.Prod.Us.baseIconUrl,
     isIconLoadingDisabled = false,

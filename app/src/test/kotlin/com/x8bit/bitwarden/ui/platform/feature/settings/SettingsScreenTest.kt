@@ -6,6 +6,10 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.bitwarden.core.data.repository.util.bufferedMutableSharedFlow
+import com.bitwarden.ui.platform.resource.BitwardenPlurals
+import com.bitwarden.ui.platform.resource.BitwardenString
+import com.bitwarden.ui.util.asPluralsText
+import com.bitwarden.ui.util.asText
 import com.x8bit.bitwarden.ui.platform.base.BitwardenComposeTest
 import io.mockk.every
 import io.mockk.just
@@ -301,6 +305,52 @@ class SettingsScreenTest : BitwardenComposeTest() {
             viewModel.trySendAction(SettingsAction.UpgradedToPremiumCardDismiss)
         }
     }
+
+    @Test
+    fun `US Plan row should show the trial days left as its description`() {
+        mutableStateFlow.update {
+            it.copy(
+                isPlanRowEligible = true,
+                planRow = SettingsState.PlanRow(
+                    text = BitwardenString.plan.asText(),
+                    description = BitwardenPlurals
+                        .premium_trial_dot_x_days_left
+                        .asPluralsText(quantity = 30, 30),
+                ),
+            )
+        }
+
+        composeTestRule.onNodeWithText("Plan").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Premium trial · 30 days left").assertIsDisplayed()
+    }
+
+    @Test
+    fun `Non-US Plan row should become the Premium trial row with the days left`() {
+        every { viewModel.trySendAction(SettingsAction.SettingsClick(Settings.PLAN)) } just runs
+        mutableStateFlow.update {
+            it.copy(
+                isPlanRowEligible = true,
+                planRow = SettingsState.PlanRow(
+                    text = BitwardenString.premium_trial.asText(),
+                    description = BitwardenPlurals.x_days_left.asPluralsText(quantity = 1, 1),
+                ),
+            )
+        }
+
+        composeTestRule.onNodeWithText("Plan").assertDoesNotExist()
+        composeTestRule.onNodeWithText("1 day left").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Premium trial").assertIsDisplayed().performClick()
+        verify { viewModel.trySendAction(SettingsAction.SettingsClick(Settings.PLAN)) }
+    }
+
+    @Test
+    fun `Plan row should have no description without an active trial`() {
+        mutableStateFlow.update { it.copy(isPlanRowEligible = true) }
+
+        composeTestRule.onNodeWithText("Plan").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Premium trial", substring = true).assertDoesNotExist()
+        composeTestRule.onNodeWithText("left", substring = true).assertDoesNotExist()
+    }
 }
 
 private val DEFAULT_STATE = SettingsState(
@@ -310,4 +360,8 @@ private val DEFAULT_STATE = SettingsState(
     vaultCount = 0,
     showPlanBadge = false,
     isPlanRowEligible = false,
+    planRow = SettingsState.PlanRow(
+        text = BitwardenString.plan.asText(),
+        description = null,
+    ),
 )

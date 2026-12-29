@@ -21,8 +21,10 @@ import com.bitwarden.ui.platform.components.icon.model.IconData
 import com.bitwarden.ui.platform.components.snackbar.model.BitwardenSnackbarData
 import com.bitwarden.ui.platform.manager.snackbar.SnackbarRelayManager
 import com.bitwarden.ui.platform.resource.BitwardenDrawable
+import com.bitwarden.ui.platform.resource.BitwardenPlurals
 import com.bitwarden.ui.platform.resource.BitwardenString
 import com.bitwarden.ui.util.Text
+import com.bitwarden.ui.util.asPluralsText
 import com.bitwarden.ui.util.asText
 import com.bitwarden.vault.CipherView
 import com.bitwarden.vault.DecryptCipherListResult
@@ -40,6 +42,7 @@ import com.x8bit.bitwarden.data.billing.manager.PremiumStateManager
 import com.x8bit.bitwarden.data.billing.manager.PremiumTrialManager
 import com.x8bit.bitwarden.data.billing.manager.UPGRADED_TO_PREMIUM_LEARN_MORE_URL
 import com.x8bit.bitwarden.data.billing.model.PremiumCard
+import com.x8bit.bitwarden.data.billing.model.PremiumTrialRowState
 import com.x8bit.bitwarden.data.platform.manager.CredentialExchangeRegistryManager
 import com.x8bit.bitwarden.data.platform.manager.FeatureFlagManager
 import com.x8bit.bitwarden.data.platform.manager.FirstTimeActionManager
@@ -161,6 +164,7 @@ class VaultViewModel @Inject constructor(
             isIconLoadingDisabled = settingsRepository.isIconLoadingDisabled,
             isPremium = activeAccount.isPremium,
             isPremiumTrialActive = activeAccount.isPremiumTrialActive,
+            premiumTrialRow = null,
             isPullToRefreshSettingEnabled = settingsRepository.getPullToRefreshEnabledFlow().value,
             baseIconUrl = activeAccount.environment.baseIconUrl,
             hasMasterPassword = activeAccount.hasMasterPassword,
@@ -332,6 +336,12 @@ class VaultViewModel @Inject constructor(
             .onEach(::sendAction)
             .launchIn(viewModelScope)
 
+        premiumTrialManager
+            .premiumTrialRowStateFlow
+            .map { VaultAction.Internal.PremiumTrialRowStateReceive(rowState = it) }
+            .onEach(::sendAction)
+            .launchIn(viewModelScope)
+
         policyManager
             .getActivePoliciesFlow(type = PolicyType.RESTRICTED_ITEM_TYPES)
             .map { policies -> policies.map { it.organizationId } }
@@ -443,12 +453,17 @@ class VaultViewModel @Inject constructor(
             is VaultAction.ActionCardClick -> handleActionCardClick(action)
             is VaultAction.SectionHeaderClick -> handleSectionHeaderClick(action)
             VaultAction.PremiumTrialWelcomeDismiss -> handlePremiumTrialWelcomeDismiss()
+            VaultAction.PremiumTrialRowClick -> handlePremiumTrialRowClick()
         }
     }
 
     private fun handlePremiumTrialWelcomeDismiss() {
         premiumTrialManager.markPremiumTrialWelcomeShown()
         mutableStateFlow.update { it.copy(shouldShowPremiumTrialWelcome = false) }
+    }
+
+    private fun handlePremiumTrialRowClick() {
+        sendEvent(VaultEvent.NavigateToPremiumTrial)
     }
 
     private fun handleSectionHeaderClick(action: VaultAction.SectionHeaderClick) {
@@ -1286,6 +1301,10 @@ class VaultViewModel @Inject constructor(
                 handleUpgradedToPremiumCardEligibilityReceive(action)
             }
 
+            is VaultAction.Internal.PremiumTrialRowStateReceive -> {
+                handlePremiumTrialRowStateReceive(action)
+            }
+
             is VaultAction.Internal.PremiumTrialWelcomeEligibilityReceive -> {
                 handlePremiumTrialWelcomeEligibilityReceive(action)
             }
@@ -1481,6 +1500,12 @@ class VaultViewModel @Inject constructor(
         mutableStateFlow.update {
             it.copy(isUpgradedToPremiumCardEligible = action.isEligible)
         }
+    }
+
+    private fun handlePremiumTrialRowStateReceive(
+        action: VaultAction.Internal.PremiumTrialRowStateReceive,
+    ) {
+        mutableStateFlow.update { it.copy(premiumTrialRow = action.rowState.toPremiumTrialRow()) }
     }
 
     private fun handlePremiumTrialWelcomeEligibilityReceive(
@@ -2016,6 +2041,7 @@ data class VaultState(
     val premiumCard: PremiumCard = PremiumCard.NONE,
     val isUpgradedToPremiumCardEligible: Boolean = false,
     val isPremiumTrialActive: Boolean,
+    val premiumTrialRow: PremiumTrialRow?,
     val shouldShowPremiumTrialWelcome: Boolean = false,
     val premiumTrialLengthDays: Int? = null,
     val isAwaitingKdfSync: Boolean = false,
@@ -2024,6 +2050,12 @@ data class VaultState(
     val isNewItemTypesEnabled: Boolean = false,
     val policyBanner: PolicyBanner?,
 ) : Parcelable {
+
+    /**
+     * A user who is shown the Premium trial row is not also offered the upgrade card.
+     */
+    private val shouldShowUpgradePremiumCard: Boolean
+        get() = premiumCard == PremiumCard.UPGRADE && premiumTrialRow == null
 
     /**
      * Indicates what action card to display.
@@ -2043,7 +2075,7 @@ data class VaultState(
                     ?: autofillActionCard
                     ?: ActionCardState.UpgradedToPremium
                         .takeIf { isUpgradedToPremiumCardEligible }
-                    ?: ActionCardState.UpgradePremium.takeIf { premiumCard == PremiumCard.UPGRADE }
+                    ?: ActionCardState.UpgradePremium.takeIf { shouldShowUpgradePremiumCard }
                     ?: ActionCardState.PremiumNeedsAttention.takeIf {
                         premiumCard == PremiumCard.NEEDS_ATTENTION
                     }
@@ -2063,7 +2095,7 @@ data class VaultState(
                         )
                     }
                     ?: autofillActionCard
-                    ?: ActionCardState.UpgradePremium.takeIf { premiumCard == PremiumCard.UPGRADE }
+                    ?: ActionCardState.UpgradePremium.takeIf { shouldShowUpgradePremiumCard }
                     ?: ActionCardState.PremiumNeedsAttention.takeIf {
                         premiumCard == PremiumCard.NEEDS_ATTENTION
                     }
@@ -2646,7 +2678,38 @@ data class VaultState(
         val message: Text,
         val buttonText: Text?,
     ) : Parcelable
+
+    /**
+     * The row at the top of the vault that tells the user about their reverse Premium trial.
+     *
+     * @property title The title of the row.
+     * @property subtitle The text beneath the title, or `null` when there is none.
+     */
+    @Parcelize
+    data class PremiumTrialRow(
+        val title: Text,
+        val subtitle: Text?,
+    ) : Parcelable
 }
+
+/**
+ * Returns the [VaultState.PremiumTrialRow] to display for this [PremiumTrialRowState], or `null`
+ * when the row is not shown.
+ */
+private fun PremiumTrialRowState.toPremiumTrialRow(): VaultState.PremiumTrialRow? =
+    when (this) {
+        is PremiumTrialRowState.Active -> {
+            VaultState.PremiumTrialRow(
+                title = BitwardenString.premium_trial.asText(),
+                subtitle = BitwardenPlurals.x_days_left.asPluralsText(
+                    quantity = daysRemaining,
+                    daysRemaining,
+                ),
+            )
+        }
+
+        PremiumTrialRowState.None -> null
+    }
 
 /**
  * Models effects for the [VaultScreen].
@@ -2764,6 +2827,11 @@ sealed class VaultEvent {
      * Navigate to the premium upgrade plan screen.
      */
     data object NavigateToUpgradePremium : VaultEvent()
+
+    /**
+     * Navigate to the Plan page in the Settings tab, which shows the Premium trial.
+     */
+    data object NavigateToPremiumTrial : VaultEvent()
 }
 
 /**
@@ -3028,6 +3096,11 @@ sealed class VaultAction {
     data object PremiumTrialWelcomeDismiss : VaultAction()
 
     /**
+     * User clicked the reverse Premium trial row.
+     */
+    data object PremiumTrialRowClick : VaultAction()
+
+    /**
      * Models actions that the [VaultViewModel] itself might send.
      */
     sealed class Internal : VaultAction() {
@@ -3201,6 +3274,13 @@ sealed class VaultAction {
          */
         data class UpgradedToPremiumCardEligibilityReceive(
             val isEligible: Boolean,
+        ) : Internal()
+
+        /**
+         * Indicates that the reverse Premium trial row state has been updated.
+         */
+        data class PremiumTrialRowStateReceive(
+            val rowState: PremiumTrialRowState,
         ) : Internal()
 
         /**

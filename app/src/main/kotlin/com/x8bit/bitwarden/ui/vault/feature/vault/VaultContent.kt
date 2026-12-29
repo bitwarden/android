@@ -38,6 +38,9 @@ private const val HIDDEN_TYPES_COUNT: Int = 2
 
 /**
  * Content view for the [VaultScreen].
+ *
+ * @param premiumTrialRow The reverse Premium trial row shown at the top of the list, or `null`
+ * when there is none.
  */
 @Composable
 @Suppress("LongMethod")
@@ -46,6 +49,7 @@ fun VaultContent(
     actionCardState: VaultState.ActionCardState?,
     collapsedSections: ImmutableSet<VaultSection>,
     vaultHandlers: VaultHandlers,
+    premiumTrialRow: VaultState.PremiumTrialRow?,
     modifier: Modifier = Modifier,
 ) {
     // Handles the master password prompt for the row click
@@ -121,6 +125,20 @@ fun VaultContent(
     LazyColumn(
         modifier = modifier,
     ) {
+        premiumTrialRow?.let {
+            item(key = "premium_trial_row") {
+                Spacer(modifier = Modifier.height(height = 12.dp))
+                VaultPremiumTrialRow(
+                    premiumTrialRow = it,
+                    onClick = vaultHandlers.premiumTrialRowClick,
+                    modifier = Modifier
+                        .animateItem()
+                        .fillMaxWidth()
+                        .standardHorizontalMargin(),
+                )
+            }
+        }
+
         actionCardState?.let {
             item(key = "action_card") {
                 Spacer(modifier = Modifier.height(height = 12.dp))
