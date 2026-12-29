@@ -742,12 +742,12 @@ private fun PremiumTrialHeader(
         Text(
             text = if (isInAppUpgradeAvailable) {
                 stringResource(
-                    id = BitwardenString.premium_trial_end_date_message,
+                    id = BitwardenString.your_free_trial_ends_on_x_then_youll_switch_to_free_plan,
                     premiumTrial.endDateText,
                 )
             } else {
                 stringResource(
-                    id = BitwardenString.premium_trial_end_date_items_kept_message,
+                    id = BitwardenString.your_free_trial_ends_on_x_your_items_stay_in_your_vault,
                     premiumTrial.endDateText,
                 )
             },
@@ -758,7 +758,7 @@ private fun PremiumTrialHeader(
             Spacer(modifier = Modifier.height(height = 16.dp))
             Text(
                 text = stringResource(
-                    id = BitwardenString.premium_trial_keep_premium_web_app_message,
+                    id = BitwardenString.to_keep_premium_after_your_trial_upgrade_in_the_web_app,
                 ),
                 style = BitwardenTheme.typography.labelLargeRegular,
                 color = BitwardenTheme.colorScheme.text.secondary,
