@@ -69,6 +69,7 @@ import com.x8bit.bitwarden.data.vault.datasource.sdk.model.createEditExceptPassw
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.createManageCollectionView
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.createMockCipherListView
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.createMockCipherView
+import com.x8bit.bitwarden.data.vault.datasource.sdk.model.createMockCollectionView
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.createMockDecryptCipherListResult
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.createMockSdkCipherPermissions
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.createMockSdkFido2CredentialList
@@ -146,11 +147,25 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
         Instant.parse("2023-10-27T12:00:00Z"),
         ZoneOffset.UTC,
     )
+    private val mutableDefaultOrgIdFlow = MutableStateFlow<String?>(null)
+    private val mutableDefaultCollectionIdFlow = MutableStateFlow<String?>(null)
     private val settingsRepository: SettingsRepository = mockk {
         every { initialAutofillDialogShown = any() } just runs
         every { initialAutofillDialogShown } returns true
         every { isUnlockWithPinEnabled } returns false
         every { defaultUriMatchType } returns UriMatchTypeModel.EXACT
+        every { defaultItemOrganizationId } answers { mutableDefaultOrgIdFlow.value }
+        every { defaultItemOrganizationId = any() } answers {
+            val newOrgId = firstArg<String?>()
+            if (newOrgId == null || newOrgId != mutableDefaultOrgIdFlow.value) {
+                mutableDefaultCollectionIdFlow.value = null
+            }
+            mutableDefaultOrgIdFlow.value = newOrgId
+        }
+        every { defaultItemCollectionId } answers { mutableDefaultCollectionIdFlow.value }
+        every { defaultItemCollectionId = any() } answers {
+            mutableDefaultCollectionIdFlow.value = firstArg<String?>()
+        }
     }
     private val mutableUserStateFlow = MutableStateFlow<UserState?>(createUserState())
     private val authRepository: AuthRepository = mockk {
@@ -423,6 +438,7 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
                 cipherType = vaultItemCipherType,
                 viewState = VaultAddEditState.ViewState.Content(
                     common = createCommonContentViewState(
+                        selectedOwnerId = "organizationId",
                         availableOwners = listOf(
                             VaultAddEditState.Owner(
                                 id = "organizationId",
@@ -442,6 +458,7 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
                 isPremiumTrialActive = false,
                 isCardScannerEnabled = false,
                 isDesktopAutoTypeEnabled = false,
+                hasAppliedDefaultOwnerAndCollection = true,
             ),
             viewModel.stateFlow.value,
         )
@@ -452,6 +469,743 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
             policyManager.getActivePolicies(type = PolicyType.ORGANIZATION_DATA_OWNERSHIP)
         }
     }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `initial add state should apply defaults and preserve manual changes on flag update`() =
+        runTest {
+            mutableDefaultOrgIdFlow.value = "organizationId"
+            mutableDefaultCollectionIdFlow.value = "col-2"
+            mutableVaultDataFlow.value = DataState.Loaded(
+                data = createVaultData(
+                    collectionViewList = listOf(
+                        createMockCollectionView(number = 1, name = "Col 1", readOnly = false)
+                            .copy(id = "col-1", organizationId = "organizationId"),
+                        createMockCollectionView(number = 2, name = "Col 2", readOnly = false)
+                            .copy(id = "col-2", organizationId = "organizationId"),
+                    ),
+                ),
+            )
+            val viewModel = createAddVaultItemViewModel(
+                savedStateHandle = createSavedStateHandleWithState(state = null),
+                route = VaultUnlockedGraph.VaultAddEditRoute(
+                    vaultAddEditType = VaultAddEditType.AddItem(),
+                    vaultItemCipherType = VaultItemCipherType.LOGIN,
+                ),
+            )
+            val collections = listOf(
+                VaultCollection(
+                    id = "col-1",
+                    name = "Col 1",
+                    isSelected = false,
+                    isDefaultUserCollection = false,
+                ),
+                VaultCollection(
+                    id = "col-2",
+                    name = "Col 2",
+                    isSelected = true,
+                    isDefaultUserCollection = false,
+                ),
+            )
+            val initialExpected = createVaultAddItemState(
+                commonContentViewState = createCommonContentViewState(
+                    selectedOwnerId = "organizationId",
+                    availableOwners = listOf(
+                        VaultAddEditState.Owner(
+                            id = null,
+                            name = BitwardenString.my_vault.asText(),
+                            collections = emptyList(),
+                        ),
+                        VaultAddEditState.Owner(
+                            id = "organizationId",
+                            name = "organizationName".asText(),
+                            collections = collections,
+                        ),
+                    ),
+                ),
+                hasPremium = true,
+                hasAppliedDefaultOwnerAndCollection = true,
+            )
+
+            val initialContent = initialExpected.viewState as VaultAddEditState.ViewState.Content
+
+            viewModel.stateFlow.test {
+                assertEquals(initialExpected, awaitItem())
+
+                // Manually switch back to personal vault; flag update must not overwrite it.
+                viewModel.trySendAction(VaultAddEditAction.Common.OwnershipChange(ownerId = null))
+                assertEquals(
+                    initialExpected.copy(
+                        viewState = initialContent.copy(
+                            common = initialContent.common.copy(selectedOwnerId = null),
+                        ),
+                        hasUserModifiedOwnership = true,
+                    ),
+                    awaitItem(),
+                )
+
+                mutableDesktopAutoTypeFlow.value = true
+                assertEquals(
+                    initialExpected.copy(
+                        viewState = initialContent.copy(
+                            common = initialContent.common.copy(
+                                selectedOwnerId = null,
+                                availableOwners = persistentListOf(
+                                    VaultAddEditState.Owner(
+                                        id = null,
+                                        name = BitwardenString.my_vault.asText(),
+                                        collections = emptyList(),
+                                    ),
+                                    VaultAddEditState.Owner(
+                                        id = "organizationId",
+                                        name = "organizationName".asText(),
+                                        collections = collections,
+                                    ),
+                                ),
+                            ),
+                        ),
+                        isDesktopAutoTypeEnabled = true,
+                        hasUserModifiedOwnership = true,
+                    ),
+                    expectMostRecentItem(),
+                )
+            }
+        }
+
+    @Test
+    fun `initial add state should auto-reset stale defaults only when vault data is loaded`() =
+        runTest {
+            mutableDefaultOrgIdFlow.value = "org-missing"
+            mutableDefaultCollectionIdFlow.value = "col-missing"
+            mutableVaultDataFlow.value = DataState.NoNetwork(data = createVaultData())
+
+            val viewModel = createAddVaultItemViewModel(
+                savedStateHandle = createSavedStateHandleWithState(state = null),
+                route = VaultUnlockedGraph.VaultAddEditRoute(
+                    vaultAddEditType = VaultAddEditType.AddItem(),
+                    vaultItemCipherType = VaultItemCipherType.LOGIN,
+                ),
+            )
+            val expectedBase = createVaultAddItemState(
+                commonContentViewState = createCommonContentViewState(
+                    selectedOwnerId = null,
+                    availableOwners = createOwnerList(),
+                ),
+                hasPremium = true,
+                hasAppliedDefaultOwnerAndCollection = false,
+            )
+
+            viewModel.stateFlow.test {
+                assertEquals(expectedBase, awaitItem())
+                verify(exactly = 0) { settingsRepository.defaultItemOrganizationId = null }
+                verify(exactly = 0) { settingsRepository.defaultItemCollectionId = null }
+                assertEquals("org-missing", mutableDefaultOrgIdFlow.value)
+                assertEquals("col-missing", mutableDefaultCollectionIdFlow.value)
+
+                mutableVaultDataFlow.value = DataState.Loaded(data = createVaultData())
+                assertEquals(
+                    expectedBase.copy(hasAppliedDefaultOwnerAndCollection = true),
+                    awaitItem(),
+                )
+                verify(exactly = 1) { settingsRepository.defaultItemOrganizationId = null }
+                assertNull(mutableDefaultOrgIdFlow.value)
+                assertNull(mutableDefaultCollectionIdFlow.value)
+            }
+        }
+
+    @Test
+    fun `initial add state should auto-reset read-only default collection when loaded`() =
+        runTest {
+            mutableDefaultOrgIdFlow.value = "organizationId"
+            mutableDefaultCollectionIdFlow.value = "col-ro"
+            mutableVaultDataFlow.value = DataState.Loaded(
+                data = createVaultData(
+                    collectionViewList = listOf(
+                        createMockCollectionView(number = 1, name = "ReadOnly", readOnly = true)
+                            .copy(id = "col-ro", organizationId = "organizationId"),
+                    ),
+                ),
+            )
+
+            val viewModel = createAddVaultItemViewModel(
+                savedStateHandle = createSavedStateHandleWithState(state = null),
+                route = VaultUnlockedGraph.VaultAddEditRoute(
+                    vaultAddEditType = VaultAddEditType.AddItem(),
+                    vaultItemCipherType = VaultItemCipherType.LOGIN,
+                ),
+            )
+
+            verify(exactly = 1) { settingsRepository.defaultItemCollectionId = null }
+            assertEquals("organizationId", mutableDefaultOrgIdFlow.value)
+            assertNull(mutableDefaultCollectionIdFlow.value)
+            assertEquals(
+                createVaultAddItemState(
+                    commonContentViewState = createCommonContentViewState(
+                        selectedOwnerId = "organizationId",
+                        availableOwners = createOwnerList(),
+                    ),
+                    hasPremium = true,
+                    hasAppliedDefaultOwnerAndCollection = true,
+                ),
+                viewModel.stateFlow.value,
+            )
+        }
+
+    @Test
+    fun `defaults should apply when Loaded arrives after Pending without premature latch`() =
+        runTest {
+            mutableDefaultOrgIdFlow.value = "organizationId"
+            mutableDefaultCollectionIdFlow.value = "col-2"
+            mutableVaultDataFlow.value = DataState.Pending(
+                data = createVaultData(collectionViewList = emptyList()),
+            )
+            val viewModel = createAddVaultItemViewModel(
+                savedStateHandle = createSavedStateHandleWithState(state = null),
+                route = VaultUnlockedGraph.VaultAddEditRoute(
+                    vaultAddEditType = VaultAddEditType.AddItem(),
+                    vaultItemCipherType = VaultItemCipherType.LOGIN,
+                ),
+            )
+            val pendingExpected = createVaultAddItemState(
+                commonContentViewState = createCommonContentViewState(
+                    selectedOwnerId = "organizationId",
+                    availableOwners = createOwnerList(),
+                ),
+                hasPremium = true,
+                hasAppliedDefaultOwnerAndCollection = false,
+            )
+            val loadedCollections = listOf(
+                VaultCollection(
+                    id = "col-1",
+                    name = "Col 1",
+                    isSelected = false,
+                    isDefaultUserCollection = false,
+                ),
+                VaultCollection(
+                    id = "col-2",
+                    name = "Col 2",
+                    isSelected = true,
+                    isDefaultUserCollection = false,
+                ),
+            )
+            val loadedExpected = createVaultAddItemState(
+                commonContentViewState = createCommonContentViewState(
+                    selectedOwnerId = "organizationId",
+                    availableOwners = listOf(
+                        VaultAddEditState.Owner(
+                            id = null,
+                            name = BitwardenString.my_vault.asText(),
+                            collections = emptyList(),
+                        ),
+                        VaultAddEditState.Owner(
+                            id = "organizationId",
+                            name = "organizationName".asText(),
+                            collections = loadedCollections,
+                        ),
+                    ),
+                ),
+                hasPremium = true,
+                hasAppliedDefaultOwnerAndCollection = true,
+            )
+
+            viewModel.stateFlow.test {
+                assertEquals(pendingExpected, awaitItem())
+                mutableVaultDataFlow.value = DataState.Loaded(
+                    data = createVaultData(
+                        collectionViewList = listOf(
+                            createMockCollectionView(number = 1, name = "Col 1", readOnly = false)
+                                .copy(id = "col-1", organizationId = "organizationId"),
+                            createMockCollectionView(number = 2, name = "Col 2", readOnly = false)
+                                .copy(id = "col-2", organizationId = "organizationId"),
+                        ),
+                    ),
+                )
+                assertEquals(loadedExpected, awaitItem())
+            }
+        }
+
+    @Test
+    fun `manual owner change before Loaded should prevent defaults from stomping selection`() =
+        runTest {
+            mutableDefaultOrgIdFlow.value = "organizationId"
+            mutableDefaultCollectionIdFlow.value = "col-2"
+            mutableVaultDataFlow.value = DataState.NoNetwork(
+                data = createVaultData(collectionViewList = emptyList()),
+            )
+            val viewModel = createAddVaultItemViewModel(
+                savedStateHandle = createSavedStateHandleWithState(state = null),
+                route = VaultUnlockedGraph.VaultAddEditRoute(
+                    vaultAddEditType = VaultAddEditType.AddItem(),
+                    vaultItemCipherType = VaultItemCipherType.LOGIN,
+                ),
+            )
+            val unselectedCollections = listOf(
+                VaultCollection(
+                    id = "col-1",
+                    name = "Col 1",
+                    isSelected = false,
+                    isDefaultUserCollection = false,
+                ),
+                VaultCollection(
+                    id = "col-2",
+                    name = "Col 2",
+                    isSelected = false,
+                    isDefaultUserCollection = false,
+                ),
+            )
+
+            viewModel.trySendAction(VaultAddEditAction.Common.OwnershipChange(ownerId = null))
+            mutableVaultDataFlow.value = DataState.Loaded(
+                data = createVaultData(
+                    collectionViewList = listOf(
+                        createMockCollectionView(number = 1, name = "Col 1", readOnly = false)
+                            .copy(id = "col-1", organizationId = "organizationId"),
+                        createMockCollectionView(number = 2, name = "Col 2", readOnly = false)
+                            .copy(id = "col-2", organizationId = "organizationId"),
+                    ),
+                ),
+            )
+
+            assertEquals(
+                createVaultAddItemState(
+                    commonContentViewState = createCommonContentViewState(
+                        selectedOwnerId = null,
+                        availableOwners = listOf(
+                            VaultAddEditState.Owner(
+                                id = null,
+                                name = BitwardenString.my_vault.asText(),
+                                collections = emptyList(),
+                            ),
+                            VaultAddEditState.Owner(
+                                id = "organizationId",
+                                name = "organizationName".asText(),
+                                collections = unselectedCollections,
+                            ),
+                        ),
+                    ),
+                    hasPremium = true,
+                    hasAppliedDefaultOwnerAndCollection = false,
+                    hasUserModifiedOwnership = true,
+                ),
+                viewModel.stateFlow.value,
+            )
+        }
+
+    @Test
+    fun `overlapping content result should not clobber manual ownership or regress latch`() =
+        runTest {
+            val viewModel = createAddVaultItemViewModel(
+                savedStateHandle = createSavedStateHandleWithState(state = loginInitialState),
+            )
+            val staleOwners = listOf(
+                VaultAddEditState.Owner(
+                    id = null,
+                    name = BitwardenString.my_vault.asText(),
+                    collections = emptyList(),
+                ),
+                VaultAddEditState.Owner(
+                    id = "organizationId",
+                    name = "organizationName".asText(),
+                    collections = listOf(
+                        VaultCollection(
+                            id = "col-1",
+                            name = "Col 1",
+                            isSelected = true,
+                            isDefaultUserCollection = false,
+                        ),
+                        VaultCollection(
+                            id = "col-2",
+                            name = "Col 2",
+                            isSelected = false,
+                            isDefaultUserCollection = false,
+                        ),
+                    ),
+                ),
+            )
+            val staleSnapshot = loginInitialState.copy(
+                viewState = VaultAddEditState.ViewState.Content(
+                    common = createCommonContentViewState(
+                        selectedOwnerId = "organizationId",
+                        availableOwners = staleOwners,
+                    ),
+                    isIndividualVaultDisabled = false,
+                    type = createLoginTypeContentViewState(),
+                ),
+                hasAppliedDefaultOwnerAndCollection = false,
+                hasUserModifiedOwnership = false,
+            )
+
+            viewModel.trySendAction(VaultAddEditAction.Common.OwnershipChange(ownerId = null))
+            viewModel.trySendAction(
+                VaultAddEditAction.Internal.DetermineContentStateResultReceive(
+                    vaultAddEditState = staleSnapshot,
+                    shouldMarkDefaultsApplied = true,
+                    wasOwnershipUserModified = false,
+                ),
+            )
+            viewModel.trySendAction(
+                VaultAddEditAction.Internal.DetermineContentStateResultReceive(
+                    vaultAddEditState = staleSnapshot.copy(
+                        hasAppliedDefaultOwnerAndCollection = false,
+                    ),
+                    shouldMarkDefaultsApplied = false,
+                    wasOwnershipUserModified = false,
+                ),
+            )
+
+            val expectedMergedOwners = listOf(
+                VaultAddEditState.Owner(
+                    id = null,
+                    name = BitwardenString.my_vault.asText(),
+                    collections = emptyList(),
+                ),
+                VaultAddEditState.Owner(
+                    id = "organizationId",
+                    name = "organizationName".asText(),
+                    collections = listOf(
+                        VaultCollection(
+                            id = "col-1",
+                            name = "Col 1",
+                            isSelected = false,
+                            isDefaultUserCollection = false,
+                        ),
+                        VaultCollection(
+                            id = "col-2",
+                            name = "Col 2",
+                            isSelected = false,
+                            isDefaultUserCollection = false,
+                        ),
+                    ),
+                ),
+            )
+            assertEquals(
+                loginInitialState.copy(
+                    viewState = VaultAddEditState.ViewState.Content(
+                        common = createCommonContentViewState(
+                            selectedOwnerId = null,
+                            availableOwners = expectedMergedOwners,
+                        ),
+                        isIndividualVaultDisabled = false,
+                        type = createLoginTypeContentViewState(),
+                    ),
+                    hasUserModifiedOwnership = true,
+                    hasAppliedDefaultOwnerAndCollection = true,
+                ),
+                viewModel.stateFlow.value,
+            )
+        }
+
+    @Test
+    fun `initial add state should ignore non-policy default org without clearing storage`() =
+        runTest {
+            every {
+                policyManager.getActivePolicies(type = PolicyType.ORGANIZATION_DATA_OWNERSHIP)
+            } returns listOf(
+                createMockSdkPolicy(
+                    organizationId = "org-policy",
+                    type = PolicyType.ORGANIZATION_DATA_OWNERSHIP,
+                    enabled = true,
+                ),
+            )
+            mutableUserStateFlow.value = createUserState().let { userState ->
+                userState.copy(
+                    accounts = userState.accounts.map { account ->
+                        account.copy(
+                            organizations = listOf(
+                                createMockOrganization(
+                                    number = 1,
+                                    id = "org-policy",
+                                    name = "Policy Org",
+                                    keyConnectorUrl = null,
+                                ),
+                                createMockOrganization(
+                                    number = 2,
+                                    id = "org-free",
+                                    name = "Free Org",
+                                    keyConnectorUrl = null,
+                                ),
+                            ),
+                        )
+                    },
+                )
+            }
+            mutableDefaultOrgIdFlow.value = "org-free"
+            mutableDefaultCollectionIdFlow.value = "col-free"
+            mutableVaultDataFlow.value = DataState.Loaded(
+                data = createVaultData(
+                    collectionViewList = listOf(
+                        createMockCollectionView(number = 1, name = "Policy Col", readOnly = false)
+                            .copy(id = "col-policy", organizationId = "org-policy"),
+                        createMockCollectionView(number = 2, name = "Free Col", readOnly = false)
+                            .copy(id = "col-free", organizationId = "org-free"),
+                    ),
+                ),
+            )
+
+            val viewModel = createAddVaultItemViewModel(
+                savedStateHandle = createSavedStateHandleWithState(state = null),
+                route = VaultUnlockedGraph.VaultAddEditRoute(
+                    vaultAddEditType = VaultAddEditType.AddItem(),
+                    vaultItemCipherType = VaultItemCipherType.LOGIN,
+                ),
+            )
+
+            assertEquals(
+                createVaultAddItemState(
+                    commonContentViewState = createCommonContentViewState(
+                        selectedOwnerId = "org-policy",
+                        availableOwners = listOf(
+                            VaultAddEditState.Owner(
+                                id = "org-policy",
+                                name = "Policy Org".asText(),
+                                collections = listOf(
+                                    VaultCollection(
+                                        id = "col-policy",
+                                        name = "Policy Col",
+                                        isSelected = true,
+                                        isDefaultUserCollection = false,
+                                    ),
+                                ),
+                            ),
+                        ),
+                    ),
+                    isIndividualVaultDisabled = true,
+                    hasPremium = true,
+                    hasAppliedDefaultOwnerAndCollection = true,
+                ),
+                viewModel.stateFlow.value,
+            )
+            verify(exactly = 0) { settingsRepository.defaultItemOrganizationId = null }
+            verify(exactly = 0) { settingsRepository.defaultItemCollectionId = null }
+            assertEquals("org-free", mutableDefaultOrgIdFlow.value)
+            assertEquals("col-free", mutableDefaultCollectionIdFlow.value)
+        }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `initial add state should prioritize contextual collection over saved defaults`() =
+        runTest {
+            mutableUserStateFlow.value = createUserState().let { userState ->
+                userState.copy(
+                    accounts = userState.accounts.map { account ->
+                        account.copy(
+                            organizations = listOf(
+                                createMockOrganization(
+                                    number = 1,
+                                    id = "org-1",
+                                    name = "Org One",
+                                    keyConnectorUrl = null,
+                                ),
+                                createMockOrganization(
+                                    number = 2,
+                                    id = "org-2",
+                                    name = "Org Two",
+                                    keyConnectorUrl = null,
+                                ),
+                            ),
+                        )
+                    },
+                )
+            }
+            mutableDefaultOrgIdFlow.value = "org-2"
+            mutableDefaultCollectionIdFlow.value = "col-2"
+            mutableVaultDataFlow.value = DataState.Loaded(
+                data = createVaultData(
+                    collectionViewList = listOf(
+                        createMockCollectionView(number = 1, name = "Ctx", readOnly = false)
+                            .copy(id = "col-ctx", organizationId = "org-1"),
+                        createMockCollectionView(number = 2, name = "Def", readOnly = false)
+                            .copy(id = "col-2", organizationId = "org-2"),
+                    ),
+                ),
+            )
+
+            val viewModel = createAddVaultItemViewModel(
+                savedStateHandle = createSavedStateHandleWithState(state = null),
+                route = VaultUnlockedGraph.VaultAddEditRoute(
+                    vaultAddEditType = VaultAddEditType.AddItem(),
+                    vaultItemCipherType = VaultItemCipherType.LOGIN,
+                    selectedCollectionId = "col-ctx",
+                ),
+            )
+
+            assertEquals(
+                createVaultAddItemState(
+                    commonContentViewState = createCommonContentViewState(
+                        selectedOwnerId = "org-1",
+                        selectedCollectionId = "col-ctx",
+                        availableOwners = listOf(
+                            VaultAddEditState.Owner(
+                                id = null,
+                                name = BitwardenString.my_vault.asText(),
+                                collections = emptyList(),
+                            ),
+                            VaultAddEditState.Owner(
+                                id = "org-1",
+                                name = "Org One".asText(),
+                                collections = listOf(
+                                    VaultCollection(
+                                        id = "col-ctx",
+                                        name = "Ctx",
+                                        isSelected = true,
+                                        isDefaultUserCollection = false,
+                                    ),
+                                ),
+                            ),
+                            VaultAddEditState.Owner(
+                                id = "org-2",
+                                name = "Org Two".asText(),
+                                collections = listOf(
+                                    VaultCollection(
+                                        id = "col-2",
+                                        name = "Def",
+                                        isSelected = false,
+                                        isDefaultUserCollection = false,
+                                    ),
+                                ),
+                            ),
+                        ),
+                    ),
+                    hasPremium = true,
+                    hasAppliedDefaultOwnerAndCollection = true,
+                ),
+                viewModel.stateFlow.value,
+            )
+        }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `edit and clone modes should not apply saved default org and collection`() =
+        runTest {
+            val cipherListView = createMockCipherListView(number = 1)
+            val cipherView = createMockCipherView(
+                number = 1,
+                organizationId = null,
+            ).copy(collectionIds = emptyList())
+            coEvery {
+                vaultRepository.getCipher(DEFAULT_ITEM_ID)
+            } returns GetCipherResult.Success(cipherView = cipherView)
+            every {
+                cipherView.toViewState(
+                    isClone = false,
+                    isPremium = true,
+                    isIndividualVaultDisabled = false,
+                    totpData = null,
+                    resourceManager = resourceManager,
+                    clock = fixedClock,
+                    canDelete = any(),
+                    canAssignToCollections = any(),
+                    isDesktopAutoTypeEnabled = false,
+                )
+            } returns createVaultAddItemState(
+                vaultAddEditType = VaultAddEditType.EditItem(DEFAULT_ITEM_ID),
+                commonContentViewState = createCommonContentViewState(
+                    name = "mockName-1",
+                    originalCipher = cipherView,
+                ),
+                typeContentViewState = createLoginTypeContentViewState(),
+            )
+                .viewState
+            every {
+                cipherView.toViewState(
+                    isClone = true,
+                    isPremium = true,
+                    isIndividualVaultDisabled = false,
+                    totpData = null,
+                    resourceManager = resourceManager,
+                    clock = fixedClock,
+                    canDelete = any(),
+                    canAssignToCollections = any(),
+                    isDesktopAutoTypeEnabled = false,
+                )
+            } returns createVaultAddItemState(
+                vaultAddEditType = VaultAddEditType.CloneItem(DEFAULT_ITEM_ID),
+                commonContentViewState = createCommonContentViewState(
+                    name = "mockName-1",
+                    originalCipher = cipherView,
+                ),
+                typeContentViewState = createLoginTypeContentViewState(),
+            )
+                .viewState
+            mutableDefaultOrgIdFlow.value = "organizationId"
+            mutableDefaultCollectionIdFlow.value = "col-1"
+            mutableVaultDataFlow.value = DataState.Loaded(
+                data = createVaultData(
+                    cipherListView = cipherListView,
+                    collectionViewList = listOf(
+                        createMockCollectionView(number = 1, name = "Col 1", readOnly = false)
+                            .copy(id = "col-1", organizationId = "organizationId"),
+                    ),
+                ),
+            )
+
+            val editViewModel = createAddVaultItemViewModel(
+                savedStateHandle = createSavedStateHandleWithState(state = null),
+                route = VaultUnlockedGraph.VaultAddEditRoute(
+                    vaultAddEditType = VaultAddEditType.EditItem(DEFAULT_ITEM_ID),
+                    vaultItemCipherType = VaultItemCipherType.LOGIN,
+                ),
+            )
+            val cloneViewModel = createAddVaultItemViewModel(
+                savedStateHandle = createSavedStateHandleWithState(state = null),
+                route = VaultUnlockedGraph.VaultAddEditRoute(
+                    vaultAddEditType = VaultAddEditType.CloneItem(DEFAULT_ITEM_ID),
+                    vaultItemCipherType = VaultItemCipherType.LOGIN,
+                ),
+            )
+
+            val expectedOwners = listOf(
+                VaultAddEditState.Owner(
+                    id = null,
+                    name = BitwardenString.my_vault.asText(),
+                    collections = emptyList(),
+                ),
+                VaultAddEditState.Owner(
+                    id = "organizationId",
+                    name = "organizationName".asText(),
+                    collections = listOf(
+                        VaultCollection(
+                            id = "col-1",
+                            name = "Col 1",
+                            isSelected = false,
+                            isDefaultUserCollection = false,
+                        ),
+                    ),
+                ),
+            )
+            assertEquals(
+                createVaultAddItemState(
+                    vaultAddEditType = VaultAddEditType.EditItem(DEFAULT_ITEM_ID),
+                    commonContentViewState = createCommonContentViewState(
+                        name = "mockName-1",
+                        originalCipher = cipherView,
+                        selectedOwnerId = null,
+                        availableOwners = expectedOwners,
+                    ),
+                    typeContentViewState = createLoginTypeContentViewState(),
+                    hasPremium = true,
+                    hasAppliedDefaultOwnerAndCollection = false,
+                ),
+                editViewModel.stateFlow.value,
+            )
+            assertEquals(
+                createVaultAddItemState(
+                    vaultAddEditType = VaultAddEditType.CloneItem(DEFAULT_ITEM_ID),
+                    commonContentViewState = createCommonContentViewState(
+                        name = "mockName-1",
+                        originalCipher = cipherView,
+                        selectedOwnerId = null,
+                        availableOwners = expectedOwners,
+                    ),
+                    typeContentViewState = createLoginTypeContentViewState(),
+                    hasPremium = true,
+                    hasAppliedDefaultOwnerAndCollection = false,
+                ),
+                cloneViewModel.stateFlow.value,
+            )
+            verify(exactly = 0) { settingsRepository.defaultItemOrganizationId }
+            verify(exactly = 0) { settingsRepository.defaultItemCollectionId }
+        }
 
     @Suppress("MaxLineLength")
     @Test
@@ -5063,6 +5817,7 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
                     isIndividualVaultDisabled = false,
                     type = createLoginTypeContentViewState(),
                 ),
+                hasUserModifiedOwnership = true,
             )
 
             assertEquals(expectedState, viewModel.stateFlow.value)
@@ -5446,6 +6201,7 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
                     isIndividualVaultDisabled = false,
                     type = createLoginTypeContentViewState(),
                 ),
+                hasUserModifiedOwnership = true,
             )
             assertEquals(expectedState, viewModel.stateFlow.value)
         }
@@ -5498,6 +6254,8 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
                         type = createLoginTypeContentViewState(),
                     ),
                     hasPremium = true,
+                    hasAppliedDefaultOwnerAndCollection = true,
+                    hasUserModifiedOwnership = true,
                 )
                 assertEquals(expectedState, viewModel.stateFlow.value)
             }
@@ -6518,6 +7276,9 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
         shouldClearSpecialCircumstance: Boolean = true,
         createCredentialRequest: CreateCredentialRequest? = null,
         hasPremium: Boolean = false,
+        hasAppliedDefaultOwnerAndCollection: Boolean =
+            vaultAddEditType is VaultAddEditType.AddItem,
+        hasUserModifiedOwnership: Boolean = false,
     ): VaultAddEditState =
         VaultAddEditState(
             vaultAddEditType = vaultAddEditType,
@@ -6539,6 +7300,8 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
             isPremiumTrialActive = false,
             isCardScannerEnabled = false,
             isDesktopAutoTypeEnabled = false,
+            hasAppliedDefaultOwnerAndCollection = hasAppliedDefaultOwnerAndCollection,
+            hasUserModifiedOwnership = hasUserModifiedOwnership,
         )
 
     @Suppress("LongParameterList")
@@ -6561,9 +7324,11 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
         canDelete: Boolean = true,
         canAssociateToCollections: Boolean = true,
         selectedFolderId: String? = null,
+        selectedCollectionId: String? = null,
     ): VaultAddEditState.ViewState.Content.Common =
         VaultAddEditState.ViewState.Content.Common(
             name = name,
+            selectedCollectionId = selectedCollectionId,
             selectedFolderId = selectedFolderId,
             favorite = favorite,
             customFieldData = customFieldData,
