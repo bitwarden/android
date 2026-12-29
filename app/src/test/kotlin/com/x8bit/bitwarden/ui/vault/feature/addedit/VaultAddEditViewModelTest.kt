@@ -239,13 +239,10 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
     private val cardScanManager: CardScanManager = mockk {
         every { cardScanResultFlow } returns mutableCardScanResultFlow
     }
-    private val mutableVfo1FoundationFlow = MutableStateFlow(true)
     private val mutableDesktopAutoTypeFlow = MutableStateFlow(false)
     private val featureFlagManager: FeatureFlagManager = mockk {
         every { getFeatureFlag(FlagKey.CardScanner) } answers { mutableCardScannerFlow.value }
         every { getFeatureFlagFlow(FlagKey.CardScanner) } returns mutableCardScannerFlow
-        every { getFeatureFlag(FlagKey.Vfo1Foundation) } answers { mutableVfo1FoundationFlow.value }
-        every { getFeatureFlagFlow(FlagKey.Vfo1Foundation) } returns mutableVfo1FoundationFlow
         every {
             getFeatureFlag(FlagKey.DesktopAutoType)
         } answers { mutableDesktopAutoTypeFlow.value }
@@ -294,7 +291,6 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
             hasPremium = true,
             isPremiumTrialActive = false,
             isCardScannerEnabled = false,
-            isVfo1FoundationEnabled = true,
             isDesktopAutoTypeEnabled = false,
         )
         val viewModel = createAddVaultItemViewModel(
@@ -336,7 +332,6 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
             hasPremium = true,
             isPremiumTrialActive = false,
             isCardScannerEnabled = false,
-            isVfo1FoundationEnabled = true,
             isDesktopAutoTypeEnabled = true,
         )
         val viewModel = createAddVaultItemViewModel(
@@ -446,7 +441,6 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
                 hasPremium = true,
                 isPremiumTrialActive = false,
                 isCardScannerEnabled = false,
-                isVfo1FoundationEnabled = true,
                 isDesktopAutoTypeEnabled = false,
             ),
             viewModel.stateFlow.value,
@@ -458,42 +452,6 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
             policyManager.getActivePolicies(type = PolicyType.ORGANIZATION_DATA_OWNERSHIP)
         }
     }
-
-    @Test
-    @Suppress("MaxLineLength")
-    fun `Vfo1FoundationFlagUpdateReceive should re-derive the content state using the latest vault data`() =
-        runTest {
-            val vaultAddEditType = VaultAddEditType.AddItem()
-            val vaultItemCipherType = VaultItemCipherType.LOGIN
-            mutableVaultDataFlow.value = DataState.Loaded(data = createVaultData())
-            val viewModel = createAddVaultItemViewModel(
-                savedStateHandle = createSavedStateHandleWithState(state = null),
-                route = VaultUnlockedGraph.VaultAddEditRoute(
-                    vaultAddEditType = vaultAddEditType,
-                    vaultItemCipherType = vaultItemCipherType,
-                ),
-            )
-
-            assertEquals(
-                BitwardenString.my_vault.asText(),
-                (viewModel.stateFlow.value.viewState as VaultAddEditState.ViewState.Content)
-                    .common
-                    .availableOwners
-                    .first()
-                    .name,
-            )
-
-            mutableVfo1FoundationFlow.value = false
-
-            assertEquals(
-                "activeEmail".asText(),
-                (viewModel.stateFlow.value.viewState as VaultAddEditState.ViewState.Content)
-                    .common
-                    .availableOwners
-                    .first()
-                    .name,
-            )
-        }
 
     @Suppress("MaxLineLength")
     @Test
@@ -6580,7 +6538,6 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
             hasPremium = hasPremium,
             isPremiumTrialActive = false,
             isCardScannerEnabled = false,
-            isVfo1FoundationEnabled = true,
             isDesktopAutoTypeEnabled = false,
         )
 
