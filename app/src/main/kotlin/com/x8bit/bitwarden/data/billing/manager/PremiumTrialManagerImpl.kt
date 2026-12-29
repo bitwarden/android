@@ -45,7 +45,6 @@ class PremiumTrialManagerImpl(
 
     private val unconfinedScope = CoroutineScope(dispatcherManager.unconfined)
 
-    // Declared before premiumTrialRowStateFlow, which reads it while being initialized.
     @OptIn(ExperimentalCoroutinesApi::class)
     override val premiumTrialStateFlow: StateFlow<PremiumTrialState> =
         combine(
