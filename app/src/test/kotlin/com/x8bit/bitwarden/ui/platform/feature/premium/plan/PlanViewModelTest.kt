@@ -1872,7 +1872,10 @@ class PlanViewModelTest : BaseViewModelTest() {
 
         val viewModel = createViewModel(planMode = PlanMode.Standard)
 
-        assertEquals(DEFAULT_US_TRIAL_STATE, viewModel.stateFlow.value)
+        val state = viewModel.stateFlow.value
+        assertEquals(DEFAULT_US_TRIAL_STATE, state)
+        assertEquals(BitwardenString.plan, state.title)
+        assertEquals(BitwardenDrawable.ic_back, state.navigationIcon)
     }
 
     @Test
@@ -1898,7 +1901,9 @@ class PlanViewModelTest : BaseViewModelTest() {
 
             val viewModel = createViewModel(planMode = PlanMode.Standard)
 
-            assertEquals(DEFAULT_NON_US_TRIAL_STATE, viewModel.stateFlow.value)
+            val state = viewModel.stateFlow.value
+            assertEquals(DEFAULT_NON_US_TRIAL_STATE, state)
+            assertEquals(BitwardenString.premium_trial, state.title)
             coVerify(exactly = 0) { mockBillingRepository.getPremiumPlanPricing() }
         }
 
@@ -1931,6 +1936,7 @@ class PlanViewModelTest : BaseViewModelTest() {
                 DEFAULT_FREE_STATE.copy(isInAppUpgradeAvailable = isInAppUpgradeAvailable),
                 viewModel.stateFlow.value,
             )
+            assertEquals(BitwardenString.premium, viewModel.stateFlow.value.title)
         }
     }
 
