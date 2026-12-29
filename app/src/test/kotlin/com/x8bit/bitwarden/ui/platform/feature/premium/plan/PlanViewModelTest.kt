@@ -6,7 +6,6 @@ import com.bitwarden.data.datasource.disk.model.EnvironmentUrlDataJson
 import com.bitwarden.data.repository.model.Environment
 import com.bitwarden.ui.platform.base.BaseViewModelTest
 import com.bitwarden.ui.platform.manager.intent.model.AuthTabData
-import com.bitwarden.ui.platform.resource.BitwardenDrawable
 import com.bitwarden.ui.platform.resource.BitwardenString
 import com.bitwarden.ui.util.asText
 import com.x8bit.bitwarden.data.auth.repository.AuthRepository
@@ -1872,10 +1871,7 @@ class PlanViewModelTest : BaseViewModelTest() {
 
         val viewModel = createViewModel(planMode = PlanMode.Standard)
 
-        val state = viewModel.stateFlow.value
-        assertEquals(DEFAULT_US_TRIAL_STATE, state)
-        assertEquals(BitwardenString.plan, state.title)
-        assertEquals(BitwardenDrawable.ic_back, state.navigationIcon)
+        assertEquals(DEFAULT_US_TRIAL_STATE, viewModel.stateFlow.value)
     }
 
     @Test
@@ -1901,9 +1897,7 @@ class PlanViewModelTest : BaseViewModelTest() {
 
             val viewModel = createViewModel(planMode = PlanMode.Standard)
 
-            val state = viewModel.stateFlow.value
-            assertEquals(DEFAULT_NON_US_TRIAL_STATE, state)
-            assertEquals(BitwardenString.premium_trial, state.title)
+            assertEquals(DEFAULT_NON_US_TRIAL_STATE, viewModel.stateFlow.value)
             coVerify(exactly = 0) { mockBillingRepository.getPremiumPlanPricing() }
         }
 
@@ -1936,7 +1930,6 @@ class PlanViewModelTest : BaseViewModelTest() {
                 DEFAULT_FREE_STATE.copy(isInAppUpgradeAvailable = isInAppUpgradeAvailable),
                 viewModel.stateFlow.value,
             )
-            assertEquals(BitwardenString.premium, viewModel.stateFlow.value.title)
         }
     }
 
@@ -1949,14 +1942,10 @@ class PlanViewModelTest : BaseViewModelTest() {
             assertEquals(DEFAULT_US_TRIAL_STATE, stateFlow.awaitItem())
 
             viewModel.trySendAction(PlanAction.SeeWhatsIncludedClick)
-            val includedState = stateFlow.awaitItem()
             assertEquals(
                 DEFAULT_US_TRIAL_STATE.copy(isShowingIncludedFeatures = true),
-                includedState,
+                stateFlow.awaitItem(),
             )
-            assertEquals(BitwardenString.premium, includedState.title)
-            assertEquals(BitwardenDrawable.ic_close, includedState.navigationIcon)
-            assertEquals(BitwardenString.close, includedState.navigationIconContentDescription)
 
             viewModel.trySendAction(PlanAction.BackClick)
             assertEquals(DEFAULT_US_TRIAL_STATE, stateFlow.awaitItem())

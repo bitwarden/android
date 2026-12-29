@@ -1498,6 +1498,7 @@ class PlanScreenTest : BitwardenComposeTest() {
     fun `Free user without a trial should see the Free upgrade content as today`() {
         mutableStateFlow.value = DEFAULT_FREE_STATE
 
+        composeTestRule.onNodeWithText("Premium").assertIsDisplayed()
         composeTestRule.onNodeWithText("Unlock advanced protection").assertIsDisplayed()
         composeTestRule.onNodeWithText("Trial started").assertDoesNotExist()
         composeTestRule.onNodeWithText("See what’s included").assertDoesNotExist()
