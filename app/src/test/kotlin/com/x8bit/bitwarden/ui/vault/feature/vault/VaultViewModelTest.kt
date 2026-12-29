@@ -115,7 +115,6 @@ import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
-import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -744,13 +743,16 @@ class VaultViewModelTest : BaseViewModelTest() {
             premiumCard = PremiumCard.UPGRADE,
             premiumTrialRow = trialRow,
         )
-        assertNotEquals(VaultState.ActionCardState.UpgradePremium, contentState.actionCard)
+        assertEquals(VaultState.ActionCardState.IntroducingArchive, contentState.actionCard)
 
         val noItemsState = createMockVaultState(viewState = VaultState.ViewState.NoItems).copy(
             premiumCard = PremiumCard.UPGRADE,
             premiumTrialRow = trialRow,
         )
-        assertNotEquals(VaultState.ActionCardState.UpgradePremium, noItemsState.actionCard)
+        assertEquals(
+            VaultState.ActionCardState.ImportItems(isPremiumTrialActive = false),
+            noItemsState.actionCard,
+        )
 
         // Once the row is gone, the upgrade card is offered again.
         assertEquals(
