@@ -92,12 +92,16 @@ class PlanViewModel @AssistedInject constructor(
             premiumStateManager.subscriptionStatusStateFlow.value.isPremiumViewEligible()
         val isSelfHosted = premiumStateManager.isSelfHosted
         val isInAppUpgradeAvailable = premiumStateManager.isInAppUpgradeAvailableFlow.value
+        val trialState = premiumTrialManager.premiumTrialStateFlow.value
         // There are no trials on self-hosted servers.
-        val premiumTrial = premiumTrialManager
-            .premiumTrialStateFlow
-            .value
-            .toPremiumTrialDetails(trialStartDate = activeAccount?.creationDate, clock = clock)
-            .takeUnless { showsPremiumView || isSelfHosted }
+        val premiumTrial = (trialState as? PremiumTrialState.Active)
+            ?.takeUnless { showsPremiumView || isSelfHosted }
+            ?.toPremiumTrialDetails(
+                trialStartDate = activeAccount?.creationDate,
+                // The price is added once the pricing has loaded.
+                premiumPriceText = null,
+                clock = clock,
+            )
         PlanState(
             isSelfHosted = isSelfHosted,
             isInAppUpgradeAvailable = isInAppUpgradeAvailable,
@@ -288,10 +292,12 @@ class PlanViewModel @AssistedInject constructor(
         val trialStartDate = authRepository.userStateFlow.value?.activeAccount?.creationDate
         mutableStateFlow.update {
             it.copy(
-                premiumTrial = trialState
-                    .toPremiumTrialDetails(trialStartDate = trialStartDate, clock = clock)
+                premiumTrial = trialState.toPremiumTrialDetails(
+                    trialStartDate = trialStartDate,
                     // The price is loaded separately, so keep the one we already have.
-                    ?.copy(premiumPriceText = it.premiumTrial?.premiumPriceText),
+                    premiumPriceText = it.premiumTrial?.premiumPriceText,
+                    clock = clock,
+                ),
             )
         }
     }
@@ -1331,17 +1337,17 @@ sealed class PlanAction {
 }
 
 /**
- * Returns the [PlanState.PremiumTrialDetails] of this trial when it is active, or `null`
- * otherwise. The dates are formatted for the user's locale in the [clock]'s time zone.
+ * Returns the [PlanState.PremiumTrialDetails] of this active trial. The dates are formatted for
+ * the user's locale in the [clock]'s time zone.
  */
-private fun PremiumTrialState.toPremiumTrialDetails(
+private fun PremiumTrialState.Active.toPremiumTrialDetails(
     trialStartDate: Instant?,
+    premiumPriceText: String?,
     clock: Clock,
-): PlanState.PremiumTrialDetails? {
-    val activeTrial = this as? PremiumTrialState.Active ?: return null
-    return PlanState.PremiumTrialDetails(
-        daysRemaining = activeTrial.daysRemaining,
-        endDateText = activeTrial.endDate.toFormattedDateStyle(
+): PlanState.PremiumTrialDetails =
+    PlanState.PremiumTrialDetails(
+        daysRemaining = daysRemaining,
+        endDateText = endDate.toFormattedDateStyle(
             dateStyle = FormatStyle.LONG,
             clock = clock,
         ),
@@ -1349,9 +1355,8 @@ private fun PremiumTrialState.toPremiumTrialDetails(
             dateStyle = FormatStyle.LONG,
             clock = clock,
         ),
-        premiumPriceText = null,
+        premiumPriceText = premiumPriceText,
     )
-}
 
 /**
  * Returns `true` when this status corresponds to a subscription that the user can still
