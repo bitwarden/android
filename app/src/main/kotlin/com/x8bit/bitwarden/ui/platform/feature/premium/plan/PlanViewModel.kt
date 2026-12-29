@@ -292,39 +292,48 @@ class PlanViewModel @AssistedInject constructor(
         action: PlanAction.Internal.PremiumTrialStateReceive,
     ) {
         if (state.showsPremiumView || state.isSelfHosted) return
-        val premiumTrial = action.state
-            .toPremiumTrialDetails(
-                trialStartDate = authRepository
-                    .userStateFlow
-                    .value
-                    ?.activeAccount
-                    ?.creationDate,
-                clock = clock,
+        when (action.state) {
+            is PremiumTrialState.Active -> updatePremiumTrial(trialState = action.state)
+            is PremiumTrialState.Ended -> updatePremiumTrialEnded(trialState = action.state)
+            PremiumTrialState.None -> clearPremiumTrial()
+        }
+    }
+
+    private fun updatePremiumTrial(trialState: PremiumTrialState.Active) {
+        val trialStartDate = authRepository.userStateFlow.value?.activeAccount?.creationDate
+        mutableStateFlow.update {
+            it.copy(
+                premiumTrial = trialState
+                    .toPremiumTrialDetails(trialStartDate = trialStartDate, clock = clock)
+                    // The price is loaded separately, so keep the one we already have.
+                    ?.copy(premiumPriceText = it.premiumTrial?.premiumPriceText),
             )
-            ?.copy(premiumPriceText = state.premiumTrial?.premiumPriceText)
-        if (premiumTrial != null) {
-            mutableStateFlow.update { it.copy(premiumTrial = premiumTrial) }
+        }
+    }
+
+    private fun updatePremiumTrialEnded(trialState: PremiumTrialState.Ended) {
+        val premiumTrialEnded = trialState.toPremiumTrialEndedDetails(
+            isEndAcknowledged = premiumTrialManager.isPremiumTrialEndAcknowledgedFlow.value,
+            clock = clock,
+        )
+        if (premiumTrialEnded == null) {
+            clearPremiumTrial()
             return
         }
-        val premiumTrialEnded = action.state
-            .toPremiumTrialEndedDetails(
-                isEndAcknowledged = premiumTrialManager.isPremiumTrialEndAcknowledgedFlow.value,
-                clock = clock,
+        mutableStateFlow.update {
+            it.copy(
+                premiumTrial = null,
+                premiumTrialEnded = premiumTrialEnded.copy(
+                    // The price is loaded separately, so keep the one we already have.
+                    premiumPriceText = it.premiumTrialEnded?.premiumPriceText
+                        ?: it.premiumTrial?.premiumPriceText,
+                ),
+                isShowingIncludedFeatures = false,
             )
-            ?.copy(
-                premiumPriceText = state.premiumTrialEnded?.premiumPriceText
-                    ?: state.premiumTrial?.premiumPriceText,
-            )
-        if (premiumTrialEnded != null) {
-            mutableStateFlow.update {
-                it.copy(
-                    premiumTrial = null,
-                    premiumTrialEnded = premiumTrialEnded,
-                    isShowingIncludedFeatures = false,
-                )
-            }
-            return
         }
+    }
+
+    private fun clearPremiumTrial() {
         mutableStateFlow.update {
             it.copy(
                 premiumTrial = null,
@@ -332,17 +341,19 @@ class PlanViewModel @AssistedInject constructor(
                 isShowingIncludedFeatures = false,
             )
         }
-        if (state.viewState is PlanState.ViewState.Content.Free.PremiumTrial) {
-            val isPremium = authRepository
-                .userStateFlow
-                .value
-                ?.activeAccount
-                ?.hasPremiumBeyondTrial == true
-            if (isPremium) {
-                promoteToPremiumView()
-            } else {
-                sendEvent(PlanEvent.NavigateBack)
-            }
+        // The other views stay on screen without the trial details.
+        if (state.viewState !is PlanState.ViewState.Content.Free.PremiumTrial) return
+
+        val isPremium = authRepository
+            .userStateFlow
+            .value
+            ?.activeAccount
+            ?.hasPremiumBeyondTrial == true
+        if (isPremium) {
+            // The trial is over because the user now has Premium.
+            promoteToPremiumView()
+        } else {
+            sendEvent(PlanEvent.NavigateBack)
         }
     }
 
