@@ -81,7 +81,7 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
           # Must stay false. A persisted token lands in .git/config as an http.extraheader, which the
-          # agent's `Bash(grep:*)` grant can read; the `Read(**/.git/**)` deny does not constrain Bash.
+          # agent's `Bash(grep:*)` grant can read.
           persist-credentials: false
 
       - name: Clone sdk-internal
