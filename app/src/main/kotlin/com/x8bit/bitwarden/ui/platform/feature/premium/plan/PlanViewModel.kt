@@ -92,18 +92,21 @@ class PlanViewModel @AssistedInject constructor(
             premiumStateManager.subscriptionStatusStateFlow.value.isPremiumViewEligible()
         val isSelfHosted = premiumStateManager.isSelfHosted
         val isInAppUpgradeAvailable = premiumStateManager.isInAppUpgradeAvailableFlow.value
+        val trialState = premiumTrialManager.premiumTrialStateFlow.value
         // There are no trials on self-hosted servers.
         val isTrialShown = !showsPremiumView && !isSelfHosted
-        val premiumTrialState = premiumTrialManager.premiumTrialStateFlow.value
-        val premiumTrial = premiumTrialState
-            .toPremiumTrialDetails(trialStartDate = activeAccount?.creationDate, clock = clock)
-            .takeIf { isTrialShown }
-        val premiumTrialEnded = premiumTrialState
-            .toPremiumTrialEndedDetails(
-                isEndAcknowledged = premiumTrialManager.isPremiumTrialEndAcknowledgedFlow.value,
+        val premiumTrial = (trialState as? PremiumTrialState.Active)
+            ?.takeIf { isTrialShown }
+            ?.toPremiumTrialDetails(
+                trialStartDate = activeAccount?.creationDate,
+                // The price is added once the pricing has loaded.
+                premiumPriceText = null,
                 clock = clock,
             )
-            .takeIf { isTrialShown }
+        val premiumTrialEnded = (trialState as? PremiumTrialState.Ended)
+            ?.takeIf { isTrialShown }
+            ?.takeUnless { premiumTrialManager.isPremiumTrialEndAcknowledgedFlow.value }
+            ?.toPremiumTrialEndedDetails(premiumPriceText = null, clock = clock)
         PlanState(
             isSelfHosted = isSelfHosted,
             isInAppUpgradeAvailable = isInAppUpgradeAvailable,
@@ -303,30 +306,29 @@ class PlanViewModel @AssistedInject constructor(
         val trialStartDate = authRepository.userStateFlow.value?.activeAccount?.creationDate
         mutableStateFlow.update {
             it.copy(
-                premiumTrial = trialState
-                    .toPremiumTrialDetails(trialStartDate = trialStartDate, clock = clock)
+                premiumTrial = trialState.toPremiumTrialDetails(
+                    trialStartDate = trialStartDate,
                     // The price is loaded separately, so keep the one we already have.
-                    ?.copy(premiumPriceText = it.premiumTrial?.premiumPriceText),
+                    premiumPriceText = it.premiumTrial?.premiumPriceText,
+                    clock = clock,
+                ),
             )
         }
     }
 
     private fun updatePremiumTrialEnded(trialState: PremiumTrialState.Ended) {
-        val premiumTrialEnded = trialState.toPremiumTrialEndedDetails(
-            isEndAcknowledged = premiumTrialManager.isPremiumTrialEndAcknowledgedFlow.value,
-            clock = clock,
-        )
-        if (premiumTrialEnded == null) {
+        if (premiumTrialManager.isPremiumTrialEndAcknowledgedFlow.value) {
             clearPremiumTrial()
             return
         }
         mutableStateFlow.update {
             it.copy(
                 premiumTrial = null,
-                premiumTrialEnded = premiumTrialEnded.copy(
+                premiumTrialEnded = trialState.toPremiumTrialEndedDetails(
                     // The price is loaded separately, so keep the one we already have.
                     premiumPriceText = it.premiumTrialEnded?.premiumPriceText
                         ?: it.premiumTrial?.premiumPriceText,
+                    clock = clock,
                 ),
                 isShowingIncludedFeatures = false,
             )
@@ -1403,37 +1405,33 @@ sealed class PlanAction {
 }
 
 /**
- * Returns the [PlanState.PremiumTrialEndedDetails] of this trial when it has ended and the user
- * has not acknowledged it, or `null` otherwise. The date is formatted for the user's locale in the
- * [clock]'s time zone.
+ * Returns the [PlanState.PremiumTrialEndedDetails] of this ended trial. The date is formatted for
+ * the user's locale in the [clock]'s time zone.
  */
-private fun PremiumTrialState.toPremiumTrialEndedDetails(
-    isEndAcknowledged: Boolean,
+private fun PremiumTrialState.Ended.toPremiumTrialEndedDetails(
+    premiumPriceText: String?,
     clock: Clock,
-): PlanState.PremiumTrialEndedDetails? {
-    val endedTrial = this as? PremiumTrialState.Ended ?: return null
-    if (isEndAcknowledged) return null
-    return PlanState.PremiumTrialEndedDetails(
-        endDateText = endedTrial.endDate.toFormattedDateStyle(
+): PlanState.PremiumTrialEndedDetails =
+    PlanState.PremiumTrialEndedDetails(
+        endDateText = endDate.toFormattedDateStyle(
             dateStyle = FormatStyle.LONG,
             clock = clock,
         ),
-        premiumPriceText = null,
+        premiumPriceText = premiumPriceText,
     )
-}
 
 /**
- * Returns the [PlanState.PremiumTrialDetails] of this trial when it is active, or `null`
- * otherwise. The dates are formatted for the user's locale in the [clock]'s time zone.
+ * Returns the [PlanState.PremiumTrialDetails] of this active trial. The dates are formatted for
+ * the user's locale in the [clock]'s time zone.
  */
-private fun PremiumTrialState.toPremiumTrialDetails(
+private fun PremiumTrialState.Active.toPremiumTrialDetails(
     trialStartDate: Instant?,
+    premiumPriceText: String?,
     clock: Clock,
-): PlanState.PremiumTrialDetails? {
-    val activeTrial = this as? PremiumTrialState.Active ?: return null
-    return PlanState.PremiumTrialDetails(
-        daysRemaining = activeTrial.daysRemaining,
-        endDateText = activeTrial.endDate.toFormattedDateStyle(
+): PlanState.PremiumTrialDetails =
+    PlanState.PremiumTrialDetails(
+        daysRemaining = daysRemaining,
+        endDateText = endDate.toFormattedDateStyle(
             dateStyle = FormatStyle.LONG,
             clock = clock,
         ),
@@ -1441,9 +1439,8 @@ private fun PremiumTrialState.toPremiumTrialDetails(
             dateStyle = FormatStyle.LONG,
             clock = clock,
         ),
-        premiumPriceText = null,
+        premiumPriceText = premiumPriceText,
     )
-}
 
 /**
  * Returns `true` when this status corresponds to a subscription that the user can still
