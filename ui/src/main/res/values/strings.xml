@@ -1454,4 +1454,8 @@ Do you want to switch to this account?</string>
     <string name="remove_desktop_app">Remove desktop app</string>
     <string name="remove_desktop_app_format">Remove desktop app %1$s</string>
     <string name="this_pairing_cant_be_read">This pairing can’t be read. Remove it, then pair the app again on the Bitwarden desktop app.</string>
+    <string name="default_owner">Default owner</string>
+    <string name="default_owner_description">Choose the default vault or organization for newly created items.</string>
+    <string name="default_collection">Default collection</string>
+    <string name="default_collection_description">Choose the default collection when creating items in your default organization.</string>
 </resources>

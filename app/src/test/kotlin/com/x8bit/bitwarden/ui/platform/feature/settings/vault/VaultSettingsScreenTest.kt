@@ -2,12 +2,15 @@ package com.x8bit.bitwarden.ui.platform.feature.settings.vault
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.bitwarden.core.data.repository.util.bufferedMutableSharedFlow
 import com.bitwarden.ui.platform.components.snackbar.model.BitwardenSnackbarData
+import com.bitwarden.ui.platform.resource.BitwardenString
 import com.bitwarden.ui.util.asText
 import com.x8bit.bitwarden.ui.platform.base.BitwardenComposeTest
 import io.mockk.every
@@ -15,6 +18,7 @@ import io.mockk.just
 import io.mockk.mockk
 import io.mockk.runs
 import io.mockk.verify
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import org.junit.Assert.assertTrue
@@ -152,6 +156,152 @@ class VaultSettingsScreenTest : BitwardenComposeTest() {
         composeTestRule
             .onNodeWithText("message")
             .assertIsNotDisplayed()
+    }
+
+    @Test
+    fun `default owner and collection choosers should be hidden when no orgs are available`() {
+        composeTestRule.onNodeWithTag("DefaultOwnerChooser").assertDoesNotExist()
+        composeTestRule.onNodeWithTag("DefaultCollectionChooser").assertDoesNotExist()
+    }
+
+    @Test
+    fun `default owner chooser should display and send DefaultOwnerSelect when selected`() {
+        mutableStateFlow.update {
+            it.copy(
+                availableOwners = persistentListOf(
+                    VaultSettingsState.OwnerOption(
+                        id = null,
+                        name = BitwardenString.my_vault.asText(),
+                    ),
+                    VaultSettingsState.OwnerOption(id = "org-1", name = "Acme".asText()),
+                ),
+                selectedOwnerId = null,
+            )
+        }
+
+        composeTestRule.onNodeWithTag("DefaultCollectionChooser").assertDoesNotExist()
+        composeTestRule
+            .onNodeWithTag("DefaultOwnerChooser")
+            .performScrollTo()
+            .assertIsDisplayed()
+            .performClick()
+        composeTestRule.onNodeWithText("Acme").performClick()
+
+        verify {
+            viewModel.trySendAction(
+                VaultSettingsAction.DefaultOwnerSelect(organizationId = "org-1"),
+            )
+        }
+    }
+
+    @Test
+    fun `default collection chooser should display and send select action when org is selected`() {
+        mutableStateFlow.update {
+            it.copy(
+                availableOwners = persistentListOf(
+                    VaultSettingsState.OwnerOption(
+                        id = null,
+                        name = BitwardenString.my_vault.asText(),
+                    ),
+                    VaultSettingsState.OwnerOption(id = "org-1", name = "Acme".asText()),
+                ),
+                selectedOwnerId = "org-1",
+                availableCollections = persistentListOf(
+                    VaultSettingsState.CollectionOption(
+                        id = null,
+                        name = BitwardenString.none.asText(),
+                    ),
+                    VaultSettingsState.CollectionOption(
+                        id = "col-1",
+                        name = "Engineering".asText(),
+                    ),
+                ),
+                selectedCollectionId = null,
+            )
+        }
+
+        composeTestRule
+            .onNodeWithTag("DefaultCollectionChooser")
+            .performScrollTo()
+            .assertIsDisplayed()
+            .performClick()
+        composeTestRule.onNodeWithText("Engineering").performClick()
+
+        verify {
+            viewModel.trySendAction(
+                VaultSettingsAction.DefaultCollectionSelect(collectionId = "col-1"),
+            )
+        }
+    }
+
+    @Test
+    fun `default owner chooser should hide My vault when personal ownership is disabled`() {
+        mutableStateFlow.update {
+            it.copy(
+                availableOwners = persistentListOf(
+                    VaultSettingsState.OwnerOption(id = "org-1", name = "Acme".asText()),
+                ),
+                selectedOwnerId = "org-1",
+                isPersonalOwnershipDisabled = true,
+            )
+        }
+
+        composeTestRule
+            .onNodeWithTag("DefaultOwnerChooser")
+            .performScrollTo()
+            .assertIsDisplayed()
+            .performClick()
+        composeTestRule.onNodeWithText("My vault").assertDoesNotExist()
+    }
+
+    @Test
+    fun `default owner and collection choosers should select duplicate names by ID`() {
+        mutableStateFlow.update {
+            it.copy(
+                availableOwners = persistentListOf(
+                    VaultSettingsState.OwnerOption(
+                        id = null,
+                        name = BitwardenString.my_vault.asText(),
+                    ),
+                    VaultSettingsState.OwnerOption(id = "org-1", name = "Acme".asText()),
+                    VaultSettingsState.OwnerOption(id = "org-2", name = "Acme".asText()),
+                ),
+                selectedOwnerId = "org-1",
+                availableCollections = persistentListOf(
+                    VaultSettingsState.CollectionOption(
+                        id = null,
+                        name = BitwardenString.none.asText(),
+                    ),
+                    VaultSettingsState.CollectionOption(id = "col-1", name = "Shared".asText()),
+                    VaultSettingsState.CollectionOption(id = "col-2", name = "Shared".asText()),
+                ),
+                selectedCollectionId = "col-1",
+            )
+        }
+
+        composeTestRule
+            .onNodeWithTag("DefaultOwnerChooser")
+            .performScrollTo()
+            .performClick()
+        // Index 0 is the field's displayed label; index 1 is org-1; index 2 is org-2.
+        composeTestRule.onAllNodesWithText("Acme")[2].performClick()
+        verify {
+            viewModel.trySendAction(
+                VaultSettingsAction.DefaultOwnerSelect(organizationId = "org-2"),
+            )
+        }
+
+        composeTestRule
+            .onNodeWithTag("DefaultCollectionChooser")
+            .performScrollTo()
+            .performClick()
+        // Index 0 is the field's displayed label; index 1 is col-1; index 2 is col-2.
+        composeTestRule.onAllNodesWithText("Shared")[2].performClick()
+        verify {
+            viewModel.trySendAction(
+                VaultSettingsAction.DefaultCollectionSelect(collectionId = "col-2"),
+            )
+        }
     }
 }
 
