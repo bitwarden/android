@@ -196,8 +196,6 @@ class VaultAddEditViewModel @AssistedInject constructor(
             VaultAddEditState(
                 isCardScannerEnabled = featureFlagManager
                     .getFeatureFlag(FlagKey.CardScanner) && !buildInfoManager.isFdroid,
-                isVfo1FoundationEnabled = featureFlagManager
-                    .getFeatureFlag(FlagKey.Vfo1Foundation),
                 isDesktopAutoTypeEnabled = featureFlagManager
                     .getFeatureFlag(FlagKey.DesktopAutoType),
                 vaultAddEditType = vaultAddEditType,
@@ -316,12 +314,6 @@ class VaultAddEditViewModel @AssistedInject constructor(
         featureFlagManager
             .getFeatureFlagFlow(FlagKey.CardScanner)
             .map { VaultAddEditAction.Internal.CardScannerFlagUpdateReceive(it) }
-            .onEach(::sendAction)
-            .launchIn(viewModelScope)
-
-        featureFlagManager
-            .getFeatureFlagFlow(FlagKey.Vfo1Foundation)
-            .map { VaultAddEditAction.Internal.Vfo1FoundationFlagUpdateReceive(it) }
             .onEach(::sendAction)
             .launchIn(viewModelScope)
 
@@ -554,11 +546,7 @@ class VaultAddEditViewModel @AssistedInject constructor(
             content.common.selectedOwner?.collections?.all { !it.isSelected } == true
         ) {
             showGenericErrorDialog(
-                message = if (state.isVfo1FoundationEnabled) {
-                    BitwardenString.you_must_select_at_least_one_shared_folder.asText()
-                } else {
-                    BitwardenString.select_one_collection.asText()
-                },
+                message = BitwardenString.you_must_select_at_least_one_shared_folder.asText(),
             )
             true
         } else if (
@@ -1946,10 +1934,6 @@ class VaultAddEditViewModel @AssistedInject constructor(
                 handleCardScannerFlagUpdateReceive(action)
             }
 
-            is VaultAddEditAction.Internal.Vfo1FoundationFlagUpdateReceive -> {
-                handleVfo1FoundationFlagUpdateReceive(action)
-            }
-
             is VaultAddEditAction.Internal.DesktopAutoTypeFlagUpdateReceive -> {
                 handleDesktopAutoTypeFlagUpdateReceive(action)
             }
@@ -2191,25 +2175,6 @@ class VaultAddEditViewModel @AssistedInject constructor(
         }
     }
 
-    private fun handleVfo1FoundationFlagUpdateReceive(
-        action: VaultAddEditAction.Internal.Vfo1FoundationFlagUpdateReceive,
-    ) {
-        if (action.isEnabled == state.isVfo1FoundationEnabled) return
-        mutableStateFlow.update { it.copy(isVfo1FoundationEnabled = action.isEnabled) }
-
-        val vaultData = vaultRepository.vaultDataStateFlow.value.data ?: return
-        viewModelScope.launch {
-            sendAction(
-                VaultAddEditAction.Internal.DetermineContentStateResultReceive(
-                    vaultAddEditState = state.determineContentState(
-                        vaultData = vaultData,
-                        userData = authRepository.userStateFlow.value,
-                    ),
-                ),
-            )
-        }
-    }
-
     private fun handleDesktopAutoTypeFlagUpdateReceive(
         action: VaultAddEditAction.Internal.DesktopAutoTypeFlagUpdateReceive,
     ) {
@@ -2420,7 +2385,6 @@ class VaultAddEditViewModel @AssistedInject constructor(
                             activeAccount = currentAccount,
                             isIndividualVaultDisabled = isIndividualVaultDisabled,
                             resourceManager = resourceManager,
-                            isVfo1FoundationEnabled = state.isVfo1FoundationEnabled,
                         )
                 },
         )
@@ -2855,7 +2819,6 @@ data class VaultAddEditState(
     val defaultUriMatchType: UriMatchType,
     private val shouldShowCoachMarkTour: Boolean,
     val isCardScannerEnabled: Boolean,
-    val isVfo1FoundationEnabled: Boolean,
     val isDesktopAutoTypeEnabled: Boolean,
 ) : Parcelable {
 
@@ -4623,13 +4586,6 @@ sealed class VaultAddEditAction {
          * Indicates that the Card Scanner flag has been updated.
          */
         data class CardScannerFlagUpdateReceive(
-            val isEnabled: Boolean,
-        ) : Internal()
-
-        /**
-         * Indicates that the VFO-1 foundation flag has been updated.
-         */
-        data class Vfo1FoundationFlagUpdateReceive(
             val isEnabled: Boolean,
         ) : Internal()
 

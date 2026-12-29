@@ -41,8 +41,10 @@ sealed class VaultItemLocation : Parcelable {
     @Parcelize
     data class Collection(
         override val name: String,
-        @get:DrawableRes override val icon: Int = BitwardenDrawable.ic_collections,
-    ) : VaultItemLocation()
+    ) : VaultItemLocation() {
+        override val icon: Int
+            get() = BitwardenDrawable.ic_shared_folder
+    }
 
     /**
      * Represents a folder assignment.
