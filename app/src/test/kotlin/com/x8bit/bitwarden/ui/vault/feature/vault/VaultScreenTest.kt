@@ -2017,9 +2017,6 @@ class VaultScreenTest : BitwardenComposeTest() {
         )
 
         composeTestRule
-            .onNodeWithTag(testTag = "PremiumTrialRow")
-            .assertIsDisplayed()
-        composeTestRule
             .onNodeWithText(text = "Premium trial")
             .assertIsDisplayed()
         composeTestRule
@@ -2038,7 +2035,7 @@ class VaultScreenTest : BitwardenComposeTest() {
         )
 
         composeTestRule
-            .onNodeWithTag(testTag = "PremiumTrialRow")
+            .onNodeWithText(text = "Premium trial")
             .assertDoesNotExist()
         composeTestRule
             .onNodeWithText(text = "1 day left")
@@ -2070,7 +2067,7 @@ class VaultScreenTest : BitwardenComposeTest() {
         )
 
         composeTestRule
-            .onNodeWithTag(testTag = "PremiumTrialRow")
+            .onNodeWithText(text = "Premium trial")
             .assertDoesNotExist()
     }
 
@@ -2085,7 +2082,7 @@ class VaultScreenTest : BitwardenComposeTest() {
         )
 
         composeTestRule
-            .onNodeWithTag(testTag = "PremiumTrialRow")
+            .onNodeWithText(text = "Premium trial")
             .performClick()
 
         verify(exactly = 1) { viewModel.trySendAction(VaultAction.PremiumTrialRowClick) }
