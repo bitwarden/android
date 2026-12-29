@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import com.bitwarden.core.data.util.toFormattedDateStyle
 import com.bitwarden.data.repository.util.baseWebVaultUrlOrDefault
 import com.bitwarden.ui.platform.base.BaseViewModel
+import com.bitwarden.ui.platform.base.DeferredBackgroundEvent
 import com.bitwarden.ui.platform.manager.intent.model.AuthTabData
 import com.bitwarden.ui.platform.resource.BitwardenDrawable
 import com.bitwarden.ui.platform.resource.BitwardenString
@@ -1186,7 +1187,7 @@ sealed class PlanEvent {
     /**
      * Navigate back to the previous screen.
      */
-    data object NavigateBack : PlanEvent()
+    data object NavigateBack : PlanEvent(), DeferredBackgroundEvent
 
     /**
      * Navigate to the vault.
