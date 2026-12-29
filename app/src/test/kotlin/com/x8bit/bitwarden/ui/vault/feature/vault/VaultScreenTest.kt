@@ -8,6 +8,7 @@ import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.filter
 import androidx.compose.ui.test.filterToOne
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -2016,12 +2017,19 @@ class VaultScreenTest : BitwardenComposeTest() {
             viewState = DEFAULT_CONTENT_VIEW_STATE,
         )
 
-        composeTestRule
+        val trialRowBottom = composeTestRule
             .onNodeWithText(text = "Premium trial")
             .assertIsDisplayed()
+            .getUnclippedBoundsInRoot()
+            .bottom
         composeTestRule
             .onNodeWithText(text = "30 days left")
             .assertIsDisplayed()
+        val firstSectionTop = composeTestRule
+            .onNodeWithText(text = "TYPES")
+            .getUnclippedBoundsInRoot()
+            .top
+        assertTrue(trialRowBottom <= firstSectionTop)
     }
 
     @Test
