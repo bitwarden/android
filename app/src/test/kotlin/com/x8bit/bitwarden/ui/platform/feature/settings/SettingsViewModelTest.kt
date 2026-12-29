@@ -26,7 +26,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
-import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.time.Instant
@@ -512,19 +511,10 @@ class SettingsViewModelTest : BaseViewModelTest() {
             val state = createViewModel().stateFlow.value
 
             assertEquals(
-                DEFAULT_STATE.copy(
-                    isPlanRowEligible = true,
-                    premiumTrialDaysRemaining = 30,
-                    isInAppUpgradeAvailable = true,
-                ),
+                DEFAULT_STATE.copy(isPlanRowEligible = true, planRow = US_TRIAL_PLAN_ROW),
                 state,
             )
             assertTrue(state.settingRows.contains(Settings.PLAN))
-            assertEquals(BitwardenString.plan.asText(), state.planRowText)
-            assertEquals(
-                BitwardenPlurals.premium_trial_dot_x_days_left.asPluralsText(quantity = 30, 30),
-                state.planRowDescription,
-            )
         }
 
     @Test
@@ -536,19 +526,10 @@ class SettingsViewModelTest : BaseViewModelTest() {
             val state = createViewModel().stateFlow.value
 
             assertEquals(
-                DEFAULT_STATE.copy(
-                    isPlanRowEligible = true,
-                    premiumTrialDaysRemaining = 30,
-                    isInAppUpgradeAvailable = false,
-                ),
+                DEFAULT_STATE.copy(isPlanRowEligible = true, planRow = NON_US_TRIAL_PLAN_ROW),
                 state,
             )
             assertTrue(state.settingRows.contains(Settings.PLAN))
-            assertEquals(BitwardenString.premium_trial.asText(), state.planRowText)
-            assertEquals(
-                BitwardenPlurals.x_days_left.asPluralsText(quantity = 30, 30),
-                state.planRowDescription,
-            )
         }
 
     @Test
@@ -557,17 +538,11 @@ class SettingsViewModelTest : BaseViewModelTest() {
         mutablePremiumTrialStateFlow.value = PremiumTrialState.Ended(endDate = TRIAL_END_DATE)
         listOf(true, false).forEach { isInAppUpgradeAvailable ->
             mutableIsInAppUpgradeAvailableFlow.value = isInAppUpgradeAvailable
-            val state = createViewModel().stateFlow.value
 
             assertEquals(
-                DEFAULT_STATE.copy(
-                    isPlanRowEligible = true,
-                    isInAppUpgradeAvailable = isInAppUpgradeAvailable,
-                ),
-                state,
+                DEFAULT_STATE.copy(isPlanRowEligible = true),
+                createViewModel().stateFlow.value,
             )
-            assertEquals(BitwardenString.plan.asText(), state.planRowText)
-            assertNull(state.planRowDescription)
         }
     }
 
@@ -576,17 +551,11 @@ class SettingsViewModelTest : BaseViewModelTest() {
         mutablePlanRowEligibleFlow.value = true
         listOf(true, false).forEach { isInAppUpgradeAvailable ->
             mutableIsInAppUpgradeAvailableFlow.value = isInAppUpgradeAvailable
-            val state = createViewModel().stateFlow.value
 
             assertEquals(
-                DEFAULT_STATE.copy(
-                    isPlanRowEligible = true,
-                    isInAppUpgradeAvailable = isInAppUpgradeAvailable,
-                ),
-                state,
+                DEFAULT_STATE.copy(isPlanRowEligible = true),
+                createViewModel().stateFlow.value,
             )
-            assertEquals(BitwardenString.plan.asText(), state.planRowText)
-            assertNull(state.planRowDescription)
         }
     }
 
@@ -597,24 +566,32 @@ class SettingsViewModelTest : BaseViewModelTest() {
             assertEquals(DEFAULT_STATE, awaitItem())
 
             mutablePremiumTrialStateFlow.value = ACTIVE_TRIAL
-            assertEquals(DEFAULT_STATE.copy(premiumTrialDaysRemaining = 30), awaitItem())
+            assertEquals(DEFAULT_STATE.copy(planRow = NON_US_TRIAL_PLAN_ROW), awaitItem())
 
             mutablePremiumTrialStateFlow.value = ACTIVE_TRIAL.copy(daysRemaining = 1)
-            val oneDayLeft = awaitItem()
-            assertEquals(DEFAULT_STATE.copy(premiumTrialDaysRemaining = 1), oneDayLeft)
             assertEquals(
-                BitwardenPlurals.x_days_left.asPluralsText(quantity = 1, 1),
-                oneDayLeft.planRowDescription,
+                DEFAULT_STATE.copy(
+                    planRow = NON_US_TRIAL_PLAN_ROW.copy(
+                        description = BitwardenPlurals.x_days_left.asPluralsText(quantity = 1, 1),
+                    ),
+                ),
+                awaitItem(),
             )
 
             mutableIsInAppUpgradeAvailableFlow.value = true
             assertEquals(
-                DEFAULT_STATE.copy(premiumTrialDaysRemaining = 1, isInAppUpgradeAvailable = true),
+                DEFAULT_STATE.copy(
+                    planRow = US_TRIAL_PLAN_ROW.copy(
+                        description = BitwardenPlurals
+                            .premium_trial_dot_x_days_left
+                            .asPluralsText(quantity = 1, 1),
+                    ),
+                ),
                 awaitItem(),
             )
 
             mutablePremiumTrialStateFlow.value = PremiumTrialState.Ended(endDate = TRIAL_END_DATE)
-            assertEquals(DEFAULT_STATE.copy(isInAppUpgradeAvailable = true), awaitItem())
+            assertEquals(DEFAULT_STATE, awaitItem())
         }
     }
 
@@ -636,6 +613,21 @@ private fun createUserState(
     every { activeAccount.hasPremiumBeyondTrial } returns (isPremium && !isPremiumTrialActive)
 }
 
+private val DEFAULT_PLAN_ROW = SettingsState.PlanRow(
+    text = BitwardenString.plan.asText(),
+    description = null,
+)
+
+private val US_TRIAL_PLAN_ROW = SettingsState.PlanRow(
+    text = BitwardenString.plan.asText(),
+    description = BitwardenPlurals.premium_trial_dot_x_days_left.asPluralsText(quantity = 30, 30),
+)
+
+private val NON_US_TRIAL_PLAN_ROW = SettingsState.PlanRow(
+    text = BitwardenString.premium_trial.asText(),
+    description = BitwardenPlurals.x_days_left.asPluralsText(quantity = 30, 30),
+)
+
 private val DEFAULT_STATE = SettingsState(
     isPreAuth = false,
     autoFillCount = 0,
@@ -643,8 +635,7 @@ private val DEFAULT_STATE = SettingsState(
     vaultCount = 0,
     showPlanBadge = false,
     isPlanRowEligible = false,
-    premiumTrialDaysRemaining = null,
-    isInAppUpgradeAvailable = false,
+    planRow = DEFAULT_PLAN_ROW,
 )
 
 private val TRIAL_END_DATE: Instant = Instant.parse("2027-01-02T12:00:00Z")

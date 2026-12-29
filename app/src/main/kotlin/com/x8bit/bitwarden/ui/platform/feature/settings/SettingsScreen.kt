@@ -132,8 +132,8 @@ fun SettingsScreen(
             state.settingRows.forEachIndexed { index, settingEntry ->
                 val isPlanRow = settingEntry == Settings.PLAN
                 BitwardenPushRow(
-                    text = if (isPlanRow) state.planRowText() else settingEntry.text(),
-                    description = state.planRowDescription?.takeIf { isPlanRow }?.invoke(),
+                    text = if (isPlanRow) state.planRow.text() else settingEntry.text(),
+                    description = state.planRow.description?.takeIf { isPlanRow }?.invoke(),
                     descriptionColor = BitwardenTheme.colorScheme.accent.foregroundPrimaryStrong,
                     onClick = {
                         viewModel.trySendAction(SettingsAction.SettingsClick(settingEntry))
