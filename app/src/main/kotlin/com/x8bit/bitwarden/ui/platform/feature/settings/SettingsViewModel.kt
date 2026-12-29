@@ -56,14 +56,13 @@ class SettingsViewModel @AssistedInject constructor(
         isUpgradedToPremiumCardEligible = premiumStateManager
             .isUpgradedToPremiumCardEligibleFlow
             .value,
-        premiumTrialDaysRemaining = premiumTrialManager
+        planRow = premiumTrialManager
             .premiumTrialStateFlow
             .value
-            .daysRemainingOrNull(),
-        isPremiumTrialEnded = premiumTrialManager
-            .premiumTrialRowStateFlow
-            .value is PremiumTrialRowState.Ended,
-        isInAppUpgradeAvailable = premiumStateManager.isInAppUpgradeAvailableFlow.value,
+            .toPlanRow(
+                premiumTrialRowState = premiumTrialManager.premiumTrialRowStateFlow.value,
+                isInAppUpgradeAvailable = premiumStateManager.isInAppUpgradeAvailableFlow.value,
+            ),
     ),
 ) {
     /**
@@ -120,8 +119,8 @@ class SettingsViewModel @AssistedInject constructor(
             premiumStateManager.isInAppUpgradeAvailableFlow,
         ) { premiumTrialState, premiumTrialRowState, isInAppUpgradeAvailable ->
             SettingsAction.Internal.PremiumTrialUpdateReceive(
-                daysRemaining = premiumTrialState.daysRemainingOrNull(),
-                isTrialEnded = premiumTrialRowState is PremiumTrialRowState.Ended,
+                premiumTrialState = premiumTrialState,
+                premiumTrialRowState = premiumTrialRowState,
                 isInAppUpgradeAvailable = isInAppUpgradeAvailable,
             )
         }
@@ -169,9 +168,10 @@ class SettingsViewModel @AssistedInject constructor(
     ) {
         mutableStateFlow.update {
             it.copy(
-                premiumTrialDaysRemaining = action.daysRemaining,
-                isPremiumTrialEnded = action.isTrialEnded,
-                isInAppUpgradeAvailable = action.isInAppUpgradeAvailable,
+                planRow = action.premiumTrialState.toPlanRow(
+                    premiumTrialRowState = action.premiumTrialRowState,
+                    isInAppUpgradeAvailable = action.isInAppUpgradeAvailable,
+                ),
             )
         }
     }
@@ -295,45 +295,9 @@ data class SettingsState(
     private val isPlanRowEligible: Boolean,
     private val isSelfHosted: Boolean = false,
     private val isUpgradedToPremiumCardEligible: Boolean = false,
-    private val premiumTrialDaysRemaining: Int?,
-    private val isPremiumTrialEnded: Boolean,
-    private val isInAppUpgradeAvailable: Boolean,
+    val planRow: PlanRow,
 ) {
     val shouldShowCloseButton: Boolean = isPreAuth
-
-    private val isPremiumTrialShown: Boolean =
-        premiumTrialDaysRemaining != null || isPremiumTrialEnded
-
-    /**
-     * The label of the plan row. Outside the US, where the plan cannot be upgraded in the app,
-     * the row is about the user's Premium trial while it is active or has just ended.
-     */
-    val planRowText: Text =
-        if (isPremiumTrialShown && !isInAppUpgradeAvailable) {
-            BitwardenString.premium_trial.asText()
-        } else {
-            Settings.PLAN.text
-        }
-
-    /**
-     * The description of the plan row: the days left in the user's Premium trial while it is
-     * active, that the trial ended while the vault says so too, or `null` otherwise.
-     */
-    val planRowDescription: Text? = premiumTrialDaysRemaining
-        ?.let { days ->
-            if (isInAppUpgradeAvailable) {
-                BitwardenPlurals.premium_trial_dot_x_days_left.asPluralsText(quantity = days, days)
-            } else {
-                BitwardenPlurals.x_days_left.asPluralsText(quantity = days, days)
-            }
-        }
-        ?: BitwardenString.trial_ended_dot_free_plan.asText().takeIf { isPremiumTrialEnded }
-
-    /**
-     * Whether the description of the plan row is shown in the accent color, as it is during an
-     * active Premium trial.
-     */
-    val isPlanRowDescriptionAccented: Boolean = premiumTrialDaysRemaining != null
 
     /**
      * Whether the "Upgraded to Premium" action card should be shown. The card is only visible
@@ -370,6 +334,19 @@ data class SettingsState(
         Settings.AUTO_FILL to autoFillCount,
         Settings.VAULT to vaultCount,
         Settings.PLAN to if (showPlanBadge) 1 else 0,
+    )
+
+    /**
+     * Models what the plan row displays.
+     *
+     * @property text The label of the row.
+     * @property description The text beneath the label, or `null` when there is none.
+     * @property isDescriptionAccented Whether the description is shown in the accent color.
+     */
+    data class PlanRow(
+        val text: Text,
+        val description: Text?,
+        val isDescriptionAccented: Boolean,
     )
 }
 
@@ -495,24 +472,65 @@ sealed class SettingsAction {
         /**
          * Indicates that the active user's Premium trial, or whether the in-app upgrade flow is
          * available, has been updated.
-         *
-         * @property daysRemaining The days left in an active Premium trial, or `null` when there
-         * is no active trial.
-         * @property isTrialEnded Whether the vault is telling the user that their trial ended.
          */
         data class PremiumTrialUpdateReceive(
-            val daysRemaining: Int?,
-            val isTrialEnded: Boolean,
+            val premiumTrialState: PremiumTrialState,
+            val premiumTrialRowState: PremiumTrialRowState,
             val isInAppUpgradeAvailable: Boolean,
         ) : Internal()
     }
 }
 
 /**
- * Returns the days left in the trial when it is active, or `null` otherwise.
+ * Returns what the plan row displays for this trial: the days left while the trial is active, or
+ * that it ended while the vault says so too. Outside the US, where the plan cannot be upgraded in
+ * the app, the row's label is then about the trial instead of the plan.
  */
-private fun PremiumTrialState.daysRemainingOrNull(): Int? =
-    (this as? PremiumTrialState.Active)?.daysRemaining
+private fun PremiumTrialState.toPlanRow(
+    premiumTrialRowState: PremiumTrialRowState,
+    isInAppUpgradeAvailable: Boolean,
+): SettingsState.PlanRow =
+    when (this) {
+        is PremiumTrialState.Active -> {
+            if (isInAppUpgradeAvailable) {
+                SettingsState.PlanRow(
+                    text = Settings.PLAN.text,
+                    description = BitwardenPlurals.premium_trial_dot_x_days_left.asPluralsText(
+                        quantity = daysRemaining,
+                        daysRemaining,
+                    ),
+                    isDescriptionAccented = true,
+                )
+            } else {
+                SettingsState.PlanRow(
+                    text = BitwardenString.premium_trial.asText(),
+                    description = BitwardenPlurals.x_days_left.asPluralsText(
+                        quantity = daysRemaining,
+                        daysRemaining,
+                    ),
+                    isDescriptionAccented = true,
+                )
+            }
+        }
+
+        is PremiumTrialState.Ended,
+        PremiumTrialState.None,
+            -> {
+            val isTrialEndedShown = premiumTrialRowState is PremiumTrialRowState.Ended
+            SettingsState.PlanRow(
+                text = if (isTrialEndedShown && !isInAppUpgradeAvailable) {
+                    BitwardenString.premium_trial.asText()
+                } else {
+                    Settings.PLAN.text
+                },
+                description = BitwardenString
+                    .trial_ended_dot_free_plan
+                    .asText()
+                    .takeIf { isTrialEndedShown },
+                isDescriptionAccented = false,
+            )
+        }
+    }
 
 /**
  * Enum representing the settings rows, such as "account security" or "vault".
