@@ -18,7 +18,6 @@ import com.bitwarden.ui.platform.base.BaseViewModel
 import com.bitwarden.ui.platform.components.icon.model.IconData
 import com.bitwarden.ui.platform.components.snackbar.model.BitwardenSnackbarData
 import com.bitwarden.ui.platform.manager.snackbar.SnackbarRelayManager
-import com.bitwarden.ui.platform.resource.BitwardenDrawable
 import com.bitwarden.ui.platform.resource.BitwardenPlurals
 import com.bitwarden.ui.platform.resource.BitwardenString
 import com.bitwarden.ui.util.Text
@@ -79,8 +78,7 @@ private const val KEY_TEMP_ATTACHMENT = "tempAttachmentFile"
 private const val KEY_HAS_SHOWN_CREATED_SNACKBAR = "hasShownCreatedSnackbar"
 
 /**
- * A holder for the raw flow values combined in [VaultItemViewModel]'s `init` block, used to free
- * up a slot for combining in the `vfo1-foundation` feature flag flow.
+ * A holder for the raw flow values combined in [VaultItemViewModel]'s `init` block.
  */
 private data class VaultItemCombinedFlowData(
     val cipherViewState: DataState<CipherView?>,
@@ -175,11 +173,8 @@ class VaultItemViewModel @AssistedInject constructor(
             )
         }
             .combine(
-                combine(
-                    featureFlagManager.getFeatureFlagFlow(key = FlagKey.Vfo1Foundation),
-                    featureFlagManager.getFeatureFlagFlow(key = FlagKey.DesktopAutoType),
-                ) { isVfo1FoundationEnabled, _ -> isVfo1FoundationEnabled },
-            ) { combinedFlowData, isVfo1FoundationEnabled ->
+                featureFlagManager.getFeatureFlagFlow(key = FlagKey.DesktopAutoType),
+            ) { combinedFlowData, _ ->
                 val cipherViewState = combinedFlowData.cipherViewState
                 val userState = combinedFlowData.userState
                 val authCodeState = combinedFlowData.authCodeState
@@ -258,20 +253,10 @@ class VaultItemViewModel @AssistedInject constructor(
                                     }
                                 }
                                 ?.name
-                            val collectionIcon = if (isVfo1FoundationEnabled) {
-                                BitwardenDrawable.ic_shared_folder
-                            } else {
-                                BitwardenDrawable.ic_collections
-                            }
                             val relatedLocations = persistentListOfNotNull(
                                 organizationName?.let { VaultItemLocation.Organization(it) },
                                 *collections
-                                    .map {
-                                        VaultItemLocation.Collection(
-                                            name = it,
-                                            icon = collectionIcon,
-                                        )
-                                    }
+                                    .map { VaultItemLocation.Collection(it) }
                                     .toTypedArray(),
                                 folderName?.let { VaultItemLocation.Folder(it) },
                             )
