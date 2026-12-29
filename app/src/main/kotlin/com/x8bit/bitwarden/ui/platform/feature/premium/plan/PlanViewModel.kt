@@ -197,11 +197,8 @@ class PlanViewModel @AssistedInject constructor(
                 }
             }
 
-            state.isSelfHosted -> {
-                // Nothing to load, we are good to go.
-            }
-
-            state.viewState is PlanState.ViewState.Content.Free.PremiumTrial -> {
+            state.isSelfHosted ||
+                state.viewState is PlanState.ViewState.Content.Free.PremiumTrial -> {
                 // Nothing to load, we are good to go.
             }
 
