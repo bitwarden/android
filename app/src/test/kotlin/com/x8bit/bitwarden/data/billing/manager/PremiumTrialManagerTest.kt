@@ -493,6 +493,7 @@ class PremiumTrialManagerTest {
             fakeAuthDiskSource.userState = userStateJsonWith(
                 account = createAccountJson(
                     premiumTrialEndDate = fixedClock.instant().plus(Duration.ofDays(30)),
+                    hasPremiumFromOrganization = true,
                 ),
             )
             mutableUpgradeLifecycleStateFlow.value = UpgradeLifecycleState.Premium(
