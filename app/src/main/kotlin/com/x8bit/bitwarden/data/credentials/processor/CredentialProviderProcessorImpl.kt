@@ -181,7 +181,7 @@ class CredentialProviderProcessorImpl(
     private fun UserState.Account.toCreatePasskeyEntry(
         isActive: Boolean,
     ): CreateEntry {
-        val accountName = name ?: email
+        val accountName = name?.takeIf { it.isNotBlank() } ?: email
         val entryBuilder = CreateEntry
             .Builder(
                 accountName = accountName,
@@ -229,7 +229,7 @@ class CredentialProviderProcessorImpl(
     private fun UserState.Account.toCreatePasswordEntry(
         isActive: Boolean,
     ): CreateEntry {
-        val accountName = name ?: email
+        val accountName = name?.takeIf { it.isNotBlank() } ?: email
         val entryBuilder = CreateEntry
             .Builder(
                 accountName = accountName,
