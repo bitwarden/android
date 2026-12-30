@@ -1485,8 +1485,7 @@ Do you want to switch to this account?</string>
     <string name="downgrade_to_free">Downgrade to Free</string>
     <string name="continue_with_free_plan">Continue with Free plan</string>
     <string name="youre_on_a_free_plan_now">You’re on a Free plan now</string>
-    <string name="nothing_was_deleted_upgrade_anytime">Nothing was deleted. Your Premium data is just paused. Upgrade anytime to pick up where you left off.</string>
-    <string name="to_upgrade_go_to_settings_and_select_plan">To upgrade, go to Settings and select Plan.</string>
+    <string name="nothing_was_deleted_to_upgrade_go_to_settings_and_select_plan">Nothing was deleted. Your Premium data is just paused. Upgrade anytime to pick up where you left off.\n\nTo upgrade, go to Settings and select Plan.</string>
     <string name="nothing_was_deleted_upgrade_anytime_in_the_web_app">Nothing was deleted. Your Premium data is just paused. Upgrade anytime in the Bitwarden web app to pick up where you left off.</string>
     <string name="desktop_app_autofill_can_only_be_used_on_the_bitwarden_desktop_app_learn_more">Desktop app autofill can only be used on the Bitwarden desktop app. <annotation link="learnMore">Learn more</annotation></string>
     <string name="remove_desktop_app">Remove desktop app</string>

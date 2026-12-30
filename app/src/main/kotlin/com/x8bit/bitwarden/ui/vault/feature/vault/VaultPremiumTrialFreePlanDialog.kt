@@ -20,15 +20,13 @@ fun VaultPremiumTrialFreePlanDialog(
 ) {
     BitwardenBasicDialog(
         title = stringResource(id = BitwardenString.youre_on_a_free_plan_now),
-        message = if (isInAppUpgradeAvailable) {
-            val message = stringResource(id = BitwardenString.nothing_was_deleted_upgrade_anytime)
-            val howToUpgrade = stringResource(
-                id = BitwardenString.to_upgrade_go_to_settings_and_select_plan,
-            )
-            "$message\n\n$howToUpgrade"
-        } else {
-            stringResource(id = BitwardenString.nothing_was_deleted_upgrade_anytime_in_the_web_app)
-        },
+        message = stringResource(
+            id = if (isInAppUpgradeAvailable) {
+                BitwardenString.nothing_was_deleted_to_upgrade_go_to_settings_and_select_plan
+            } else {
+                BitwardenString.nothing_was_deleted_upgrade_anytime_in_the_web_app
+            },
+        ),
         confirmButtonLabel = stringResource(id = BitwardenString.got_it),
         onDismissRequest = onDismiss,
     )
