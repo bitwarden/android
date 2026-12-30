@@ -368,7 +368,7 @@ private val PremiumTrialState.Ended.endedRowEndDate: Instant
  */
 private fun PremiumTrialRowInputs.toPremiumTrialRowState(clock: Clock): PremiumTrialRowState {
     if (lifecycle != UpgradeLifecycleState.Free) return PremiumTrialRowState.None
-    return when (val trialState = trialState) {
+    return when (trialState) {
         is PremiumTrialState.Active -> {
             if (trialState.daysRemaining <= PREMIUM_TRIAL_ENDING_SOON_DAYS) {
                 PremiumTrialRowState.EndingSoon(daysRemaining = trialState.daysRemaining)
