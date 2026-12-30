@@ -278,6 +278,19 @@ class SettingsScreenTest : AuthenticatorComposeTest() {
     }
 
     @Test
+    fun `on show website icons row click should send ShowWebsiteIconsChange event`() {
+        composeTestRule
+            .onNodeWithText(text = "Show website icons")
+            .performScrollTo()
+            .performClick()
+        verify(exactly = 1) {
+            viewModel.trySendAction(
+                SettingsAction.AppearanceChange.ShowWebsiteIconsChange(false),
+            )
+        }
+    }
+
+    @Test
     fun `Unlock with biometrics row should be hidden when hasBiometricsSupport is false`() {
         mutableStateFlow.value = DEFAULT_STATE
         composeTestRule
@@ -365,6 +378,7 @@ private val DEFAULT_STATE = SettingsState(
         theme = APP_THEME,
         isDynamicColorsSupported = true,
         isDynamicColorsEnabled = false,
+        showWebsiteIcons = true,
     ),
     isSubmitCrashLogsEnabled = true,
     isUnlockWithBiometricsEnabled = true,

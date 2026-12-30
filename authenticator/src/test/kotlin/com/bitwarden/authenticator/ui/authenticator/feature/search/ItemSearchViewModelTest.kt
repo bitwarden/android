@@ -56,9 +56,12 @@ class ItemSearchViewModelTest : BaseViewModelTest() {
     private val authenticatorBridgeManager = mockk<AuthenticatorBridgeManager>()
     private val mockClipboardManager = mockk<BitwardenClipboardManager>()
     private val mutableIsShowNextCodeEnabledFlow = MutableStateFlow(false)
+    private val mutableIsIconLoadingDisabledFlow = MutableStateFlow(true)
     private val mockSettingsRepository = mockk<SettingsRepository> {
         every { isShowNextCodeEnabled } returns false
         every { isShowNextCodeEnabledFlow } returns mutableIsShowNextCodeEnabledFlow
+        every { isIconLoadingDisabled } returns true
+        every { isIconLoadingDisabledFlow } returns mutableIsIconLoadingDisabledFlow
     }
     private val mutableSnackbarFlow = bufferedMutableSharedFlow<BitwardenSnackbarData>()
     private val snackbarRelayManager = mockk<SnackbarRelayManager<SnackbarRelay>> {
@@ -379,6 +382,7 @@ class ItemSearchViewModelTest : BaseViewModelTest() {
 private val DEFAULT_STATE: ItemSearchState = ItemSearchState(
     searchTerm = "",
     isShowNextCodeEnabled = false,
+    isIconLoadingDisabled = true,
     viewState = ItemSearchState.ViewState.Empty(message = null),
     dialog = null,
 )

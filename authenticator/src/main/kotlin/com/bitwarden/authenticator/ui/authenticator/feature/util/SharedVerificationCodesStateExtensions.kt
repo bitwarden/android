@@ -15,6 +15,7 @@ import kotlinx.collections.immutable.toImmutableList
 fun SharedVerificationCodesState.Success.toSharedCodesDisplayState(
     alertThresholdSeconds: Int,
     isShowNextCodeEnabled: Boolean,
+    isIconLoadingDisabled: Boolean,
     currentSections: List<SharedCodesDisplayState.SharedCodesAccountSection> = emptyList(),
 ): SharedCodesDisplayState.Codes {
     val codesMap =
@@ -27,6 +28,7 @@ fun SharedVerificationCodesState.Success.toSharedCodesDisplayState(
             it.toDisplayItem(
                 alertThresholdSeconds = alertThresholdSeconds,
                 isShowNextCodeEnabled = isShowNextCodeEnabled,
+                isIconLoadingDisabled = isIconLoadingDisabled,
                 // Always map based on Error state, because shared codes will never
                 // show "Copy to Bitwarden vault" action.
                 sharedVerificationCodesState = SharedVerificationCodesState.Error,

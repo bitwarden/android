@@ -21,6 +21,7 @@ private const val APP_TIMEOUT_IN_MINUTES_KEY = "appTimeoutInMinutes"
 private const val FIRST_LAUNCH_KEY = "hasSeenWelcomeTutorial"
 private const val CRASH_LOGGING_ENABLED_KEY = "crashLoggingEnabled"
 private const val SHOW_NEXT_CODE_ENABLED_KEY = "showNextCodeEnabled"
+private const val DISABLE_ICON_LOADING_KEY = "disableIconLoading"
 private const val SCREEN_CAPTURE_ALLOW_KEY = "screenCaptureAllowed"
 private const val HAS_USER_DISMISSED_DOWNLOAD_BITWARDEN_KEY =
     "hasUserDismissedDownloadBitwardenCard"
@@ -55,6 +56,9 @@ class SettingsDiskSourceImpl(
         bufferedMutableSharedFlow<Boolean?>()
 
     private val mutableIsShowNextCodeEnabledFlow =
+        bufferedMutableSharedFlow<Boolean?>()
+
+    private val mutableIsIconLoadingDisabledFlow =
         bufferedMutableSharedFlow<Boolean?>()
 
     private val mutableDefaultSaveOptionFlow =
@@ -171,6 +175,17 @@ class SettingsDiskSourceImpl(
     override val isShowNextCodeEnabledFlow: Flow<Boolean?>
         get() = mutableIsShowNextCodeEnabledFlow
             .onSubscription { emit(getBoolean(SHOW_NEXT_CODE_ENABLED_KEY)) }
+
+    override var isIconLoadingDisabled: Boolean?
+        get() = getBoolean(key = DISABLE_ICON_LOADING_KEY)
+        set(value) {
+            putBoolean(key = DISABLE_ICON_LOADING_KEY, value = value)
+            mutableIsIconLoadingDisabledFlow.tryEmit(value)
+        }
+
+    override val isIconLoadingDisabledFlow: Flow<Boolean?>
+        get() = mutableIsIconLoadingDisabledFlow
+            .onSubscription { emit(getBoolean(DISABLE_ICON_LOADING_KEY)) }
 
     override var hasUserDismissedDownloadBitwardenCard: Boolean?
         get() = getBoolean(HAS_USER_DISMISSED_DOWNLOAD_BITWARDEN_KEY)

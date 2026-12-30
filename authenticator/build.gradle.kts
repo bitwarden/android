@@ -229,6 +229,7 @@ dependencies {
     implementation(libs.androidx.splashscreen)
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.bitwarden.sdk)
+    implementation(libs.coil.coil.network.okhttp)
     implementation(platform(libs.google.firebase.bom))
     implementation(libs.google.firebase.cloud.messaging)
     implementation(libs.google.firebase.crashlytics)

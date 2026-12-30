@@ -88,6 +88,16 @@ interface SettingsDiskSource : FlightRecorderDiskSource {
     val isShowNextCodeEnabledFlow: Flow<Boolean?>
 
     /**
+     * The current setting for disabling website icon loading (or `null` if not set).
+     */
+    var isIconLoadingDisabled: Boolean?
+
+    /**
+     * Emits updates that track the [isIconLoadingDisabled] value.
+     */
+    val isIconLoadingDisabledFlow: Flow<Boolean?>
+
+    /**
      * Whether the user has previously dismissed the download Bitwarden action card.
      */
     var hasUserDismissedDownloadBitwardenCard: Boolean?

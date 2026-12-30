@@ -65,6 +65,7 @@ class ItemListingViewModel @Inject constructor(
     initialState = ItemListingState(
         alertThresholdSeconds = settingsRepository.authenticatorAlertThresholdSeconds,
         isShowNextCodeEnabled = settingsRepository.isShowNextCodeEnabled,
+        isIconLoadingDisabled = settingsRepository.isIconLoadingDisabled,
         viewState = ItemListingState.ViewState.Loading,
         dialog = null,
     ),
@@ -80,6 +81,12 @@ class ItemListingViewModel @Inject constructor(
         settingsRepository
             .isShowNextCodeEnabledFlow
             .map { ItemListingAction.Internal.IsShowNextCodeEnabledReceive(it) }
+            .onEach(::sendAction)
+            .launchIn(viewModelScope)
+
+        settingsRepository
+            .isIconLoadingDisabledFlow
+            .map { ItemListingAction.Internal.IsIconLoadingDisabledReceive(it) }
             .onEach(::sendAction)
             .launchIn(viewModelScope)
 
@@ -253,6 +260,10 @@ class ItemListingViewModel @Inject constructor(
 
             is ItemListingAction.Internal.IsShowNextCodeEnabledReceive -> {
                 handleIsShowNextCodeEnabledReceive(internalAction)
+            }
+
+            is ItemListingAction.Internal.IsIconLoadingDisabledReceive -> {
+                handleIsIconLoadingDisabledReceive(internalAction)
             }
 
             is ItemListingAction.Internal.TotpCodeReceive -> {
@@ -471,6 +482,25 @@ class ItemListingViewModel @Inject constructor(
         }
     }
 
+    private fun handleIsIconLoadingDisabledReceive(
+        action: ItemListingAction.Internal.IsIconLoadingDisabledReceive,
+    ) {
+        mutableStateFlow.update {
+            it.copy(
+                isIconLoadingDisabled = action.isIconLoadingDisabled,
+            )
+        }
+        val localCodesState = authenticatorRepository.getLocalVerificationCodesFlow().value
+        if (localCodesState.data != null) {
+            handleAuthenticatorDataReceive(
+                ItemListingAction.Internal.AuthCodesUpdated(
+                    localCodes = localCodesState,
+                    sharedCodesState = authenticatorRepository.sharedCodesStateFlow.value,
+                ),
+            )
+        }
+    }
+
     private fun handleDialogDismiss() {
         mutableStateFlow.update {
             it.copy(dialog = null)
@@ -505,6 +535,7 @@ class ItemListingViewModel @Inject constructor(
                 action.sharedCodesState.toSharedCodesDisplayState(
                     alertThresholdSeconds = state.alertThresholdSeconds,
                     isShowNextCodeEnabled = state.isShowNextCodeEnabled,
+                    isIconLoadingDisabled = state.isIconLoadingDisabled,
                     currentSections = currentCodes?.sections.orEmpty(),
                 )
             }
@@ -527,6 +558,7 @@ class ItemListingViewModel @Inject constructor(
                         it.toDisplayItem(
                             alertThresholdSeconds = state.alertThresholdSeconds,
                             isShowNextCodeEnabled = state.isShowNextCodeEnabled,
+                            isIconLoadingDisabled = state.isIconLoadingDisabled,
                             sharedVerificationCodesState = authenticatorRepository
                                 .sharedCodesStateFlow
                                 .value,
@@ -541,6 +573,7 @@ class ItemListingViewModel @Inject constructor(
                         it.toDisplayItem(
                             alertThresholdSeconds = state.alertThresholdSeconds,
                             isShowNextCodeEnabled = state.isShowNextCodeEnabled,
+                            isIconLoadingDisabled = state.isIconLoadingDisabled,
                             sharedVerificationCodesState = authenticatorRepository
                                 .sharedCodesStateFlow
                                 .value,
@@ -737,6 +770,7 @@ const val ISSUER = "issuer"
 data class ItemListingState(
     val alertThresholdSeconds: Int,
     val isShowNextCodeEnabled: Boolean,
+    val isIconLoadingDisabled: Boolean,
     val viewState: ViewState,
     val dialog: DialogState?,
 ) : Parcelable {
@@ -1021,6 +1055,13 @@ sealed class ItemListingAction {
          */
         data class IsShowNextCodeEnabledReceive(
             val isShowNextCodeEnabled: Boolean,
+        ) : Internal()
+
+        /**
+         * Indicates the icon loading disabled setting has been received.
+         */
+        data class IsIconLoadingDisabledReceive(
+            val isIconLoadingDisabled: Boolean,
         ) : Internal()
 
         /**

@@ -22,6 +22,7 @@ class SharedVerificationCodesStateTest {
             state.toSharedCodesDisplayState(
                 alertThresholdSeconds = ALERT_THRESHOLD,
                 isShowNextCodeEnabled = false,
+                isIconLoadingDisabled = true,
             ),
         )
     }
@@ -119,6 +120,7 @@ class SharedVerificationCodesStateTest {
             state.toSharedCodesDisplayState(
                 alertThresholdSeconds = ALERT_THRESHOLD,
                 isShowNextCodeEnabled = false,
+                isIconLoadingDisabled = true,
             ),
         )
     }
@@ -219,6 +221,7 @@ class SharedVerificationCodesStateTest {
                     it.copy(label = "junk to show that it does update the other values".asText())
                 },
                 isShowNextCodeEnabled = false,
+                isIconLoadingDisabled = true,
             ),
         )
     }

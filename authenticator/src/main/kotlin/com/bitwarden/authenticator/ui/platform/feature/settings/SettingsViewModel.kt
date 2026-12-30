@@ -72,6 +72,7 @@ class SettingsViewModel @Inject constructor(
             isScreenCaptureAllowed = settingsRepository.isScreenCaptureAllowed,
             isShowNextCodeEnabled = settingsRepository.isShowNextCodeEnabled,
             isDynamicColorsEnabled = settingsRepository.isDynamicColorsEnabled,
+            showWebsiteIcons = !settingsRepository.isIconLoadingDisabled,
             appTimeout = settingsRepository.appTimeoutState,
         ),
 ) {
@@ -85,6 +86,11 @@ class SettingsViewModel @Inject constructor(
         settingsRepository
             .isDynamicColorsEnabledFlow
             .map { SettingsAction.Internal.DynamicColorsUpdated(it) }
+            .onEach(::sendAction)
+            .launchIn(viewModelScope)
+        settingsRepository
+            .isIconLoadingDisabledFlow
+            .map { SettingsAction.Internal.ShowWebsiteIconsUpdated(!it) }
             .onEach(::sendAction)
             .launchIn(viewModelScope)
         settingsRepository
@@ -170,6 +176,10 @@ class SettingsViewModel @Inject constructor(
 
             is SettingsAction.Internal.ShowNextCodeUpdated -> {
                 handleShowNextCodeUpdated(action)
+            }
+
+            is SettingsAction.Internal.ShowWebsiteIconsUpdated -> {
+                handleShowWebsiteIconsUpdated(action)
             }
         }
     }
@@ -360,6 +370,14 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    private fun handleShowWebsiteIconsUpdated(
+        action: SettingsAction.Internal.ShowWebsiteIconsUpdated,
+    ) {
+        mutableStateFlow.update {
+            it.copy(appearance = it.appearance.copy(showWebsiteIcons = action.isEnabled))
+        }
+    }
+
     private fun handleSyncWithBitwardenClick() {
         when (authenticatorBridgeManager.accountSyncStateFlow.value) {
             AccountSyncState.AppNotInstalled -> {
@@ -399,7 +417,17 @@ class SettingsViewModel @Inject constructor(
             is SettingsAction.AppearanceChange.ThemeChange -> {
                 handleThemeChange(action)
             }
+
+            is SettingsAction.AppearanceChange.ShowWebsiteIconsChange -> {
+                handleShowWebsiteIconsChange(action)
+            }
         }
+    }
+
+    private fun handleShowWebsiteIconsChange(
+        action: SettingsAction.AppearanceChange.ShowWebsiteIconsChange,
+    ) {
+        settingsRepository.isIconLoadingDisabled = !action.isEnabled
     }
 
     private fun handleDynamicColorChange(
@@ -491,6 +519,7 @@ class SettingsViewModel @Inject constructor(
             isScreenCaptureAllowed: Boolean,
             isShowNextCodeEnabled: Boolean,
             isDynamicColorsEnabled: Boolean,
+            showWebsiteIcons: Boolean,
             appTimeout: AppTimeout,
         ): SettingsState {
             val currentYear = Year.now(clock)
@@ -507,6 +536,7 @@ class SettingsViewModel @Inject constructor(
                     theme = appTheme,
                     isDynamicColorsSupported = isBuildVersionAtLeast(Build.VERSION_CODES.S),
                     isDynamicColorsEnabled = isDynamicColorsEnabled,
+                    showWebsiteIcons = showWebsiteIcons,
                 ),
                 isUnlockWithBiometricsEnabled = unlockWithBiometricsEnabled,
                 isSubmitCrashLogsEnabled = isSubmitCrashLogsEnabled,
@@ -577,6 +607,7 @@ data class SettingsState(
         val theme: AppTheme,
         val isDynamicColorsSupported: Boolean,
         val isDynamicColorsEnabled: Boolean,
+        val showWebsiteIcons: Boolean,
     ) : Parcelable
 }
 
@@ -778,6 +809,13 @@ sealed class SettingsAction {
         data class DynamicColorChange(
             val isEnabled: Boolean,
         ) : AppearanceChange()
+
+        /**
+         * Indicates the user toggled the show website icons switch.
+         */
+        data class ShowWebsiteIconsChange(
+            val isEnabled: Boolean,
+        ) : AppearanceChange()
     }
 
     /**
@@ -850,6 +888,13 @@ sealed class SettingsAction {
          * Indicates that the show next code state on disk was updated.
          */
         data class ShowNextCodeUpdated(
+            val isEnabled: Boolean,
+        ) : Internal()
+
+        /**
+         * Indicates that the show website icons state on disk was updated.
+         */
+        data class ShowWebsiteIconsUpdated(
             val isEnabled: Boolean,
         ) : Internal()
     }
