@@ -214,9 +214,9 @@ class PremiumTrialManagerImpl(
                     ?: flowOf(true)
             },
         ) { trialState, lifecycle, isDialogShown ->
-            val daysRemaining = (trialState as? PremiumTrialState.Active)?.daysRemaining
             lifecycle == UpgradeLifecycleState.Free &&
-                daysRemaining == PREMIUM_TRIAL_LAST_DAY &&
+                trialState is PremiumTrialState.Active &&
+                trialState.daysRemaining == PREMIUM_TRIAL_LAST_DAY &&
                 !isDialogShown
         }
             .stateIn(
