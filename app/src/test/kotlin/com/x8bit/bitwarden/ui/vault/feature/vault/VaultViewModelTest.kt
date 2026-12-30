@@ -5093,6 +5093,30 @@ class VaultViewModelTest : BaseViewModelTest() {
             coVerify(exactly = 2) { billingRepository.getPremiumPlanPricing() }
         }
 
+    @Test
+    fun `a failed price fetch should not be retried when only the trial length changes`() =
+        runTest {
+            coEvery {
+                billingRepository.getPremiumPlanPricing()
+            } returns PremiumPlanPricingResult.Error(error = Throwable("Fail"))
+            mutableIsInAppUpgradeAvailableFlow.value = true
+            mutableShouldShowPremiumTrialLastDayDialogFlow.value = true
+            val viewModel = createViewModel()
+            advanceTimeBy(1000.milliseconds)
+
+            mutablePremiumTrialLengthDaysFlow.value = 30
+
+            assertEquals(
+                DEFAULT_STATE.copy(
+                    isInAppUpgradeAvailable = true,
+                    shouldShowPremiumTrialLastDayDialog = true,
+                    premiumTrialLengthDays = 30,
+                ),
+                viewModel.stateFlow.value,
+            )
+            coVerify(exactly = 1) { billingRepository.getPremiumPlanPricing() }
+        }
+
     @Suppress("MaxLineLength")
     @Test
     fun `shouldShowPremiumTrialLastDayDialogFlow should show the last day reminder after the delay`() =

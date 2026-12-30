@@ -404,27 +404,28 @@ class VaultViewModel @Inject constructor(
             }
             // Start listening for the trial welcome and the last day reminder only after the
             // browser autofill dialog has had its chance to show, so that they are always the last
-            // things shown. They are received together so that the welcome is always known before
-            // the reminder, which waits for it.
+            // things shown.
             combine(
                 premiumTrialManager.shouldShowPremiumTrialWelcomeFlow,
                 premiumTrialManager.premiumTrialLengthDaysFlow,
-                premiumTrialManager.shouldShowPremiumTrialLastDayDialogFlow,
-                ::Triple,
-            )
-                .collect { (shouldShowWelcome, trialLengthDays, shouldShowLastDayDialog) ->
-                    sendAction(
-                        VaultAction.Internal.PremiumTrialWelcomeEligibilityReceive(
-                            shouldShow = shouldShowWelcome,
-                            trialLengthDays = trialLengthDays,
-                        ),
-                    )
-                    sendAction(
-                        VaultAction.Internal.PremiumTrialLastDayDialogEligibilityReceive(
-                            shouldShow = shouldShowLastDayDialog,
-                        ),
+            ) { shouldShow, trialLengthDays ->
+                VaultAction.Internal.PremiumTrialWelcomeEligibilityReceive(
+                    shouldShow = shouldShow,
+                    trialLengthDays = trialLengthDays,
+                )
+            }
+                .onEach(::sendAction)
+                .launchIn(viewModelScope)
+
+            premiumTrialManager
+                .shouldShowPremiumTrialLastDayDialogFlow
+                .map {
+                    VaultAction.Internal.PremiumTrialLastDayDialogEligibilityReceive(
+                        shouldShow = it,
                     )
                 }
+                .onEach(::sendAction)
+                .launchIn(viewModelScope)
         }
     }
 
