@@ -117,6 +117,18 @@ sealed class PolicyInformation {
     ) : PolicyInformation()
 
     /**
+     * Represents a policy enforcing organization ownership of the user's vault items.
+     *
+     * @property shouldEnableIndividualItemsTransfer Indicates whether the user should be prompted
+     * to transfer their existing individual vault items to the organization.
+     */
+    @Serializable
+    data class OrganizationDataOwnership(
+        @SerialName("enableIndividualItemsTransfer")
+        val shouldEnableIndividualItemsTransfer: Boolean?,
+    ) : PolicyInformation()
+
+    /**
      * Represents a policy enforcing rules on the creation and sharing of Sends. Supersedes the
      * disable-send policy and [SendOptions] when the `pm-31885-send-controls` feature flag is
      * active.
