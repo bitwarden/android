@@ -10,6 +10,7 @@ import com.x8bit.bitwarden.data.autofill.accessibility.util.getSupportedBrowserO
 import com.x8bit.bitwarden.data.autofill.accessibility.util.isEditText
 import com.x8bit.bitwarden.data.autofill.accessibility.util.toUriOrNull
 import com.x8bit.bitwarden.data.platform.util.hasHttpProtocol
+import timber.log.Timber
 
 /**
  * The default implementation for the [AccessibilityParser].
@@ -48,13 +49,25 @@ internal class AccessibilityParserImpl(
                 rootNode.findAccessibilityNodeInfosByViewId("$packageName:id/$viewId")
             }
             .ifEmpty {
+                val toolbarNodes = browser
+                    .possibleToolbarContainerIds
+                    .flatMap { containerId ->
+                        rootNode.findAccessibilityNodeInfosByViewId("$packageName:id/$containerId")
+                    }
+                if (toolbarNodes.isEmpty() && browser.possibleUrlSemanticIds.isNotEmpty()) {
+                    Timber.d("No toolbar container found for $packageName")
+                }
                 browser
                     .possibleUrlSemanticIds
                     .flatMap { semanticId ->
                         // Semantic IDs are exposed as viewIdResourceName via testTagsAsResourceId
                         // and cannot be found via findAccessibilityNodeInfosByViewId on Firefox.
-                        accessibilityNodeInfoManager.findAccessibilityNodeInfoList(rootNode) {
-                            it.viewIdResourceName == semanticId
+                        toolbarNodes.flatMap { toolbarNode ->
+                            accessibilityNodeInfoManager.findAccessibilityNodeInfoList(
+                                toolbarNode,
+                            ) {
+                                it.viewIdResourceName == semanticId
+                            }
                         }
                     }
             }
