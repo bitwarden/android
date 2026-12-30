@@ -19,7 +19,8 @@ private const val LOGIN_TIMEOUT_MS = 60_000L
 
 /**
  * Launches Bitwarden from a fresh install and logs in as [account] on [serverUrl] with
- * UiAutomator, for cross-app tests that can't use the Compose rule. Ends on the vault.
+ * UiAutomator, for cross-app tests that can't use the Compose rule. Ends on the vault, or on the
+ * browser autofill dialog over it.
  */
 fun UiDevice.logInWithMasterPassword(serverUrl: String, account: SeededAccount) {
     val appPackage = InstrumentationRegistry.getInstrumentation().targetContext.packageName
@@ -38,7 +39,15 @@ fun UiDevice.logInWithMasterPassword(serverUrl: String, account: SeededAccount) 
     tap(By.res(Tags.CONTINUE_BUTTON))
     enterText(tag = Tags.MASTER_PASSWORD_FIELD, value = account.password, isPassword = true)
     tap(By.res(Tags.LOG_IN_BUTTON))
-    waitForAny(By.res(ScreenTags.VAULT), timeoutMs = LOGIN_TIMEOUT_MS)
+    // With Bitwarden as the autofill service, the vault can open behind the browser autofill
+    // dialog, which hides it from UiAutomator. Callers that enable autofill dismiss the dialog.
+    waitForAny(
+        By.res(ScreenTags.VAULT),
+        By.res(Tags.ALERT_POPUP).hasDescendant(
+            By.text(appString(BitwardenString.enable_browser_autofill_to_keep_filling_passwords)),
+        ),
+        timeoutMs = LOGIN_TIMEOUT_MS,
+    )
 }
 
 private object Tags {
@@ -50,4 +59,5 @@ private object Tags {
     const val CONTINUE_BUTTON = "ContinueButton"
     const val MASTER_PASSWORD_FIELD = "MasterPasswordEntry"
     const val LOG_IN_BUTTON = "LogInWithMasterPasswordButton"
+    const val ALERT_POPUP = "AlertPopup"
 }
