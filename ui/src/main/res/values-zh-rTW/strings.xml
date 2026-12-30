@@ -476,6 +476,7 @@
     <string name="specific_people">特定人員</string>
     <string name="specific_people_verification_info">分享此 Send 連結後，收件者需使用驗證碼驗證其電子郵件，才能檢視此 Send</string>
     <string name="anyone_with_password">任何持有您設定之密碼的人</string>
+    <string name="individuals_will_need_to_enter_this_password_to_view_this_send">對方必須輸入此密碼才能檢視此 Send</string>
     <string name="add_email">新增電子郵件</string>
     <string name="pending_delete">等待刪除</string>
     <string name="expired">已逾期</string>
@@ -608,9 +609,9 @@
     <string name="select_time">選擇時間</string>
     <string name="switch_input_mode">切換輸入模式</string>
     <string name="confirm_access">Confirm access</string>
-    <string name="deny_access">Deny access</string>
-    <string name="access_denied">Access denied</string>
-    <string name="account_access_requests">Account access requests</string>
+    <string name="deny_access">拒絕存取</string>
+    <string name="access_denied">已拒絕存取</string>
+    <string name="account_access_requests">帳號存取請求</string>
     <string name="no_thanks">不用了，謝謝</string>
     <string name="confirm_access_attempt_for_x">Confirm access attempt for %1$s</string>
     <string name="username_type">使用者名稱類型</string>
@@ -649,8 +650,8 @@ Do you want to switch to this account?</string>
     <string name="not_you">不是您嗎？</string>
     <string name="log_in_with_master_password">使用主密碼登入</string>
     <string name="log_in_initiated">登入已發起</string>
-    <string name="request_sent_to_your_device">Request sent to your device</string>
-    <string name="approve_this_request_in_your_bitwarden_account_on_another_unlocked_device_or_in_the_web_app">Approve this request in your Bitwarden account on another unlocked device or in the web app. Account access requests must be turned on in Settings.</string>
+    <string name="request_sent_to_your_device">請求已傳送到您的裝置</string>
+    <string name="approve_this_request_in_your_bitwarden_account_on_another_unlocked_device_or_in_the_web_app">在另一部已解鎖裝置或網頁版的 Bitwarden 帳號中核准此請求。必須在設定中啟用帳號存取請求。</string>
     <string name="make_sure_the_fingerprint_phrase_matches_the_one_below_before_approving">Make sure the Fingerprint phrase matches the one below before approving.</string>
     <string name="resend_notification">重新傳送通知</string>
     <string name="view_all_login_options">檢視所有登入選項</string>
@@ -698,7 +699,7 @@ Do you want to switch to this account?</string>
     <string name="format_x_separate_multiple_ur_is_with_a_comma">格式：%1$s，可用逗號分隔多組 URI。</string>
     <string name="invalid_uri">URI 無效</string>
     <string name="the_urix_is_already_blocked">已經封鎖 URI %1$s</string>
-    <string name="access_approved">Access approved</string>
+    <string name="access_approved">已核准存取</string>
     <string name="need_another_option_view_all_login_options">需要其他選項嗎？ <annotation link="viewAll">查看所有登入選項</annotation></string>
     <string name="log_in_with_device">使用裝置登入</string>
     <string name="logging_in_on">正登入到</string>
@@ -1434,11 +1435,22 @@ Do you want to switch to this account?</string>
     <string name="unlocking_will_require_your_master_password">解鎖時將需要您的主密碼。您可以在「設定」中重新開啟生物辨識。</string>
     <string name="set_up_autofill">設定自動填入</string>
     <string name="bitwarden_can_suggest_your_passwords_and_other_credentials">當您登入應用程式與網站時，Bitwarden 可以建議您的密碼與其他憑證。</string>
-    <string name="dont_remind_me_again">Don’t remind me again</string>
-    <string name="turn_on_autofill_in_x">Turn on autofill in %1$s</string>
+    <string name="dont_remind_me_again">不要再提醒我</string>
+    <string name="turn_on_autofill_in_x">啟用 %1$s 自動填入</string>
     <string name="x_needs_one_more_setting_before_bitwarden_can_fill_your_passwords">%1$s needs one more setting before Bitwarden can fill your passwords.</string>
     <string name="turn_on_in_x">Turn on in %1$s</string>
     <string name="having_trouble_get_help">Having trouble? Get help</string>
     <string name="text_to_share_required">要分享的文字（必填）</string>
+    <string name="desktop_app">Desktop app</string>
     <string name="invalid_app_pairing">Invalid app pairing</string>
+    <string name="welcome_to_your_free_bitwarden_vault">Welcome to your free Bitwarden vault</string>
+    <plurals name="weve_unlocked_premium_for_your_first_x_days_no_card_needed">
+        <item quantity="other">We’ve unlocked Premium for your first %1$d days. No card needed. After that, you’ll switch to the Free plan and can upgrade anytime to keep using Premium features.</item>
+    </plurals>
+    <string name="archive_items_you_dont_need_without_deleting_them">Archive items you don’t need without deleting them</string>
+    <string name="add_logins_ids_cards_and_other_items_to_get_started_using_premium">Add logins, IDs, cards, and other items to get started using Premium features.</string>
+    <string name="desktop_app_autofill_can_only_be_used_on_the_bitwarden_desktop_app_learn_more">Desktop app autofill can only be used on the Bitwarden desktop app. <annotation link="learnMore">Learn more</annotation></string>
+    <string name="remove_desktop_app">移除桌面應用程式</string>
+    <string name="remove_desktop_app_format">Remove desktop app %1$s</string>
+    <string name="this_pairing_cant_be_read">This pairing can’t be read. Remove it, then pair the app again on the Bitwarden desktop app.</string>
 </resources>
