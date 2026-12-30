@@ -425,7 +425,6 @@ private fun AssistStructure.traverse(
             windowNode
                 .rootViewNode
                 ?.traverse(
-                    parentWebsite = null,
                     isIdentityAutofillEnabled = isIdentityAutofillEnabled,
                     isAutofillImprovementsEnabled = isAutofillImprovementsEnabled,
                     depth = 1,
@@ -543,7 +542,6 @@ private fun ViewNodeTraversalData.copyAndMapAutofillViews(
  */
 @Suppress("CyclomaticComplexMethod", "LongMethod")
 private fun AssistStructure.ViewNode.traverse(
-    parentWebsite: String?,
     isIdentityAutofillEnabled: Boolean,
     isAutofillImprovementsEnabled: Boolean,
     depth: Int,
@@ -568,7 +566,6 @@ private fun AssistStructure.ViewNode.traverse(
     // it to the list. Otherwise, ignore the `AutofillId` associated with this `ViewNode`.
     this
         .toAutofillView(
-            parentWebsite = parentWebsite,
             isIdentityAutofillEnabled = isIdentityAutofillEnabled,
             isAutofillImprovementsEnabled = isAutofillImprovementsEnabled,
         )
@@ -601,7 +598,6 @@ private fun AssistStructure.ViewNode.traverse(
         // Extract the traversal data from each child view node and add it to the lists.
         getChildAt(i)
             .traverse(
-                parentWebsite = website,
                 isIdentityAutofillEnabled = isIdentityAutofillEnabled,
                 isAutofillImprovementsEnabled = isAutofillImprovementsEnabled,
                 depth = depth + 1,

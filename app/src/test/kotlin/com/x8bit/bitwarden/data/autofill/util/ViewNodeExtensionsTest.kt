@@ -106,7 +106,6 @@ class ViewNodeExtensionsTest {
 
         // Test
         val actual = viewNode.toAutofillView(
-            parentWebsite = null,
             isIdentityAutofillEnabled = true,
             isAutofillImprovementsEnabled = false,
         )
@@ -138,7 +137,6 @@ class ViewNodeExtensionsTest {
 
         // Test
         val actual = viewNode.toAutofillView(
-            parentWebsite = null,
             isIdentityAutofillEnabled = true,
             isAutofillImprovementsEnabled = false,
         )
@@ -158,7 +156,6 @@ class ViewNodeExtensionsTest {
         every { viewNode.htmlInfo.hints() } returns SUPPORTED_RAW_CARD_EXP_MONTH_HINTS
 
         val actual = viewNode.toAutofillView(
-            parentWebsite = null,
             isIdentityAutofillEnabled = true,
             isAutofillImprovementsEnabled = false,
         )
@@ -177,7 +174,6 @@ class ViewNodeExtensionsTest {
             every { viewNode.idEntry } returns idEntry
 
             val actual = viewNode.toAutofillView(
-                parentWebsite = null,
                 isIdentityAutofillEnabled = true,
                 isAutofillImprovementsEnabled = false,
             )
@@ -196,7 +192,6 @@ class ViewNodeExtensionsTest {
         SUPPORTED_RAW_CARD_EXP_MONTH_HINTS.forEach { hint ->
             every { viewNode.hint } returns hint
             val actual = viewNode.toAutofillView(
-                parentWebsite = null,
                 isIdentityAutofillEnabled = true,
                 isAutofillImprovementsEnabled = false,
             )
@@ -215,7 +210,6 @@ class ViewNodeExtensionsTest {
         every { viewNode.autofillHints } returns arrayOf(autofillHint)
 
         val actual = viewNode.toAutofillView(
-            parentWebsite = null,
             isIdentityAutofillEnabled = true,
             isAutofillImprovementsEnabled = false,
         )
@@ -234,7 +228,6 @@ class ViewNodeExtensionsTest {
             every { viewNode.hint } returns hint
 
             val actual = viewNode.toAutofillView(
-                parentWebsite = null,
                 isIdentityAutofillEnabled = true,
                 isAutofillImprovementsEnabled = false,
             )
@@ -254,7 +247,6 @@ class ViewNodeExtensionsTest {
         every { viewNode.htmlInfo.hints() } returns SUPPORTED_RAW_CARD_EXP_YEAR_HINTS
 
         val actual = viewNode.toAutofillView(
-            parentWebsite = null,
             isIdentityAutofillEnabled = true,
             isAutofillImprovementsEnabled = false,
         )
@@ -272,7 +264,6 @@ class ViewNodeExtensionsTest {
         every { mockHtmlInfo.isInputField } returns true
 
         val actual = viewNode.toAutofillView(
-            parentWebsite = null,
             isIdentityAutofillEnabled = true,
             isAutofillImprovementsEnabled = false,
         )
@@ -290,7 +281,6 @@ class ViewNodeExtensionsTest {
             every { viewNode.hint } returns hint
 
             val actual = viewNode.toAutofillView(
-                parentWebsite = null,
                 isIdentityAutofillEnabled = true,
                 isAutofillImprovementsEnabled = false,
             )
@@ -309,7 +299,6 @@ class ViewNodeExtensionsTest {
         every { viewNode.htmlInfo.hints() } returns SUPPORTED_RAW_CARD_EXP_DATE_HINTS
 
         val actual = viewNode.toAutofillView(
-            parentWebsite = null,
             isIdentityAutofillEnabled = true,
             isAutofillImprovementsEnabled = false,
         )
@@ -328,7 +317,6 @@ class ViewNodeExtensionsTest {
 
         // Test
         val actual = viewNode.toAutofillView(
-            parentWebsite = null,
             isIdentityAutofillEnabled = true,
             isAutofillImprovementsEnabled = false,
         )
@@ -348,7 +336,6 @@ class ViewNodeExtensionsTest {
 
             // Flag off pins the identity gate below the card heuristics.
             val actual = viewNode.toAutofillView(
-                parentWebsite = null,
                 isIdentityAutofillEnabled = false,
                 isAutofillImprovementsEnabled = false,
             )
@@ -366,7 +353,6 @@ class ViewNodeExtensionsTest {
         every { viewNode.htmlInfo.hints() } returns SUPPORTED_RAW_CARD_NUMBER_HINTS
 
         val actual = viewNode.toAutofillView(
-            parentWebsite = null,
             isIdentityAutofillEnabled = true,
             isAutofillImprovementsEnabled = false,
         )
@@ -385,7 +371,6 @@ class ViewNodeExtensionsTest {
 
         // Test
         val actual = viewNode.toAutofillView(
-            parentWebsite = null,
             isIdentityAutofillEnabled = true,
             isAutofillImprovementsEnabled = false,
         )
@@ -404,7 +389,6 @@ class ViewNodeExtensionsTest {
             every { viewNode.hint } returns hint
 
             val actual = viewNode.toAutofillView(
-                parentWebsite = null,
                 isIdentityAutofillEnabled = true,
                 isAutofillImprovementsEnabled = false,
             )
@@ -422,7 +406,6 @@ class ViewNodeExtensionsTest {
         )
         every { viewNode.htmlInfo.hints() } returns SUPPORTED_RAW_CARD_SECURITY_CODE_HINTS
         val actual = viewNode.toAutofillView(
-            parentWebsite = null,
             isIdentityAutofillEnabled = true,
             isAutofillImprovementsEnabled = false,
         )
@@ -439,7 +422,6 @@ class ViewNodeExtensionsTest {
             every { viewNode.idEntry } returns idEntry
 
             val actual = viewNode.toAutofillView(
-                parentWebsite = null,
                 isIdentityAutofillEnabled = true,
                 isAutofillImprovementsEnabled = false,
             )
@@ -458,7 +440,6 @@ class ViewNodeExtensionsTest {
             every { viewNode.hint } returns hint
 
             val actual = viewNode.toAutofillView(
-                parentWebsite = null,
                 isIdentityAutofillEnabled = true,
                 isAutofillImprovementsEnabled = false,
             )
@@ -476,7 +457,6 @@ class ViewNodeExtensionsTest {
         )
         every { viewNode.htmlInfo.hints() } returns SUPPORTED_RAW_CARDHOLDER_NAME_HINTS
         val actual = viewNode.toAutofillView(
-            parentWebsite = null,
             isIdentityAutofillEnabled = true,
             isAutofillImprovementsEnabled = false,
         )
@@ -493,7 +473,6 @@ class ViewNodeExtensionsTest {
         every { viewNode.autofillHints } returns arrayOf(autofillHint)
 
         val actual = viewNode.toAutofillView(
-            parentWebsite = null,
             isIdentityAutofillEnabled = true,
             isAutofillImprovementsEnabled = false,
         )
@@ -511,7 +490,6 @@ class ViewNodeExtensionsTest {
             every { viewNode.hint } returns hint
 
             val actual = viewNode.toAutofillView(
-                parentWebsite = null,
                 isIdentityAutofillEnabled = true,
                 isAutofillImprovementsEnabled = false,
             )
@@ -530,7 +508,6 @@ class ViewNodeExtensionsTest {
         every { viewNode.htmlInfo.isPasswordField() } returns true
 
         val actual = viewNode.toAutofillView(
-            parentWebsite = null,
             isIdentityAutofillEnabled = true,
             isAutofillImprovementsEnabled = false,
         )
@@ -553,30 +530,6 @@ class ViewNodeExtensionsTest {
 
         // Test
         val actual = viewNode.toAutofillView(
-            parentWebsite = null,
-            isIdentityAutofillEnabled = true,
-            isAutofillImprovementsEnabled = false,
-        )
-
-        // Verify
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `toAutofillView should return AutofillView Login Username with external website`() {
-        // Setup
-        val website = "website"
-        val expected = AutofillView.Login.Username(
-            data = autofillViewData.copy(website = website),
-        )
-        setupUnsupportedInputFieldViewNode()
-        every { viewNode.className } returns "android.widget.EditText"
-        every { any<Int>().isPasswordInputType } returns false
-        every { any<Int>().isUsernameInputType } returns true
-
-        // Test
-        val actual = viewNode.toAutofillView(
-            parentWebsite = website,
             isIdentityAutofillEnabled = true,
             isAutofillImprovementsEnabled = false,
         )
@@ -600,7 +553,6 @@ class ViewNodeExtensionsTest {
         // Test
         // Flag off pins the identity gate below the username heuristic.
         val actual = viewNode.toAutofillView(
-            parentWebsite = null,
             isIdentityAutofillEnabled = false,
             isAutofillImprovementsEnabled = false,
         )
@@ -625,7 +577,6 @@ class ViewNodeExtensionsTest {
 
         // Test
         val actual = viewNode.toAutofillView(
-            parentWebsite = null,
             isIdentityAutofillEnabled = false,
             isAutofillImprovementsEnabled = true,
         )
@@ -649,7 +600,6 @@ class ViewNodeExtensionsTest {
 
         // Test
         val actual = viewNode.toAutofillView(
-            parentWebsite = null,
             isIdentityAutofillEnabled = false,
             isAutofillImprovementsEnabled = true,
         )
@@ -697,7 +647,6 @@ class ViewNodeExtensionsTest {
 
         // Test
         val actual = viewNode.toAutofillView(
-            parentWebsite = null,
             isIdentityAutofillEnabled = false,
             isAutofillImprovementsEnabled = true,
         )
@@ -720,7 +669,6 @@ class ViewNodeExtensionsTest {
 
         // Test
         val actual = viewNode.toAutofillView(
-            parentWebsite = null,
             isIdentityAutofillEnabled = true,
             isAutofillImprovementsEnabled = false,
         )
@@ -739,7 +687,6 @@ class ViewNodeExtensionsTest {
 
         // Test
         val actual = viewNode.toAutofillView(
-            parentWebsite = null,
             isIdentityAutofillEnabled = true,
             isAutofillImprovementsEnabled = false,
         )
@@ -757,7 +704,6 @@ class ViewNodeExtensionsTest {
         )
 
         val actual = viewNode.toAutofillView(
-            parentWebsite = null,
             isIdentityAutofillEnabled = true,
             isAutofillImprovementsEnabled = false,
         )
@@ -778,7 +724,6 @@ class ViewNodeExtensionsTest {
 
         // Test
         val actual = viewNode.toAutofillView(
-            parentWebsite = null,
             isIdentityAutofillEnabled = true,
             isAutofillImprovementsEnabled = false,
         )
@@ -1607,7 +1552,6 @@ class ViewNodeExtensionsTest {
 
         // Test
         val actual = viewNode.toAutofillView(
-            parentWebsite = null,
             isIdentityAutofillEnabled = true,
             isAutofillImprovementsEnabled = false,
         )
@@ -1648,7 +1592,6 @@ class ViewNodeExtensionsTest {
 
         // Test
         val actual = viewNode.toAutofillView(
-            parentWebsite = null,
             isIdentityAutofillEnabled = true,
             isAutofillImprovementsEnabled = true,
         )
@@ -1696,7 +1639,6 @@ class ViewNodeExtensionsTest {
 
         // Test
         val actual = viewNode.toAutofillView(
-            parentWebsite = null,
             isIdentityAutofillEnabled = true,
             isAutofillImprovementsEnabled = false,
         )
@@ -1726,7 +1668,6 @@ class ViewNodeExtensionsTest {
 
         // Test
         val actual = viewNode.toAutofillView(
-            parentWebsite = null,
             isIdentityAutofillEnabled = true,
             isAutofillImprovementsEnabled = true,
         )
@@ -1757,7 +1698,6 @@ class ViewNodeExtensionsTest {
 
         // Test
         val actual = viewNode.toAutofillView(
-            parentWebsite = null,
             isIdentityAutofillEnabled = true,
             isAutofillImprovementsEnabled = false,
         )
@@ -1790,7 +1730,6 @@ class ViewNodeExtensionsTest {
 
         // Test
         val actual = viewNode.toAutofillView(
-            parentWebsite = null,
             isIdentityAutofillEnabled = true,
             isAutofillImprovementsEnabled = false,
         )
@@ -1807,7 +1746,6 @@ class ViewNodeExtensionsTest {
         every { viewNode.autofillHints } returns arrayOf(HintConstants.AUTOFILL_HINT_PERSON_NAME)
 
         val actual = viewNode.toAutofillView(
-            parentWebsite = null,
             isIdentityAutofillEnabled = true,
             isAutofillImprovementsEnabled = false,
         )
@@ -1826,7 +1764,6 @@ class ViewNodeExtensionsTest {
         } returns arrayOf(HintConstants.AUTOFILL_HINT_PERSON_NAME_PREFIX)
 
         val actual = viewNode.toAutofillView(
-            parentWebsite = null,
             isIdentityAutofillEnabled = true,
             isAutofillImprovementsEnabled = false,
         )
@@ -1845,7 +1782,6 @@ class ViewNodeExtensionsTest {
         } returns arrayOf(HintConstants.AUTOFILL_HINT_PERSON_NAME_GIVEN)
 
         val actual = viewNode.toAutofillView(
-            parentWebsite = null,
             isIdentityAutofillEnabled = true,
             isAutofillImprovementsEnabled = false,
         )
@@ -1864,7 +1800,6 @@ class ViewNodeExtensionsTest {
         } returns arrayOf(HintConstants.AUTOFILL_HINT_PERSON_NAME_MIDDLE)
 
         val actual = viewNode.toAutofillView(
-            parentWebsite = null,
             isIdentityAutofillEnabled = true,
             isAutofillImprovementsEnabled = false,
         )
@@ -1883,7 +1818,6 @@ class ViewNodeExtensionsTest {
         } returns arrayOf(HintConstants.AUTOFILL_HINT_PERSON_NAME_FAMILY)
 
         val actual = viewNode.toAutofillView(
-            parentWebsite = null,
             isIdentityAutofillEnabled = true,
             isAutofillImprovementsEnabled = false,
         )
@@ -1900,7 +1834,6 @@ class ViewNodeExtensionsTest {
         every { viewNode.autofillHints } returns arrayOf(View.AUTOFILL_HINT_POSTAL_ADDRESS)
 
         val actual = viewNode.toAutofillView(
-            parentWebsite = null,
             isIdentityAutofillEnabled = true,
             isAutofillImprovementsEnabled = false,
         )
@@ -1919,7 +1852,6 @@ class ViewNodeExtensionsTest {
         } returns arrayOf(HintConstants.AUTOFILL_HINT_POSTAL_ADDRESS_STREET_ADDRESS)
 
         val actual = viewNode.toAutofillView(
-            parentWebsite = null,
             isIdentityAutofillEnabled = true,
             isAutofillImprovementsEnabled = false,
         )
@@ -1937,7 +1869,6 @@ class ViewNodeExtensionsTest {
         every { viewNode.htmlInfo.hints() } returns listOf("address")
 
         val actual = viewNode.toAutofillView(
-            parentWebsite = null,
             isIdentityAutofillEnabled = true,
             isAutofillImprovementsEnabled = false,
         )
@@ -1957,7 +1888,6 @@ class ViewNodeExtensionsTest {
         every { viewNode.htmlInfo.hints() } returns listOf("ADDRESS_HOME_CITY")
 
         val actual = viewNode.toAutofillView(
-            parentWebsite = null,
             isIdentityAutofillEnabled = true,
             isAutofillImprovementsEnabled = false,
         )
@@ -1974,7 +1904,6 @@ class ViewNodeExtensionsTest {
         every { viewNode.autofillHints } returns arrayOf("address-line2")
 
         val actual = viewNode.toAutofillView(
-            parentWebsite = null,
             isIdentityAutofillEnabled = true,
             isAutofillImprovementsEnabled = false,
         )
@@ -1993,7 +1922,6 @@ class ViewNodeExtensionsTest {
         } returns arrayOf(HintConstants.AUTOFILL_HINT_POSTAL_ADDRESS_EXTENDED_ADDRESS)
 
         val actual = viewNode.toAutofillView(
-            parentWebsite = null,
             isIdentityAutofillEnabled = true,
             isAutofillImprovementsEnabled = false,
         )
@@ -2012,7 +1940,6 @@ class ViewNodeExtensionsTest {
         } returns arrayOf(HintConstants.AUTOFILL_HINT_POSTAL_ADDRESS_APT_NUMBER)
 
         val actual = viewNode.toAutofillView(
-            parentWebsite = null,
             isIdentityAutofillEnabled = true,
             isAutofillImprovementsEnabled = false,
         )
@@ -2030,7 +1957,6 @@ class ViewNodeExtensionsTest {
         every { viewNode.idEntry } returns "addressLine2"
 
         val resolvedView = viewNode.toAutofillView(
-            parentWebsite = null,
             isIdentityAutofillEnabled = true,
             isAutofillImprovementsEnabled = false,
         )
@@ -2048,7 +1974,6 @@ class ViewNodeExtensionsTest {
         every { viewNode.idEntry } returns "billing_address_2"
 
         val resolvedView = viewNode.toAutofillView(
-            parentWebsite = null,
             isIdentityAutofillEnabled = true,
             isAutofillImprovementsEnabled = false,
         )
@@ -2067,7 +1992,6 @@ class ViewNodeExtensionsTest {
         } returns arrayOf(HintConstants.AUTOFILL_HINT_POSTAL_ADDRESS_LOCALITY)
 
         val actual = viewNode.toAutofillView(
-            parentWebsite = null,
             isIdentityAutofillEnabled = true,
             isAutofillImprovementsEnabled = false,
         )
@@ -2086,7 +2010,6 @@ class ViewNodeExtensionsTest {
         } returns arrayOf(HintConstants.AUTOFILL_HINT_POSTAL_ADDRESS_REGION)
 
         val actual = viewNode.toAutofillView(
-            parentWebsite = null,
             isIdentityAutofillEnabled = true,
             isAutofillImprovementsEnabled = false,
         )
@@ -2102,7 +2025,6 @@ class ViewNodeExtensionsTest {
         } returns arrayOf(HintConstants.AUTOFILL_HINT_POSTAL_ADDRESS_COUNTRY)
 
         val actual = viewNode.toAutofillView(
-            parentWebsite = null,
             isIdentityAutofillEnabled = true,
             isAutofillImprovementsEnabled = false,
         )
@@ -2118,7 +2040,6 @@ class ViewNodeExtensionsTest {
         every { viewNode.autofillHints } returns arrayOf(View.AUTOFILL_HINT_POSTAL_CODE)
 
         val actual = viewNode.toAutofillView(
-            parentWebsite = null,
             isIdentityAutofillEnabled = true,
             isAutofillImprovementsEnabled = false,
         )
@@ -2132,7 +2053,6 @@ class ViewNodeExtensionsTest {
         every { viewNode.autofillHints } returns arrayOf(View.AUTOFILL_HINT_PHONE)
 
         val actual = viewNode.toAutofillView(
-            parentWebsite = null,
             isIdentityAutofillEnabled = true,
             isAutofillImprovementsEnabled = false,
         )
@@ -2168,7 +2088,6 @@ class ViewNodeExtensionsTest {
             every { viewNode.idEntry } returns idEntry
 
             val actual = viewNode.toAutofillView(
-                parentWebsite = null,
                 isIdentityAutofillEnabled = true,
                 isAutofillImprovementsEnabled = false,
             )
@@ -2184,7 +2103,6 @@ class ViewNodeExtensionsTest {
         every { viewNode.idEntry } returns "mobile"
 
         val actual = viewNode.toAutofillView(
-            parentWebsite = null,
             isIdentityAutofillEnabled = true,
             isAutofillImprovementsEnabled = false,
         )
@@ -2203,7 +2121,6 @@ class ViewNodeExtensionsTest {
         } returns arrayOf(HintConstants.AUTOFILL_HINT_PERSON_NAME_GIVEN)
 
         val actual = viewNode.toAutofillView(
-            parentWebsite = null,
             isIdentityAutofillEnabled = false,
             isAutofillImprovementsEnabled = false,
         )
@@ -2218,7 +2135,6 @@ class ViewNodeExtensionsTest {
         every { viewNode.hint } returns "First name"
 
         val actual = viewNode.toAutofillView(
-            parentWebsite = null,
             isIdentityAutofillEnabled = false,
             isAutofillImprovementsEnabled = false,
         )
@@ -2238,7 +2154,6 @@ class ViewNodeExtensionsTest {
         every { viewNode.hint } returns "Mobile number"
 
         val actual = viewNode.toAutofillView(
-            parentWebsite = null,
             isIdentityAutofillEnabled = false,
             isAutofillImprovementsEnabled = false,
         )
