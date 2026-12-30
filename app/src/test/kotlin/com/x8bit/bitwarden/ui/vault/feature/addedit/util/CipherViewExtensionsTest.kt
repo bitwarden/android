@@ -46,6 +46,7 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import java.time.Clock
@@ -889,6 +890,100 @@ class CipherViewExtensionsTest {
         assertEquals(expected, result)
     }
 
+    @Test
+    fun `appendFolderAndOwnerData should default the owner to the selected organization`() {
+        val viewState = createSecureNoteViewState(
+            cipherView = null,
+            availableOwners = listOf(USER_OWNER, ORGANIZATION_OWNER_UNSELECTED_COLLECTION),
+            availableFolders = emptyList(),
+            selectedOwnerId = null,
+            selectedFolderId = null,
+            selectedCollectionId = null,
+            selectedOrganizationId = "mockOrganizationId-1",
+        )
+        val account = createAccount()
+        val collectionList = listOf(createMockCollectionView(number = 1))
+
+        val result = viewState.appendFolderAndOwnerData(
+            folderViewList = emptyList(),
+            collectionViewList = collectionList,
+            activeAccount = account,
+            isIndividualVaultDisabled = false,
+            resourceManager = resourceManager,
+            isVfo1FoundationEnabled = true,
+        )
+
+        val expected = createSecureNoteViewState(
+            cipherView = null,
+            availableOwners = listOf(USER_OWNER, ORGANIZATION_OWNER_UNSELECTED_COLLECTION),
+            availableFolders = listOf(NO_FOLDER_ITEM),
+            selectedOwnerId = "mockOrganizationId-1",
+            selectedFolderId = null,
+            selectedCollectionId = null,
+            selectedOrganizationId = "mockOrganizationId-1",
+        )
+        assertEquals(expected, result)
+    }
+
+    @Test
+    fun `appendFolderAndOwnerData should ignore a selected organization the user is not in`() {
+        val viewState = createSecureNoteViewState(
+            cipherView = null,
+            availableOwners = listOf(USER_OWNER, ORGANIZATION_OWNER_UNSELECTED_COLLECTION),
+            availableFolders = emptyList(),
+            selectedOwnerId = null,
+            selectedFolderId = null,
+            selectedCollectionId = null,
+            selectedOrganizationId = "unknownOrganizationId",
+        )
+        val account = createAccount()
+        val collectionList = listOf(createMockCollectionView(number = 1))
+
+        val result = viewState.appendFolderAndOwnerData(
+            folderViewList = emptyList(),
+            collectionViewList = collectionList,
+            activeAccount = account,
+            isIndividualVaultDisabled = false,
+            resourceManager = resourceManager,
+            isVfo1FoundationEnabled = true,
+        )
+
+        val expected = createSecureNoteViewState(
+            cipherView = null,
+            availableOwners = listOf(USER_OWNER, ORGANIZATION_OWNER_UNSELECTED_COLLECTION),
+            availableFolders = listOf(NO_FOLDER_ITEM),
+            selectedOwnerId = null,
+            selectedFolderId = null,
+            selectedCollectionId = null,
+            selectedOrganizationId = "unknownOrganizationId",
+        )
+        assertEquals(expected, result)
+    }
+
+    @Test
+    fun `appendFolderAndOwnerData should ignore the selected organization when editing`() {
+        val viewState = createSecureNoteViewState(
+            cipherView = createMockCipherView(number = 1, organizationId = null),
+            availableOwners = listOf(USER_OWNER, ORGANIZATION_OWNER),
+            availableFolders = emptyList(),
+            selectedOwnerId = null,
+            selectedFolderId = null,
+            selectedCollectionId = null,
+            selectedOrganizationId = "mockOrganizationId-1",
+        )
+
+        val result = viewState.appendFolderAndOwnerData(
+            folderViewList = emptyList(),
+            collectionViewList = listOf(createMockCollectionView(number = 1)),
+            activeAccount = createAccount(),
+            isIndividualVaultDisabled = false,
+            resourceManager = resourceManager,
+            isVfo1FoundationEnabled = true,
+        )
+
+        assertNull((result as VaultAddEditState.ViewState.Content).common.selectedOwnerId)
+    }
+
     @Suppress("MaxLineLength")
     @Test
     fun `appendFolderAndOwnerData should leave the owner unselected when no collection is selected`() {
@@ -937,6 +1032,7 @@ class CipherViewExtensionsTest {
         selectedFolderId: String? = availableFolders.firstOrNull()?.id,
         selectedOwnerId: String? = availableOwners.firstOrNull()?.id,
         selectedCollectionId: String? = null,
+        selectedOrganizationId: String? = null,
     ): VaultAddEditState.ViewState.Content =
         VaultAddEditState.ViewState.Content(
             common = VaultAddEditState.ViewState.Content.Common(
@@ -965,6 +1061,7 @@ class CipherViewExtensionsTest {
                 availableFolders = emptyList(),
                 availableOwners = persistentListOf(),
                 selectedCollectionId = selectedCollectionId,
+                selectedOrganizationId = selectedOrganizationId,
             )
                 .let {
                     if (availableOwners.isNotEmpty()) {

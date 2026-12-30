@@ -356,6 +356,44 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
     }
 
     @Test
+    fun `initial add state should include the selected organization ID from the route`() =
+        runTest {
+            val expectedState = VaultAddEditState(
+                vaultAddEditType = VaultAddEditType.AddItem(),
+                cipherType = VaultItemCipherType.LOGIN,
+                viewState = VaultAddEditState.ViewState.Content(
+                    common = VaultAddEditState.ViewState.Content.Common(
+                        selectedOrganizationId = "mockOrganizationId-1",
+                    ),
+                    isIndividualVaultDisabled = false,
+                    type = VaultAddEditState.ViewState.Content.ItemType.Login(),
+                ),
+                dialog = null,
+                bottomSheetState = null,
+                totpData = null,
+                shouldShowCloseButton = true,
+                shouldExitOnSave = false,
+                shouldShowCoachMarkTour = false,
+                defaultUriMatchType = UriMatchTypeModel.EXACT,
+                hasPremium = true,
+                isCardScannerEnabled = false,
+                isVfo1FoundationEnabled = true,
+                isDesktopAutoTypeEnabled = false,
+            )
+            val viewModel = createAddVaultItemViewModel(
+                savedStateHandle = createSavedStateHandleWithState(state = null),
+                route = VaultUnlockedGraph.VaultAddEditRoute(
+                    vaultAddEditType = VaultAddEditType.AddItem(),
+                    vaultItemCipherType = VaultItemCipherType.LOGIN,
+                    selectedOrganizationId = "mockOrganizationId-1",
+                ),
+            )
+            viewModel.stateFlow.test {
+                assertEquals(expectedState, awaitItem())
+            }
+        }
+
+    @Test
     fun `initial add state should be correct when not autofill`() = runTest {
         val initState = createVaultAddItemState()
         val viewModel = createAddVaultItemViewModel(

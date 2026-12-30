@@ -182,6 +182,10 @@ fun CipherView.toViewState(
 
 /**
  * Adds Folder and Owner data to [VaultAddEditState.ViewState].
+ *
+ * When adding a new item, the owner defaults in the following order: the organization of the
+ * selected collection, the selected organization (e.g. from the vault filter), and finally the
+ * default collection's organization. When editing, the owner is derived from the original cipher.
  */
 @Suppress("LongParameterList")
 fun VaultAddEditState.ViewState.appendFolderAndOwnerData(
@@ -207,6 +211,12 @@ fun VaultAddEditState.ViewState.appendFolderAndOwnerData(
                     ?: collectionViewList
                         .firstOrNull { it.id == currentContentState.common.selectedCollectionId }
                         ?.organizationId
+                    ?: activeAccount.toSelectedOrganizationOwnerIdOrNull(
+                        cipherView = currentContentState.common.originalCipher,
+                        selectedOrganizationId = currentContentState
+                            .common
+                            .selectedOrganizationId,
+                    )
                     ?: collectionViewList
                         .getDefaultCollectionViewOrNull(
                             isIndividualVaultDisabled = isIndividualVaultDisabled,
@@ -299,6 +309,20 @@ private fun UserState.Account.toSelectedOwnerId(cipherView: CipherView?): String
     cipherView
         ?.organizationId
         ?.takeIf { id -> id in organizations.map { it.id } }
+
+/**
+ * Returns the [selectedOrganizationId] to use as the default owner, but only when adding a new
+ * item (no original cipher) and the organization is one the account belongs to. Returns `null`
+ * otherwise.
+ */
+private fun UserState.Account.toSelectedOrganizationOwnerIdOrNull(
+    cipherView: CipherView?,
+    selectedOrganizationId: String?,
+): String? =
+    selectedOrganizationId
+        ?.takeIf { orgId ->
+            cipherView == null && organizations.any { organization -> organization.id == orgId }
+        }
 
 private fun UserState.Account.toAvailableOwners(
     collectionViewList: List<CollectionView>,

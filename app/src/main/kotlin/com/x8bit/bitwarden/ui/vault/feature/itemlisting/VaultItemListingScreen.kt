@@ -118,6 +118,7 @@ fun VaultItemListingScreen(
                         vaultItemCipherType = event.vaultItemCipherType,
                         selectedFolderId = event.selectedFolderId,
                         selectedCollectionId = event.selectedCollectionId,
+                        selectedOrganizationId = event.selectedOrganizationId,
                     ),
                 )
             }

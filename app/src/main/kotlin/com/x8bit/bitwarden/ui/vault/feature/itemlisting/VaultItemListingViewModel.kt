@@ -107,6 +107,7 @@ import com.x8bit.bitwarden.ui.vault.feature.itemlisting.util.toVaultItemCipherTy
 import com.x8bit.bitwarden.ui.vault.feature.itemlisting.util.toViewState
 import com.x8bit.bitwarden.ui.vault.feature.itemlisting.util.updateWithAdditionalDataIfNecessary
 import com.x8bit.bitwarden.ui.vault.feature.vault.model.VaultFilterType
+import com.x8bit.bitwarden.ui.vault.feature.vault.util.organizationIdOrNull
 import com.x8bit.bitwarden.ui.vault.feature.vault.util.toAccountSummaries
 import com.x8bit.bitwarden.ui.vault.feature.vault.util.toAccountSummary
 import com.x8bit.bitwarden.ui.vault.feature.vault.util.toFilteredList
@@ -747,6 +748,9 @@ class VaultItemListingViewModel @AssistedInject constructor(
                                 vaultItemCipherType = it,
                                 selectedCollectionId = collectionId,
                                 selectedFolderId = folderId,
+                                selectedOrganizationId = state
+                                    .vaultFilterType
+                                    .organizationIdOrNull,
                             ),
                         )
                     }
@@ -924,6 +928,7 @@ class VaultItemListingViewModel @AssistedInject constructor(
                 sendEvent(
                     VaultItemListingEvent.NavigateToAddVaultItem(
                         vaultItemCipherType = itemListingType.toVaultItemCipherType(),
+                        selectedOrganizationId = state.vaultFilterType.organizationIdOrNull,
                     ),
                 )
             }
@@ -3624,11 +3629,15 @@ sealed class VaultItemListingEvent {
 
     /**
      * Navigates to the VaultAddItemScreen.
+     *
+     * @property selectedOrganizationId The ID of the organization selected in the vault filter,
+     * used to default the owner of the new item.
      */
     data class NavigateToAddVaultItem(
         val vaultItemCipherType: VaultItemCipherType,
         val selectedFolderId: String? = null,
         val selectedCollectionId: String? = null,
+        val selectedOrganizationId: String? = null,
     ) : VaultItemListingEvent()
 
     /**

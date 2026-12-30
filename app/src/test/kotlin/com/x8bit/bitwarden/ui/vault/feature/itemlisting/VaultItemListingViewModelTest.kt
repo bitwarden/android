@@ -1799,6 +1799,27 @@ class VaultItemListingViewModelTest : BaseViewModelTest() {
         }
     }
 
+    @Suppress("MaxLineLength")
+    @Test
+    fun `AddVaultItemClick for vault item with an organization filter should emit NavigateToAddVaultItem with the organization ID`() =
+        runTest {
+            every { vaultRepository.vaultFilterType } returns VaultFilterType.OrganizationVault(
+                organizationId = "mockOrganizationId-1",
+                organizationName = "mockOrganizationName-1",
+            )
+            val viewModel = createVaultItemListingViewModel()
+            viewModel.eventFlow.test {
+                viewModel.trySendAction(VaultItemListingsAction.AddVaultItemClick)
+                assertEquals(
+                    VaultItemListingEvent.NavigateToAddVaultItem(
+                        vaultItemCipherType = VaultItemCipherType.LOGIN,
+                        selectedOrganizationId = "mockOrganizationId-1",
+                    ),
+                    awaitItem(),
+                )
+            }
+        }
+
     @Test
     fun `AddVaultItemClick for text send item should emit NavigateToAddVaultItem`() = runTest {
         val viewModel = createVaultItemListingViewModel(
@@ -1942,6 +1963,34 @@ class VaultItemListingViewModelTest : BaseViewModelTest() {
                     VaultItemListingEvent.NavigateToAddVaultItem(
                         vaultItemCipherType = VaultItemCipherType.LOGIN,
                         selectedCollectionId = "mockId-1",
+                    ),
+                    awaitItem(),
+                )
+            }
+        }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `ItemTypeToAddSelected with an organization filter sends NavigateToAddVaultItem with the organization ID`() =
+        runTest {
+            every { vaultRepository.vaultFilterType } returns VaultFilterType.OrganizationVault(
+                organizationId = "mockOrganizationId-1",
+                organizationName = "mockOrganizationName-1",
+            )
+            val viewModel = createVaultItemListingViewModel(
+                vaultItemListingType = VaultItemListingType.Collection(collectionId = "mockId-1"),
+            )
+            viewModel.eventFlow.test {
+                viewModel.trySendAction(
+                    VaultItemListingsAction.ItemTypeToAddSelected(
+                        itemType = CreateVaultItemType.LOGIN,
+                    ),
+                )
+                assertEquals(
+                    VaultItemListingEvent.NavigateToAddVaultItem(
+                        vaultItemCipherType = VaultItemCipherType.LOGIN,
+                        selectedCollectionId = "mockId-1",
+                        selectedOrganizationId = "mockOrganizationId-1",
                     ),
                     awaitItem(),
                 )

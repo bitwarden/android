@@ -72,6 +72,7 @@ import com.x8bit.bitwarden.ui.vault.feature.itemlisting.model.ListingItemOverflo
 import com.x8bit.bitwarden.ui.vault.feature.vault.VaultState.PolicyBanner
 import com.x8bit.bitwarden.ui.vault.feature.vault.model.VaultFilterData
 import com.x8bit.bitwarden.ui.vault.feature.vault.model.VaultFilterType
+import com.x8bit.bitwarden.ui.vault.feature.vault.util.organizationIdOrNull
 import com.x8bit.bitwarden.ui.vault.feature.vault.util.toAccountSummaries
 import com.x8bit.bitwarden.ui.vault.feature.vault.util.toAccountSummary
 import com.x8bit.bitwarden.ui.vault.feature.vault.util.toActiveAccountSummary
@@ -671,6 +672,8 @@ class VaultViewModel @Inject constructor(
                         sendEvent(
                             VaultEvent.NavigateToAddItemScreen(
                                 type = it,
+                                selectedOrganizationId = vaultFilterTypeOrDefault
+                                    .organizationIdOrNull,
                             ),
                         )
                     }
@@ -2696,9 +2699,13 @@ sealed class VaultEvent {
 
     /**
      * Navigate to the Add Item screen.
+     *
+     * @property selectedOrganizationId The ID of the organization selected in the vault filter,
+     * used to default the owner of the new item.
      */
     data class NavigateToAddItemScreen(
         val type: VaultItemCipherType,
+        val selectedOrganizationId: String? = null,
     ) : VaultEvent()
 
     /**

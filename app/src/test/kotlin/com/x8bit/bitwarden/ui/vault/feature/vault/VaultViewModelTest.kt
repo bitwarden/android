@@ -2643,6 +2643,40 @@ class VaultViewModelTest : BaseViewModelTest() {
         }
     }
 
+    @Suppress("MaxLineLength")
+    @Test
+    fun `AddItemClick with an organization filter should emit NavigateToAddItemScreen with the organization ID`() =
+        runTest {
+            mutableUserStateFlow.value = DEFAULT_USER_STATE
+                .copy(
+                    accounts = listOf(
+                        DEFAULT_USER_STATE.accounts[0].copy(
+                            organizations = listOf(
+                                createMockOrganization(
+                                    number = 1,
+                                    id = "testOrganizationId",
+                                    name = "Test Organization",
+                                    keyConnectorUrl = null,
+                                ),
+                            ),
+                        ),
+                        DEFAULT_USER_STATE.accounts[1],
+                    ),
+                )
+            val viewModel = createViewModel()
+            viewModel.trySendAction(VaultAction.VaultFilterTypeSelect(ORGANIZATION_VAULT_FILTER))
+            viewModel.eventFlow.test {
+                viewModel.trySendAction(VaultAction.AddItemClick(CreateVaultItemType.LOGIN))
+                assertEquals(
+                    VaultEvent.NavigateToAddItemScreen(
+                        type = VaultItemCipherType.LOGIN,
+                        selectedOrganizationId = "testOrganizationId",
+                    ),
+                    awaitItem(),
+                )
+            }
+        }
+
     @Test
     fun `CardGroupClick should emit NavigateToItemListing event with Card type`() = runTest {
         val viewModel = createViewModel()

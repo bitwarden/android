@@ -55,6 +55,7 @@ sealed class VaultUnlockedGraph : NavKey {
         val vaultItemCipherType: VaultItemCipherType,
         val selectedFolderId: String? = null,
         val selectedCollectionId: String? = null,
+        val selectedOrganizationId: String? = null,
     ) : VaultUnlockedGraph()
 
     /**

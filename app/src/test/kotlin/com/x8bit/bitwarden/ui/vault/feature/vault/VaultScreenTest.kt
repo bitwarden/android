@@ -92,7 +92,7 @@ class VaultScreenTest : BitwardenComposeTest() {
     private var onNavigateToImportLoginsCalled = false
     private var onNavigateToSetupAutofillCalled = false
     private var onNavigateToSetupBrowserAutofillCalled = false
-    private var onNavigateToVaultAddItemScreenCalled = false
+    private var onNavigateToVaultAddItemScreenRoute: VaultUnlockedGraph.VaultAddEditRoute? = null
     private var onNavigateToVaultItemRoute: VaultUnlockedGraph.VaultItemRoute? = null
     private var onNavigateToVaultEditItemArgs: VaultUnlockedGraph.VaultAddEditRoute? = null
     private var onNavigateToVaultItemListingType: VaultItemListingType? = null
@@ -121,7 +121,7 @@ class VaultScreenTest : BitwardenComposeTest() {
         ) {
             VaultScreen(
                 viewModel = viewModel,
-                onNavigateToVaultAddItemScreen = { onNavigateToVaultAddItemScreenCalled = true },
+                onNavigateToVaultAddItemScreen = { onNavigateToVaultAddItemScreenRoute = it },
                 onNavigateToVaultItemScreen = { onNavigateToVaultItemRoute = it },
                 onNavigateToVaultEditItemScreen = { onNavigateToVaultEditItemArgs = it },
                 onNavigateToVaultItemListingScreen = { onNavigateToVaultItemListingType = it },
@@ -1127,9 +1127,19 @@ class VaultScreenTest : BitwardenComposeTest() {
     @Test
     fun `NavigateToAddItemScreen event should call onNavigateToVaultAddItemScreen`() {
         mutableEventFlow.tryEmit(
-            VaultEvent.NavigateToAddItemScreen(type = VaultItemCipherType.LOGIN),
+            VaultEvent.NavigateToAddItemScreen(
+                type = VaultItemCipherType.LOGIN,
+                selectedOrganizationId = "mockOrganizationId",
+            ),
         )
-        assertTrue(onNavigateToVaultAddItemScreenCalled)
+        assertEquals(
+            VaultUnlockedGraph.VaultAddEditRoute(
+                vaultAddEditType = VaultAddEditType.AddItem(),
+                vaultItemCipherType = VaultItemCipherType.LOGIN,
+                selectedOrganizationId = "mockOrganizationId",
+            ),
+            onNavigateToVaultAddItemScreenRoute,
+        )
     }
 
     @Test

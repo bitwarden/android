@@ -89,7 +89,7 @@ import org.junit.Test
 class VaultItemListingScreenTest : BitwardenComposeTest() {
 
     private var onNavigateBackCalled = false
-    private var onNavigateToVaultAddItemScreenCalled = false
+    private var onNavigateToVaultAddItemScreenRoute: VaultUnlockedGraph.VaultAddEditRoute? = null
     private var onNavigateToAddEditSendScreenRoute: VaultUnlockedGraph.AddEditSendRoute? = null
     private var onNavigateToViewSendScreenRoute: VaultUnlockedGraph.ViewSendRoute? = null
     private var onNavigateToVaultItemRoute: VaultUnlockedGraph.VaultItemRoute? = null
@@ -136,7 +136,7 @@ class VaultItemListingScreenTest : BitwardenComposeTest() {
                 viewModel = viewModel,
                 onNavigateBack = { onNavigateBackCalled = true },
                 onNavigateToVaultItemScreen = { onNavigateToVaultItemRoute = it },
-                onNavigateToVaultAddItemScreen = { onNavigateToVaultAddItemScreenCalled = true },
+                onNavigateToVaultAddItemScreen = { onNavigateToVaultAddItemScreenRoute = it },
                 onNavigateToAddEditSendItem = { onNavigateToAddEditSendScreenRoute = it },
                 onNavigateToViewSendItem = { onNavigateToViewSendScreenRoute = it },
                 onNavigateToSearch = { onNavigateToSearchType = it },
@@ -545,9 +545,23 @@ class VaultItemListingScreenTest : BitwardenComposeTest() {
     @Test
     fun `NavigateToAdd VaultItem event should call NavigateToVaultAddItemScreen`() {
         mutableEventFlow.tryEmit(
-            VaultItemListingEvent.NavigateToAddVaultItem(VaultItemCipherType.LOGIN),
+            VaultItemListingEvent.NavigateToAddVaultItem(
+                vaultItemCipherType = VaultItemCipherType.LOGIN,
+                selectedFolderId = "mockFolderId",
+                selectedCollectionId = "mockCollectionId",
+                selectedOrganizationId = "mockOrganizationId",
+            ),
         )
-        assertTrue(onNavigateToVaultAddItemScreenCalled)
+        assertEquals(
+            VaultUnlockedGraph.VaultAddEditRoute(
+                vaultAddEditType = VaultAddEditType.AddItem(),
+                vaultItemCipherType = VaultItemCipherType.LOGIN,
+                selectedFolderId = "mockFolderId",
+                selectedCollectionId = "mockCollectionId",
+                selectedOrganizationId = "mockOrganizationId",
+            ),
+            onNavigateToVaultAddItemScreenRoute,
+        )
     }
 
     @Test

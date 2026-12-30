@@ -162,6 +162,7 @@ class VaultAddEditViewModel @AssistedInject constructor(
             val vaultCipherType = route.vaultItemCipherType
             val selectedFolderId = route.selectedFolderId
             val selectedCollectionId = route.selectedCollectionId
+            val selectedOrganizationId = route.selectedOrganizationId
             val isIndividualVaultDisabled = policyManager
                 .getActivePolicies(type = PolicyType.ORGANIZATION_DATA_OWNERSHIP)
                 .any()
@@ -216,6 +217,7 @@ class VaultAddEditViewModel @AssistedInject constructor(
                                 common = VaultAddEditState.ViewState.Content.Common(
                                     selectedFolderId = selectedFolderId,
                                     selectedCollectionId = selectedCollectionId,
+                                    selectedOrganizationId = selectedOrganizationId,
                                 ),
                                 isIndividualVaultDisabled = isIndividualVaultDisabled,
                                 type = vaultCipherType.toItemType(
@@ -3026,6 +3028,8 @@ data class VaultAddEditState(
              * @property customFieldData Additional custom fields associated with the item.
              * @property notes Any additional notes or comments associated with the item.
              * @property selectedCollectionId The ID of the collection that this item belongs to.
+             * @property selectedOrganizationId The ID of the organization to default the owner to
+             * when adding a new item (e.g. the organization selected in the vault filter).
              * @property selectedFolderId The ID of the folder that this item belongs to.
              * @property availableFolders The list of folders that this item could be added too.
              * @property selectedOwnerId The ID of the owner associated with the item.
@@ -3046,6 +3050,7 @@ data class VaultAddEditState(
                 val customFieldData: List<Custom> = emptyList(),
                 val notes: String = "",
                 val selectedCollectionId: String? = null,
+                val selectedOrganizationId: String? = null,
                 val selectedFolderId: String? = null,
                 val availableFolders: List<Folder> = emptyList(),
                 val selectedOwnerId: String? = null,

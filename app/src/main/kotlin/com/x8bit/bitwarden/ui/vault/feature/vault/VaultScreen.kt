@@ -135,6 +135,7 @@ fun VaultScreen(
                     VaultUnlockedGraph.VaultAddEditRoute(
                         vaultAddEditType = VaultAddEditType.AddItem(),
                         vaultItemCipherType = event.type,
+                        selectedOrganizationId = event.selectedOrganizationId,
                     ),
                 )
             }
