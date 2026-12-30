@@ -45,7 +45,6 @@ import com.x8bit.bitwarden.data.billing.model.PremiumCard
 import com.x8bit.bitwarden.data.billing.model.PremiumTrialRowState
 import com.x8bit.bitwarden.data.billing.repository.BillingRepository
 import com.x8bit.bitwarden.data.billing.repository.model.PremiumPlanPricingResult
-import com.x8bit.bitwarden.data.billing.repository.model.PremiumTrialState
 import com.x8bit.bitwarden.data.platform.manager.CredentialExchangeRegistryManager
 import com.x8bit.bitwarden.data.platform.manager.FeatureFlagManager
 import com.x8bit.bitwarden.data.platform.manager.FirstTimeActionManager
@@ -173,7 +172,6 @@ class VaultViewModel @Inject constructor(
             isPremium = activeAccount.isPremium,
             isPremiumTrialActive = activeAccount.isPremiumTrialActive,
             premiumTrialRow = null,
-            premiumTrialDaysRemaining = null,
             isInAppUpgradeAvailable = false,
             shouldShowPremiumTrialLastDayDialog = false,
             shouldShowPremiumTrialFreePlanDialog = false,
@@ -350,12 +348,6 @@ class VaultViewModel @Inject constructor(
             .map {
                 VaultAction.Internal.UpgradedToPremiumCardEligibilityReceive(isEligible = it)
             }
-            .onEach(::sendAction)
-            .launchIn(viewModelScope)
-
-        premiumTrialManager
-            .premiumTrialStateFlow
-            .map { VaultAction.Internal.PremiumTrialStateReceive(premiumTrialState = it) }
             .onEach(::sendAction)
             .launchIn(viewModelScope)
 
@@ -1376,10 +1368,6 @@ class VaultViewModel @Inject constructor(
                 handleUpgradedToPremiumCardEligibilityReceive(action)
             }
 
-            is VaultAction.Internal.PremiumTrialStateReceive -> {
-                handlePremiumTrialStateReceive(action)
-            }
-
             is VaultAction.Internal.PremiumTrialRowStateReceive -> {
                 handlePremiumTrialRowStateReceive(action)
             }
@@ -1595,13 +1583,6 @@ class VaultViewModel @Inject constructor(
         mutableStateFlow.update {
             it.copy(isUpgradedToPremiumCardEligible = action.isEligible)
         }
-    }
-
-    private fun handlePremiumTrialStateReceive(
-        action: VaultAction.Internal.PremiumTrialStateReceive,
-    ) {
-        val activeTrial = action.premiumTrialState as? PremiumTrialState.Active
-        mutableStateFlow.update { it.copy(premiumTrialDaysRemaining = activeTrial?.daysRemaining) }
     }
 
     private fun handlePremiumTrialRowStateReceive(
@@ -2208,7 +2189,6 @@ data class VaultState(
     val isUpgradedToPremiumCardEligible: Boolean = false,
     val isPremiumTrialActive: Boolean,
     val premiumTrialRow: PremiumTrialRow?,
-    val premiumTrialDaysRemaining: Int?,
     val isInAppUpgradeAvailable: Boolean,
     val shouldShowPremiumTrialWelcome: Boolean = false,
     val shouldShowPremiumTrialLastDayDialog: Boolean,
@@ -2316,7 +2296,6 @@ data class VaultState(
      */
     val isPremiumTrialLastDayDialogVisible: Boolean
         get() = shouldShowPremiumTrialLastDayDialog &&
-            premiumTrialDaysRemaining != null &&
             !shouldShowPremiumTrialWelcome &&
             dialog == null
 
@@ -3497,13 +3476,6 @@ sealed class VaultAction {
          */
         data class UpgradedToPremiumCardEligibilityReceive(
             val isEligible: Boolean,
-        ) : Internal()
-
-        /**
-         * Indicates that the reverse Premium trial state has been updated.
-         */
-        data class PremiumTrialStateReceive(
-            val premiumTrialState: PremiumTrialState,
         ) : Internal()
 
         /**

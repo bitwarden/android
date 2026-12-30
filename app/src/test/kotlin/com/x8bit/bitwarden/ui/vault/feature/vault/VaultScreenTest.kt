@@ -3209,7 +3209,6 @@ class VaultScreenTest : BitwardenComposeTest() {
 
         mutableStateFlow.update {
             it.copy(
-                premiumTrialDaysRemaining = 1,
                 isInAppUpgradeAvailable = true,
                 premiumMonthlyPriceText = "$1.65",
                 shouldShowPremiumTrialLastDayDialog = true,
@@ -3237,7 +3236,6 @@ class VaultScreenTest : BitwardenComposeTest() {
     fun `US last day reminder should leave out the price when it is not known`() {
         mutableStateFlow.update {
             it.copy(
-                premiumTrialDaysRemaining = 1,
                 isInAppUpgradeAvailable = true,
                 premiumMonthlyPriceText = null,
                 shouldShowPremiumTrialLastDayDialog = true,
@@ -3257,7 +3255,6 @@ class VaultScreenTest : BitwardenComposeTest() {
     fun `US last day reminder buttons should send their actions`() {
         mutableStateFlow.update {
             it.copy(
-                premiumTrialDaysRemaining = 1,
                 isInAppUpgradeAvailable = true,
                 shouldShowPremiumTrialLastDayDialog = true,
             )
@@ -3282,7 +3279,6 @@ class VaultScreenTest : BitwardenComposeTest() {
     fun `Non-US last day reminder should show the Non-US copy and Got it`() {
         mutableStateFlow.update {
             it.copy(
-                premiumTrialDaysRemaining = 1,
                 isInAppUpgradeAvailable = false,
                 shouldShowPremiumTrialLastDayDialog = true,
             )
@@ -3317,7 +3313,6 @@ class VaultScreenTest : BitwardenComposeTest() {
         mutableStateFlow.update {
             it.copy(
                 viewState = DEFAULT_CONTENT_VIEW_STATE,
-                premiumTrialDaysRemaining = 1,
                 isInAppUpgradeAvailable = true,
                 shouldShowPremiumTrialLastDayDialog = true,
                 shouldShowPremiumTrialWelcome = true,
@@ -3799,7 +3794,6 @@ private val DEFAULT_STATE: VaultState = VaultState(
     isPremium = false,
     isPremiumTrialActive = false,
     premiumTrialRow = null,
-    premiumTrialDaysRemaining = null,
     isInAppUpgradeAvailable = false,
     shouldShowPremiumTrialLastDayDialog = false,
     shouldShowPremiumTrialFreePlanDialog = false,

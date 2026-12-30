@@ -1,18 +1,15 @@
 package com.x8bit.bitwarden.ui.vault.feature.vault
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.bitwarden.ui.platform.components.dialog.BitwardenBasicDialog
 import com.bitwarden.ui.platform.components.dialog.BitwardenTwoButtonDialog
-import com.bitwarden.ui.platform.resource.BitwardenPlurals
 import com.bitwarden.ui.platform.resource.BitwardenString
 
 /**
  * The reminder shown on the last day of a reverse Premium trial. When the user can upgrade from
  * the app it offers to keep Premium; otherwise it points to the Bitwarden web app.
  *
- * @param daysRemaining The number of days left in the trial.
  * @param isInAppUpgradeAvailable Whether the user can upgrade from the app.
  * @param monthlyPriceText The formatted monthly price of Premium, or `null` when it is not known.
  * @param onKeepPremiumClick Invoked when the user chooses to keep Premium.
@@ -20,17 +17,12 @@ import com.bitwarden.ui.platform.resource.BitwardenString
  */
 @Composable
 fun VaultPremiumTrialLastDayDialog(
-    daysRemaining: Int,
     isInAppUpgradeAvailable: Boolean,
     monthlyPriceText: String?,
     onKeepPremiumClick: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val title = pluralStringResource(
-        id = BitwardenPlurals.your_premium_trial_ends_in_x_days,
-        count = daysRemaining,
-        daysRemaining,
-    )
+    val title = stringResource(id = BitwardenString.your_premium_trial_ends_in_1_day)
     if (isInAppUpgradeAvailable) {
         BitwardenTwoButtonDialog(
             title = title,

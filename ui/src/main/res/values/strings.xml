@@ -1473,10 +1473,7 @@ Do you want to switch to this account?</string>
     <string name="see_whats_included">See what’s included</string>
     <string name="x_per_month_cancel_anytime">%1$s / month, cancel anytime.</string>
     <string name="keep_premium">Keep Premium</string>
-    <plurals name="your_premium_trial_ends_in_x_days">
-        <item quantity="one">Your Premium trial ends in %1$d day</item>
-        <item quantity="other">Your Premium trial ends in %1$d days</item>
-    </plurals>
+    <string name="your_premium_trial_ends_in_1_day">Your Premium trial ends in 1 day</string>
     <string name="upgrade_now_to_keep_using_premium">Upgrade now to keep using the Premium features you love. If you choose not to, you’ll be downgraded to the Free plan.</string>
     <string name="when_your_trial_ends_youll_switch_to_the_free_plan">When your trial ends, you’ll switch to the Free plan. To keep Premium, upgrade in the Bitwarden web app.</string>
     <string name="premium_trial_ends_soon">Premium trial ends soon</string>
