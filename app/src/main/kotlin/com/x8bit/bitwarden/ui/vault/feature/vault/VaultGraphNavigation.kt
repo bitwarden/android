@@ -28,6 +28,7 @@ fun EntryProviderScope<VaultGraph>.vaultDestinations(
     onNavigateToAboutScreen: () -> Unit,
     onNavigateToAutofillScreen: () -> Unit,
     onNavigateToPlan: () -> Unit,
+    onNavigateToPremiumCheckout: () -> Unit,
     onNavigateToPremiumTrial: () -> Unit,
 ) {
     vaultDestination(
@@ -49,6 +50,7 @@ fun EntryProviderScope<VaultGraph>.vaultDestinations(
         onNavigateToAboutScreen = onNavigateToAboutScreen,
         onNavigateToAutofillScreen = onNavigateToAutofillScreen,
         onNavigateToPlan = onNavigateToPlan,
+        onNavigateToPremiumCheckout = onNavigateToPremiumCheckout,
         onNavigateToPremiumTrial = onNavigateToPremiumTrial,
     )
     vaultItemListingDestination(

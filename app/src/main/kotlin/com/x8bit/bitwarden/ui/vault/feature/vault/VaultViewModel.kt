@@ -42,7 +42,10 @@ import com.x8bit.bitwarden.data.billing.manager.PremiumStateManager
 import com.x8bit.bitwarden.data.billing.manager.PremiumTrialManager
 import com.x8bit.bitwarden.data.billing.manager.UPGRADED_TO_PREMIUM_LEARN_MORE_URL
 import com.x8bit.bitwarden.data.billing.model.PremiumCard
+import com.x8bit.bitwarden.data.billing.model.PremiumTrialPrompt
 import com.x8bit.bitwarden.data.billing.model.PremiumTrialRowState
+import com.x8bit.bitwarden.data.billing.repository.BillingRepository
+import com.x8bit.bitwarden.data.billing.repository.model.PremiumPlanPricingResult
 import com.x8bit.bitwarden.data.platform.manager.CredentialExchangeRegistryManager
 import com.x8bit.bitwarden.data.platform.manager.FeatureFlagManager
 import com.x8bit.bitwarden.data.platform.manager.FirstTimeActionManager
@@ -67,6 +70,8 @@ import com.x8bit.bitwarden.data.vault.repository.model.ArchiveCipherResult
 import com.x8bit.bitwarden.data.vault.repository.model.GenerateTotpResult
 import com.x8bit.bitwarden.data.vault.repository.model.UnarchiveCipherResult
 import com.x8bit.bitwarden.data.vault.repository.model.VaultData
+import com.x8bit.bitwarden.ui.platform.feature.premium.plan.util.createCurrencyFormatter
+import com.x8bit.bitwarden.ui.platform.feature.premium.plan.util.toMonthlyMoneyText
 import com.x8bit.bitwarden.ui.platform.model.SnackbarRelay
 import com.x8bit.bitwarden.ui.vault.components.model.CreateVaultItemType
 import com.x8bit.bitwarden.ui.vault.components.util.toVaultItemCipherTypeOrNull
@@ -92,6 +97,7 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableSet
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.launchIn
@@ -102,6 +108,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.parcelize.Parcelize
 import timber.log.Timber
+import java.text.NumberFormat
 import java.time.Clock
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.milliseconds
@@ -109,6 +116,7 @@ import kotlin.time.Duration.Companion.milliseconds
 private const val VAULT_DATA_RECEIVED_DELAY: Long = 550L
 private const val LOGIN_SUCCESS_SNACKBAR_DELAY: Long = 550L
 private const val BROWSER_AUTOFILL_DIALOG_DELAY: Long = 550L
+private const val PREMIUM_TRIAL_PROMPT_DELAY: Long = 550L
 
 /**
  * Manages [VaultState], handles [VaultAction], and launches [VaultEvent] for the [VaultScreen].
@@ -124,6 +132,7 @@ class VaultViewModel @Inject constructor(
     private val policyManager: PolicyManager,
     private val premiumStateManager: PremiumStateManager,
     private val premiumTrialManager: PremiumTrialManager,
+    private val billingRepository: BillingRepository,
     private val settingsRepository: SettingsRepository,
     private val vaultRepository: VaultRepository,
     private val firstTimeActionManager: FirstTimeActionManager,
@@ -165,6 +174,9 @@ class VaultViewModel @Inject constructor(
             isPremium = activeAccount.isPremium,
             isPremiumTrialActive = activeAccount.isPremiumTrialActive,
             premiumTrialRow = null,
+            isInAppUpgradeAvailable = false,
+            premiumTrialPrompt = PremiumTrialPrompt.NONE,
+            premiumMonthlyPrice = VaultState.PremiumMonthlyPrice.Pending,
             isPullToRefreshSettingEnabled = settingsRepository.getPullToRefreshEnabledFlow().value,
             baseIconUrl = activeAccount.environment.baseIconUrl,
             hasMasterPassword = activeAccount.hasMasterPassword,
@@ -201,6 +213,11 @@ class VaultViewModel @Inject constructor(
      */
     private val vaultFilterTypeOrDefault: VaultFilterType
         get() = state.vaultFilterData?.selectedVaultFilterType ?: VaultFilterType.AllVaults
+
+    private val currencyFormatter: NumberFormat = createCurrencyFormatter()
+
+    private var premiumPricingJob: Job = Job().apply { complete() }
+    private var premiumTrialPromptJob: Job = Job().apply { complete() }
 
     init {
         // Force a sync if a KDF update is detected as necessary to ensure we have the latest KDF
@@ -342,6 +359,18 @@ class VaultViewModel @Inject constructor(
             .onEach(::sendAction)
             .launchIn(viewModelScope)
 
+        premiumStateManager
+            .isInAppUpgradeAvailableFlow
+            .map { VaultAction.Internal.InAppUpgradeAvailabilityReceive(isAvailable = it) }
+            .onEach(::sendAction)
+            .launchIn(viewModelScope)
+
+        premiumTrialManager
+            .premiumTrialLengthDaysFlow
+            .map { VaultAction.Internal.PremiumTrialLengthDaysReceive(trialLengthDays = it) }
+            .onEach(::sendAction)
+            .launchIn(viewModelScope)
+
         policyManager
             .getActivePoliciesFlow(type = PolicyType.RESTRICTED_ITEM_TYPES)
             .map { policies -> policies.map { it.organizationId } }
@@ -373,17 +402,6 @@ class VaultViewModel @Inject constructor(
                         ?: vaultState.dialog,
                 )
             }
-            // Start listening for the trial welcome only after the browser autofill dialog has
-            // had its chance to show, so that the welcome is always the last thing shown.
-            premiumTrialManager
-                .shouldShowPremiumTrialWelcomeFlow
-                .combine(premiumTrialManager.premiumTrialLengthDaysFlow) { shouldShow, days ->
-                    VaultAction.Internal.PremiumTrialWelcomeEligibilityReceive(
-                        shouldShow = shouldShow,
-                        trialLengthDays = days,
-                    )
-                }
-                .collect { sendAction(it) }
         }
     }
 
@@ -453,17 +471,43 @@ class VaultViewModel @Inject constructor(
             is VaultAction.ActionCardClick -> handleActionCardClick(action)
             is VaultAction.SectionHeaderClick -> handleSectionHeaderClick(action)
             VaultAction.PremiumTrialWelcomeDismiss -> handlePremiumTrialWelcomeDismiss()
+            VaultAction.PremiumTrialLastDayDialogDismiss -> {
+                handlePremiumTrialLastDayDialogDismiss()
+            }
+
+            VaultAction.PremiumTrialLastDayDialogKeepPremiumClick -> {
+                handlePremiumTrialLastDayDialogKeepPremiumClick()
+            }
+
             VaultAction.PremiumTrialRowClick -> handlePremiumTrialRowClick()
+            VaultAction.PremiumTrialFreePlanDialogDismiss -> {
+                handlePremiumTrialFreePlanDialogDismiss()
+            }
         }
     }
 
     private fun handlePremiumTrialWelcomeDismiss() {
         premiumTrialManager.markPremiumTrialWelcomeShown()
-        mutableStateFlow.update { it.copy(shouldShowPremiumTrialWelcome = false) }
+        mutableStateFlow.update { it.copy(premiumTrialPrompt = PremiumTrialPrompt.NONE) }
+    }
+
+    private fun handlePremiumTrialLastDayDialogDismiss() {
+        premiumTrialManager.markPremiumTrialLastDayDialogShown()
+        mutableStateFlow.update { it.copy(premiumTrialPrompt = PremiumTrialPrompt.NONE) }
+    }
+
+    private fun handlePremiumTrialLastDayDialogKeepPremiumClick() {
+        handlePremiumTrialLastDayDialogDismiss()
+        sendEvent(VaultEvent.NavigateToPremiumCheckout)
     }
 
     private fun handlePremiumTrialRowClick() {
         sendEvent(VaultEvent.NavigateToPremiumTrial)
+    }
+
+    private fun handlePremiumTrialFreePlanDialogDismiss() {
+        premiumTrialManager.markPremiumTrialFreePlanDialogShown()
+        mutableStateFlow.update { it.copy(premiumTrialPrompt = PremiumTrialPrompt.NONE) }
     }
 
     private fun handleSectionHeaderClick(action: VaultAction.SectionHeaderClick) {
@@ -624,6 +668,7 @@ class VaultViewModel @Inject constructor(
     }
 
     private fun handleLifecycleResumed() {
+        startPremiumTrialPromptIfNeeded()
         when (specialCircumstanceManager.specialCircumstance) {
             is SpecialCircumstance.SearchShortcut -> {
                 sendEvent(VaultEvent.NavigateToVaultSearchScreen)
@@ -642,6 +687,20 @@ class VaultViewModel @Inject constructor(
 
         if (reviewPromptManager.shouldPromptForAppReview()) {
             sendEvent(VaultEvent.PromptForAppReview)
+        }
+    }
+
+    private fun startPremiumTrialPromptIfNeeded() {
+        if (premiumTrialPromptJob.isActive) return
+        premiumTrialPromptJob = viewModelScope.launch {
+            // The activity can be recreated shortly after an unlock. Waiting from the first resume,
+            // once the opening transition has ended, prevents the prompt from disappearing and
+            // showing again. It also gives the browser autofill dialog its chance to show first.
+            delay(timeMillis = PREMIUM_TRIAL_PROMPT_DELAY)
+            premiumTrialManager
+                .premiumTrialPromptStateFlow
+                .map { VaultAction.Internal.PremiumTrialPromptReceive(prompt = it) }
+                .collect(::sendAction)
         }
     }
 
@@ -1305,8 +1364,20 @@ class VaultViewModel @Inject constructor(
                 handlePremiumTrialRowStateReceive(action)
             }
 
-            is VaultAction.Internal.PremiumTrialWelcomeEligibilityReceive -> {
-                handlePremiumTrialWelcomeEligibilityReceive(action)
+            is VaultAction.Internal.InAppUpgradeAvailabilityReceive -> {
+                handleInAppUpgradeAvailabilityReceive(action)
+            }
+
+            is VaultAction.Internal.PremiumTrialLengthDaysReceive -> {
+                handlePremiumTrialLengthDaysReceive(action)
+            }
+
+            is VaultAction.Internal.PremiumTrialPromptReceive -> {
+                handlePremiumTrialPromptReceive(action)
+            }
+
+            is VaultAction.Internal.PremiumPricingResultReceive -> {
+                handlePremiumPricingResultReceive(action)
             }
 
             is VaultAction.Internal.UserNotificationPolicyReceive -> {
@@ -1508,13 +1579,61 @@ class VaultViewModel @Inject constructor(
         mutableStateFlow.update { it.copy(premiumTrialRow = action.rowState.toPremiumTrialRow()) }
     }
 
-    private fun handlePremiumTrialWelcomeEligibilityReceive(
-        action: VaultAction.Internal.PremiumTrialWelcomeEligibilityReceive,
+    private fun handleInAppUpgradeAvailabilityReceive(
+        action: VaultAction.Internal.InAppUpgradeAvailabilityReceive,
     ) {
+        mutableStateFlow.update { it.copy(isInAppUpgradeAvailable = action.isAvailable) }
+        fetchPremiumPricingIfNeeded()
+    }
+
+    private fun handlePremiumTrialLengthDaysReceive(
+        action: VaultAction.Internal.PremiumTrialLengthDaysReceive,
+    ) {
+        mutableStateFlow.update { it.copy(premiumTrialLengthDays = action.trialLengthDays) }
+    }
+
+    private fun handlePremiumTrialPromptReceive(
+        action: VaultAction.Internal.PremiumTrialPromptReceive,
+    ) {
+        mutableStateFlow.update { it.copy(premiumTrialPrompt = action.prompt) }
+        fetchPremiumPricingIfNeeded()
+    }
+
+    private fun handlePremiumPricingResultReceive(
+        action: VaultAction.Internal.PremiumPricingResultReceive,
+    ) {
+        val price = when (val result = action.result) {
+            is PremiumPlanPricingResult.Success -> {
+                VaultState.PremiumMonthlyPrice.Available(
+                    text = result
+                        .annualPrice
+                        .toBigDecimal()
+                        .toMonthlyMoneyText(currencyFormatter),
+                )
+            }
+
+            is PremiumPlanPricingResult.Error -> VaultState.PremiumMonthlyPrice.Unavailable
+        }
+        mutableStateFlow.update { it.copy(premiumMonthlyPrice = price) }
+    }
+
+    /**
+     * Fetches the Premium price when the last day reminder, which shows it, is due and the price
+     * is not yet known. A failed fetch is tried again the next time the reminder becomes due.
+     */
+    private fun fetchPremiumPricingIfNeeded() {
+        val isPriceShown = state.isInAppUpgradeAvailable &&
+            state.premiumTrialPrompt == PremiumTrialPrompt.LAST_DAY
+        val isPriceKnown = state.premiumMonthlyPrice is VaultState.PremiumMonthlyPrice.Available
+        if (!isPriceShown || isPriceKnown || premiumPricingJob.isActive) return
         mutableStateFlow.update {
-            it.copy(
-                shouldShowPremiumTrialWelcome = action.shouldShow,
-                premiumTrialLengthDays = action.trialLengthDays,
+            it.copy(premiumMonthlyPrice = VaultState.PremiumMonthlyPrice.Pending)
+        }
+        premiumPricingJob = viewModelScope.launch {
+            sendAction(
+                VaultAction.Internal.PremiumPricingResultReceive(
+                    result = billingRepository.getPremiumPlanPricing(),
+                ),
             )
         }
     }
@@ -2042,7 +2161,9 @@ data class VaultState(
     val isUpgradedToPremiumCardEligible: Boolean = false,
     val isPremiumTrialActive: Boolean,
     val premiumTrialRow: PremiumTrialRow?,
-    val shouldShowPremiumTrialWelcome: Boolean = false,
+    val isInAppUpgradeAvailable: Boolean,
+    val premiumTrialPrompt: PremiumTrialPrompt,
+    val premiumMonthlyPrice: PremiumMonthlyPrice,
     val premiumTrialLengthDays: Int? = null,
     val isAwaitingKdfSync: Boolean = false,
     val validTotpIds: ImmutableSet<String>,
@@ -2132,12 +2253,40 @@ data class VaultState(
         get() = when (viewState) {
             is ViewState.Content,
             ViewState.NoItems,
-                -> shouldShowPremiumTrialWelcome && dialog == null
+                -> premiumTrialPrompt == PremiumTrialPrompt.WELCOME && dialog == null
 
             is ViewState.Error,
             ViewState.Loading,
                 -> false
         }
+
+    /**
+     * Whether the reminder shown on the last day of the reverse Premium trial should be
+     * displayed. It waits for any dialog to be dismissed and, when it shows the price, for the
+     * price request to finish.
+     */
+    val isPremiumTrialLastDayDialogVisible: Boolean
+        get() = premiumTrialPrompt == PremiumTrialPrompt.LAST_DAY &&
+            dialog == null &&
+            (!isInAppUpgradeAvailable || premiumMonthlyPrice != PremiumMonthlyPrice.Pending)
+
+    /**
+     * The monthly Premium price to display, or null if it is not known.
+     */
+    val premiumMonthlyPriceText: String?
+        get() = when (val price = premiumMonthlyPrice) {
+            is PremiumMonthlyPrice.Available -> price.text
+            PremiumMonthlyPrice.Pending,
+            PremiumMonthlyPrice.Unavailable,
+                -> null
+        }
+
+    /**
+     * Whether the dialog telling the user that they are on the Free plan after their reverse
+     * Premium trial should be displayed. It waits for any other dialog to be dismissed.
+     */
+    val isPremiumTrialFreePlanDialogVisible: Boolean
+        get() = premiumTrialPrompt == PremiumTrialPrompt.FREE_PLAN && dialog == null
 
     /**
      * The [Color] of the avatar.
@@ -2690,6 +2839,29 @@ data class VaultState(
         val title: Text,
         val subtitle: Text?,
     ) : Parcelable
+
+    /**
+     * Models the monthly Premium price shown in the last day reminder.
+     */
+    sealed class PremiumMonthlyPrice : Parcelable {
+        /**
+         * The price has not been received yet.
+         */
+        @Parcelize
+        data object Pending : PremiumMonthlyPrice()
+
+        /**
+         * The price is known and is displayed as the given [text].
+         */
+        @Parcelize
+        data class Available(val text: String) : PremiumMonthlyPrice()
+
+        /**
+         * The price could not be fetched.
+         */
+        @Parcelize
+        data object Unavailable : PremiumMonthlyPrice()
+    }
 }
 
 /**
@@ -2705,6 +2877,23 @@ private fun PremiumTrialRowState.toPremiumTrialRow(): VaultState.PremiumTrialRow
                     quantity = daysRemaining,
                     daysRemaining,
                 ),
+            )
+        }
+
+        is PremiumTrialRowState.EndingSoon -> {
+            VaultState.PremiumTrialRow(
+                title = BitwardenString.premium_trial_ends_soon.asText(),
+                subtitle = BitwardenPlurals.x_days_left.asPluralsText(
+                    quantity = daysRemaining,
+                    daysRemaining,
+                ),
+            )
+        }
+
+        PremiumTrialRowState.Ended -> {
+            VaultState.PremiumTrialRow(
+                title = BitwardenString.premium_trial_has_ended.asText(),
+                subtitle = null,
             )
         }
 
@@ -2827,6 +3016,11 @@ sealed class VaultEvent {
      * Navigate to the premium upgrade plan screen.
      */
     data object NavigateToUpgradePremium : VaultEvent()
+
+    /**
+     * Navigate to the plan screen and start the Premium checkout.
+     */
+    data object NavigateToPremiumCheckout : VaultEvent()
 
     /**
      * Navigate to the Plan page in the Settings tab, which shows the Premium trial.
@@ -3096,9 +3290,27 @@ sealed class VaultAction {
     data object PremiumTrialWelcomeDismiss : VaultAction()
 
     /**
+     * User dismissed the reminder shown on the last day of the reverse Premium trial without
+     * upgrading.
+     */
+    data object PremiumTrialLastDayDialogDismiss : VaultAction()
+
+    /**
+     * User clicked Keep Premium on the reminder shown on the last day of the reverse Premium
+     * trial.
+     */
+    data object PremiumTrialLastDayDialogKeepPremiumClick : VaultAction()
+
+    /**
      * User clicked the reverse Premium trial row.
      */
     data object PremiumTrialRowClick : VaultAction()
+
+    /**
+     * User dismissed the dialog telling them that they are on the Free plan after their reverse
+     * Premium trial.
+     */
+    data object PremiumTrialFreePlanDialogDismiss : VaultAction()
 
     /**
      * Models actions that the [VaultViewModel] itself might send.
@@ -3284,12 +3496,31 @@ sealed class VaultAction {
         ) : Internal()
 
         /**
-         * Indicates whether the reverse Premium trial welcome should be shown, or the length of
-         * the trial it describes, has been updated.
+         * Indicates whether the in-app upgrade flow is available has been updated.
          */
-        data class PremiumTrialWelcomeEligibilityReceive(
-            val shouldShow: Boolean,
+        data class InAppUpgradeAvailabilityReceive(
+            val isAvailable: Boolean,
+        ) : Internal()
+
+        /**
+         * Indicates that the length of the reverse Premium trial has been updated.
+         */
+        data class PremiumTrialLengthDaysReceive(
             val trialLengthDays: Int?,
+        ) : Internal()
+
+        /**
+         * Indicates that the message about the reverse Premium trial to show has been updated.
+         */
+        data class PremiumTrialPromptReceive(
+            val prompt: PremiumTrialPrompt,
+        ) : Internal()
+
+        /**
+         * Indicates that the Premium pricing has been fetched.
+         */
+        data class PremiumPricingResultReceive(
+            val result: PremiumPlanPricingResult,
         ) : Internal()
     }
 }

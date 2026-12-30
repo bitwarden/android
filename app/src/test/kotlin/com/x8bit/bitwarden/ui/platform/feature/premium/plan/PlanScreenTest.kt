@@ -50,6 +50,7 @@ class PlanScreenTest : BitwardenComposeTest() {
 
     private var onNavigateBackCalled = false
     private var onNavigateToUpgradedToPremiumCalled = false
+    private var onNavigateToVaultCalled = false
     private val premiumCheckoutLauncher: ActivityResultLauncher<Intent> = mockk()
     private val stripePortalLauncher: ActivityResultLauncher<Intent> = mockk()
 
@@ -87,6 +88,7 @@ class PlanScreenTest : BitwardenComposeTest() {
                 PlanScreen(
                     onNavigateBack = { onNavigateBackCalled = true },
                     onNavigateToUpgradedToPremium = { onNavigateToUpgradedToPremiumCalled = true },
+                    onNavigateToVault = { onNavigateToVaultCalled = true },
                     viewModel = viewModel,
                 )
             }
@@ -120,6 +122,12 @@ class PlanScreenTest : BitwardenComposeTest() {
     }
 
     @Test
+    fun `NavigateToVault event should call onNavigateToVault`() {
+        mutableEventFlow.tryEmit(PlanEvent.NavigateToVault)
+        assertTrue(onNavigateToVaultCalled)
+    }
+
+    @Test
     fun `LaunchBrowser event should call startAuthTab`() {
         val url = "https://checkout.stripe.com/session123"
         val authTabData = AuthTabData.CustomScheme(
@@ -132,6 +140,35 @@ class PlanScreenTest : BitwardenComposeTest() {
             ),
         )
         verify {
+            intentManager.startAuthTab(
+                uri = url.toUri(),
+                authTabData = authTabData,
+                launcher = premiumCheckoutLauncher,
+            )
+        }
+    }
+
+    @Test
+    fun `LaunchBrowser event while the screen is paused should call startAuthTab on resume`() {
+        val url = "https://checkout.stripe.com/session123"
+        val authTabData = AuthTabData.CustomScheme(
+            callbackUrl = PREMIUM_CHECKOUT_CALLBACK_URL,
+        )
+        lifecycleOwner.lifecycle.currentState = Lifecycle.State.STARTED
+        mutableEventFlow.tryEmit(
+            PlanEvent.LaunchBrowser(
+                url = url,
+                authTabData = authTabData,
+            ),
+        )
+        composeTestRule.waitForIdle()
+        verify(exactly = 0) {
+            intentManager.startAuthTab(uri = any(), authTabData = any(), launcher = any())
+        }
+
+        lifecycleOwner.lifecycle.currentState = Lifecycle.State.RESUMED
+        composeTestRule.waitForIdle()
+        verify(exactly = 1) {
             intentManager.startAuthTab(
                 uri = url.toUri(),
                 authTabData = authTabData,
@@ -1495,6 +1532,89 @@ class PlanScreenTest : BitwardenComposeTest() {
     }
 
     @Test
+    fun `US trial ended details should show the copy, rows and both buttons`() {
+        mutableStateFlow.value = US_TRIAL_ENDED_STATE
+
+        composeTestRule.onNodeWithText("Plan").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Premium trial has ended").assertIsDisplayed()
+        composeTestRule
+            .onNodeWithText(
+                "You can still upgrade to keep using the Premium features you love, or " +
+                    "downgrade to the Bitwarden Free plan.",
+            )
+            .assertIsDisplayed()
+        composeTestRule.onNodeWithText("Trial ended").assertIsDisplayed()
+        composeTestRule.onNodeWithText("January 2, 2027").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Premium price").assertIsDisplayed()
+        composeTestRule.onNodeWithText("$19.80 / year").assertIsDisplayed()
+        composeTestRule
+            .onNodeWithTag("PremiumTrialEndedUpgradeButton")
+            .performScrollTo()
+            .assertIsDisplayed()
+            .assert(hasText("Upgrade to Premium"))
+        composeTestRule
+            .onNodeWithText("Downgrade to Free")
+            .performScrollTo()
+            .assertIsDisplayed()
+        composeTestRule.onNodeWithText("Unlock advanced protection").assertDoesNotExist()
+    }
+
+    @Test
+    fun `US trial ended buttons should send their actions`() {
+        mutableStateFlow.value = US_TRIAL_ENDED_STATE
+
+        composeTestRule
+            .onNodeWithTag("PremiumTrialEndedUpgradeButton")
+            .performScrollTo()
+            .performClick()
+        verify { viewModel.trySendAction(PlanAction.UpgradeNowClick) }
+
+        composeTestRule
+            .onNodeWithText("Downgrade to Free")
+            .performScrollTo()
+            .performClick()
+        verify { viewModel.trySendAction(PlanAction.ContinueWithFreePlanClick) }
+    }
+
+    @Test
+    fun `US trial ended Upgrade to Premium should be hidden while an upgrade is pending`() {
+        mutableStateFlow.value = US_TRIAL_ENDED_STATE.copy(
+            viewState = (US_TRIAL_ENDED_STATE.viewState as PlanState.ViewState.Content.Free.Cloud)
+                .copy(isPremiumUpgradePending = true),
+        )
+
+        composeTestRule.onNodeWithTag("PremiumTrialEndedUpgradeButton").assertDoesNotExist()
+        composeTestRule
+            .onNodeWithText("Downgrade to Free")
+            .performScrollTo()
+            .assertIsDisplayed()
+    }
+
+    @Test
+    fun `Non-US trial ended details should show the web app copy and Continue with Free plan`() {
+        mutableStateFlow.value = NON_US_TRIAL_ENDED_STATE
+
+        composeTestRule.onNodeWithText("Premium trial").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Premium trial has ended").assertIsDisplayed()
+        composeTestRule
+            .onNodeWithText(
+                "You can upgrade in the Bitwarden web app to keep using the Premium features " +
+                    "you love, or continue on the Free plan.",
+            )
+            .assertIsDisplayed()
+        composeTestRule.onNodeWithText("Trial ended").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Premium price").assertDoesNotExist()
+        composeTestRule.onNodeWithText("Upgrade to Premium").assertDoesNotExist()
+        composeTestRule.onNodeWithText("Downgrade to Free").assertDoesNotExist()
+
+        composeTestRule
+            .onNodeWithText("Continue with Free plan")
+            .performScrollTo()
+            .performClick()
+        verify { viewModel.trySendAction(PlanAction.ContinueWithFreePlanClick) }
+    }
+
+    @Test
     fun `Free user without a trial should see the Free upgrade content as today`() {
         mutableStateFlow.value = DEFAULT_FREE_STATE
 
@@ -1505,7 +1625,7 @@ class PlanScreenTest : BitwardenComposeTest() {
     }
 }
 
-private val US_TRIAL_DETAILS = PlanState.PremiumTrialDetails(
+private val US_TRIAL_DETAILS = PlanState.PremiumTrialDetails.Active(
     daysRemaining = 30,
     endDateText = "January 2, 2027",
     startDateText = "December 3, 2026",
@@ -1526,12 +1646,28 @@ private val US_TRIAL_STATE = PlanState(
     isInAppUpgradeAvailable = true,
     premiumTrial = US_TRIAL_DETAILS,
     isShowingIncludedFeatures = false,
+    isCheckoutPending = false,
 )
 
 private val NON_US_TRIAL_STATE = US_TRIAL_STATE.copy(
     viewState = PlanState.ViewState.Content.Free.PremiumTrial,
     isInAppUpgradeAvailable = false,
     premiumTrial = US_TRIAL_DETAILS.copy(premiumPriceText = null),
+)
+
+private val US_TRIAL_ENDED_STATE = US_TRIAL_STATE.copy(
+    premiumTrial = PlanState.PremiumTrialDetails.Ended(
+        endDateText = "January 2, 2027",
+        premiumPriceText = "$19.80",
+    ),
+)
+
+private val NON_US_TRIAL_ENDED_STATE = US_TRIAL_ENDED_STATE.copy(
+    viewState = PlanState.ViewState.Content.Free.PremiumTrial,
+    premiumTrial = PlanState.PremiumTrialDetails.Ended(
+        endDateText = "January 2, 2027",
+        premiumPriceText = null,
+    ),
 )
 
 private val DEFAULT_FREE_STATE = PlanState(
@@ -1548,6 +1684,7 @@ private val DEFAULT_FREE_STATE = PlanState(
     isInAppUpgradeAvailable = true,
     premiumTrial = null,
     isShowingIncludedFeatures = false,
+    isCheckoutPending = false,
 )
 
 private val DEFAULT_PREMIUM_VIEW_STATE = PlanState.ViewState.Content.Premium(

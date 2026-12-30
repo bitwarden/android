@@ -35,8 +35,10 @@ import com.x8bit.bitwarden.data.platform.manager.model.SpecialCircumstance
 import com.x8bit.bitwarden.data.platform.repository.EnvironmentRepository
 import com.x8bit.bitwarden.data.vault.manager.model.SyncVaultDataResult
 import com.x8bit.bitwarden.data.vault.repository.VaultRepository
+import com.x8bit.bitwarden.ui.platform.feature.premium.plan.util.createCurrencyFormatter
 import com.x8bit.bitwarden.ui.platform.feature.premium.plan.util.toBillingAmountText
 import com.x8bit.bitwarden.ui.platform.feature.premium.plan.util.toDiscountMoneyText
+import com.x8bit.bitwarden.ui.platform.feature.premium.plan.util.toMonthlyMoneyText
 import com.x8bit.bitwarden.ui.platform.feature.premium.plan.util.toPresentMoneyText
 import com.x8bit.bitwarden.ui.platform.feature.premium.plan.util.toRequiredMoneyText
 import dagger.assisted.Assisted
@@ -59,7 +61,6 @@ import java.time.format.FormatStyle
 import java.util.Locale
 
 private const val KEY_STATE = "state"
-private const val MONTHS_PER_YEAR = 12
 private const val PLACEHOLDER_TEXT = "--"
 
 /**
@@ -75,6 +76,7 @@ const val PREMIUM_CHECKOUT_CALLBACK_URL = "bitwarden://premium-checkout-result"
 @HiltViewModel(assistedFactory = PlanViewModel.Factory::class)
 class PlanViewModel @AssistedInject constructor(
     @Assisted planMode: PlanMode,
+    @Assisted shouldStartCheckout: Boolean,
     savedStateHandle: SavedStateHandle,
     private val billingRepository: BillingRepository,
     private val authRepository: AuthRepository,
@@ -92,16 +94,30 @@ class PlanViewModel @AssistedInject constructor(
             premiumStateManager.subscriptionStatusStateFlow.value.isPremiumViewEligible()
         val isSelfHosted = premiumStateManager.isSelfHosted
         val isInAppUpgradeAvailable = premiumStateManager.isInAppUpgradeAvailableFlow.value
-        val trialState = premiumTrialManager.premiumTrialStateFlow.value
         // There are no trials on self-hosted servers.
-        val premiumTrial = (trialState as? PremiumTrialState.Active)
-            ?.takeUnless { showsPremiumView || isSelfHosted }
-            ?.toPremiumTrialDetails(
-                trialStartDate = activeAccount?.creationDate,
-                // The price is added once the pricing has loaded.
-                premiumPriceText = null,
-                clock = clock,
-            )
+        val isTrialShown = !showsPremiumView && !isSelfHosted
+        val trialState = premiumTrialManager
+            .premiumTrialStateFlow
+            .value
+            .takeIf { isTrialShown }
+        // The price is added once the pricing has loaded.
+        val premiumTrial = when (trialState) {
+            is PremiumTrialState.Active -> {
+                trialState.toPremiumTrialDetails(
+                    trialStartDate = activeAccount?.creationDate,
+                    premiumPriceText = null,
+                    clock = clock,
+                )
+            }
+
+            is PremiumTrialState.Ended -> {
+                trialState
+                    .takeUnless { premiumTrialManager.isPremiumTrialEndAcknowledgedFlow.value }
+                    ?.toPremiumTrialDetails(premiumPriceText = null, clock = clock)
+            }
+
+            PremiumTrialState.None, null -> null
+        }
         PlanState(
             isSelfHosted = isSelfHosted,
             isInAppUpgradeAvailable = isInAppUpgradeAvailable,
@@ -109,6 +125,7 @@ class PlanViewModel @AssistedInject constructor(
             planMode = planMode,
             premiumTrial = premiumTrial,
             isShowingIncludedFeatures = false,
+            isCheckoutPending = shouldStartCheckout,
             viewState = when {
                 showsPremiumView -> {
                     // We are loading the premium data.
@@ -144,12 +161,13 @@ class PlanViewModel @AssistedInject constructor(
     @AssistedFactory
     interface Factory {
         /**
-         * Creates a [PlanViewModel] for the given [planMode].
+         * Creates a [PlanViewModel] for the given [planMode]. When [shouldStartCheckout] is
+         * `true`, the checkout starts once the pricing has loaded.
          */
-        fun create(planMode: PlanMode): PlanViewModel
+        fun create(planMode: PlanMode, shouldStartCheckout: Boolean): PlanViewModel
     }
 
-    private val currencyFormatter: NumberFormat = NumberFormat.getCurrencyInstance(Locale.US)
+    private val currencyFormatter: NumberFormat = createCurrencyFormatter()
 
     init {
         stateFlow
@@ -233,6 +251,7 @@ class PlanViewModel @AssistedInject constructor(
             is PlanAction.RetryPortalClick -> handleRetryPortalClick()
             is PlanAction.RetrySubscriptionClick -> handleRetrySubscriptionClick()
             is PlanAction.SeeWhatsIncludedClick -> handleSeeWhatsIncludedClick()
+            is PlanAction.ContinueWithFreePlanClick -> handleContinueWithFreePlanClick()
             is PlanAction.Internal.CheckoutUrlReceive -> handleCheckoutUrlReceive(action)
             is PlanAction.Internal.UserStateUpdateReceive -> handleUserStateUpdateReceive(action)
             is PlanAction.Internal.SpecialCircumstanceReceive -> {
@@ -276,15 +295,21 @@ class PlanViewModel @AssistedInject constructor(
         mutableStateFlow.update { it.copy(isShowingIncludedFeatures = true) }
     }
 
+    private fun handleContinueWithFreePlanClick() {
+        // The trial has already ended on the server, so this only acknowledges it on this device.
+        premiumTrialManager.acknowledgePremiumTrialEnd()
+        mutableStateFlow.update { it.copy(premiumTrial = null) }
+        sendEvent(PlanEvent.NavigateToVault)
+    }
+
     private fun handlePremiumTrialStateReceive(
         action: PlanAction.Internal.PremiumTrialStateReceive,
     ) {
         if (state.showsPremiumView || state.isSelfHosted) return
         when (action.state) {
             is PremiumTrialState.Active -> updatePremiumTrial(trialState = action.state)
-            is PremiumTrialState.Ended,
-            PremiumTrialState.None,
-                -> clearPremiumTrial()
+            is PremiumTrialState.Ended -> updatePremiumTrialEnded(trialState = action.state)
+            PremiumTrialState.None -> clearPremiumTrial()
         }
     }
 
@@ -302,9 +327,29 @@ class PlanViewModel @AssistedInject constructor(
         }
     }
 
+    private fun updatePremiumTrialEnded(trialState: PremiumTrialState.Ended) {
+        if (premiumTrialManager.isPremiumTrialEndAcknowledgedFlow.value) {
+            clearPremiumTrial()
+            return
+        }
+        mutableStateFlow.update {
+            it.copy(
+                premiumTrial = trialState.toPremiumTrialDetails(
+                    // The price is loaded separately, so keep the one we already have.
+                    premiumPriceText = it.premiumTrial?.premiumPriceText,
+                    clock = clock,
+                ),
+                isShowingIncludedFeatures = false,
+            )
+        }
+    }
+
     private fun clearPremiumTrial() {
         mutableStateFlow.update {
-            it.copy(premiumTrial = null, isShowingIncludedFeatures = false)
+            it.copy(
+                premiumTrial = null,
+                isShowingIncludedFeatures = false,
+            )
         }
         // The other views stay on screen without the trial details.
         if (state.viewState !is PlanState.ViewState.Content.Free.PremiumTrial) return
@@ -775,22 +820,35 @@ class PlanViewModel @AssistedInject constructor(
     ) {
         when (val result = action.result) {
             is PremiumPlanPricingResult.Success -> {
+                val premiumPriceText = currencyFormatter.format(result.annualPrice)
                 mutableStateFlow.update {
                     it.copy(
                         viewState = PlanState.ViewState.Content.Free.Cloud(
-                            rate = currencyFormatter.format(result.annualPrice / MONTHS_PER_YEAR),
+                            rate = result
+                                .annualPrice
+                                .toBigDecimal()
+                                .toMonthlyMoneyText(currencyFormatter),
                             checkoutUrl = null,
                             isAwaitingPremiumStatus = false,
                             isPremiumUpgradePending = premiumStateManager
                                 .upgradeLifecycleStateFlow
                                 .value is UpgradeLifecycleState.UpgradePending,
                         ),
-                        premiumTrial = it.premiumTrial?.copy(
-                            premiumPriceText = currencyFormatter.format(result.annualPrice),
-                        ),
+                        premiumTrial = when (it.premiumTrial) {
+                            is PlanState.PremiumTrialDetails.Active -> {
+                                it.premiumTrial.copy(premiumPriceText = premiumPriceText)
+                            }
+
+                            is PlanState.PremiumTrialDetails.Ended -> {
+                                it.premiumTrial.copy(premiumPriceText = premiumPriceText)
+                            }
+
+                            null -> null
+                        },
                         dialogState = null,
                     )
                 }
+                startPendingCheckout()
             }
 
             is PremiumPlanPricingResult.Error -> {
@@ -804,6 +862,15 @@ class PlanViewModel @AssistedInject constructor(
                     )
                 }
             }
+        }
+    }
+
+    private fun startPendingCheckout() {
+        if (!state.isCheckoutPending) return
+        mutableStateFlow.update { it.copy(isCheckoutPending = false) }
+        onFreeCloudContent { freeState ->
+            // The user has already paid when an upgrade is pending.
+            if (!freeState.isPremiumUpgradePending) handleUpgradeNowClick()
         }
     }
 
@@ -885,10 +952,11 @@ enum class PlanMode {
 /**
  * Models state for the plan screen.
  *
- * @property premiumTrial The details of the user's active reverse Premium trial, or `null` when
- * the user is not in one.
+ * @property premiumTrial The details of the user's reverse Premium trial, or `null` when the user
+ * has no trial or has acknowledged that it ended.
  * @property isShowingIncludedFeatures Whether a user in a Premium trial is looking at the Premium
  * features rather than at the trial details.
+ * @property isCheckoutPending Whether the checkout should start once the pricing has loaded.
  */
 @Parcelize
 data class PlanState(
@@ -900,6 +968,7 @@ data class PlanState(
     val isInAppUpgradeAvailable: Boolean,
     val premiumTrial: PremiumTrialDetails?,
     val isShowingIncludedFeatures: Boolean,
+    val isCheckoutPending: Boolean,
 ) : Parcelable {
 
     /**
@@ -938,19 +1007,39 @@ data class PlanState(
 
     /**
      * The details of a reverse Premium trial, formatted for display.
-     *
-     * @property daysRemaining The number of days left in the trial.
-     * @property endDateText When the trial ends.
-     * @property startDateText When the trial started, or `null` when it is not known.
-     * @property premiumPriceText The yearly price of Premium, or `null` when it is not shown.
      */
-    @Parcelize
-    data class PremiumTrialDetails(
-        val daysRemaining: Int,
-        val endDateText: String,
-        val startDateText: String?,
-        val premiumPriceText: String?,
-    ) : Parcelable
+    sealed class PremiumTrialDetails : Parcelable {
+        /**
+         * The yearly price of Premium, or `null` when it is not shown.
+         */
+        abstract val premiumPriceText: String?
+
+        /**
+         * The details of a trial that has not ended yet.
+         *
+         * @property daysRemaining The number of days left in the trial.
+         * @property endDateText When the trial ends.
+         * @property startDateText When the trial started, or `null` when it is not known.
+         */
+        @Parcelize
+        data class Active(
+            val daysRemaining: Int,
+            val endDateText: String,
+            val startDateText: String?,
+            override val premiumPriceText: String?,
+        ) : PremiumTrialDetails()
+
+        /**
+         * The details of a trial that has ended.
+         *
+         * @property endDateText When the trial ended.
+         */
+        @Parcelize
+        data class Ended(
+            val endDateText: String,
+            override val premiumPriceText: String?,
+        ) : PremiumTrialDetails()
+    }
 
     /**
      * Models the content state of the plan screen.
@@ -1011,8 +1100,9 @@ data class PlanState(
                 data object SelfHosted : Free()
 
                 /**
-                 * Free user in a reverse Premium trial who cannot upgrade in the app — shows only
-                 * the trial details from [PlanState.premiumTrial], with no price or checkout.
+                 * Free user with an active or ended reverse Premium trial who cannot upgrade in the
+                 * app — shows only the trial details from [PlanState.premiumTrial], with no price
+                 * or checkout.
                  */
                 @Parcelize
                 data object PremiumTrial : Free()
@@ -1120,7 +1210,7 @@ sealed class PlanEvent {
     data class LaunchBrowser(
         val url: String,
         val authTabData: AuthTabData,
-    ) : PlanEvent()
+    ) : PlanEvent(), DeferredBackgroundEvent
 
     /**
      * Launch the user's browser with the given portal [url].
@@ -1140,6 +1230,11 @@ sealed class PlanEvent {
      * Navigate back to the previous screen.
      */
     data object NavigateBack : PlanEvent(), DeferredBackgroundEvent
+
+    /**
+     * Navigate to the vault.
+     */
+    data object NavigateToVault : PlanEvent()
 
     /**
      * Navigate to the full-screen "Upgraded to Premium" screen. The destination registrant
@@ -1195,6 +1290,11 @@ sealed class PlanAction {
      * The user in a Premium trial clicked to see the features included in Premium.
      */
     data object SeeWhatsIncludedClick : PlanAction()
+
+    /**
+     * The user whose Premium trial has ended chose to continue on the Free plan.
+     */
+    data object ContinueWithFreePlanClick : PlanAction()
 
     /**
      * The user clicked go back on the waiting for payment dialog.
@@ -1337,15 +1437,31 @@ sealed class PlanAction {
 }
 
 /**
- * Returns the [PlanState.PremiumTrialDetails] of this active trial. The dates are formatted for
+ * Returns the [PlanState.PremiumTrialDetails.Ended] of this ended trial. The date is formatted for
  * the user's locale in the [clock]'s time zone.
+ */
+private fun PremiumTrialState.Ended.toPremiumTrialDetails(
+    premiumPriceText: String?,
+    clock: Clock,
+): PlanState.PremiumTrialDetails.Ended =
+    PlanState.PremiumTrialDetails.Ended(
+        endDateText = endDate.toFormattedDateStyle(
+            dateStyle = FormatStyle.LONG,
+            clock = clock,
+        ),
+        premiumPriceText = premiumPriceText,
+    )
+
+/**
+ * Returns the [PlanState.PremiumTrialDetails.Active] of this active trial. The dates are formatted
+ * for the user's locale in the [clock]'s time zone.
  */
 private fun PremiumTrialState.Active.toPremiumTrialDetails(
     trialStartDate: Instant?,
     premiumPriceText: String?,
     clock: Clock,
-): PlanState.PremiumTrialDetails =
-    PlanState.PremiumTrialDetails(
+): PlanState.PremiumTrialDetails.Active =
+    PlanState.PremiumTrialDetails.Active(
         daysRemaining = daysRemaining,
         endDateText = endDate.toFormattedDateStyle(
             dateStyle = FormatStyle.LONG,

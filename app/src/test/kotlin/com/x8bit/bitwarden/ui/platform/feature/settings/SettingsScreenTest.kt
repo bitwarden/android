@@ -316,6 +316,7 @@ class SettingsScreenTest : BitwardenComposeTest() {
                     description = BitwardenPlurals
                         .premium_trial_dot_x_days_left
                         .asPluralsText(quantity = 30, 30),
+                    isDescriptionAccented = true,
                 ),
             )
         }
@@ -333,6 +334,7 @@ class SettingsScreenTest : BitwardenComposeTest() {
                 planRow = SettingsState.PlanRow(
                     text = BitwardenString.premium_trial.asText(),
                     description = BitwardenPlurals.x_days_left.asPluralsText(quantity = 1, 1),
+                    isDescriptionAccented = true,
                 ),
             )
         }
@@ -363,5 +365,6 @@ private val DEFAULT_STATE = SettingsState(
     planRow = SettingsState.PlanRow(
         text = BitwardenString.plan.asText(),
         description = null,
+        isDescriptionAccented = false,
     ),
 )

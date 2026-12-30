@@ -74,6 +74,7 @@ class PlanViewModelTest : BaseViewModelTest() {
     private val mutableIsInAppUpgradeAvailableFlow = MutableStateFlow(true)
     private val mutablePremiumTrialStateFlow =
         MutableStateFlow<PremiumTrialState>(PremiumTrialState.None)
+    private val mutableIsPremiumTrialEndAcknowledgedFlow = MutableStateFlow(false)
     private val mockPremiumStateManager: PremiumStateManager = mockk(relaxed = true) {
         every { subscriptionStatusStateFlow } returns mutableSubscriptionStatusStateFlow
         every { upgradeLifecycleStateFlow } returns mutableLifecycleStateFlow
@@ -83,6 +84,10 @@ class PlanViewModelTest : BaseViewModelTest() {
     }
     private val mockPremiumTrialManager: PremiumTrialManager = mockk(relaxed = true) {
         every { premiumTrialStateFlow } returns mutablePremiumTrialStateFlow
+        every {
+            isPremiumTrialEndAcknowledgedFlow
+        } returns mutableIsPremiumTrialEndAcknowledgedFlow
+        every { acknowledgePremiumTrialEnd() } just runs
     }
     private val mutableEnvironmentFlow = MutableStateFlow<Environment>(Environment.Prod.Us)
     private val mockEnvironmentRepository: EnvironmentRepository = mockk {
@@ -754,6 +759,7 @@ class PlanViewModelTest : BaseViewModelTest() {
                     isInAppUpgradeAvailable = true,
                     premiumTrial = null,
                     isShowingIncludedFeatures = false,
+                    isCheckoutPending = false,
                 ),
                 awaitItem(),
             )
@@ -814,6 +820,7 @@ class PlanViewModelTest : BaseViewModelTest() {
                         isInAppUpgradeAvailable = true,
                         premiumTrial = null,
                         isShowingIncludedFeatures = false,
+                        isCheckoutPending = false,
                     ),
                     awaitItem(),
                 )
@@ -843,6 +850,7 @@ class PlanViewModelTest : BaseViewModelTest() {
                         isInAppUpgradeAvailable = true,
                         premiumTrial = null,
                         isShowingIncludedFeatures = false,
+                        isCheckoutPending = false,
                     ),
                     awaitItem(),
                 )
@@ -872,6 +880,7 @@ class PlanViewModelTest : BaseViewModelTest() {
                         isInAppUpgradeAvailable = true,
                         premiumTrial = null,
                         isShowingIncludedFeatures = false,
+                        isCheckoutPending = false,
                     ),
                     awaitItem(),
                 )
@@ -895,6 +904,7 @@ class PlanViewModelTest : BaseViewModelTest() {
                         isInAppUpgradeAvailable = true,
                         premiumTrial = null,
                         isShowingIncludedFeatures = false,
+                        isCheckoutPending = false,
                     ),
                     awaitItem(),
                 )
@@ -1919,19 +1929,77 @@ class PlanViewModelTest : BaseViewModelTest() {
     }
 
     @Test
-    fun `ended trial should leave the plan page as it is for a Free user`() = runTest {
+    fun `US user whose trial has ended should see the trial ended details with the price`() =
+        runTest {
+            mutablePremiumTrialStateFlow.value = PremiumTrialState.Ended(endDate = TRIAL_END_DATE)
+
+            val viewModel = createViewModel(planMode = PlanMode.Standard)
+
+            assertEquals(DEFAULT_US_TRIAL_ENDED_STATE, viewModel.stateFlow.value)
+        }
+
+    @Test
+    fun `Non-US user whose trial has ended should see the trial ended details without pricing`() =
+        runTest {
+            mutablePremiumTrialStateFlow.value = PremiumTrialState.Ended(endDate = TRIAL_END_DATE)
+            mutableIsInAppUpgradeAvailableFlow.value = false
+
+            val viewModel = createViewModel(planMode = PlanMode.Standard)
+
+            assertEquals(DEFAULT_NON_US_TRIAL_ENDED_STATE, viewModel.stateFlow.value)
+            coVerify(exactly = 0) { mockBillingRepository.getPremiumPlanPricing() }
+        }
+
+    @Test
+    fun `acknowledged ended trial should leave the plan page as it is for a Free user`() =
+        runTest {
+            mutablePremiumTrialStateFlow.value = PremiumTrialState.Ended(endDate = TRIAL_END_DATE)
+            mutableIsPremiumTrialEndAcknowledgedFlow.value = true
+            listOf(true, false).forEach { isInAppUpgradeAvailable ->
+                mutableIsInAppUpgradeAvailableFlow.value = isInAppUpgradeAvailable
+
+                val viewModel = createViewModel()
+
+                assertEquals(
+                    DEFAULT_FREE_STATE.copy(isInAppUpgradeAvailable = isInAppUpgradeAvailable),
+                    viewModel.stateFlow.value,
+                )
+            }
+        }
+
+    @Test
+    fun `self-hosted user should not see the trial ended details`() = runTest {
         mutablePremiumTrialStateFlow.value = PremiumTrialState.Ended(endDate = TRIAL_END_DATE)
-        listOf(true, false).forEach { isInAppUpgradeAvailable ->
-            mutableIsInAppUpgradeAvailableFlow.value = isInAppUpgradeAvailable
+        mockIsSelfHosted = true
 
-            val viewModel = createViewModel()
+        val viewModel = createViewModel()
 
+        assertEquals(
+            DEFAULT_FREE_STATE.copy(
+                viewState = PlanState.ViewState.Content.Free.SelfHosted,
+                isSelfHosted = true,
+            ),
+            viewModel.stateFlow.value,
+        )
+    }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `ContinueWithFreePlanClick should acknowledge the end of the trial and emit NavigateToVault`() =
+        runTest {
+            mutablePremiumTrialStateFlow.value = PremiumTrialState.Ended(endDate = TRIAL_END_DATE)
+            val viewModel = createViewModel(planMode = PlanMode.Standard)
+
+            viewModel.eventFlow.test {
+                viewModel.trySendAction(PlanAction.ContinueWithFreePlanClick)
+                assertEquals(PlanEvent.NavigateToVault, awaitItem())
+            }
+            verify(exactly = 1) { mockPremiumTrialManager.acknowledgePremiumTrialEnd() }
             assertEquals(
-                DEFAULT_FREE_STATE.copy(isInAppUpgradeAvailable = isInAppUpgradeAvailable),
+                DEFAULT_US_TRIAL_ENDED_STATE.copy(premiumTrial = null),
                 viewModel.stateFlow.value,
             )
         }
-    }
 
     @Test
     fun `SeeWhatsIncludedClick should show the Premium features until BackClick`() = runTest {
@@ -2010,6 +2078,103 @@ class PlanViewModelTest : BaseViewModelTest() {
         }
 
     @Test
+    fun `a pending checkout should start once when the pricing has loaded`() = runTest {
+        setUpTrialUser()
+        coEvery {
+            mockBillingRepository.getCheckoutSessionUrl()
+        } returns CheckoutSessionResult.Success(url = "https://checkout.stripe.com/session")
+        val viewModel = createViewModel(planMode = PlanMode.Standard, shouldStartCheckout = true)
+
+        viewModel.eventFlow.test {
+            assertEquals(
+                PlanEvent.LaunchBrowser(
+                    url = "https://checkout.stripe.com/session",
+                    authTabData = AuthTabData.CustomScheme(
+                        callbackUrl = "bitwarden://premium-checkout-result",
+                    ),
+                ),
+                awaitItem(),
+            )
+
+            viewModel.trySendAction(PlanAction.RetryPricingClick)
+            expectNoEvents()
+        }
+        assertEquals(DEFAULT_US_TRIAL_STATE, viewModel.stateFlow.value)
+        coVerify(exactly = 1) { mockBillingRepository.getCheckoutSessionUrl() }
+    }
+
+    @Test
+    fun `a pending checkout should wait for the pricing to be retried after it failed`() = runTest {
+        setUpTrialUser()
+        coEvery { mockBillingRepository.getCheckoutSessionUrl() } coAnswers { awaitCancellation() }
+        val viewModel = createViewModel(
+            planMode = PlanMode.Standard,
+            shouldStartCheckout = true,
+            pricingResult = PremiumPlanPricingResult.Error(error = Throwable("Fail")),
+        )
+        assertEquals(
+            DEFAULT_US_TRIAL_STATE.copy(
+                viewState = PlanState.ViewState.Error(
+                    message = BitwardenString.pricing_unavailable.asText(),
+                    type = PlanState.ViewState.Error.Type.PRICING_UNAVAILABLE,
+                ),
+                premiumTrial = US_TRIAL_DETAILS.copy(premiumPriceText = null),
+                isCheckoutPending = true,
+            ),
+            viewModel.stateFlow.value,
+        )
+        coVerify(exactly = 0) { mockBillingRepository.getCheckoutSessionUrl() }
+
+        coEvery { mockBillingRepository.getPremiumPlanPricing() } returns DEFAULT_PRICING_SUCCESS
+        viewModel.trySendAction(PlanAction.RetryPricingClick)
+
+        assertEquals(
+            DEFAULT_US_TRIAL_STATE.copy(
+                dialogState = PlanState.DialogState.Loading(
+                    message = BitwardenString.opening_checkout.asText(),
+                ),
+            ),
+            viewModel.stateFlow.value,
+        )
+        coVerify(exactly = 1) { mockBillingRepository.getCheckoutSessionUrl() }
+    }
+
+    @Test
+    fun `a checkout that already started should not start again when the state is restored`() =
+        runTest {
+            setUpTrialUser()
+
+            val viewModel = createViewModel(
+                initialState = DEFAULT_US_TRIAL_STATE,
+                planMode = PlanMode.Standard,
+                shouldStartCheckout = true,
+            )
+
+            assertEquals(DEFAULT_US_TRIAL_STATE, viewModel.stateFlow.value)
+            coVerify(exactly = 0) { mockBillingRepository.getCheckoutSessionUrl() }
+        }
+
+    @Test
+    fun `a pending checkout should not start while an upgrade is pending`() = runTest {
+        setUpTrialUser()
+        mutableLifecycleStateFlow.value = UpgradeLifecycleState.UpgradePending
+
+        val viewModel = createViewModel(planMode = PlanMode.Standard, shouldStartCheckout = true)
+
+        assertEquals(
+            DEFAULT_US_TRIAL_STATE.copy(
+                viewState = DEFAULT_US_TRIAL_STATE.viewState.let {
+                    (it as PlanState.ViewState.Content.Free.Cloud).copy(
+                        isPremiumUpgradePending = true,
+                    )
+                },
+            ),
+            viewModel.stateFlow.value,
+        )
+        coVerify(exactly = 0) { mockBillingRepository.getCheckoutSessionUrl() }
+    }
+
+    @Test
     fun `trial days remaining updates should update the trial details`() = runTest {
         setUpTrialUser()
         val viewModel = createViewModel(planMode = PlanMode.Standard)
@@ -2031,34 +2196,51 @@ class PlanViewModelTest : BaseViewModelTest() {
     }
 
     @Test
-    fun `US trial ending should show the page as it is for a Free user`() = runTest {
+    fun `US trial ending should show the trial ended details`() = runTest {
         setUpTrialUser()
         val viewModel = createViewModel(planMode = PlanMode.Standard)
 
         viewModel.stateFlow.test {
             assertEquals(DEFAULT_US_TRIAL_STATE, awaitItem())
 
+            viewModel.trySendAction(PlanAction.SeeWhatsIncludedClick)
+            assertEquals(
+                DEFAULT_US_TRIAL_STATE.copy(isShowingIncludedFeatures = true),
+                awaitItem(),
+            )
+
             mutablePremiumTrialStateFlow.value = PremiumTrialState.Ended(endDate = TRIAL_END_DATE)
-            assertEquals(DEFAULT_FREE_STATE.copy(planMode = PlanMode.Standard), awaitItem())
+            assertEquals(DEFAULT_US_TRIAL_ENDED_STATE, awaitItem())
         }
     }
 
     @Test
-    fun `Non-US trial ending should leave the plan page`() = runTest {
+    fun `US trial extended after it ended should show the trial details with the price`() =
+        runTest {
+            setUpTrialUser()
+            val activeTrialState = mutablePremiumTrialStateFlow.value
+            mutablePremiumTrialStateFlow.value = PremiumTrialState.Ended(endDate = TRIAL_END_DATE)
+            val viewModel = createViewModel(planMode = PlanMode.Standard)
+
+            viewModel.stateFlow.test {
+                assertEquals(DEFAULT_US_TRIAL_ENDED_STATE, awaitItem())
+
+                mutablePremiumTrialStateFlow.value = activeTrialState
+                assertEquals(DEFAULT_US_TRIAL_STATE, awaitItem())
+            }
+        }
+
+    @Test
+    fun `Non-US trial ending should show the trial ended details`() = runTest {
         setUpTrialUser()
         mutableIsInAppUpgradeAvailableFlow.value = false
         val viewModel = createViewModel(planMode = PlanMode.Standard)
 
-        viewModel.stateEventFlow(backgroundScope) { stateFlow, eventFlow ->
-            assertEquals(DEFAULT_NON_US_TRIAL_STATE, stateFlow.awaitItem())
+        viewModel.stateFlow.test {
+            assertEquals(DEFAULT_NON_US_TRIAL_STATE, awaitItem())
 
             mutablePremiumTrialStateFlow.value = PremiumTrialState.Ended(endDate = TRIAL_END_DATE)
-
-            assertEquals(
-                DEFAULT_NON_US_TRIAL_STATE.copy(premiumTrial = null),
-                stateFlow.awaitItem(),
-            )
-            assertEquals(PlanEvent.NavigateBack, eventFlow.awaitItem())
+            assertEquals(DEFAULT_NON_US_TRIAL_ENDED_STATE, awaitItem())
         }
     }
 
@@ -2083,6 +2265,26 @@ class PlanViewModelTest : BaseViewModelTest() {
                 awaitItem(),
             )
             assertEquals(DEFAULT_US_TRIAL_STATE, awaitItem())
+        }
+    }
+
+    @Test
+    fun `Non-US trial ending once acknowledged should leave the plan page`() = runTest {
+        setUpTrialUser()
+        mutableIsInAppUpgradeAvailableFlow.value = false
+        mutableIsPremiumTrialEndAcknowledgedFlow.value = true
+        val viewModel = createViewModel(planMode = PlanMode.Standard)
+
+        viewModel.stateEventFlow(backgroundScope) { stateFlow, eventFlow ->
+            assertEquals(DEFAULT_NON_US_TRIAL_STATE, stateFlow.awaitItem())
+
+            mutablePremiumTrialStateFlow.value = PremiumTrialState.Ended(endDate = TRIAL_END_DATE)
+
+            assertEquals(
+                DEFAULT_NON_US_TRIAL_STATE.copy(premiumTrial = null),
+                stateFlow.awaitItem(),
+            )
+            assertEquals(PlanEvent.NavigateBack, eventFlow.awaitItem())
         }
     }
 
@@ -2159,6 +2361,7 @@ class PlanViewModelTest : BaseViewModelTest() {
     private fun createViewModel(
         initialState: PlanState? = null,
         planMode: PlanMode = PlanMode.Modal,
+        shouldStartCheckout: Boolean = false,
         pricingResult: PremiumPlanPricingResult? = DEFAULT_PRICING_SUCCESS,
         subscriptionResult: SubscriptionResult? = null,
         portalResult: CustomerPortalResult? = null,
@@ -2184,6 +2387,7 @@ class PlanViewModelTest : BaseViewModelTest() {
         }
         return PlanViewModel(
             planMode = planMode,
+            shouldStartCheckout = shouldStartCheckout,
             savedStateHandle = savedStateHandle,
             authRepository = mockAuthRepository,
             billingRepository = mockBillingRepository,
@@ -2240,6 +2444,7 @@ private val DEFAULT_FREE_STATE = PlanState(
     isInAppUpgradeAvailable = true,
     premiumTrial = null,
     isShowingIncludedFeatures = false,
+    isCheckoutPending = false,
 )
 
 private const val ANNUAL_PRICE = 19.99
@@ -2292,12 +2497,13 @@ private val DEFAULT_PREMIUM_LOADED_STATE = PlanState(
     isInAppUpgradeAvailable = true,
     premiumTrial = null,
     isShowingIncludedFeatures = false,
+    isCheckoutPending = false,
 )
 
 private val TRIAL_START_DATE: Instant = Instant.parse("2026-12-03T10:00:00Z")
 private val TRIAL_END_DATE: Instant = Instant.parse("2027-01-02T12:00:00Z")
 
-private val US_TRIAL_DETAILS = PlanState.PremiumTrialDetails(
+private val US_TRIAL_DETAILS = PlanState.PremiumTrialDetails.Active(
     daysRemaining = 30,
     endDateText = "January 2, 2027",
     startDateText = "December 3, 2026",
@@ -2316,6 +2522,24 @@ private val DEFAULT_NON_US_TRIAL_STATE = DEFAULT_FREE_STATE.copy(
     premiumTrial = US_TRIAL_DETAILS.copy(premiumPriceText = null),
 )
 
+private val DEFAULT_US_TRIAL_ENDED_STATE = DEFAULT_FREE_STATE.copy(
+    planMode = PlanMode.Standard,
+    premiumTrial = PlanState.PremiumTrialDetails.Ended(
+        endDateText = "January 2, 2027",
+        premiumPriceText = "$19.99",
+    ),
+)
+
+private val DEFAULT_NON_US_TRIAL_ENDED_STATE = DEFAULT_FREE_STATE.copy(
+    planMode = PlanMode.Standard,
+    viewState = PlanState.ViewState.Content.Free.PremiumTrial,
+    isInAppUpgradeAvailable = false,
+    premiumTrial = PlanState.PremiumTrialDetails.Ended(
+        endDateText = "January 2, 2027",
+        premiumPriceText = null,
+    ),
+)
+
 private val DEFAULT_PREMIUM_LOADING_STATE = PlanState(
     planMode = PlanMode.Modal,
     viewState = PlanState.ViewState.Loading(
@@ -2327,4 +2551,5 @@ private val DEFAULT_PREMIUM_LOADING_STATE = PlanState(
     isInAppUpgradeAvailable = true,
     premiumTrial = null,
     isShowingIncludedFeatures = false,
+    isCheckoutPending = false,
 )

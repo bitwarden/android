@@ -6,6 +6,7 @@ import com.bitwarden.data.manager.appstate.AppStateManager
 import com.x8bit.bitwarden.data.auth.datasource.disk.AuthDiskSource
 import com.x8bit.bitwarden.data.auth.datasource.disk.model.UserStateJson
 import com.x8bit.bitwarden.data.auth.repository.util.activeUserIdChangesFlow
+import com.x8bit.bitwarden.data.billing.model.PremiumTrialPrompt
 import com.x8bit.bitwarden.data.billing.model.PremiumTrialRowState
 import com.x8bit.bitwarden.data.billing.repository.model.PremiumTrialState
 import com.x8bit.bitwarden.data.billing.repository.model.UpgradeLifecycleState
@@ -78,24 +79,57 @@ class PremiumTrialManagerImpl(
                     ?: PremiumTrialState.None,
             )
 
+    @OptIn(ExperimentalCoroutinesApi::class)
+    override val isPremiumTrialEndAcknowledgedFlow: StateFlow<Boolean> =
+        authDiskSource
+            .activeUserIdChangesFlow
+            .flatMapLatest { userId ->
+                userId
+                    ?.let { id ->
+                        settingsDiskSource
+                            .getPremiumTrialEndAcknowledgedFlow(userId = id)
+                            .map { it ?: false }
+                    }
+                    ?: flowOf(false)
+            }
+            .stateIn(
+                scope = unconfinedScope,
+                started = SharingStarted.Eagerly,
+                initialValue = authDiskSource
+                    .userState
+                    ?.activeUserId
+                    ?.let { settingsDiskSource.getPremiumTrialEndAcknowledged(userId = it) }
+                    ?: false,
+            )
+
     /**
      * Only Free users are shown the row. It is hidden while a purchase is being confirmed.
      */
+    @OptIn(ExperimentalCoroutinesApi::class)
     override val premiumTrialRowStateFlow: StateFlow<PremiumTrialRowState> =
         combine(
             premiumTrialStateFlow,
             premiumStateManager.upgradeLifecycleStateFlow,
-        ) { trialState, lifecycle ->
-            trialState.toPremiumTrialRowState(lifecycle = lifecycle)
+            isPremiumTrialEndAcknowledgedFlow,
+            // Restarts the timer below, which does not count time the device spends asleep.
+            appStateManager.appForegroundStateFlow,
+        ) { trialState, lifecycle, isEndAcknowledged, _ ->
+            PremiumTrialRowInputs(
+                trialState = trialState,
+                lifecycle = lifecycle,
+                isEndAcknowledged = isEndAcknowledged,
+            )
         }
+            .flatMapLatest { premiumTrialRowStateChangesFlow(inputs = it) }
             .stateIn(
                 scope = unconfinedScope,
                 started = SharingStarted.Eagerly,
-                initialValue = premiumTrialStateFlow
-                    .value
-                    .toPremiumTrialRowState(
-                        lifecycle = premiumStateManager.upgradeLifecycleStateFlow.value,
-                    ),
+                initialValue = PremiumTrialRowInputs(
+                    trialState = premiumTrialStateFlow.value,
+                    lifecycle = premiumStateManager.upgradeLifecycleStateFlow.value,
+                    isEndAcknowledged = isPremiumTrialEndAcknowledgedFlow.value,
+                )
+                    .toPremiumTrialRowState(clock = clock),
             )
 
     override val premiumTrialLengthDaysFlow: StateFlow<Int?> =
@@ -109,29 +143,31 @@ class PremiumTrialManagerImpl(
             )
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    override val shouldShowPremiumTrialWelcomeFlow: StateFlow<Boolean> =
+    override val premiumTrialPromptStateFlow: StateFlow<PremiumTrialPrompt> =
         combine(
             premiumTrialStateFlow,
             premiumTrialLengthDaysFlow,
+            premiumStateManager.upgradeLifecycleStateFlow,
             authDiskSource.activeUserIdChangesFlow.flatMapLatest { userId ->
                 userId
-                    ?.let { id ->
-                        settingsDiskSource
-                            .getPremiumTrialWelcomeShownFlow(userId = id)
-                            .map { it ?: false }
-                    }
-                    ?: flowOf(true)
+                    ?.let { premiumTrialPromptHistoryFlow(userId = it) }
+                    ?: flowOf(null)
             },
-        ) { trialState, trialLengthDays, isWelcomeShown ->
-            trialState is PremiumTrialState.Active &&
-                trialState.daysRemaining > PREMIUM_TRIAL_WELCOME_MINIMUM_DAYS_REMAINING &&
-                trialLengthDays != null &&
-                !isWelcomeShown
+        ) { trialState, trialLengthDays, lifecycle, history ->
+            history
+                ?.let {
+                    trialState.toPremiumTrialPrompt(
+                        isTrialLengthKnown = trialLengthDays != null,
+                        isFreeUser = lifecycle == UpgradeLifecycleState.Free,
+                        history = it,
+                    )
+                }
+                ?: PremiumTrialPrompt.NONE
         }
             .stateIn(
                 scope = unconfinedScope,
                 started = SharingStarted.Eagerly,
-                initialValue = false,
+                initialValue = PremiumTrialPrompt.NONE,
             )
 
     override fun markPremiumTrialWelcomeShown() {
@@ -141,6 +177,45 @@ class PremiumTrialManagerImpl(
             isShown = true,
         )
     }
+
+    override fun markPremiumTrialLastDayDialogShown() {
+        val activeUserId = authDiskSource.userState?.activeUserId ?: return
+        settingsDiskSource.storePremiumTrialLastDayDialogShown(
+            userId = activeUserId,
+            isShown = true,
+        )
+    }
+
+    override fun acknowledgePremiumTrialEnd() {
+        val activeUserId = authDiskSource.userState?.activeUserId ?: return
+        settingsDiskSource.storePremiumTrialEndAcknowledged(
+            userId = activeUserId,
+            isAcknowledged = true,
+        )
+    }
+
+    override fun markPremiumTrialFreePlanDialogShown() {
+        val activeUserId = authDiskSource.userState?.activeUserId ?: return
+        settingsDiskSource.storePremiumTrialFreePlanDialogShown(
+            userId = activeUserId,
+            isShown = true,
+        )
+    }
+
+    private fun premiumTrialPromptHistoryFlow(userId: String): Flow<PremiumTrialPromptHistory> =
+        combine(
+            settingsDiskSource.getPremiumTrialWelcomeShownFlow(userId = userId),
+            settingsDiskSource.getPremiumTrialLastDayDialogShownFlow(userId = userId),
+            settingsDiskSource.getPremiumTrialEndAcknowledgedFlow(userId = userId),
+            settingsDiskSource.getPremiumTrialFreePlanDialogShownFlow(userId = userId),
+        ) { isWelcomeShown, isLastDayShown, isEndAcknowledged, isFreePlanShown ->
+            PremiumTrialPromptHistory(
+                isWelcomeShown = isWelcomeShown ?: false,
+                isLastDayShown = isLastDayShown ?: false,
+                isEndAcknowledged = isEndAcknowledged ?: false,
+                isFreePlanShown = isFreePlanShown ?: false,
+            )
+        }
 
     /**
      * Emits the [PremiumTrialState] for a trial ending at [trialEndDate], then again each time the
@@ -166,6 +241,24 @@ class PremiumTrialManagerImpl(
             emit(trialState)
             waitsLeft--
         }
+    }
+
+    /**
+     * Emits the [PremiumTrialRowState] for the given [inputs]. When the trial has ended, emits
+     * again once the row's 7 days are over.
+     */
+    private fun premiumTrialRowStateChangesFlow(
+        inputs: PremiumTrialRowInputs,
+    ): Flow<PremiumTrialRowState> = flow {
+        emit(inputs.toPremiumTrialRowState(clock = clock))
+        if (inputs.trialState !is PremiumTrialState.Ended) return@flow
+        val timeUntilRowEnds = Duration.between(
+            clock.instant(),
+            inputs.trialState.endedRowEndDate,
+        )
+        // The extra millisecond makes up for toMillis rounding down.
+        delay(timeMillis = timeUntilRowEnds.toMillis() + 1L)
+        emit(inputs.toPremiumTrialRowState(clock = clock))
     }
 }
 
@@ -216,20 +309,101 @@ private fun Instant.toPremiumTrialState(clock: Clock): PremiumTrialState {
 }
 
 /**
- * Returns the [PremiumTrialRowState] for a user with this [PremiumTrialState] in the given
- * [lifecycle].
+ * What a user has already been shown or has acknowledged about their reverse Premium trial.
  */
-private fun PremiumTrialState.toPremiumTrialRowState(
-    lifecycle: UpgradeLifecycleState,
-): PremiumTrialRowState {
+private data class PremiumTrialPromptHistory(
+    val isWelcomeShown: Boolean,
+    val isLastDayShown: Boolean,
+    val isEndAcknowledged: Boolean,
+    val isFreePlanShown: Boolean,
+)
+
+/**
+ * Returns the [PremiumTrialPrompt] that is due in this state, or `null` when none is.
+ */
+private fun PremiumTrialState.toPremiumTrialPrompt(
+    isTrialLengthKnown: Boolean,
+    isFreeUser: Boolean,
+    history: PremiumTrialPromptHistory,
+): PremiumTrialPrompt? =
+    when (this) {
+        is PremiumTrialState.Active -> {
+            if (daysRemaining > PREMIUM_TRIAL_WELCOME_MINIMUM_DAYS_REMAINING) {
+                PremiumTrialPrompt.WELCOME.takeIf {
+                    isTrialLengthKnown && !history.isWelcomeShown
+                }
+            } else {
+                PremiumTrialPrompt.LAST_DAY.takeIf {
+                    isFreeUser &&
+                        daysRemaining == PREMIUM_TRIAL_LAST_DAY &&
+                        !history.isLastDayShown
+                }
+            }
+        }
+
+        is PremiumTrialState.Ended -> {
+            PremiumTrialPrompt.FREE_PLAN.takeIf {
+                isFreeUser && history.isEndAcknowledged && !history.isFreePlanShown
+            }
+        }
+
+        PremiumTrialState.None -> null
+    }
+
+/**
+ * What the Premium trial row depends on.
+ */
+private data class PremiumTrialRowInputs(
+    val trialState: PremiumTrialState,
+    val lifecycle: UpgradeLifecycleState,
+    val isEndAcknowledged: Boolean,
+)
+
+/**
+ * When the row telling the user that this trial has ended stops being shown.
+ */
+private val PremiumTrialState.Ended.endedRowEndDate: Instant
+    get() = endDate.plus(Duration.ofDays(PREMIUM_TRIAL_ENDED_ROW_DAYS))
+
+/**
+ * Returns the [PremiumTrialRowState] for these inputs at the [clock]'s current time.
+ */
+private fun PremiumTrialRowInputs.toPremiumTrialRowState(clock: Clock): PremiumTrialRowState {
     if (lifecycle != UpgradeLifecycleState.Free) return PremiumTrialRowState.None
-    return when (this) {
-        is PremiumTrialState.Active -> PremiumTrialRowState.Active(daysRemaining = daysRemaining)
-        is PremiumTrialState.Ended,
-        PremiumTrialState.None,
-            -> PremiumTrialRowState.None
+    return when (trialState) {
+        is PremiumTrialState.Active -> {
+            if (trialState.daysRemaining <= PREMIUM_TRIAL_ENDING_SOON_DAYS) {
+                PremiumTrialRowState.EndingSoon(daysRemaining = trialState.daysRemaining)
+            } else {
+                PremiumTrialRowState.Active(daysRemaining = trialState.daysRemaining)
+            }
+        }
+
+        is PremiumTrialState.Ended -> {
+            PremiumTrialRowState.Ended.takeIf {
+                !isEndAcknowledged && clock.instant().isBefore(trialState.endedRowEndDate)
+            }
+                ?: PremiumTrialRowState.None
+        }
+
+        PremiumTrialState.None -> PremiumTrialRowState.None
     }
 }
+
+/**
+ * The number of days left in a reverse Premium trial from which the row says that it ends soon.
+ */
+private const val PREMIUM_TRIAL_ENDING_SOON_DAYS: Int = 5
+
+/**
+ * The number of days after a reverse Premium trial ends for which the row says that it has ended.
+ */
+private const val PREMIUM_TRIAL_ENDED_ROW_DAYS: Long = 7L
+
+/**
+ * The number of days remaining on the last day of a reverse Premium trial.
+ */
+private const val PREMIUM_TRIAL_LAST_DAY: Int = 1
 
 /**
  * With this many days remaining or fewer, the trial welcome is skipped: the end-of-trial reminder

@@ -244,10 +244,12 @@ sealed class VaultUnlockedGraph : NavKey {
 
     /**
      * The type-safe route for the plan screen displayed as a modal, with the navigation bar
-     * hidden.
+     * hidden. When [shouldStartCheckout] is `true`, the checkout starts without another tap.
      */
     @Serializable
-    data object PlanModalRoute : VaultUnlockedGraph()
+    data class PlanModalRoute(
+        val shouldStartCheckout: Boolean,
+    ) : VaultUnlockedGraph()
 
     /**
      * The type-safe route for the "Upgraded to Premium" screen. The [planMode] encodes how the

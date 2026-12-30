@@ -165,6 +165,9 @@ private fun VaultUnlockedNavBarNavigationControllers.vaultEntryProvider(
             settings.navigateToAutoFill()
         },
         onNavigateToPlan = { vaultUnlockedNavigationController.navigateToPlanModal() },
+        onNavigateToPremiumCheckout = {
+            vaultUnlockedNavigationController.navigateToPlanModal(shouldStartCheckout = true)
+        },
         onNavigateToPremiumTrial = {
             root.navigateToTopLevelRoute(route = VaultUnlockedNavBarGraph.Settings)
             settings.popUpTo<SettingsGraph.SettingsRoute>()
@@ -249,6 +252,11 @@ private fun VaultUnlockedNavBarNavigationControllers.settingsEntryProvider(
             vaultUnlockedNavigationController.navigateToUpgradedToPremium(
                 planMode = PlanMode.Standard,
             )
+        },
+        onNavigateToVault = {
+            root.navigateToTopLevelRoute(route = VaultUnlockedNavBarGraph.Vault)
+            settings.popUpTo<SettingsGraph.SettingsRoute>()
+            vault.popUpTo<VaultGraph.VaultRoute>()
         },
     )
 }

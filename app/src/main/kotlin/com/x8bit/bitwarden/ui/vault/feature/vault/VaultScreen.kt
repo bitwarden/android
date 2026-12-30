@@ -100,6 +100,7 @@ fun VaultScreen(
     onNavigateToAboutScreen: () -> Unit,
     onNavigateToAutofillScreen: () -> Unit,
     onNavigateToPlan: () -> Unit,
+    onNavigateToPremiumCheckout: () -> Unit,
     onNavigateToPremiumTrial: () -> Unit,
     intentManager: IntentManager = LocalIntentManager.current,
     appReviewManager: AppReviewManager = LocalAppReviewManager.current,
@@ -190,6 +191,7 @@ fun VaultScreen(
             VaultEvent.NavigateToAutofillSettings -> onNavigateToAutofillScreen()
 
             VaultEvent.NavigateToUpgradePremium -> onNavigateToPlan()
+            VaultEvent.NavigateToPremiumCheckout -> onNavigateToPremiumCheckout()
             VaultEvent.NavigateToPremiumTrial -> onNavigateToPremiumTrial()
         }
     }
@@ -234,6 +236,20 @@ private fun VaultScreenScaffold(
             isVisible = state.isPremiumTrialWelcomeVisible,
             trialLengthDays = trialLengthDays,
             onDismiss = vaultHandlers.premiumTrialWelcomeDismiss,
+        )
+    }
+    if (state.isPremiumTrialLastDayDialogVisible) {
+        VaultPremiumTrialLastDayDialog(
+            isInAppUpgradeAvailable = state.isInAppUpgradeAvailable,
+            monthlyPriceText = state.premiumMonthlyPriceText,
+            onKeepPremiumClick = vaultHandlers.premiumTrialLastDayDialogKeepPremiumClick,
+            onDismiss = vaultHandlers.premiumTrialLastDayDialogDismiss,
+        )
+    }
+    if (state.isPremiumTrialFreePlanDialogVisible) {
+        VaultPremiumTrialFreePlanDialog(
+            isInAppUpgradeAvailable = state.isInAppUpgradeAvailable,
+            onDismiss = vaultHandlers.premiumTrialFreePlanDialogDismiss,
         )
     }
     BitwardenScaffold(

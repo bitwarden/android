@@ -38,7 +38,10 @@ import com.x8bit.bitwarden.data.autofill.model.browser.BrowserPackage
 import com.x8bit.bitwarden.data.billing.manager.PremiumStateManager
 import com.x8bit.bitwarden.data.billing.manager.PremiumTrialManager
 import com.x8bit.bitwarden.data.billing.model.PremiumCard
+import com.x8bit.bitwarden.data.billing.model.PremiumTrialPrompt
 import com.x8bit.bitwarden.data.billing.model.PremiumTrialRowState
+import com.x8bit.bitwarden.data.billing.repository.BillingRepository
+import com.x8bit.bitwarden.data.billing.repository.model.PremiumPlanPricingResult
 import com.x8bit.bitwarden.data.platform.manager.CredentialExchangeRegistryManager
 import com.x8bit.bitwarden.data.platform.manager.FeatureFlagManager
 import com.x8bit.bitwarden.data.platform.manager.FirstTimeActionManager
@@ -103,6 +106,7 @@ import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.collections.immutable.toImmutableSet
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
@@ -226,7 +230,9 @@ class VaultViewModelTest : BaseViewModelTest() {
         every { trackEvent(event = any()) } just runs
     }
 
-    private val reviewPromptManager: ReviewPromptManager = mockk()
+    private val reviewPromptManager: ReviewPromptManager = mockk {
+        every { shouldPromptForAppReview() } returns false
+    }
 
     private val specialCircumstanceManager: SpecialCircumstanceManager = mockk {
         every { specialCircumstance } returns null
@@ -277,7 +283,13 @@ class VaultViewModelTest : BaseViewModelTest() {
     private val mutablePremiumUpgradeBannerEligibleFlow =
         MutableStateFlow(PremiumCard.NONE)
     private val mutableUpgradedToPremiumCardEligibleFlow = MutableStateFlow(false)
-    private val mutableShouldShowPremiumTrialWelcomeFlow = MutableStateFlow(false)
+    private val mutablePremiumTrialPromptStateFlow = MutableStateFlow(PremiumTrialPrompt.NONE)
+    private val mutableIsInAppUpgradeAvailableFlow = MutableStateFlow(false)
+    private val billingRepository: BillingRepository = mockk {
+        coEvery {
+            getPremiumPlanPricing()
+        } returns PremiumPlanPricingResult.Success(annualPrice = 19.80)
+    }
     private val mutablePremiumTrialRowStateFlow =
         MutableStateFlow<PremiumTrialRowState>(PremiumTrialRowState.None)
     private val mutablePremiumTrialLengthDaysFlow = MutableStateFlow<Int?>(null)
@@ -291,13 +303,14 @@ class VaultViewModelTest : BaseViewModelTest() {
         every { isInAppUpgradeAvailable() } returns false
         every { dismissPremiumUpgradeBanner() } just runs
         every { dismissUpgradedToPremiumCard() } just runs
+        every { isInAppUpgradeAvailableFlow } returns mutableIsInAppUpgradeAvailableFlow
     }
     private val premiumTrialManager: PremiumTrialManager = mockk {
-        every {
-            shouldShowPremiumTrialWelcomeFlow
-        } returns mutableShouldShowPremiumTrialWelcomeFlow
+        every { premiumTrialPromptStateFlow } returns mutablePremiumTrialPromptStateFlow
         every { premiumTrialLengthDaysFlow } returns mutablePremiumTrialLengthDaysFlow
         every { markPremiumTrialWelcomeShown() } just runs
+        every { markPremiumTrialLastDayDialogShown() } just runs
+        every { markPremiumTrialFreePlanDialogShown() } just runs
         every { premiumTrialRowStateFlow } returns mutablePremiumTrialRowStateFlow
     }
 
@@ -4613,11 +4626,7 @@ class VaultViewModelTest : BaseViewModelTest() {
             viewModel.stateFlow.test {
                 assertEquals(DEFAULT_STATE, awaitItem())
 
-                mutableUserStateFlow.value = DEFAULT_USER_STATE.copy(
-                    accounts = DEFAULT_USER_STATE.accounts.map {
-                        it.copy(isPremiumTrialActive = true)
-                    },
-                )
+                mutableUserStateFlow.value = PREMIUM_TRIAL_USER_STATE
                 assertEquals(DEFAULT_STATE.copy(isPremiumTrialActive = true), awaitItem())
             }
         }
@@ -4643,9 +4652,71 @@ class VaultViewModelTest : BaseViewModelTest() {
                 awaitItem(),
             )
 
+            mutablePremiumTrialRowStateFlow.value = PremiumTrialRowState.EndingSoon(
+                daysRemaining = 1,
+            )
+            assertEquals(
+                DEFAULT_STATE.copy(
+                    premiumTrialRow = VaultState.PremiumTrialRow(
+                        title = BitwardenString.premium_trial_ends_soon.asText(),
+                        subtitle = BitwardenPlurals.x_days_left.asPluralsText(
+                            quantity = 1,
+                            1,
+                        ),
+                    ),
+                ),
+                awaitItem(),
+            )
+
+            mutablePremiumTrialRowStateFlow.value = PremiumTrialRowState.Ended
+            assertEquals(
+                DEFAULT_STATE.copy(
+                    premiumTrialRow = VaultState.PremiumTrialRow(
+                        title = BitwardenString.premium_trial_has_ended.asText(),
+                        subtitle = null,
+                    ),
+                ),
+                awaitItem(),
+            )
+
             mutablePremiumTrialRowStateFlow.value = PremiumTrialRowState.None
             assertEquals(DEFAULT_STATE, awaitItem())
         }
+    }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `FREE_PLAN prompt should show the Free plan dialog after the delay until it is dismissed`() =
+        runTest {
+            mutablePremiumTrialPromptStateFlow.value = PremiumTrialPrompt.FREE_PLAN
+            val viewModel = createViewModelWithScreenResumed()
+            assertEquals(DEFAULT_STATE, viewModel.stateFlow.value)
+            assertFalse(viewModel.stateFlow.value.isPremiumTrialFreePlanDialogVisible)
+
+            advanceTimeBy(1000.milliseconds)
+
+            assertEquals(
+                DEFAULT_STATE.copy(premiumTrialPrompt = PremiumTrialPrompt.FREE_PLAN),
+                viewModel.stateFlow.value,
+            )
+            assertTrue(viewModel.stateFlow.value.isPremiumTrialFreePlanDialogVisible)
+
+            viewModel.trySendAction(VaultAction.PremiumTrialFreePlanDialogDismiss)
+
+            verify(exactly = 1) { premiumTrialManager.markPremiumTrialFreePlanDialogShown() }
+            assertEquals(DEFAULT_STATE, viewModel.stateFlow.value)
+            assertFalse(viewModel.stateFlow.value.isPremiumTrialFreePlanDialogVisible)
+        }
+
+    @Test
+    fun `Free plan dialog should not be visible while another dialog is showing`() {
+        val state = DEFAULT_STATE.copy(
+            premiumTrialPrompt = PremiumTrialPrompt.FREE_PLAN,
+            dialog = VaultState.DialogState.Syncing,
+        )
+
+        assertFalse(state.isPremiumTrialFreePlanDialogVisible)
+        assertTrue(state.copy(dialog = null).isPremiumTrialFreePlanDialogVisible)
     }
 
     @Test
@@ -4766,19 +4837,19 @@ class VaultViewModelTest : BaseViewModelTest() {
         }
 
     @Test
-    fun `shouldShowPremiumTrialWelcomeFlow should show the trial welcome after the delay`() =
+    fun `WELCOME prompt should show the trial welcome after the delay`() =
         runTest {
             emitNoItemsVaultData()
             mutablePremiumTrialLengthDaysFlow.value = 30
-            mutableShouldShowPremiumTrialWelcomeFlow.value = true
-            val viewModel = createViewModel()
+            mutablePremiumTrialPromptStateFlow.value = PremiumTrialPrompt.WELCOME
+            val viewModel = createViewModelWithScreenResumed()
             assertFalse(viewModel.stateFlow.value.isPremiumTrialWelcomeVisible)
 
             advanceTimeBy(1000.milliseconds)
 
             assertEquals(
                 NO_ITEMS_STATE.copy(
-                    shouldShowPremiumTrialWelcome = true,
+                    premiumTrialPrompt = PremiumTrialPrompt.WELCOME,
                     premiumTrialLengthDays = 30,
                 ),
                 viewModel.stateFlow.value,
@@ -4788,13 +4859,13 @@ class VaultViewModelTest : BaseViewModelTest() {
             mutablePremiumTrialLengthDaysFlow.value = 14
             assertEquals(
                 NO_ITEMS_STATE.copy(
-                    shouldShowPremiumTrialWelcome = true,
+                    premiumTrialPrompt = PremiumTrialPrompt.WELCOME,
                     premiumTrialLengthDays = 14,
                 ),
                 viewModel.stateFlow.value,
             )
 
-            mutableShouldShowPremiumTrialWelcomeFlow.value = false
+            mutablePremiumTrialPromptStateFlow.value = PremiumTrialPrompt.NONE
             assertEquals(
                 NO_ITEMS_STATE.copy(premiumTrialLengthDays = 14),
                 viewModel.stateFlow.value,
@@ -4812,8 +4883,8 @@ class VaultViewModelTest : BaseViewModelTest() {
             ),
         )
         mutablePremiumTrialLengthDaysFlow.value = 30
-        mutableShouldShowPremiumTrialWelcomeFlow.value = true
-        val viewModel = createViewModel()
+        mutablePremiumTrialPromptStateFlow.value = PremiumTrialPrompt.WELCOME
+        val viewModel = createViewModelWithScreenResumed()
 
         advanceTimeBy(1000.milliseconds)
 
@@ -4821,7 +4892,7 @@ class VaultViewModelTest : BaseViewModelTest() {
         assertTrue(state.viewState is VaultState.ViewState.Content)
         assertEquals(
             createMockVaultState(viewState = state.viewState).copy(
-                shouldShowPremiumTrialWelcome = true,
+                premiumTrialPrompt = PremiumTrialPrompt.WELCOME,
                 premiumTrialLengthDays = 30,
             ),
             state,
@@ -4832,14 +4903,14 @@ class VaultViewModelTest : BaseViewModelTest() {
     @Test
     fun `trial welcome should not be visible while the vault is loading`() = runTest {
         mutablePremiumTrialLengthDaysFlow.value = 30
-        mutableShouldShowPremiumTrialWelcomeFlow.value = true
-        val viewModel = createViewModel()
+        mutablePremiumTrialPromptStateFlow.value = PremiumTrialPrompt.WELCOME
+        val viewModel = createViewModelWithScreenResumed()
 
         advanceTimeBy(1000.milliseconds)
 
         assertEquals(
             DEFAULT_STATE.copy(
-                shouldShowPremiumTrialWelcome = true,
+                premiumTrialPrompt = PremiumTrialPrompt.WELCOME,
                 premiumTrialLengthDays = 30,
             ),
             viewModel.stateFlow.value,
@@ -4851,7 +4922,7 @@ class VaultViewModelTest : BaseViewModelTest() {
 
         assertEquals(
             NO_ITEMS_STATE.copy(
-                shouldShowPremiumTrialWelcome = true,
+                premiumTrialPrompt = PremiumTrialPrompt.WELCOME,
                 premiumTrialLengthDays = 30,
             ),
             viewModel.stateFlow.value,
@@ -4863,8 +4934,8 @@ class VaultViewModelTest : BaseViewModelTest() {
     fun `trial welcome should not be visible when the vault failed to load`() = runTest {
         mutableVaultDataStateFlow.value = DataState.Error(error = IllegalStateException())
         mutablePremiumTrialLengthDaysFlow.value = 30
-        mutableShouldShowPremiumTrialWelcomeFlow.value = true
-        val viewModel = createViewModel()
+        mutablePremiumTrialPromptStateFlow.value = PremiumTrialPrompt.WELCOME
+        val viewModel = createViewModelWithScreenResumed()
 
         advanceTimeBy(1000.milliseconds)
 
@@ -4874,7 +4945,7 @@ class VaultViewModelTest : BaseViewModelTest() {
                     message = BitwardenString.vault_sync_failed_description.asText(),
                 ),
             ).copy(
-                shouldShowPremiumTrialWelcome = true,
+                premiumTrialPrompt = PremiumTrialPrompt.WELCOME,
                 premiumTrialLengthDays = 30,
             ),
             viewModel.stateFlow.value,
@@ -4890,15 +4961,15 @@ class VaultViewModelTest : BaseViewModelTest() {
             mutableAutofillOffBannerFlagFlow.value = false
             every { browserAutofillDialogManager.shouldShowDialog } returns true
             mutablePremiumTrialLengthDaysFlow.value = 30
-            mutableShouldShowPremiumTrialWelcomeFlow.value = true
-            val viewModel = createViewModel()
+            mutablePremiumTrialPromptStateFlow.value = PremiumTrialPrompt.WELCOME
+            val viewModel = createViewModelWithScreenResumed()
 
             advanceTimeBy(1000.milliseconds)
 
             assertEquals(
                 NO_ITEMS_STATE.copy(
                     dialog = VaultState.DialogState.ThirdPartyBrowserAutofill(browserCount = 1),
-                    shouldShowPremiumTrialWelcome = true,
+                    premiumTrialPrompt = PremiumTrialPrompt.WELCOME,
                     premiumTrialLengthDays = 30,
                 ),
                 viewModel.stateFlow.value,
@@ -4909,7 +4980,7 @@ class VaultViewModelTest : BaseViewModelTest() {
 
             assertEquals(
                 NO_ITEMS_STATE.copy(
-                    shouldShowPremiumTrialWelcome = true,
+                    premiumTrialPrompt = PremiumTrialPrompt.WELCOME,
                     premiumTrialLengthDays = 30,
                 ),
                 viewModel.stateFlow.value,
@@ -4921,8 +4992,8 @@ class VaultViewModelTest : BaseViewModelTest() {
     fun `PremiumTrialWelcomeDismiss should mark the welcome shown and hide it`() = runTest {
         emitNoItemsVaultData()
         mutablePremiumTrialLengthDaysFlow.value = 30
-        mutableShouldShowPremiumTrialWelcomeFlow.value = true
-        val viewModel = createViewModel()
+        mutablePremiumTrialPromptStateFlow.value = PremiumTrialPrompt.WELCOME
+        val viewModel = createViewModelWithScreenResumed()
         advanceTimeBy(1000.milliseconds)
         assertTrue(viewModel.stateFlow.value.isPremiumTrialWelcomeVisible)
 
@@ -4930,6 +5001,358 @@ class VaultViewModelTest : BaseViewModelTest() {
 
         verify(exactly = 1) { premiumTrialManager.markPremiumTrialWelcomeShown() }
         assertEquals(NO_ITEMS_STATE.copy(premiumTrialLengthDays = 30), viewModel.stateFlow.value)
+    }
+
+    @Test
+    fun `the monthly price should be fetched once for a US user shown the last day reminder`() =
+        runTest {
+            mutableUserStateFlow.value = PREMIUM_TRIAL_USER_STATE
+            mutableIsInAppUpgradeAvailableFlow.value = true
+            mutablePremiumTrialPromptStateFlow.value = PremiumTrialPrompt.LAST_DAY
+            val viewModel = createViewModelWithScreenResumed()
+            advanceTimeBy(1000.milliseconds)
+
+            val expectedState = DEFAULT_STATE.copy(
+                isPremiumTrialActive = true,
+                isInAppUpgradeAvailable = true,
+                premiumTrialPrompt = PremiumTrialPrompt.LAST_DAY,
+                premiumMonthlyPrice = VaultState.PremiumMonthlyPrice.Available(text = "$1.65"),
+            )
+            assertEquals(expectedState, viewModel.stateFlow.value)
+
+            // The price is kept when in-app upgrade availability is received again.
+            mutableIsInAppUpgradeAvailableFlow.value = false
+            mutableIsInAppUpgradeAvailableFlow.value = true
+            assertEquals(expectedState, viewModel.stateFlow.value)
+            coVerify(exactly = 1) { billingRepository.getPremiumPlanPricing() }
+        }
+
+    @Test
+    fun `US last day reminder should wait for the price request to finish`() = runTest {
+        val pricingResult = CompletableDeferred<PremiumPlanPricingResult>()
+        coEvery { billingRepository.getPremiumPlanPricing() } coAnswers { pricingResult.await() }
+        mutableIsInAppUpgradeAvailableFlow.value = true
+        mutablePremiumTrialPromptStateFlow.value = PremiumTrialPrompt.LAST_DAY
+        val viewModel = createViewModelWithScreenResumed()
+
+        advanceTimeBy(1000.milliseconds)
+
+        val pendingState = DEFAULT_STATE.copy(
+            isInAppUpgradeAvailable = true,
+            premiumTrialPrompt = PremiumTrialPrompt.LAST_DAY,
+        )
+        assertEquals(pendingState, viewModel.stateFlow.value)
+        assertFalse(viewModel.stateFlow.value.isPremiumTrialLastDayDialogVisible)
+
+        pricingResult.complete(PremiumPlanPricingResult.Success(annualPrice = 19.80))
+
+        assertEquals(
+            pendingState.copy(
+                premiumMonthlyPrice = VaultState.PremiumMonthlyPrice.Available(text = "$1.65"),
+            ),
+            viewModel.stateFlow.value,
+        )
+        assertTrue(viewModel.stateFlow.value.isPremiumTrialLastDayDialogVisible)
+    }
+
+    @Test
+    fun `the monthly price should not be fetched for a Non-US user`() = runTest {
+        mutableIsInAppUpgradeAvailableFlow.value = false
+        mutablePremiumTrialPromptStateFlow.value = PremiumTrialPrompt.LAST_DAY
+        val viewModel = createViewModelWithScreenResumed()
+        advanceTimeBy(1000.milliseconds)
+
+        assertEquals(
+            DEFAULT_STATE.copy(premiumTrialPrompt = PremiumTrialPrompt.LAST_DAY),
+            viewModel.stateFlow.value,
+        )
+        coVerify(exactly = 0) { billingRepository.getPremiumPlanPricing() }
+    }
+
+    @Test
+    fun `the monthly price should not be fetched while no reminder shows it`() = runTest {
+        mutableIsInAppUpgradeAvailableFlow.value = true
+        mutablePremiumUpgradeBannerEligibleFlow.value = PremiumCard.NONE
+        val viewModel = createViewModel()
+        advanceTimeBy(1000.milliseconds)
+
+        mutablePremiumUpgradeBannerEligibleFlow.value = PremiumCard.UPGRADE
+
+        assertEquals(
+            DEFAULT_STATE.copy(isInAppUpgradeAvailable = true, premiumCard = PremiumCard.UPGRADE),
+            viewModel.stateFlow.value,
+        )
+        coVerify(exactly = 0) { billingRepository.getPremiumPlanPricing() }
+    }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `a failed price fetch should leave out the price and be retried when the last day reminder is due`() =
+        runTest {
+            coEvery {
+                billingRepository.getPremiumPlanPricing()
+            } returns PremiumPlanPricingResult.Error(error = Throwable("Fail"))
+            mutableIsInAppUpgradeAvailableFlow.value = true
+            mutablePremiumTrialPromptStateFlow.value = PremiumTrialPrompt.LAST_DAY
+            val viewModel = createViewModelWithScreenResumed()
+            advanceTimeBy(1000.milliseconds)
+
+            val stateWithoutPrice = DEFAULT_STATE.copy(
+                isInAppUpgradeAvailable = true,
+                premiumTrialPrompt = PremiumTrialPrompt.LAST_DAY,
+                premiumMonthlyPrice = VaultState.PremiumMonthlyPrice.Unavailable,
+            )
+            assertEquals(stateWithoutPrice, viewModel.stateFlow.value)
+            assertTrue(viewModel.stateFlow.value.isPremiumTrialLastDayDialogVisible)
+
+            // The reminder waits again while the retry is pending.
+            val pricingResult = CompletableDeferred<PremiumPlanPricingResult>()
+            coEvery {
+                billingRepository.getPremiumPlanPricing()
+            } coAnswers { pricingResult.await() }
+            mutablePremiumTrialPromptStateFlow.value = PremiumTrialPrompt.NONE
+            mutablePremiumTrialPromptStateFlow.value = PremiumTrialPrompt.LAST_DAY
+            assertEquals(
+                stateWithoutPrice.copy(
+                    premiumMonthlyPrice = VaultState.PremiumMonthlyPrice.Pending,
+                ),
+                viewModel.stateFlow.value,
+            )
+            assertFalse(viewModel.stateFlow.value.isPremiumTrialLastDayDialogVisible)
+
+            pricingResult.complete(PremiumPlanPricingResult.Success(annualPrice = 19.80))
+
+            assertEquals(
+                stateWithoutPrice.copy(
+                    premiumMonthlyPrice = VaultState.PremiumMonthlyPrice.Available(text = "$1.65"),
+                ),
+                viewModel.stateFlow.value,
+            )
+            coVerify(exactly = 2) { billingRepository.getPremiumPlanPricing() }
+        }
+
+    @Test
+    fun `a failed price fetch should not be retried when only the trial length changes`() =
+        runTest {
+            coEvery {
+                billingRepository.getPremiumPlanPricing()
+            } returns PremiumPlanPricingResult.Error(error = Throwable("Fail"))
+            mutableIsInAppUpgradeAvailableFlow.value = true
+            mutablePremiumTrialPromptStateFlow.value = PremiumTrialPrompt.LAST_DAY
+            val viewModel = createViewModelWithScreenResumed()
+            advanceTimeBy(1000.milliseconds)
+
+            mutablePremiumTrialLengthDaysFlow.value = 30
+
+            assertEquals(
+                DEFAULT_STATE.copy(
+                    isInAppUpgradeAvailable = true,
+                    premiumTrialPrompt = PremiumTrialPrompt.LAST_DAY,
+                    premiumMonthlyPrice = VaultState.PremiumMonthlyPrice.Unavailable,
+                    premiumTrialLengthDays = 30,
+                ),
+                viewModel.stateFlow.value,
+            )
+            coVerify(exactly = 1) { billingRepository.getPremiumPlanPricing() }
+        }
+
+    @Test
+    fun `LAST_DAY prompt should show the last day reminder after the delay`() =
+        runTest {
+            mutableUserStateFlow.value = PREMIUM_TRIAL_USER_STATE
+            mutablePremiumTrialPromptStateFlow.value = PremiumTrialPrompt.LAST_DAY
+            val viewModel = createViewModelWithScreenResumed()
+            val hiddenState = DEFAULT_STATE.copy(isPremiumTrialActive = true)
+            assertEquals(hiddenState, viewModel.stateFlow.value)
+            assertFalse(viewModel.stateFlow.value.isPremiumTrialLastDayDialogVisible)
+
+            advanceTimeBy(1000.milliseconds)
+
+            assertEquals(
+                hiddenState.copy(premiumTrialPrompt = PremiumTrialPrompt.LAST_DAY),
+                viewModel.stateFlow.value,
+            )
+            assertTrue(viewModel.stateFlow.value.isPremiumTrialLastDayDialogVisible)
+
+            // A purchase or the trial ending hides it.
+            mutablePremiumTrialPromptStateFlow.value = PremiumTrialPrompt.NONE
+            assertEquals(hiddenState, viewModel.stateFlow.value)
+            assertFalse(viewModel.stateFlow.value.isPremiumTrialLastDayDialogVisible)
+        }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `last day reminder should wait for the browser autofill dialog and show once it is dismissed`() =
+        runTest {
+            mutableAutofillOffBannerFlagFlow.value = false
+            every { browserAutofillDialogManager.shouldShowDialog } returns true
+            mutablePremiumTrialPromptStateFlow.value = PremiumTrialPrompt.LAST_DAY
+            val viewModel = createViewModelWithScreenResumed()
+
+            advanceTimeBy(1000.milliseconds)
+
+            val autofillDialogState = DEFAULT_STATE.copy(
+                dialog = VaultState.DialogState.ThirdPartyBrowserAutofill(browserCount = 1),
+                premiumTrialPrompt = PremiumTrialPrompt.LAST_DAY,
+            )
+            assertEquals(autofillDialogState, viewModel.stateFlow.value)
+            assertFalse(viewModel.stateFlow.value.isPremiumTrialLastDayDialogVisible)
+
+            viewModel.trySendAction(VaultAction.DismissThirdPartyAutofillDialogClick)
+
+            assertEquals(autofillDialogState.copy(dialog = null), viewModel.stateFlow.value)
+            assertTrue(viewModel.stateFlow.value.isPremiumTrialLastDayDialogVisible)
+        }
+
+    @Test
+    fun `trial prompt should wait for the delay to pass after the screen is resumed`() = runTest {
+        mutablePremiumTrialPromptStateFlow.value = PremiumTrialPrompt.LAST_DAY
+        val viewModel = createViewModel()
+
+        advanceTimeBy(1000.milliseconds)
+        assertEquals(DEFAULT_STATE, viewModel.stateFlow.value)
+
+        viewModel.trySendAction(VaultAction.LifecycleResumed)
+        advanceTimeBy(550.milliseconds)
+        assertEquals(DEFAULT_STATE, viewModel.stateFlow.value)
+
+        advanceTimeBy(1.milliseconds)
+        assertEquals(
+            DEFAULT_STATE.copy(premiumTrialPrompt = PremiumTrialPrompt.LAST_DAY),
+            viewModel.stateFlow.value,
+        )
+    }
+
+    @Test
+    fun `trial prompt should show when the screen is resumed for a search shortcut`() = runTest {
+        every {
+            specialCircumstanceManager.specialCircumstance
+        } returns SpecialCircumstance.SearchShortcut("")
+        mutablePremiumTrialPromptStateFlow.value = PremiumTrialPrompt.LAST_DAY
+        val viewModel = createViewModelWithScreenResumed()
+
+        advanceTimeBy(1000.milliseconds)
+
+        assertEquals(
+            DEFAULT_STATE.copy(premiumTrialPrompt = PremiumTrialPrompt.LAST_DAY),
+            viewModel.stateFlow.value,
+        )
+    }
+
+    @Test
+    fun `trial prompt should be collected once when the screen is resumed again`() = runTest {
+        mutablePremiumTrialPromptStateFlow.value = PremiumTrialPrompt.LAST_DAY
+        val viewModel = createViewModelWithScreenResumed()
+        advanceTimeBy(1000.milliseconds)
+
+        viewModel.trySendAction(VaultAction.LifecycleResumed)
+        advanceTimeBy(1000.milliseconds)
+
+        assertEquals(1, mutablePremiumTrialPromptStateFlow.subscriptionCount.value)
+        assertEquals(
+            DEFAULT_STATE.copy(premiumTrialPrompt = PremiumTrialPrompt.LAST_DAY),
+            viewModel.stateFlow.value,
+        )
+    }
+
+    @Test
+    fun `last day reminder should not be visible while a dialog is showing`() {
+        val state = DEFAULT_STATE.copy(
+            premiumTrialPrompt = PremiumTrialPrompt.LAST_DAY,
+            dialog = VaultState.DialogState.Syncing,
+        )
+
+        assertFalse(state.isPremiumTrialLastDayDialogVisible)
+        assertTrue(state.copy(dialog = null).isPremiumTrialLastDayDialogVisible)
+    }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `PremiumTrialLastDayDialogDismiss should mark the reminder shown and hide it without navigating`() =
+        runTest {
+            mutablePremiumTrialPromptStateFlow.value = PremiumTrialPrompt.LAST_DAY
+            val viewModel = createViewModelWithScreenResumed()
+            advanceTimeBy(1000.milliseconds)
+            val shownState = DEFAULT_STATE.copy(premiumTrialPrompt = PremiumTrialPrompt.LAST_DAY)
+            assertEquals(shownState, viewModel.stateFlow.value)
+            assertTrue(viewModel.stateFlow.value.isPremiumTrialLastDayDialogVisible)
+
+            viewModel.eventFlow.test {
+                viewModel.trySendAction(VaultAction.PremiumTrialLastDayDialogDismiss)
+                expectNoEvents()
+            }
+
+            verify(exactly = 1) { premiumTrialManager.markPremiumTrialLastDayDialogShown() }
+            assertEquals(
+                shownState.copy(premiumTrialPrompt = PremiumTrialPrompt.NONE),
+                viewModel.stateFlow.value,
+            )
+            assertFalse(viewModel.stateFlow.value.isPremiumTrialLastDayDialogVisible)
+        }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `PremiumTrialLastDayDialogKeepPremiumClick should mark the reminder shown and emit NavigateToPremiumCheckout`() =
+        runTest {
+            mutableIsInAppUpgradeAvailableFlow.value = true
+            mutablePremiumTrialPromptStateFlow.value = PremiumTrialPrompt.LAST_DAY
+            val viewModel = createViewModelWithScreenResumed()
+            advanceTimeBy(1000.milliseconds)
+            val shownState = DEFAULT_STATE.copy(
+                isInAppUpgradeAvailable = true,
+                premiumTrialPrompt = PremiumTrialPrompt.LAST_DAY,
+                premiumMonthlyPrice = VaultState.PremiumMonthlyPrice.Available(text = "$1.65"),
+            )
+            assertEquals(shownState, viewModel.stateFlow.value)
+
+            viewModel.eventFlow.test {
+                viewModel.trySendAction(VaultAction.PremiumTrialLastDayDialogKeepPremiumClick)
+                assertEquals(VaultEvent.NavigateToPremiumCheckout, awaitItem())
+            }
+
+            verify(exactly = 1) { premiumTrialManager.markPremiumTrialLastDayDialogShown() }
+            assertEquals(
+                shownState.copy(premiumTrialPrompt = PremiumTrialPrompt.NONE),
+                viewModel.stateFlow.value,
+            )
+            assertFalse(viewModel.stateFlow.value.isPremiumTrialLastDayDialogVisible)
+        }
+
+    @Test
+    fun `buying Premium should clear the last day reminder`() = runTest {
+        mutableIsInAppUpgradeAvailableFlow.value = true
+        mutablePremiumTrialPromptStateFlow.value = PremiumTrialPrompt.LAST_DAY
+        val viewModel = createViewModelWithScreenResumed()
+        advanceTimeBy(1000.milliseconds)
+        assertEquals(
+            DEFAULT_STATE.copy(
+                isInAppUpgradeAvailable = true,
+                premiumTrialPrompt = PremiumTrialPrompt.LAST_DAY,
+                premiumMonthlyPrice = VaultState.PremiumMonthlyPrice.Available(text = "$1.65"),
+            ),
+            viewModel.stateFlow.value,
+        )
+        assertTrue(viewModel.stateFlow.value.isPremiumTrialLastDayDialogVisible)
+
+        mutablePremiumTrialPromptStateFlow.value = PremiumTrialPrompt.NONE
+
+        val state = viewModel.stateFlow.value
+        assertEquals(
+            DEFAULT_STATE.copy(
+                isInAppUpgradeAvailable = true,
+                premiumMonthlyPrice = VaultState.PremiumMonthlyPrice.Available(text = "$1.65"),
+            ),
+            state,
+        )
+        assertFalse(state.isPremiumTrialLastDayDialogVisible)
+        assertNull(
+            state
+                .copy(
+                    viewState = DEFAULT_CONTENT_VIEW_STATE,
+                    isIntroducingArchiveActionCardDismissed = true,
+                )
+                .actionCard,
+        )
     }
 
     @Test
@@ -5591,6 +6014,9 @@ class VaultViewModelTest : BaseViewModelTest() {
         )
     }
 
+    private fun createViewModelWithScreenResumed(): VaultViewModel =
+        createViewModel().apply { trySendAction(VaultAction.LifecycleResumed) }
+
     private fun createViewModel(): VaultViewModel =
         VaultViewModel(
             authRepository = authRepository,
@@ -5599,6 +6025,7 @@ class VaultViewModelTest : BaseViewModelTest() {
             policyManager = policyManager,
             premiumStateManager = premiumStateManager,
             premiumTrialManager = premiumTrialManager,
+            billingRepository = billingRepository,
             clock = clock,
             settingsRepository = settingsRepository,
             vaultRepository = vaultRepository,
@@ -5718,6 +6145,13 @@ private val DEFAULT_USER_STATE = UserState(
     ),
 )
 
+private val PREMIUM_TRIAL_USER_STATE = DEFAULT_USER_STATE.copy(
+    accounts = listOf(
+        DEFAULT_ACTIVE_ACCOUNT.copy(isPremiumTrialActive = true),
+        DEFAULT_INACTIVE_ACCOUNT,
+    ),
+)
+
 private fun createMockVaultState(
     viewState: VaultState.ViewState,
     dialog: VaultState.DialogState? = null,
@@ -5755,6 +6189,9 @@ private fun createMockVaultState(
         isPremium = true,
         isPremiumTrialActive = false,
         premiumTrialRow = null,
+        isInAppUpgradeAvailable = false,
+        premiumTrialPrompt = PremiumTrialPrompt.NONE,
+        premiumMonthlyPrice = VaultState.PremiumMonthlyPrice.Pending,
         isPullToRefreshSettingEnabled = false,
         baseIconUrl = Environment.Prod.Us.baseIconUrl,
         isIconLoadingDisabled = false,
