@@ -5110,7 +5110,6 @@ class VaultViewModelTest : BaseViewModelTest() {
             coVerify(exactly = 1) { billingRepository.getPremiumPlanPricing() }
         }
 
-    @Suppress("MaxLineLength")
     @Test
     fun `LAST_DAY prompt should show the last day reminder after the delay`() =
         runTest {
