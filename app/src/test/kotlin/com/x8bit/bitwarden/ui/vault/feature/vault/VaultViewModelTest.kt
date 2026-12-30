@@ -229,7 +229,9 @@ class VaultViewModelTest : BaseViewModelTest() {
         every { trackEvent(event = any()) } just runs
     }
 
-    private val reviewPromptManager: ReviewPromptManager = mockk()
+    private val reviewPromptManager: ReviewPromptManager = mockk {
+        every { shouldPromptForAppReview() } returns false
+    }
 
     private val specialCircumstanceManager: SpecialCircumstanceManager = mockk {
         every { specialCircumstance } returns null
@@ -4686,7 +4688,7 @@ class VaultViewModelTest : BaseViewModelTest() {
     fun `FREE_PLAN prompt should show the Free plan dialog after the delay until it is dismissed`() =
         runTest {
             mutablePremiumTrialPromptStateFlow.value = PremiumTrialPrompt.FREE_PLAN
-            val viewModel = createViewModelWithScreenDrawn()
+            val viewModel = createViewModelWithScreenResumed()
             assertEquals(DEFAULT_STATE, viewModel.stateFlow.value)
             assertFalse(viewModel.stateFlow.value.isPremiumTrialFreePlanDialogVisible)
 
@@ -4839,7 +4841,7 @@ class VaultViewModelTest : BaseViewModelTest() {
             emitNoItemsVaultData()
             mutablePremiumTrialLengthDaysFlow.value = 30
             mutablePremiumTrialPromptStateFlow.value = PremiumTrialPrompt.WELCOME
-            val viewModel = createViewModelWithScreenDrawn()
+            val viewModel = createViewModelWithScreenResumed()
             assertFalse(viewModel.stateFlow.value.isPremiumTrialWelcomeVisible)
 
             advanceTimeBy(1000.milliseconds)
@@ -4881,7 +4883,7 @@ class VaultViewModelTest : BaseViewModelTest() {
         )
         mutablePremiumTrialLengthDaysFlow.value = 30
         mutablePremiumTrialPromptStateFlow.value = PremiumTrialPrompt.WELCOME
-        val viewModel = createViewModelWithScreenDrawn()
+        val viewModel = createViewModelWithScreenResumed()
 
         advanceTimeBy(1000.milliseconds)
 
@@ -4901,7 +4903,7 @@ class VaultViewModelTest : BaseViewModelTest() {
     fun `trial welcome should not be visible while the vault is loading`() = runTest {
         mutablePremiumTrialLengthDaysFlow.value = 30
         mutablePremiumTrialPromptStateFlow.value = PremiumTrialPrompt.WELCOME
-        val viewModel = createViewModelWithScreenDrawn()
+        val viewModel = createViewModelWithScreenResumed()
 
         advanceTimeBy(1000.milliseconds)
 
@@ -4932,7 +4934,7 @@ class VaultViewModelTest : BaseViewModelTest() {
         mutableVaultDataStateFlow.value = DataState.Error(error = IllegalStateException())
         mutablePremiumTrialLengthDaysFlow.value = 30
         mutablePremiumTrialPromptStateFlow.value = PremiumTrialPrompt.WELCOME
-        val viewModel = createViewModelWithScreenDrawn()
+        val viewModel = createViewModelWithScreenResumed()
 
         advanceTimeBy(1000.milliseconds)
 
@@ -4959,7 +4961,7 @@ class VaultViewModelTest : BaseViewModelTest() {
             every { browserAutofillDialogManager.shouldShowDialog } returns true
             mutablePremiumTrialLengthDaysFlow.value = 30
             mutablePremiumTrialPromptStateFlow.value = PremiumTrialPrompt.WELCOME
-            val viewModel = createViewModelWithScreenDrawn()
+            val viewModel = createViewModelWithScreenResumed()
 
             advanceTimeBy(1000.milliseconds)
 
@@ -4990,7 +4992,7 @@ class VaultViewModelTest : BaseViewModelTest() {
         emitNoItemsVaultData()
         mutablePremiumTrialLengthDaysFlow.value = 30
         mutablePremiumTrialPromptStateFlow.value = PremiumTrialPrompt.WELCOME
-        val viewModel = createViewModelWithScreenDrawn()
+        val viewModel = createViewModelWithScreenResumed()
         advanceTimeBy(1000.milliseconds)
         assertTrue(viewModel.stateFlow.value.isPremiumTrialWelcomeVisible)
 
@@ -5006,7 +5008,7 @@ class VaultViewModelTest : BaseViewModelTest() {
             mutableUserStateFlow.value = PREMIUM_TRIAL_USER_STATE
             mutableIsInAppUpgradeAvailableFlow.value = true
             mutablePremiumTrialPromptStateFlow.value = PremiumTrialPrompt.LAST_DAY
-            val viewModel = createViewModelWithScreenDrawn()
+            val viewModel = createViewModelWithScreenResumed()
             advanceTimeBy(1000.milliseconds)
 
             val expectedState = DEFAULT_STATE.copy(
@@ -5028,7 +5030,7 @@ class VaultViewModelTest : BaseViewModelTest() {
     fun `the monthly price should not be fetched for a Non-US user`() = runTest {
         mutableIsInAppUpgradeAvailableFlow.value = false
         mutablePremiumTrialPromptStateFlow.value = PremiumTrialPrompt.LAST_DAY
-        val viewModel = createViewModelWithScreenDrawn()
+        val viewModel = createViewModelWithScreenResumed()
         advanceTimeBy(1000.milliseconds)
 
         assertEquals(
@@ -5063,7 +5065,7 @@ class VaultViewModelTest : BaseViewModelTest() {
             } returns PremiumPlanPricingResult.Error(error = Throwable("Fail"))
             mutableIsInAppUpgradeAvailableFlow.value = true
             mutablePremiumTrialPromptStateFlow.value = PremiumTrialPrompt.LAST_DAY
-            val viewModel = createViewModelWithScreenDrawn()
+            val viewModel = createViewModelWithScreenResumed()
             advanceTimeBy(1000.milliseconds)
 
             val stateWithoutPrice = DEFAULT_STATE.copy(
@@ -5094,7 +5096,7 @@ class VaultViewModelTest : BaseViewModelTest() {
             } returns PremiumPlanPricingResult.Error(error = Throwable("Fail"))
             mutableIsInAppUpgradeAvailableFlow.value = true
             mutablePremiumTrialPromptStateFlow.value = PremiumTrialPrompt.LAST_DAY
-            val viewModel = createViewModelWithScreenDrawn()
+            val viewModel = createViewModelWithScreenResumed()
             advanceTimeBy(1000.milliseconds)
 
             mutablePremiumTrialLengthDaysFlow.value = 30
@@ -5115,7 +5117,7 @@ class VaultViewModelTest : BaseViewModelTest() {
         runTest {
             mutableUserStateFlow.value = PREMIUM_TRIAL_USER_STATE
             mutablePremiumTrialPromptStateFlow.value = PremiumTrialPrompt.LAST_DAY
-            val viewModel = createViewModelWithScreenDrawn()
+            val viewModel = createViewModelWithScreenResumed()
             val hiddenState = DEFAULT_STATE.copy(isPremiumTrialActive = true)
             assertEquals(hiddenState, viewModel.stateFlow.value)
             assertFalse(viewModel.stateFlow.value.isPremiumTrialLastDayDialogVisible)
@@ -5141,7 +5143,7 @@ class VaultViewModelTest : BaseViewModelTest() {
             mutableAutofillOffBannerFlagFlow.value = false
             every { browserAutofillDialogManager.shouldShowDialog } returns true
             mutablePremiumTrialPromptStateFlow.value = PremiumTrialPrompt.LAST_DAY
-            val viewModel = createViewModelWithScreenDrawn()
+            val viewModel = createViewModelWithScreenResumed()
 
             advanceTimeBy(1000.milliseconds)
 
@@ -5159,14 +5161,14 @@ class VaultViewModelTest : BaseViewModelTest() {
         }
 
     @Test
-    fun `trial prompt should wait for the delay to pass after the screen is drawn`() = runTest {
+    fun `trial prompt should wait for the delay to pass after the screen is resumed`() = runTest {
         mutablePremiumTrialPromptStateFlow.value = PremiumTrialPrompt.LAST_DAY
         val viewModel = createViewModel()
 
         advanceTimeBy(1000.milliseconds)
         assertEquals(DEFAULT_STATE, viewModel.stateFlow.value)
 
-        viewModel.trySendAction(VaultAction.ScreenDrawn)
+        viewModel.trySendAction(VaultAction.LifecycleResumed)
         advanceTimeBy(550.milliseconds)
         assertEquals(DEFAULT_STATE, viewModel.stateFlow.value)
 
@@ -5178,12 +5180,28 @@ class VaultViewModelTest : BaseViewModelTest() {
     }
 
     @Test
-    fun `trial prompt should be collected once when the screen is drawn again`() = runTest {
+    fun `trial prompt should show when the screen is resumed for a search shortcut`() = runTest {
+        every {
+            specialCircumstanceManager.specialCircumstance
+        } returns SpecialCircumstance.SearchShortcut("")
         mutablePremiumTrialPromptStateFlow.value = PremiumTrialPrompt.LAST_DAY
-        val viewModel = createViewModelWithScreenDrawn()
+        val viewModel = createViewModelWithScreenResumed()
+
         advanceTimeBy(1000.milliseconds)
 
-        viewModel.trySendAction(VaultAction.ScreenDrawn)
+        assertEquals(
+            DEFAULT_STATE.copy(premiumTrialPrompt = PremiumTrialPrompt.LAST_DAY),
+            viewModel.stateFlow.value,
+        )
+    }
+
+    @Test
+    fun `trial prompt should be collected once when the screen is resumed again`() = runTest {
+        mutablePremiumTrialPromptStateFlow.value = PremiumTrialPrompt.LAST_DAY
+        val viewModel = createViewModelWithScreenResumed()
+        advanceTimeBy(1000.milliseconds)
+
+        viewModel.trySendAction(VaultAction.LifecycleResumed)
         advanceTimeBy(1000.milliseconds)
 
         assertEquals(1, mutablePremiumTrialPromptStateFlow.subscriptionCount.value)
@@ -5209,7 +5227,7 @@ class VaultViewModelTest : BaseViewModelTest() {
     fun `PremiumTrialLastDayDialogDismiss should mark the reminder shown and hide it without navigating`() =
         runTest {
             mutablePremiumTrialPromptStateFlow.value = PremiumTrialPrompt.LAST_DAY
-            val viewModel = createViewModelWithScreenDrawn()
+            val viewModel = createViewModelWithScreenResumed()
             advanceTimeBy(1000.milliseconds)
             val shownState = DEFAULT_STATE.copy(premiumTrialPrompt = PremiumTrialPrompt.LAST_DAY)
             assertEquals(shownState, viewModel.stateFlow.value)
@@ -5234,7 +5252,7 @@ class VaultViewModelTest : BaseViewModelTest() {
         runTest {
             mutableIsInAppUpgradeAvailableFlow.value = true
             mutablePremiumTrialPromptStateFlow.value = PremiumTrialPrompt.LAST_DAY
-            val viewModel = createViewModelWithScreenDrawn()
+            val viewModel = createViewModelWithScreenResumed()
             advanceTimeBy(1000.milliseconds)
             val shownState = DEFAULT_STATE.copy(
                 isInAppUpgradeAvailable = true,
@@ -5260,7 +5278,7 @@ class VaultViewModelTest : BaseViewModelTest() {
     fun `buying Premium should clear the last day reminder`() = runTest {
         mutableIsInAppUpgradeAvailableFlow.value = true
         mutablePremiumTrialPromptStateFlow.value = PremiumTrialPrompt.LAST_DAY
-        val viewModel = createViewModelWithScreenDrawn()
+        val viewModel = createViewModelWithScreenResumed()
         advanceTimeBy(1000.milliseconds)
         assertEquals(
             DEFAULT_STATE.copy(
@@ -5952,8 +5970,8 @@ class VaultViewModelTest : BaseViewModelTest() {
         )
     }
 
-    private fun createViewModelWithScreenDrawn(): VaultViewModel =
-        createViewModel().apply { trySendAction(VaultAction.ScreenDrawn) }
+    private fun createViewModelWithScreenResumed(): VaultViewModel =
+        createViewModel().apply { trySendAction(VaultAction.LifecycleResumed) }
 
     private fun createViewModel(): VaultViewModel =
         VaultViewModel(

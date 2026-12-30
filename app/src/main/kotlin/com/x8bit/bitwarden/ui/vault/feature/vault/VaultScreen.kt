@@ -10,14 +10,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.testTag
@@ -122,11 +120,6 @@ fun VaultScreen(
 
             else -> Unit
         }
-    }
-    LaunchedEffect(Unit) {
-        // A frame callback runs before its frame is drawn, so the first draw ends by the second.
-        repeat(times = 2) { withFrameNanos { } }
-        viewModel.trySendAction(VaultAction.ScreenDrawn)
     }
     val scope = rememberCoroutineScope()
     val launchPrompt = remember {

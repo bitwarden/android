@@ -445,7 +445,6 @@ class VaultViewModel @Inject constructor(
 
             is VaultAction.Internal -> handleInternalAction(action)
             VaultAction.LifecycleResumed -> handleLifecycleResumed()
-            VaultAction.ScreenDrawn -> handleScreenDrawn()
             VaultAction.SelectAddItemType -> handleSelectAddItemType()
             VaultAction.DismissFlightRecorderSnackbar -> handleDismissFlightRecorderSnackbar()
             VaultAction.FlightRecorderGoToSettingsClick -> handleFlightRecorderGoToSettingsClick()
@@ -669,6 +668,7 @@ class VaultViewModel @Inject constructor(
     }
 
     private fun handleLifecycleResumed() {
+        startPremiumTrialPromptIfNeeded()
         when (specialCircumstanceManager.specialCircumstance) {
             is SpecialCircumstance.SearchShortcut -> {
                 sendEvent(VaultEvent.NavigateToVaultSearchScreen)
@@ -690,12 +690,12 @@ class VaultViewModel @Inject constructor(
         }
     }
 
-    private fun handleScreenDrawn() {
+    private fun startPremiumTrialPromptIfNeeded() {
         if (premiumTrialPromptJob.isActive) return
         premiumTrialPromptJob = viewModelScope.launch {
-            // The activity can be recreated shortly after an unlock. Waiting from the first drawn
-            // frame, however slow it is, prevents the prompt from disappearing and showing again.
-            // It also gives the browser autofill dialog its chance to show first.
+            // The activity can be recreated shortly after an unlock. Waiting from the first resume,
+            // once the opening transition has ended, prevents the prompt from disappearing and
+            // showing again. It also gives the browser autofill dialog its chance to show first.
             delay(timeMillis = PREMIUM_TRIAL_PROMPT_DELAY)
             premiumTrialManager
                 .premiumTrialPromptStateFlow
@@ -3212,11 +3212,6 @@ sealed class VaultAction {
      * The lifecycle of the VaultScreen has entered a resumed state.
      */
     data object LifecycleResumed : VaultAction()
-
-    /**
-     * The first frame of the VaultScreen has been drawn.
-     */
-    data object ScreenDrawn : VaultAction()
 
     /**
      * User has clicked button to bring up the add item selection dialog.
