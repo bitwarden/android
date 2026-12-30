@@ -8,6 +8,7 @@ import com.bitwarden.ui.platform.resource.BitwardenString
 import com.bitwarden.ui.util.Text
 import com.bitwarden.ui.util.asText
 import com.x8bit.bitwarden.data.auth.repository.AuthRepository
+import com.x8bit.bitwarden.data.autofill.capture.manager.AutofillCaptureManager
 import com.x8bit.bitwarden.data.platform.manager.CookieAcquisitionRequestManager
 import com.x8bit.bitwarden.data.platform.manager.FeatureFlagManager
 import com.x8bit.bitwarden.data.platform.manager.LogsManager
@@ -41,10 +42,13 @@ class DebugMenuViewModel @Inject constructor(
     private val settingsLogManager: SettingsLogManager,
     private val cookieAcquisitionRequestManager: CookieAcquisitionRequestManager,
     private val environmentRepository: EnvironmentRepository,
+    private val autofillCaptureManager: AutofillCaptureManager,
 ) : BaseViewModel<DebugMenuState, DebugMenuEvent, DebugMenuAction>(
     initialState = DebugMenuState(
         featureFlags = persistentMapOf(),
         mainTypeOption = DebugMenuState.MainTypeOption.FLAGS,
+        isAutofillCaptureSupported = autofillCaptureManager.isCaptureSupported,
+        isAutofillCaptureEnabled = autofillCaptureManager.isCaptureEnabledStateFlow.value,
     ),
 ) {
 
@@ -56,6 +60,11 @@ class DebugMenuViewModel @Inject constructor(
                 featureFlagManager.getFeatureFlagFlow(flagKey).map { flagKey to it }
             },
         ) { DebugMenuAction.Internal.UpdateFeatureFlagMap(it.toMap()) }
+            .onEach(::sendAction)
+            .launchIn(viewModelScope)
+        autofillCaptureManager
+            .isCaptureEnabledStateFlow
+            .map { DebugMenuAction.Internal.AutofillCaptureEnabledReceive(isEnabled = it) }
             .onEach(::sendAction)
             .launchIn(viewModelScope)
     }
@@ -78,7 +87,21 @@ class DebugMenuViewModel @Inject constructor(
             DebugMenuAction.ResetAccessibilityDisclaimer -> handleResetAccessibilityDisclaimer()
             DebugMenuAction.ShareSettingsClick -> onShareSettingsClick()
             is DebugMenuAction.MainTypeOptionClick -> handleMainTypeOptionClick(action)
+            is DebugMenuAction.AutofillCaptureToggle -> handleAutofillCaptureToggle(action)
+            is DebugMenuAction.Internal.AutofillCaptureEnabledReceive -> {
+                handleAutofillCaptureEnabledReceive(action)
+            }
         }
+    }
+
+    private fun handleAutofillCaptureToggle(action: DebugMenuAction.AutofillCaptureToggle) {
+        autofillCaptureManager.setCaptureEnabled(isEnabled = action.isEnabled)
+    }
+
+    private fun handleAutofillCaptureEnabledReceive(
+        action: DebugMenuAction.Internal.AutofillCaptureEnabledReceive,
+    ) {
+        mutableStateFlow.update { it.copy(isAutofillCaptureEnabled = action.isEnabled) }
     }
 
     private fun handleMainTypeOptionClick(action: DebugMenuAction.MainTypeOptionClick) {
@@ -167,6 +190,8 @@ class DebugMenuViewModel @Inject constructor(
 data class DebugMenuState(
     val featureFlags: ImmutableMap<FlagKey<Any>, Any>,
     val mainTypeOption: MainTypeOption,
+    val isAutofillCaptureSupported: Boolean,
+    val isAutofillCaptureEnabled: Boolean,
 ) {
     /**
      * Enum representing the main type options for the debug menu, such as Feature flags and
@@ -281,6 +306,11 @@ sealed class DebugMenuAction {
     data object ShareSettingsClick : DebugMenuAction()
 
     /**
+     * User has toggled the autofill capture switch.
+     */
+    data class AutofillCaptureToggle(val isEnabled: Boolean) : DebugMenuAction()
+
+    /**
      * Internal actions not triggered from the UI.
      */
     sealed class Internal : DebugMenuAction() {
@@ -288,5 +318,10 @@ sealed class DebugMenuAction {
          * Update the feature flag map with the new value.
          */
         data class UpdateFeatureFlagMap(val newMap: Map<FlagKey<Any>, Any>) : Internal()
+
+        /**
+         * Whether autofill capture is turned on has changed.
+         */
+        data class AutofillCaptureEnabledReceive(val isEnabled: Boolean) : Internal()
     }
 }
