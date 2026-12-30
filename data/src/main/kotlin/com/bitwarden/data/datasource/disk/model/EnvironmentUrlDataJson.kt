@@ -46,9 +46,7 @@ data class EnvironmentUrlDataJson(
      */
     val isFedRamp: Boolean
         get() = base.contains(other = BITWARDEN_FED_RAMP_DEV_BASE_URL) ||
-            base.contains(other = GAME_WARDEN_FED_RAMP_DEV_BASE_URL) ||
-            base.contains(other = GAME_WARDEN_FED_RAMP_STAGING_BASE_URL) ||
-            base.contains(other = BITWARDEN_FED_RAMP_PROD_DOMAIN)
+            base.contains(other = BITWARDEN_FED_RAMP_DOMAIN)
 
     /**
      * Indicates if this is an internal environment.
@@ -63,25 +61,16 @@ data class EnvironmentUrlDataJson(
         private const val BITWARDEN_INTERNAL_DOMAIN: String = "bitwarden.pw"
 
         /**
-         * The domain used for production Bitwarden FedRAMP Bitwarden environments.
+         * The domain used for the production Bitwarden FedRAMP environment and the Game Warden
+         * FedRAMP development and staging environments, which are hosted on its subdomains.
          */
-        private const val BITWARDEN_FED_RAMP_PROD_DOMAIN: String = "bitwarden-gov.com"
+        private const val BITWARDEN_FED_RAMP_DOMAIN: String = "bitwarden-gov.com"
 
         /**
          * The base URL used for the Bitwarden FedRAMP development environments.
          */
         private const val BITWARDEN_FED_RAMP_DEV_BASE_URL: String =
             "vault.fedramp.usdev.bitwarden.pw"
-
-        /**
-         * The base URL used for the Game Warden FedRAMP development environments.
-         */
-        private const val GAME_WARDEN_FED_RAMP_DEV_BASE_URL: String = "gw.dev.bitwarden.pw"
-
-        /**
-         * The base URL used for the Game Warden FedRAMP staging environments.
-         */
-        private const val GAME_WARDEN_FED_RAMP_STAGING_BASE_URL: String = "gw.stg.bitwarden.pw"
 
         /**
          * Default [EnvironmentUrlDataJson] for the US region.

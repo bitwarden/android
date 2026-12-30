@@ -98,8 +98,8 @@ sealed class Environment {
             "https://qa-team.sh.bitwarden.pw",
             "https://vault.usdev.bitwarden.pw",
             "https://vault.fedramp.usdev.bitwarden.pw",
-            "https://gw.dev.bitwarden.pw",
-            "https://gw.stg.bitwarden.pw",
+            "https://vault.dev.bitwarden-gov.com",
+            "https://vault.stg.bitwarden-gov.com",
         )
     }
 }
