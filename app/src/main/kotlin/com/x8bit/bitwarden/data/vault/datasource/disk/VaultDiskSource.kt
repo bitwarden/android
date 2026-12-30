@@ -35,6 +35,25 @@ interface VaultDiskSource {
     fun hasPersonalCiphersFlow(userId: String): Flow<Boolean>
 
     /**
+     * Checks if the user has any ciphers.
+     *
+     * This is an optimized query that does not load full cipher JSON data.
+     *
+     * @return Flow that emits true if user has any ciphers, false otherwise
+     */
+    fun hasCiphersFlow(userId: String): Flow<Boolean>
+
+    /**
+     * Checks if the user has any personal login ciphers (login ciphers not belonging to an
+     * organization).
+     *
+     * This is an optimized query that does not load full cipher JSON data.
+     *
+     * @return Flow that emits true if user has personal login ciphers, false otherwise
+     */
+    fun hasPersonalLoginCiphersFlow(userId: String): Flow<Boolean>
+
+    /**
      * Retrieves all ciphers with the given [cipherIds] from the data source for a given [userId].
      */
     suspend fun getSelectedCiphers(

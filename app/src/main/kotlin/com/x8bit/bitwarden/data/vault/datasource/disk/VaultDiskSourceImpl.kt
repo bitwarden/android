@@ -100,6 +100,12 @@ class VaultDiskSourceImpl(
     override fun hasPersonalCiphersFlow(userId: String): Flow<Boolean> =
         ciphersDao.hasPersonalCiphersFlow(userId = userId)
 
+    override fun hasCiphersFlow(userId: String): Flow<Boolean> =
+        ciphersDao.hasCiphersFlow(userId = userId)
+
+    override fun hasPersonalLoginCiphersFlow(userId: String): Flow<Boolean> =
+        ciphersDao.hasPersonalLoginCiphersFlow(userId = userId)
+
     override suspend fun getSelectedCiphers(
         userId: String,
         cipherIds: List<String>,

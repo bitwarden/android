@@ -113,4 +113,36 @@ interface CiphersDao {
         )
     """)
     fun hasPersonalCiphersFlow(userId: String): Flow<Boolean>
+
+    /**
+     * Checks if the user has any ciphers. Returns a Flow that emits true if any ciphers exist,
+     * false otherwise.
+     *
+     * This query avoids loading the full cipher JSON.
+     */
+    @Query("""
+        SELECT EXISTS(
+            SELECT 1 FROM ciphers
+            WHERE user_id = :userId
+            LIMIT 1
+        )
+    """)
+    fun hasCiphersFlow(userId: String): Flow<Boolean>
+
+    /**
+     * Checks if the user has any personal login ciphers (login ciphers with null
+     * organizationId). Returns a Flow that emits true if any exist, false otherwise.
+     *
+     * This query avoids loading the full cipher JSON.
+     */
+    @Query("""
+        SELECT EXISTS(
+            SELECT 1 FROM ciphers
+            WHERE user_id = :userId
+            AND cipher_type = 1
+            AND organization_id IS NULL
+            LIMIT 1
+        )
+    """)
+    fun hasPersonalLoginCiphersFlow(userId: String): Flow<Boolean>
 }

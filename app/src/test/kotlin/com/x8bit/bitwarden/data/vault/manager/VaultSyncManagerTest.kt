@@ -118,11 +118,11 @@ class VaultSyncManagerTest {
         every { getLastSyncTime(userId = any()) } returns clock.instant()
         every { storeLastSyncTime(userId = any(), lastSyncTime = any()) } just runs
     }
-    private val mutableGetCiphersFlow: MutableStateFlow<List<SyncResponseJson.Cipher>> =
-        MutableStateFlow(listOf(createMockCipher(1)))
+    private val mutableHasCiphersFlow: MutableStateFlow<Boolean> = MutableStateFlow(true)
     private val vaultDiskSource: VaultDiskSource = mockk {
         coEvery { resyncVaultData(any()) } just runs
-        every { getCiphersFlow(any()) } returns mutableGetCiphersFlow
+        every { getCiphersFlow(any()) } returns flowOf(listOf(createMockCipher(1)))
+        every { hasCiphersFlow(any()) } returns mutableHasCiphersFlow
     }
     private val vaultSdkSource: VaultSdkSource = mockk {
         every { clearCrypto(userId = any()) } just runs
@@ -1451,12 +1451,13 @@ class VaultSyncManagerTest {
             every {
                 settingsDiskSource.getLastSyncTime(userId = userId)
             } returns clock.instant().plus(2, ChronoUnit.MINUTES)
-            mutableGetCiphersFlow.update { emptyList() }
+            mutableHasCiphersFlow.value = false
             val result = vaultSyncManager.syncForResult()
             assertEquals(
                 SyncVaultDataResult.Success(itemsAvailable = false),
                 result,
             )
+            verify(exactly = 1) { vaultDiskSource.hasCiphersFlow(userId = userId) }
             verify(exactly = 1) {
                 settingsDiskSource.storeLastSyncTime(
                     userId = userId,
@@ -1465,6 +1466,24 @@ class VaultSyncManagerTest {
             }
             coVerify(exactly = 0) { syncService.sync() }
             verify(exactly = 0) { fillAssistManager.syncIfNecessary() }
+        }
+
+    @Test
+    fun `syncForResult when sync is skipped and ciphers exist should return itemsAvailable true`() =
+        runTest {
+            val userId = "mockId-1"
+            fakeAuthDiskSource.userState = MOCK_USER_STATE
+            every {
+                settingsDiskSource.getLastSyncTime(userId = userId)
+            } returns clock.instant().plus(2, ChronoUnit.MINUTES)
+            mutableHasCiphersFlow.value = true
+            val result = vaultSyncManager.syncForResult()
+            assertEquals(
+                SyncVaultDataResult.Success(itemsAvailable = true),
+                result,
+            )
+            verify(exactly = 1) { vaultDiskSource.hasCiphersFlow(userId = userId) }
+            coVerify(exactly = 0) { syncService.sync() }
         }
 
     @OptIn(ExperimentalCoroutinesApi::class)

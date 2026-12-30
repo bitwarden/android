@@ -2,7 +2,6 @@ package com.x8bit.bitwarden.data.platform.manager
 
 import com.bitwarden.core.data.manager.dispatcher.DispatcherManager
 import com.bitwarden.core.data.manager.model.FlagKey
-import com.bitwarden.network.model.CipherTypeJson
 import com.x8bit.bitwarden.data.auth.datasource.disk.AuthDiskSource
 import com.x8bit.bitwarden.data.auth.repository.util.activeUserIdChangesFlow
 import com.x8bit.bitwarden.data.autofill.manager.AutofillEnabledManager
@@ -92,8 +91,16 @@ class FirstTimeActionManagerImpl @Inject constructor(
     override val allVaultSettingsBadgeCountFlow: StateFlow<Int> = authDiskSource
         .activeUserIdChangesFlow
         .filterNotNull()
-        .flatMapLatest {
-            getShowImportLoginsSettingBadgeFlowInternal(userId = it)
+        .flatMapLatest { userId ->
+            vaultDiskSource
+                .hasCiphersFlow(userId = userId)
+                .distinctUntilChanged()
+                .flatMapLatest { hasCiphers ->
+                    getShowImportLoginsSettingBadgeFlowInternal(
+                        userId = userId,
+                        hasCiphers = hasCiphers,
+                    )
+                }
                 .map { showImportLogins -> listOf(showImportLogins) }
                 .map { list -> list.count { showImportLogins -> showImportLogins } }
         }
@@ -127,23 +134,39 @@ class FirstTimeActionManagerImpl @Inject constructor(
             .activeUserIdChangesFlow
             .filterNotNull()
             .flatMapLatest { activeUserId ->
-                combine(
-                    listOf(
-                        getShowImportLoginsFlowInternal(userId = activeUserId),
-                        settingsDiskSource.getShowUnlockSettingBadgeFlow(userId = activeUserId),
-                        getShowAutofillSettingBadgeFlowInternal(userId = activeUserId),
-                        getShowImportLoginsSettingBadgeFlowInternal(userId = activeUserId),
-                        getShowBrowserAutofillSettingBadgeFlowInternal(userId = activeUserId),
-                    ),
-                ) {
-                    FirstTimeState(
-                        showImportLoginsCard = it[0],
-                        showSetupUnlockCard = it[1],
-                        showSetupAutofillCard = it[2],
-                        showImportLoginsCardInSettings = it[3],
-                        showSetupBrowserAutofillCard = it[4],
-                    )
-                }
+                // Observe the vault's emptiness once and share it with both import logins values.
+                vaultDiskSource
+                    .hasCiphersFlow(userId = activeUserId)
+                    .distinctUntilChanged()
+                    .flatMapLatest { hasCiphers ->
+                        combine(
+                            listOf(
+                                getShowImportLoginsFlowInternal(
+                                    userId = activeUserId,
+                                    hasCiphers = hasCiphers,
+                                ),
+                                settingsDiskSource.getShowUnlockSettingBadgeFlow(
+                                    userId = activeUserId,
+                                ),
+                                getShowAutofillSettingBadgeFlowInternal(userId = activeUserId),
+                                getShowImportLoginsSettingBadgeFlowInternal(
+                                    userId = activeUserId,
+                                    hasCiphers = hasCiphers,
+                                ),
+                                getShowBrowserAutofillSettingBadgeFlowInternal(
+                                    userId = activeUserId,
+                                ),
+                            ),
+                        ) {
+                            FirstTimeState(
+                                showImportLoginsCard = it[0],
+                                showSetupUnlockCard = it[1],
+                                showSetupAutofillCard = it[2],
+                                showImportLoginsCardInSettings = it[3],
+                                showSetupBrowserAutofillCard = it[4],
+                            )
+                        }
+                    }
             }
             .onStart { emit(currentOrDefaultUserFirstTimeState) }
             .distinctUntilChanged()
@@ -240,29 +263,25 @@ class FirstTimeActionManagerImpl @Inject constructor(
      * Internal implementation to get a flow of the showImportLogins value which takes
      * into account if the vault is empty.
      */
-    private fun getShowImportLoginsFlowInternal(userId: String): Flow<Boolean> {
-        return authDiskSource
+    private fun getShowImportLoginsFlowInternal(
+        userId: String,
+        hasCiphers: Boolean,
+    ): Flow<Boolean> =
+        authDiskSource
             .getShowImportLoginsFlow(userId)
-            .combine(
-                vaultDiskSource.getCiphersFlow(userId),
-            ) { showImportLogins, ciphers ->
-                showImportLogins ?: true && ciphers.isEmpty()
-            }
-    }
+            .map { showImportLogins -> showImportLogins ?: true && !hasCiphers }
 
     /**
      * Internal implementation to get a flow of the showImportLogins value which takes
      * into account if the vault is empty.
      */
-    private fun getShowImportLoginsSettingBadgeFlowInternal(userId: String): Flow<Boolean> {
-        return settingsDiskSource
+    private fun getShowImportLoginsSettingBadgeFlowInternal(
+        userId: String,
+        hasCiphers: Boolean,
+    ): Flow<Boolean> =
+        settingsDiskSource
             .getShowImportLoginsSettingBadgeFlow(userId)
-            .combine(
-                vaultDiskSource.getCiphersFlow(userId),
-            ) { showImportLogins, ciphers ->
-                showImportLogins ?: false && ciphers.isEmpty()
-            }
-    }
+            .map { showImportLogins -> showImportLogins ?: false && !hasCiphers }
 
     /**
      * Internal implementation to get a flow of the showBrowserAutofill value which takes
@@ -308,11 +327,11 @@ class FirstTimeActionManagerImpl @Inject constructor(
             .flatMapLatest { activeUserId ->
                 combine(
                     flow = this,
-                    flow2 = vaultDiskSource.getCiphersFlow(activeUserId),
-                ) { receiverCurrentValue, ciphers ->
-                    receiverCurrentValue && ciphers.none {
-                        it.type == CipherTypeJson.LOGIN && it.organizationId == null
-                    }
+                    flow2 = vaultDiskSource
+                        .hasPersonalLoginCiphersFlow(activeUserId)
+                        .distinctUntilChanged(),
+                ) { receiverCurrentValue, hasPersonalLoginCiphers ->
+                    receiverCurrentValue && !hasPersonalLoginCiphers
                 }
             }
             .distinctUntilChanged()
