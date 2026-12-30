@@ -32,8 +32,9 @@ interface PremiumTrialManager {
     val isPremiumTrialEndAcknowledgedFlow: StateFlow<Boolean>
 
     /**
-     * Emits `true` once the active user has acknowledged the end of their reverse Premium trial
-     * until they have been told that they are on the Free plan, and `false` otherwise.
+     * Emits `true` while the active user has acknowledged the end of their reverse Premium trial,
+     * has not bought Premium and has not yet been told that they are on the Free plan, and `false`
+     * otherwise.
      */
     val shouldShowPremiumTrialFreePlanDialogFlow: StateFlow<Boolean>
 

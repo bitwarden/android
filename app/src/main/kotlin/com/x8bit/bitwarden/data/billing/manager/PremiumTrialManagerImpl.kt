@@ -133,9 +133,9 @@ class PremiumTrialManagerImpl(
 
     @OptIn(ExperimentalCoroutinesApi::class)
     override val shouldShowPremiumTrialFreePlanDialogFlow: StateFlow<Boolean> =
-        authDiskSource
-            .activeUserIdChangesFlow
-            .flatMapLatest { userId ->
+        combine(
+            premiumStateManager.upgradeLifecycleStateFlow,
+            authDiskSource.activeUserIdChangesFlow.flatMapLatest { userId ->
                 userId
                     ?.let { id ->
                         combine(
@@ -150,7 +150,10 @@ class PremiumTrialManagerImpl(
                         }
                     }
                     ?: flowOf(false)
-            }
+            },
+        ) { lifecycle, isDialogDue ->
+            lifecycle == UpgradeLifecycleState.Free && isDialogDue
+        }
             .stateIn(
                 scope = unconfinedScope,
                 started = SharingStarted.Eagerly,

@@ -679,6 +679,31 @@ class PremiumTrialManagerTest {
             }
         }
 
+    @Suppress("MaxLineLength")
+    @Test
+    fun `shouldShowPremiumTrialFreePlanDialogFlow should emit false while an upgrade is pending and once Premium is bought`() =
+        runTest {
+            fakeAuthDiskSource.userState = userStateJsonWith(
+                account = createAccountJson(premiumTrialEndDate = fixedClock.instant()),
+            )
+            fakeSettingsDiskSource.storePremiumTrialEndAcknowledged(
+                userId = ACTIVE_USER_ID,
+                isAcknowledged = true,
+            )
+            val manager = createManager()
+            manager.shouldShowPremiumTrialFreePlanDialogFlow.test {
+                assertTrue(awaitItem())
+
+                mutableUpgradeLifecycleStateFlow.value = UpgradeLifecycleState.UpgradePending
+                assertFalse(awaitItem())
+
+                mutableUpgradeLifecycleStateFlow.value = UpgradeLifecycleState.Premium(
+                    subscriptionStatus = SubscriptionStatusState.NoSubscription,
+                )
+                expectNoEvents()
+            }
+        }
+
     @Test
     fun `shouldShowPremiumTrialFreePlanDialogFlow should emit false with no active user`() =
         runTest {
