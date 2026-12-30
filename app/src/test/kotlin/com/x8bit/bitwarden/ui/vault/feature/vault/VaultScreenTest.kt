@@ -57,6 +57,7 @@ import com.bitwarden.vault.CipherType
 import com.x8bit.bitwarden.data.autofill.model.AutofillPromptStatus
 import com.x8bit.bitwarden.data.autofill.model.browser.BrowserPackage
 import com.x8bit.bitwarden.data.billing.model.PremiumCard
+import com.x8bit.bitwarden.data.billing.model.PremiumTrialPrompt
 import com.x8bit.bitwarden.data.platform.repository.model.VaultSection
 import com.x8bit.bitwarden.ui.platform.base.BitwardenComposeTest
 import com.x8bit.bitwarden.ui.platform.feature.vaultunlocked.VaultUnlockedGraph
@@ -3042,7 +3043,7 @@ class VaultScreenTest : BitwardenComposeTest() {
         mutableStateFlow.update {
             it.copy(
                 viewState = DEFAULT_CONTENT_VIEW_STATE,
-                shouldShowPremiumTrialWelcome = true,
+                premiumTrialPrompt = PremiumTrialPrompt.WELCOME,
                 premiumTrialLengthDays = 30,
             )
         }
@@ -3067,7 +3068,7 @@ class VaultScreenTest : BitwardenComposeTest() {
             composeTestRule.onNodeWithText(it).assert(hasAnyAncestor(isBottomSheet))
         }
 
-        mutableStateFlow.update { it.copy(shouldShowPremiumTrialWelcome = false) }
+        mutableStateFlow.update { it.copy(premiumTrialPrompt = PremiumTrialPrompt.NONE) }
 
         composeTestRule.onNodeWithText(headline).assertDoesNotExist()
     }
@@ -3077,7 +3078,7 @@ class VaultScreenTest : BitwardenComposeTest() {
         mutableStateFlow.update {
             it.copy(
                 viewState = DEFAULT_CONTENT_VIEW_STATE,
-                shouldShowPremiumTrialWelcome = true,
+                premiumTrialPrompt = PremiumTrialPrompt.WELCOME,
                 premiumTrialLengthDays = 30,
                 dialog = VaultState.DialogState.Syncing,
             )
@@ -3091,7 +3092,7 @@ class VaultScreenTest : BitwardenComposeTest() {
         mutableStateFlow.update {
             it.copy(
                 viewState = DEFAULT_CONTENT_VIEW_STATE,
-                shouldShowPremiumTrialWelcome = true,
+                premiumTrialPrompt = PremiumTrialPrompt.WELCOME,
                 premiumTrialLengthDays = 14,
             )
         }
@@ -3107,7 +3108,7 @@ class VaultScreenTest : BitwardenComposeTest() {
         mutableStateFlow.update {
             it.copy(
                 viewState = DEFAULT_CONTENT_VIEW_STATE,
-                shouldShowPremiumTrialWelcome = true,
+                premiumTrialPrompt = PremiumTrialPrompt.WELCOME,
                 premiumTrialLengthDays = 30,
             )
         }
@@ -3132,7 +3133,7 @@ class VaultScreenTest : BitwardenComposeTest() {
         mutableStateFlow.update {
             it.copy(
                 isInAppUpgradeAvailable = true,
-                shouldShowPremiumTrialFreePlanDialog = true,
+                premiumTrialPrompt = PremiumTrialPrompt.FREE_PLAN,
             )
         }
 
@@ -3148,7 +3149,7 @@ class VaultScreenTest : BitwardenComposeTest() {
             .assert(hasAnyAncestor(isDialog()))
             .assertIsDisplayed()
 
-        mutableStateFlow.update { it.copy(shouldShowPremiumTrialFreePlanDialog = false) }
+        mutableStateFlow.update { it.copy(premiumTrialPrompt = PremiumTrialPrompt.NONE) }
 
         composeTestRule.onNodeWithText(title).assertDoesNotExist()
     }
@@ -3158,7 +3159,7 @@ class VaultScreenTest : BitwardenComposeTest() {
         mutableStateFlow.update {
             it.copy(
                 isInAppUpgradeAvailable = false,
-                shouldShowPremiumTrialFreePlanDialog = true,
+                premiumTrialPrompt = PremiumTrialPrompt.FREE_PLAN,
             )
         }
 
@@ -3176,7 +3177,7 @@ class VaultScreenTest : BitwardenComposeTest() {
         mutableStateFlow.update {
             it.copy(
                 isInAppUpgradeAvailable = true,
-                shouldShowPremiumTrialFreePlanDialog = true,
+                premiumTrialPrompt = PremiumTrialPrompt.FREE_PLAN,
             )
         }
 
@@ -3194,7 +3195,7 @@ class VaultScreenTest : BitwardenComposeTest() {
     fun `Free plan dialog should not show while another dialog is showing`() {
         mutableStateFlow.update {
             it.copy(
-                shouldShowPremiumTrialFreePlanDialog = true,
+                premiumTrialPrompt = PremiumTrialPrompt.FREE_PLAN,
                 dialog = VaultState.DialogState.Syncing,
             )
         }
@@ -3211,7 +3212,7 @@ class VaultScreenTest : BitwardenComposeTest() {
             it.copy(
                 isInAppUpgradeAvailable = true,
                 premiumMonthlyPriceText = "$1.65",
-                shouldShowPremiumTrialLastDayDialog = true,
+                premiumTrialPrompt = PremiumTrialPrompt.LAST_DAY,
             )
         }
 
@@ -3227,7 +3228,7 @@ class VaultScreenTest : BitwardenComposeTest() {
             .assert(hasAnyAncestor(isDialog()))
             .assertIsDisplayed()
 
-        mutableStateFlow.update { it.copy(shouldShowPremiumTrialLastDayDialog = false) }
+        mutableStateFlow.update { it.copy(premiumTrialPrompt = PremiumTrialPrompt.NONE) }
 
         composeTestRule.onNodeWithText(title).assertDoesNotExist()
     }
@@ -3238,7 +3239,7 @@ class VaultScreenTest : BitwardenComposeTest() {
             it.copy(
                 isInAppUpgradeAvailable = true,
                 premiumMonthlyPriceText = null,
-                shouldShowPremiumTrialLastDayDialog = true,
+                premiumTrialPrompt = PremiumTrialPrompt.LAST_DAY,
             )
         }
 
@@ -3256,7 +3257,7 @@ class VaultScreenTest : BitwardenComposeTest() {
         mutableStateFlow.update {
             it.copy(
                 isInAppUpgradeAvailable = true,
-                shouldShowPremiumTrialLastDayDialog = true,
+                premiumTrialPrompt = PremiumTrialPrompt.LAST_DAY,
             )
         }
 
@@ -3280,7 +3281,7 @@ class VaultScreenTest : BitwardenComposeTest() {
         mutableStateFlow.update {
             it.copy(
                 isInAppUpgradeAvailable = false,
-                shouldShowPremiumTrialLastDayDialog = true,
+                premiumTrialPrompt = PremiumTrialPrompt.LAST_DAY,
             )
         }
 
@@ -3309,27 +3310,15 @@ class VaultScreenTest : BitwardenComposeTest() {
     }
 
     @Test
-    fun `last day reminder should not show while the welcome or another dialog is showing`() {
+    fun `last day reminder should not show while another dialog is showing`() {
         mutableStateFlow.update {
             it.copy(
-                viewState = DEFAULT_CONTENT_VIEW_STATE,
                 isInAppUpgradeAvailable = true,
-                shouldShowPremiumTrialLastDayDialog = true,
-                shouldShowPremiumTrialWelcome = true,
-                premiumTrialLengthDays = 30,
-            )
-        }
-        composeTestRule.onNodeWithText("Your Premium trial ends in 1 day").assertDoesNotExist()
-        composeTestRule
-            .onNodeWithText("Welcome to your free Bitwarden vault")
-            .assertIsDisplayed()
-
-        mutableStateFlow.update {
-            it.copy(
-                shouldShowPremiumTrialWelcome = false,
+                premiumTrialPrompt = PremiumTrialPrompt.LAST_DAY,
                 dialog = VaultState.DialogState.Syncing,
             )
         }
+
         composeTestRule.onNodeWithText("Your Premium trial ends in 1 day").assertDoesNotExist()
     }
 
@@ -3795,8 +3784,7 @@ private val DEFAULT_STATE: VaultState = VaultState(
     isPremiumTrialActive = false,
     premiumTrialRow = null,
     isInAppUpgradeAvailable = false,
-    shouldShowPremiumTrialLastDayDialog = false,
-    shouldShowPremiumTrialFreePlanDialog = false,
+    premiumTrialPrompt = PremiumTrialPrompt.NONE,
     premiumMonthlyPriceText = null,
     isPullToRefreshSettingEnabled = false,
     baseIconUrl = Environment.Prod.Us.baseIconUrl,

@@ -42,6 +42,7 @@ import com.x8bit.bitwarden.data.billing.manager.PremiumStateManager
 import com.x8bit.bitwarden.data.billing.manager.PremiumTrialManager
 import com.x8bit.bitwarden.data.billing.manager.UPGRADED_TO_PREMIUM_LEARN_MORE_URL
 import com.x8bit.bitwarden.data.billing.model.PremiumCard
+import com.x8bit.bitwarden.data.billing.model.PremiumTrialPrompt
 import com.x8bit.bitwarden.data.billing.model.PremiumTrialRowState
 import com.x8bit.bitwarden.data.billing.repository.BillingRepository
 import com.x8bit.bitwarden.data.billing.repository.model.PremiumPlanPricingResult
@@ -173,8 +174,7 @@ class VaultViewModel @Inject constructor(
             isPremiumTrialActive = activeAccount.isPremiumTrialActive,
             premiumTrialRow = null,
             isInAppUpgradeAvailable = false,
-            shouldShowPremiumTrialLastDayDialog = false,
-            shouldShowPremiumTrialFreePlanDialog = false,
+            premiumTrialPrompt = PremiumTrialPrompt.NONE,
             premiumMonthlyPriceText = null,
             isPullToRefreshSettingEnabled = settingsRepository.getPullToRefreshEnabledFlow().value,
             baseIconUrl = activeAccount.environment.baseIconUrl,
@@ -364,10 +364,8 @@ class VaultViewModel @Inject constructor(
             .launchIn(viewModelScope)
 
         premiumTrialManager
-            .shouldShowPremiumTrialFreePlanDialogFlow
-            .map {
-                VaultAction.Internal.PremiumTrialFreePlanDialogEligibilityReceive(shouldShow = it)
-            }
+            .premiumTrialLengthDaysFlow
+            .map { VaultAction.Internal.PremiumTrialLengthDaysReceive(trialLengthDays = it) }
             .onEach(::sendAction)
             .launchIn(viewModelScope)
 
@@ -402,28 +400,11 @@ class VaultViewModel @Inject constructor(
                         ?: vaultState.dialog,
                 )
             }
-            // Start listening for the trial welcome and the last day reminder only after the
-            // browser autofill dialog has had its chance to show, so that they are always the last
-            // things shown.
-            combine(
-                premiumTrialManager.shouldShowPremiumTrialWelcomeFlow,
-                premiumTrialManager.premiumTrialLengthDaysFlow,
-            ) { shouldShow, trialLengthDays ->
-                VaultAction.Internal.PremiumTrialWelcomeEligibilityReceive(
-                    shouldShow = shouldShow,
-                    trialLengthDays = trialLengthDays,
-                )
-            }
-                .onEach(::sendAction)
-                .launchIn(viewModelScope)
-
+            // Start listening for the trial prompt only after the browser autofill dialog has had
+            // its chance to show, so that the prompt is always shown last.
             premiumTrialManager
-                .shouldShowPremiumTrialLastDayDialogFlow
-                .map {
-                    VaultAction.Internal.PremiumTrialLastDayDialogEligibilityReceive(
-                        shouldShow = it,
-                    )
-                }
+                .premiumTrialPromptStateFlow
+                .map { VaultAction.Internal.PremiumTrialPromptReceive(prompt = it) }
                 .onEach(::sendAction)
                 .launchIn(viewModelScope)
         }
@@ -512,12 +493,12 @@ class VaultViewModel @Inject constructor(
 
     private fun handlePremiumTrialWelcomeDismiss() {
         premiumTrialManager.markPremiumTrialWelcomeShown()
-        mutableStateFlow.update { it.copy(shouldShowPremiumTrialWelcome = false) }
+        mutableStateFlow.update { it.copy(premiumTrialPrompt = PremiumTrialPrompt.NONE) }
     }
 
     private fun handlePremiumTrialLastDayDialogDismiss() {
         premiumTrialManager.markPremiumTrialLastDayDialogShown()
-        mutableStateFlow.update { it.copy(shouldShowPremiumTrialLastDayDialog = false) }
+        mutableStateFlow.update { it.copy(premiumTrialPrompt = PremiumTrialPrompt.NONE) }
     }
 
     private fun handlePremiumTrialLastDayDialogKeepPremiumClick() {
@@ -531,7 +512,7 @@ class VaultViewModel @Inject constructor(
 
     private fun handlePremiumTrialFreePlanDialogDismiss() {
         premiumTrialManager.markPremiumTrialFreePlanDialogShown()
-        mutableStateFlow.update { it.copy(shouldShowPremiumTrialFreePlanDialog = false) }
+        mutableStateFlow.update { it.copy(premiumTrialPrompt = PremiumTrialPrompt.NONE) }
     }
 
     private fun handleSectionHeaderClick(action: VaultAction.SectionHeaderClick) {
@@ -1377,16 +1358,12 @@ class VaultViewModel @Inject constructor(
                 handleInAppUpgradeAvailabilityReceive(action)
             }
 
-            is VaultAction.Internal.PremiumTrialWelcomeEligibilityReceive -> {
-                handlePremiumTrialWelcomeEligibilityReceive(action)
+            is VaultAction.Internal.PremiumTrialLengthDaysReceive -> {
+                handlePremiumTrialLengthDaysReceive(action)
             }
 
-            is VaultAction.Internal.PremiumTrialLastDayDialogEligibilityReceive -> {
-                handlePremiumTrialLastDayDialogEligibilityReceive(action)
-            }
-
-            is VaultAction.Internal.PremiumTrialFreePlanDialogEligibilityReceive -> {
-                handlePremiumTrialFreePlanDialogEligibilityReceive(action)
+            is VaultAction.Internal.PremiumTrialPromptReceive -> {
+                handlePremiumTrialPromptReceive(action)
             }
 
             is VaultAction.Internal.PremiumPricingResultReceive -> {
@@ -1599,31 +1576,16 @@ class VaultViewModel @Inject constructor(
         fetchPremiumPricingIfNeeded()
     }
 
-    private fun handlePremiumTrialWelcomeEligibilityReceive(
-        action: VaultAction.Internal.PremiumTrialWelcomeEligibilityReceive,
+    private fun handlePremiumTrialLengthDaysReceive(
+        action: VaultAction.Internal.PremiumTrialLengthDaysReceive,
     ) {
-        mutableStateFlow.update {
-            it.copy(
-                shouldShowPremiumTrialWelcome = action.shouldShow,
-                premiumTrialLengthDays = action.trialLengthDays,
-            )
-        }
+        mutableStateFlow.update { it.copy(premiumTrialLengthDays = action.trialLengthDays) }
     }
 
-    private fun handlePremiumTrialFreePlanDialogEligibilityReceive(
-        action: VaultAction.Internal.PremiumTrialFreePlanDialogEligibilityReceive,
+    private fun handlePremiumTrialPromptReceive(
+        action: VaultAction.Internal.PremiumTrialPromptReceive,
     ) {
-        mutableStateFlow.update {
-            it.copy(shouldShowPremiumTrialFreePlanDialog = action.shouldShow)
-        }
-    }
-
-    private fun handlePremiumTrialLastDayDialogEligibilityReceive(
-        action: VaultAction.Internal.PremiumTrialLastDayDialogEligibilityReceive,
-    ) {
-        mutableStateFlow.update {
-            it.copy(shouldShowPremiumTrialLastDayDialog = action.shouldShow)
-        }
+        mutableStateFlow.update { it.copy(premiumTrialPrompt = action.prompt) }
         fetchPremiumPricingIfNeeded()
     }
 
@@ -1655,7 +1617,7 @@ class VaultViewModel @Inject constructor(
      */
     private fun fetchPremiumPricingIfNeeded() {
         val isPriceShown = state.isInAppUpgradeAvailable &&
-            state.shouldShowPremiumTrialLastDayDialog
+            state.premiumTrialPrompt == PremiumTrialPrompt.LAST_DAY
         if (!isPriceShown || state.premiumMonthlyPriceText != null || premiumPricingJob.isActive) {
             return
         }
@@ -2192,9 +2154,7 @@ data class VaultState(
     val isPremiumTrialActive: Boolean,
     val premiumTrialRow: PremiumTrialRow?,
     val isInAppUpgradeAvailable: Boolean,
-    val shouldShowPremiumTrialWelcome: Boolean = false,
-    val shouldShowPremiumTrialLastDayDialog: Boolean,
-    val shouldShowPremiumTrialFreePlanDialog: Boolean,
+    val premiumTrialPrompt: PremiumTrialPrompt,
     val premiumMonthlyPriceText: String?,
     val premiumTrialLengthDays: Int? = null,
     val isAwaitingKdfSync: Boolean = false,
@@ -2285,7 +2245,7 @@ data class VaultState(
         get() = when (viewState) {
             is ViewState.Content,
             ViewState.NoItems,
-                -> shouldShowPremiumTrialWelcome && dialog == null
+                -> premiumTrialPrompt == PremiumTrialPrompt.WELCOME && dialog == null
 
             is ViewState.Error,
             ViewState.Loading,
@@ -2294,19 +2254,17 @@ data class VaultState(
 
     /**
      * Whether the reminder shown on the last day of the reverse Premium trial should be
-     * displayed. It waits for any dialog and for the trial welcome to be dismissed.
+     * displayed. It waits for any dialog to be dismissed.
      */
     val isPremiumTrialLastDayDialogVisible: Boolean
-        get() = shouldShowPremiumTrialLastDayDialog &&
-            !shouldShowPremiumTrialWelcome &&
-            dialog == null
+        get() = premiumTrialPrompt == PremiumTrialPrompt.LAST_DAY && dialog == null
 
     /**
      * Whether the dialog telling the user that they are on the Free plan after their reverse
      * Premium trial should be displayed. It waits for any other dialog to be dismissed.
      */
     val isPremiumTrialFreePlanDialogVisible: Boolean
-        get() = shouldShowPremiumTrialFreePlanDialog && dialog == null
+        get() = premiumTrialPrompt == PremiumTrialPrompt.FREE_PLAN && dialog == null
 
     /**
      * The [Color] of the avatar.
@@ -3495,28 +3453,17 @@ sealed class VaultAction {
         ) : Internal()
 
         /**
-         * Indicates whether the reverse Premium trial welcome should be shown, or the length of
-         * the trial it describes, has been updated.
+         * Indicates that the length of the reverse Premium trial has been updated.
          */
-        data class PremiumTrialWelcomeEligibilityReceive(
-            val shouldShow: Boolean,
+        data class PremiumTrialLengthDaysReceive(
             val trialLengthDays: Int?,
         ) : Internal()
 
         /**
-         * Indicates whether the reminder for the last day of the reverse Premium trial should be
-         * shown has been updated.
+         * Indicates that the message about the reverse Premium trial to show has been updated.
          */
-        data class PremiumTrialLastDayDialogEligibilityReceive(
-            val shouldShow: Boolean,
-        ) : Internal()
-
-        /**
-         * Indicates whether the dialog telling the user that they are on the Free plan after their
-         * reverse Premium trial should be shown has been updated.
-         */
-        data class PremiumTrialFreePlanDialogEligibilityReceive(
-            val shouldShow: Boolean,
+        data class PremiumTrialPromptReceive(
+            val prompt: PremiumTrialPrompt,
         ) : Internal()
 
         /**

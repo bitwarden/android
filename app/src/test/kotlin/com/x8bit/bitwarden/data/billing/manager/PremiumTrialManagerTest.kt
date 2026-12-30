@@ -10,6 +10,7 @@ import com.bitwarden.data.manager.appstate.model.AppForegroundState
 import com.x8bit.bitwarden.data.auth.datasource.disk.model.AccountJson
 import com.x8bit.bitwarden.data.auth.datasource.disk.model.UserStateJson
 import com.x8bit.bitwarden.data.auth.datasource.disk.util.FakeAuthDiskSource
+import com.x8bit.bitwarden.data.billing.model.PremiumTrialPrompt
 import com.x8bit.bitwarden.data.billing.model.PremiumTrialRowState
 import com.x8bit.bitwarden.data.billing.repository.model.PremiumTrialState
 import com.x8bit.bitwarden.data.billing.repository.model.SubscriptionStatusState
@@ -302,7 +303,7 @@ class PremiumTrialManagerTest {
             )
             val manager = createManager()
             assertNull(manager.premiumTrialLengthDaysFlow.value)
-            assertFalse(manager.shouldShowPremiumTrialWelcomeFlow.value)
+            assertEquals(PremiumTrialPrompt.NONE, manager.premiumTrialPromptStateFlow.value)
 
             // An end date at or before the creation date is not a usable length.
             fakeAuthDiskSource.userState = userStateJsonWith(
@@ -313,22 +314,22 @@ class PremiumTrialManagerTest {
 
     @Suppress("MaxLineLength")
     @Test
-    fun `shouldShowPremiumTrialWelcomeFlow should emit true only for an active trial not yet welcomed`() =
+    fun `premiumTrialPromptStateFlow should emit WELCOME only for an active trial not yet welcomed`() =
         runTest {
             val manager = createManager()
-            manager.shouldShowPremiumTrialWelcomeFlow.test {
+            manager.premiumTrialPromptStateFlow.test {
                 // No trial.
-                assertFalse(awaitItem())
+                assertEquals(PremiumTrialPrompt.NONE, awaitItem())
 
                 fakeAuthDiskSource.userState = userStateJsonWith(
                     account = createAccountJson(
                         premiumTrialEndDate = fixedClock.instant().plus(Duration.ofDays(10)),
                     ),
                 )
-                assertTrue(awaitItem())
+                assertEquals(PremiumTrialPrompt.WELCOME, awaitItem())
 
                 manager.markPremiumTrialWelcomeShown()
-                assertFalse(awaitItem())
+                assertEquals(PremiumTrialPrompt.NONE, awaitItem())
                 fakeSettingsDiskSource.assertPremiumTrialWelcomeShown(
                     userId = ACTIVE_USER_ID,
                     expected = true,
@@ -338,7 +339,7 @@ class PremiumTrialManagerTest {
 
     @Suppress("MaxLineLength")
     @Test
-    fun `shouldShowPremiumTrialWelcomeFlow should emit false when the welcome was already shown before the manager was created`() =
+    fun `premiumTrialPromptStateFlow should emit NONE when the welcome was already shown before the manager was created`() =
         runTest {
             fakeSettingsDiskSource.storePremiumTrialWelcomeShown(
                 userId = ACTIVE_USER_ID,
@@ -350,15 +351,15 @@ class PremiumTrialManagerTest {
                 ),
             )
             val manager = createManager()
-            manager.shouldShowPremiumTrialWelcomeFlow.test {
-                assertFalse(awaitItem())
+            manager.premiumTrialPromptStateFlow.test {
+                assertEquals(PremiumTrialPrompt.NONE, awaitItem())
                 expectNoEvents()
             }
         }
 
     @Suppress("MaxLineLength")
     @Test
-    fun `shouldShowPremiumTrialWelcomeFlow should follow the active account and mark only that account`() =
+    fun `premiumTrialPromptStateFlow should emit WELCOME for the active account and mark only that account`() =
         runTest {
             val trialEndDate = fixedClock.instant().plus(Duration.ofDays(10))
             val accountA = createAccountJson(
@@ -379,21 +380,21 @@ class PremiumTrialManagerTest {
             )
             fakeAuthDiskSource.userState = userStateWithActive(userId = USER_ID_A)
             val manager = createManager()
-            manager.shouldShowPremiumTrialWelcomeFlow.test {
+            manager.premiumTrialPromptStateFlow.test {
                 // A was already welcomed.
-                assertFalse(awaitItem())
+                assertEquals(PremiumTrialPrompt.NONE, awaitItem())
 
                 fakeAuthDiskSource.userState = userStateWithActive(userId = USER_ID_B)
-                assertTrue(awaitItem())
+                assertEquals(PremiumTrialPrompt.WELCOME, awaitItem())
 
                 fakeAuthDiskSource.userState = userStateWithActive(userId = USER_ID_A)
-                assertFalse(awaitItem())
+                assertEquals(PremiumTrialPrompt.NONE, awaitItem())
 
                 fakeAuthDiskSource.userState = userStateWithActive(userId = USER_ID_B)
-                assertTrue(awaitItem())
+                assertEquals(PremiumTrialPrompt.WELCOME, awaitItem())
 
                 manager.markPremiumTrialWelcomeShown()
-                assertFalse(awaitItem())
+                assertEquals(PremiumTrialPrompt.NONE, awaitItem())
             }
             fakeSettingsDiskSource.assertPremiumTrialWelcomeShown(
                 userId = USER_ID_A,
@@ -406,15 +407,15 @@ class PremiumTrialManagerTest {
         }
 
     @Test
-    fun `shouldShowPremiumTrialWelcomeFlow should emit false with 5 days or fewer remaining`() =
+    fun `premiumTrialPromptStateFlow should emit WELCOME only with more than 5 days remaining`() =
         runTest {
             val now = fixedClock.instant()
             fakeAuthDiskSource.userState = userStateJsonWith(
                 account = createAccountJson(premiumTrialEndDate = now.plus(Duration.ofDays(5))),
             )
             val manager = createManager()
-            manager.shouldShowPremiumTrialWelcomeFlow.test {
-                assertFalse(awaitItem())
+            manager.premiumTrialPromptStateFlow.test {
+                assertEquals(PremiumTrialPrompt.NONE, awaitItem())
 
                 // A sixth day has started.
                 fakeAuthDiskSource.userState = userStateJsonWith(
@@ -422,19 +423,7 @@ class PremiumTrialManagerTest {
                         premiumTrialEndDate = now.plus(Duration.ofDays(5)).plusSeconds(1),
                     ),
                 )
-                assertTrue(awaitItem())
-            }
-        }
-
-    @Test
-    fun `shouldShowPremiumTrialWelcomeFlow should emit false once the trial has ended`() =
-        runTest {
-            fakeAuthDiskSource.userState = userStateJsonWith(
-                account = createAccountJson(premiumTrialEndDate = fixedClock.instant()),
-            )
-            val manager = createManager()
-            manager.shouldShowPremiumTrialWelcomeFlow.test {
-                assertFalse(awaitItem())
+                assertEquals(PremiumTrialPrompt.WELCOME, awaitItem())
             }
         }
 
@@ -689,20 +678,20 @@ class PremiumTrialManagerTest {
 
     @Suppress("MaxLineLength")
     @Test
-    fun `shouldShowPremiumTrialFreePlanDialogFlow should emit true once the end is acknowledged until the dialog is shown`() =
+    fun `premiumTrialPromptStateFlow should emit FREE_PLAN once the end is acknowledged until the dialog is shown`() =
         runTest {
             fakeAuthDiskSource.userState = userStateJsonWith(
                 account = createAccountJson(premiumTrialEndDate = fixedClock.instant()),
             )
             val manager = createManager()
-            manager.shouldShowPremiumTrialFreePlanDialogFlow.test {
-                assertFalse(awaitItem())
+            manager.premiumTrialPromptStateFlow.test {
+                assertEquals(PremiumTrialPrompt.NONE, awaitItem())
 
                 manager.acknowledgePremiumTrialEnd()
-                assertTrue(awaitItem())
+                assertEquals(PremiumTrialPrompt.FREE_PLAN, awaitItem())
 
                 manager.markPremiumTrialFreePlanDialogShown()
-                assertFalse(awaitItem())
+                assertEquals(PremiumTrialPrompt.NONE, awaitItem())
                 fakeSettingsDiskSource.assertPremiumTrialFreePlanDialogShown(
                     userId = ACTIVE_USER_ID,
                     expected = true,
@@ -712,7 +701,7 @@ class PremiumTrialManagerTest {
 
     @Suppress("MaxLineLength")
     @Test
-    fun `shouldShowPremiumTrialFreePlanDialogFlow should emit false while an upgrade is pending and once Premium is bought`() =
+    fun `premiumTrialPromptStateFlow should replace FREE_PLAN with NONE while an upgrade is pending and once Premium is bought`() =
         runTest {
             fakeAuthDiskSource.userState = userStateJsonWith(
                 account = createAccountJson(premiumTrialEndDate = fixedClock.instant()),
@@ -722,11 +711,11 @@ class PremiumTrialManagerTest {
                 isAcknowledged = true,
             )
             val manager = createManager()
-            manager.shouldShowPremiumTrialFreePlanDialogFlow.test {
-                assertTrue(awaitItem())
+            manager.premiumTrialPromptStateFlow.test {
+                assertEquals(PremiumTrialPrompt.FREE_PLAN, awaitItem())
 
                 mutableUpgradeLifecycleStateFlow.value = UpgradeLifecycleState.UpgradePending
-                assertFalse(awaitItem())
+                assertEquals(PremiumTrialPrompt.NONE, awaitItem())
 
                 mutableUpgradeLifecycleStateFlow.value = UpgradeLifecycleState.Premium(
                     subscriptionStatus = SubscriptionStatusState.NoSubscription,
@@ -735,25 +724,48 @@ class PremiumTrialManagerTest {
             }
         }
 
+    @Suppress("MaxLineLength")
     @Test
-    fun `shouldShowPremiumTrialFreePlanDialogFlow should emit false with no active user`() =
+    fun `premiumTrialPromptStateFlow should emit NONE when the trial is extended after its end was acknowledged`() =
+        runTest {
+            val now = fixedClock.instant()
+            fakeAuthDiskSource.userState = userStateJsonWith(
+                account = createAccountJson(premiumTrialEndDate = now),
+            )
+            fakeSettingsDiskSource.storePremiumTrialEndAcknowledged(
+                userId = ACTIVE_USER_ID,
+                isAcknowledged = true,
+            )
+            val manager = createManager()
+            manager.premiumTrialPromptStateFlow.test {
+                assertEquals(PremiumTrialPrompt.FREE_PLAN, awaitItem())
+
+                fakeAuthDiskSource.userState = userStateJsonWith(
+                    account = createAccountJson(premiumTrialEndDate = now.plus(Duration.ofDays(3))),
+                )
+                assertEquals(PremiumTrialPrompt.NONE, awaitItem())
+            }
+        }
+
+    @Test
+    fun `premiumTrialPromptStateFlow should emit NONE with no active user`() =
         runTest {
             fakeAuthDiskSource.userState = null
             val manager = createManager()
-            manager.shouldShowPremiumTrialFreePlanDialogFlow.test {
-                assertFalse(awaitItem())
+            manager.premiumTrialPromptStateFlow.test {
+                assertEquals(PremiumTrialPrompt.NONE, awaitItem())
             }
         }
 
     @Suppress("MaxLineLength")
     @Test
-    fun `shouldShowPremiumTrialLastDayDialogFlow should emit true only on the last day until it is shown`() =
+    fun `premiumTrialPromptStateFlow should emit LAST_DAY only on the last day until it is shown`() =
         runTest {
             val now = fixedClock.instant()
             val manager = createManager()
-            manager.shouldShowPremiumTrialLastDayDialogFlow.test {
+            manager.premiumTrialPromptStateFlow.test {
                 // No trial.
-                assertFalse(awaitItem())
+                assertEquals(PremiumTrialPrompt.NONE, awaitItem())
 
                 // 2 days left.
                 fakeAuthDiskSource.userState = userStateJsonWith(
@@ -765,10 +777,10 @@ class PremiumTrialManagerTest {
                 fakeAuthDiskSource.userState = userStateJsonWith(
                     account = createAccountJson(premiumTrialEndDate = now.plus(Duration.ofDays(1))),
                 )
-                assertTrue(awaitItem())
+                assertEquals(PremiumTrialPrompt.LAST_DAY, awaitItem())
 
                 manager.markPremiumTrialLastDayDialogShown()
-                assertFalse(awaitItem())
+                assertEquals(PremiumTrialPrompt.NONE, awaitItem())
                 fakeSettingsDiskSource.assertPremiumTrialLastDayDialogShown(
                     userId = ACTIVE_USER_ID,
                     expected = true,
@@ -777,31 +789,31 @@ class PremiumTrialManagerTest {
         }
 
     @Test
-    fun `shouldShowPremiumTrialLastDayDialogFlow should emit false once the trial has ended`() =
+    fun `premiumTrialPromptStateFlow should emit NONE for an ended trial not yet acknowledged`() =
         runTest {
             fakeAuthDiskSource.userState = userStateJsonWith(
                 account = createAccountJson(premiumTrialEndDate = fixedClock.instant()),
             )
             val manager = createManager()
-            manager.shouldShowPremiumTrialLastDayDialogFlow.test {
-                assertFalse(awaitItem())
+            manager.premiumTrialPromptStateFlow.test {
+                assertEquals(PremiumTrialPrompt.NONE, awaitItem())
             }
         }
 
     @Suppress("MaxLineLength")
     @Test
-    fun `shouldShowPremiumTrialLastDayDialogFlow should emit false while an upgrade is pending and once Premium is bought`() =
+    fun `premiumTrialPromptStateFlow should replace LAST_DAY with NONE while an upgrade is pending and once Premium is bought`() =
         runTest {
             val lastDay = fixedClock.instant().plus(Duration.ofHours(12))
             fakeAuthDiskSource.userState = userStateJsonWith(
                 account = createAccountJson(premiumTrialEndDate = lastDay),
             )
             val manager = createManager()
-            manager.shouldShowPremiumTrialLastDayDialogFlow.test {
-                assertTrue(awaitItem())
+            manager.premiumTrialPromptStateFlow.test {
+                assertEquals(PremiumTrialPrompt.LAST_DAY, awaitItem())
 
                 mutableUpgradeLifecycleStateFlow.value = UpgradeLifecycleState.UpgradePending
-                assertFalse(awaitItem())
+                assertEquals(PremiumTrialPrompt.NONE, awaitItem())
 
                 fakeAuthDiskSource.userState = userStateJsonWith(
                     account = createAccountJson(
@@ -810,16 +822,6 @@ class PremiumTrialManagerTest {
                     ),
                 )
                 expectNoEvents()
-            }
-        }
-
-    @Test
-    fun `shouldShowPremiumTrialLastDayDialogFlow should emit false with no active user`() =
-        runTest {
-            fakeAuthDiskSource.userState = null
-            val manager = createManager()
-            manager.shouldShowPremiumTrialLastDayDialogFlow.test {
-                assertFalse(awaitItem())
             }
         }
 

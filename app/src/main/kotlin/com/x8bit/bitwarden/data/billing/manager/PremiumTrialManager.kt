@@ -1,5 +1,6 @@
 package com.x8bit.bitwarden.data.billing.manager
 
+import com.x8bit.bitwarden.data.billing.model.PremiumTrialPrompt
 import com.x8bit.bitwarden.data.billing.model.PremiumTrialRowState
 import com.x8bit.bitwarden.data.billing.repository.model.PremiumTrialState
 import kotlinx.coroutines.flow.StateFlow
@@ -32,29 +33,20 @@ interface PremiumTrialManager {
     val isPremiumTrialEndAcknowledgedFlow: StateFlow<Boolean>
 
     /**
-     * Emits `true` while the active user has acknowledged the end of their reverse Premium trial,
-     * has not bought Premium and has not yet been told that they are on the Free plan, and `false`
-     * otherwise.
+     * Emits which message about the reverse Premium trial the active user is due to be shown:
+     * - [PremiumTrialPrompt.WELCOME] in a trial of a known length with more than 5 days remaining.
+     * - [PremiumTrialPrompt.LAST_DAY] on the last day of the trial, for a Free user.
+     * - [PremiumTrialPrompt.FREE_PLAN] once the trial has ended and the user has acknowledged the
+     *   end, for a Free user.
+     * - [PremiumTrialPrompt.NONE] otherwise, and once the message has been marked as shown.
      */
-    val shouldShowPremiumTrialFreePlanDialogFlow: StateFlow<Boolean>
+    val premiumTrialPromptStateFlow: StateFlow<PremiumTrialPrompt>
 
     /**
      * Emits the length in days of the active user's reverse Premium trial: the time from when the
      * account was created to when the trial ends. Emits `null` when that cannot be worked out.
      */
     val premiumTrialLengthDaysFlow: StateFlow<Int?>
-
-    /**
-     * Emits `true` while the active user is in a reverse Premium trial of a known length with more
-     * than 5 days remaining and has not yet been shown the trial welcome, and `false` otherwise.
-     */
-    val shouldShowPremiumTrialWelcomeFlow: StateFlow<Boolean>
-
-    /**
-     * Emits `true` while the active user is on the last day of a reverse Premium trial, has not
-     * bought Premium and has not yet been shown the last day reminder, and `false` otherwise.
-     */
-    val shouldShowPremiumTrialLastDayDialogFlow: StateFlow<Boolean>
 
     /**
      * Marks the reverse Premium trial welcome as shown for the current user.
