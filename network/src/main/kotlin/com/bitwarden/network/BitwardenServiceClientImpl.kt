@@ -127,7 +127,7 @@ internal class BitwardenServiceClientImpl(
 
     override val configService: ConfigService by lazy {
         ConfigServiceImpl(
-            configApi = retrofits.authenticatedApiRetrofit.create(),
+            configApi = retrofits.unauthenticatedApiRetrofit.create(),
         )
     }
 
