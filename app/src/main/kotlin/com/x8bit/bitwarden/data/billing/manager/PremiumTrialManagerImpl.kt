@@ -110,14 +110,15 @@ class PremiumTrialManagerImpl(
             premiumTrialStateFlow,
             premiumStateManager.upgradeLifecycleStateFlow,
             isPremiumTrialEndAcknowledgedFlow,
-        ) { trialState, lifecycle, isEndAcknowledged ->
+            // Restarts the timer below, which does not count time the device spends asleep.
+            appStateManager.appForegroundStateFlow,
+        ) { trialState, lifecycle, isEndAcknowledged, _ ->
             PremiumTrialRowInputs(
                 trialState = trialState,
                 lifecycle = lifecycle,
                 isEndAcknowledged = isEndAcknowledged,
             )
         }
-            .distinctUntilChanged()
             .flatMapLatest { premiumTrialRowStateChangesFlow(inputs = it) }
             .stateIn(
                 scope = unconfinedScope,

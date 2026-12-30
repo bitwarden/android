@@ -605,6 +605,36 @@ class PremiumTrialManagerTest {
             assertEquals(PremiumTrialRowState.None, manager.premiumTrialRowStateFlow.value)
         }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Suppress("MaxLineLength")
+    @Test
+    fun `premiumTrialRowStateFlow should emit None when the app returns to the foreground 7 days after the trial has ended`() =
+        runTest {
+            var now = fixedClock.instant()
+            val movingClock = mockk<Clock> {
+                every { instant() } answers { now }
+                every { zone } returns ZoneOffset.UTC
+            }
+            val trialEndDate = now
+            fakeAuthDiskSource.userState = userStateJsonWith(
+                account = createAccountJson(premiumTrialEndDate = trialEndDate),
+            )
+            fakeAppStateManager.appForegroundState = AppForegroundState.BACKGROUNDED
+            val manager = createManager(
+                clock = movingClock,
+                dispatcherManager = FakeDispatcherManager(
+                    unconfined = UnconfinedTestDispatcher(testScheduler),
+                ),
+            )
+            assertEquals(PremiumTrialRowState.Ended, manager.premiumTrialRowStateFlow.value)
+
+            // The clock moves on without the test scheduler advancing, as when asleep.
+            now = trialEndDate.plus(Duration.ofDays(7))
+            fakeAppStateManager.appForegroundState = AppForegroundState.FOREGROUNDED
+
+            assertEquals(PremiumTrialRowState.None, manager.premiumTrialRowStateFlow.value)
+        }
+
     @Test
     fun `isPremiumTrialEndAcknowledgedFlow should follow acknowledgePremiumTrialEnd`() = runTest {
         val manager = createManager()
