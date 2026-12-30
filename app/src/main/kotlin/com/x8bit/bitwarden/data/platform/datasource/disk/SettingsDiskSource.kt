@@ -431,6 +431,44 @@ interface SettingsDiskSource : FlightRecorderDiskSource {
     fun storeDefaultUriMatchType(userId: String, uriMatchType: UriMatchType?)
 
     /**
+     * Gets the default organization ID for newly created items for the given [userId].
+     * Cleared by [clearData].
+     */
+    fun getDefaultItemOrganizationId(userId: String): String?
+
+    /**
+     * Stores the default [organizationId] for newly created items for the given [userId].
+     */
+    fun storeDefaultItemOrganizationId(
+        userId: String,
+        organizationId: String?,
+    )
+
+    /**
+     * Emits updates that track [getDefaultItemOrganizationId] for the given [userId].
+     */
+    fun getDefaultItemOrganizationIdFlow(userId: String): Flow<String?>
+
+    /**
+     * Gets the default collection ID for newly created items for the given [userId].
+     * Cleared by [clearData].
+     */
+    fun getDefaultItemCollectionId(userId: String): String?
+
+    /**
+     * Stores the default [collectionId] for newly created items for the given [userId].
+     */
+    fun storeDefaultItemCollectionId(
+        userId: String,
+        collectionId: String?,
+    )
+
+    /**
+     * Emits updates that track [getDefaultItemCollectionId] for the given [userId].
+     */
+    fun getDefaultItemCollectionIdFlow(userId: String): Flow<String?>
+
+    /**
      * Gets the value for whether the autofill save prompt should be disabled for the
      * given [userId].
      */

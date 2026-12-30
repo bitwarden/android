@@ -46,7 +46,10 @@ class OrganizationManagerTests {
             userId = USER_ID_1,
             organizations = listOf(createMockOrganizationNetwork(number = 0)),
         )
-        assertEquals(listOf(createMockOrganization(number = 0)), organizationManager.organizations)
+        assertEquals(
+            listOf(createMockOrganization(number = 0, isEnabled = false)),
+            organizationManager.organizations,
+        )
     }
 
     @Test

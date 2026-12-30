@@ -17,6 +17,7 @@ fun createMockOrganization(
     userIsClaimedByOrganization: Boolean = false,
     limitItemDeletion: Boolean = false,
     shouldUseEvents: Boolean = false,
+    isEnabled: Boolean = true,
 ): Organization =
     Organization(
         id = id,
@@ -28,4 +29,5 @@ fun createMockOrganization(
         userIsClaimedByOrganization = userIsClaimedByOrganization,
         limitItemDeletion = limitItemDeletion,
         shouldUseEvents = shouldUseEvents,
+        isEnabled = isEnabled,
     )

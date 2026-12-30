@@ -15,6 +15,7 @@ import com.bitwarden.network.model.OrganizationType
  * @property userIsClaimedByOrganization Indicates that the user is claimed by the organization.
  * @property limitItemDeletion Indicates that the organization limits item deletion.
  * @property shouldUseEvents Indicates if the organization uses tracking events.
+ * @property isEnabled Indicates whether the organization is enabled.
  */
 data class Organization(
     val id: String,
@@ -26,4 +27,5 @@ data class Organization(
     val userIsClaimedByOrganization: Boolean,
     val limitItemDeletion: Boolean,
     val shouldUseEvents: Boolean,
+    val isEnabled: Boolean,
 )

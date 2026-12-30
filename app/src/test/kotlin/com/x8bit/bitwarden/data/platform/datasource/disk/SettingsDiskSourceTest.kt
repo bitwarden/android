@@ -199,6 +199,14 @@ class SettingsDiskSourceTest {
         settingsDiskSource.storeShowUnlockSettingBadge(userId = userId, showBadge = true)
         settingsDiskSource.storeShowBrowserAutofillSettingBadge(userId = userId, showBadge = true)
         settingsDiskSource.storeShowAutoFillSettingBadge(userId = userId, showBadge = true)
+        settingsDiskSource.storeDefaultItemOrganizationId(
+            userId = userId,
+            organizationId = "org-1",
+        )
+        settingsDiskSource.storeDefaultItemCollectionId(
+            userId = userId,
+            collectionId = "col-1",
+        )
 
         settingsDiskSource.clearData(userId = userId)
 
@@ -226,6 +234,8 @@ class SettingsDiskSourceTest {
         assertNull(settingsDiskSource.getVaultTimeoutInMinutes(userId = userId))
         assertNull(settingsDiskSource.getVaultTimeoutAction(userId = userId))
         assertNull(settingsDiskSource.getDefaultUriMatchType(userId = userId))
+        assertNull(settingsDiskSource.getDefaultItemOrganizationId(userId = userId))
+        assertNull(settingsDiskSource.getDefaultItemCollectionId(userId = userId))
         assertNull(settingsDiskSource.getAutoCopyTotpDisabled(userId = userId))
         assertNull(settingsDiskSource.getAutofillSavePromptDisabled(userId = userId))
         assertNull(settingsDiskSource.getPullToRefreshEnabled(userId = userId))
@@ -2129,4 +2139,113 @@ class SettingsDiskSourceTest {
         assertEquals(true, settingsDiskSource.isAutofillBannerOptedOut)
         assertEquals(reshowTime, settingsDiskSource.autofillBannerReshowTime)
     }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `getDefaultItemOrganizationId should pull from and update SharedPreferences per user`() {
+        val userId1 = "userId-1"
+        val userId2 = "userId-2"
+        val key1 = "bwPreferencesStorage:defaultItemOrganizationId_$userId1"
+        val key2 = "bwPreferencesStorage:defaultItemOrganizationId_$userId2"
+
+        assertNull(settingsDiskSource.getDefaultItemOrganizationId(userId = userId1))
+        assertNull(settingsDiskSource.getDefaultItemOrganizationId(userId = userId2))
+
+        fakeSharedPreferences.edit { putString(key1, "org-1") }
+        assertEquals("org-1", settingsDiskSource.getDefaultItemOrganizationId(userId = userId1))
+        assertNull(settingsDiskSource.getDefaultItemOrganizationId(userId = userId2))
+
+        settingsDiskSource.storeDefaultItemOrganizationId(
+            userId = userId2,
+            organizationId = "org-2",
+        )
+        assertEquals("org-1", fakeSharedPreferences.getString(key1, null))
+        assertEquals("org-2", fakeSharedPreferences.getString(key2, null))
+
+        settingsDiskSource.storeDefaultItemOrganizationId(userId = userId1, organizationId = null)
+        assertNull(fakeSharedPreferences.getString(key1, null))
+        assertEquals("org-2", settingsDiskSource.getDefaultItemOrganizationId(userId = userId2))
+    }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `getDefaultItemOrganizationIdFlow should emit initial and updated values per user`() =
+        runTest {
+            val userId1 = "userId-1"
+            val userId2 = "userId-2"
+            settingsDiskSource.getDefaultItemOrganizationIdFlow(userId = userId1).test {
+                assertNull(awaitItem())
+
+                settingsDiskSource.storeDefaultItemOrganizationId(
+                    userId = userId2,
+                    organizationId = "org-2",
+                )
+                expectNoEvents()
+
+                settingsDiskSource.storeDefaultItemOrganizationId(
+                    userId = userId1,
+                    organizationId = "org-1",
+                )
+                assertEquals("org-1", awaitItem())
+
+                settingsDiskSource.storeDefaultItemOrganizationId(
+                    userId = userId1,
+                    organizationId = null,
+                )
+                assertNull(awaitItem())
+            }
+        }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `getDefaultItemCollectionId should pull from and update SharedPreferences per user`() {
+        val userId1 = "userId-1"
+        val userId2 = "userId-2"
+        val key1 = "bwPreferencesStorage:defaultItemCollectionId_$userId1"
+        val key2 = "bwPreferencesStorage:defaultItemCollectionId_$userId2"
+
+        assertNull(settingsDiskSource.getDefaultItemCollectionId(userId = userId1))
+        assertNull(settingsDiskSource.getDefaultItemCollectionId(userId = userId2))
+
+        fakeSharedPreferences.edit { putString(key1, "col-1") }
+        assertEquals("col-1", settingsDiskSource.getDefaultItemCollectionId(userId = userId1))
+        assertNull(settingsDiskSource.getDefaultItemCollectionId(userId = userId2))
+
+        settingsDiskSource.storeDefaultItemCollectionId(userId = userId2, collectionId = "col-2")
+        assertEquals("col-1", fakeSharedPreferences.getString(key1, null))
+        assertEquals("col-2", fakeSharedPreferences.getString(key2, null))
+
+        settingsDiskSource.storeDefaultItemCollectionId(userId = userId1, collectionId = null)
+        assertNull(fakeSharedPreferences.getString(key1, null))
+        assertEquals("col-2", settingsDiskSource.getDefaultItemCollectionId(userId = userId2))
+    }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `getDefaultItemCollectionIdFlow should emit initial and updated values per user`() =
+        runTest {
+            val userId1 = "userId-1"
+            val userId2 = "userId-2"
+            settingsDiskSource.getDefaultItemCollectionIdFlow(userId = userId1).test {
+                assertNull(awaitItem())
+
+                settingsDiskSource.storeDefaultItemCollectionId(
+                    userId = userId2,
+                    collectionId = "col-2",
+                )
+                expectNoEvents()
+
+                settingsDiskSource.storeDefaultItemCollectionId(
+                    userId = userId1,
+                    collectionId = "col-1",
+                )
+                assertEquals("col-1", awaitItem())
+
+                settingsDiskSource.storeDefaultItemCollectionId(
+                    userId = userId1,
+                    collectionId = null,
+                )
+                assertNull(awaitItem())
+            }
+        }
 }

@@ -71,6 +71,8 @@ class FakeSettingsDiskSource(
     private val storedVaultTimeoutActions = mutableMapOf<String, VaultTimeoutAction?>()
     private val storedVaultTimeoutInMinutes = mutableMapOf<String, Int?>()
     private val storedUriMatchTypes = mutableMapOf<String, UriMatchType?>()
+    private val storedDefaultItemOrganizationId = mutableMapOf<String, String?>()
+    private val storedDefaultItemCollectionId = mutableMapOf<String, String?>()
     private val storedClearClipboardFrequency = mutableMapOf<String, Int?>()
     private val storedDisableAutoTotpCopy = mutableMapOf<String, Boolean?>()
     private val storedDisableAutofillSavePrompt = mutableMapOf<String, Boolean?>()
@@ -161,6 +163,12 @@ class FakeSettingsDiskSource(
 
     private val mutableShouldOfferBiometricsRestoreFlow =
         mutableMapOf<String, MutableSharedFlow<Boolean?>>()
+
+    private val mutableDefaultItemOrganizationIdFlowMap =
+        mutableMapOf<String, MutableSharedFlow<String?>>()
+
+    private val mutableDefaultItemCollectionIdFlowMap =
+        mutableMapOf<String, MutableSharedFlow<String?>>()
 
     override var appLanguage: AppLanguage?
         get() = storedAppLanguage
@@ -309,6 +317,8 @@ class FakeSettingsDiskSource(
         storedVaultTimeoutActions.remove(userId)
         storedVaultTimeoutInMinutes.remove(userId)
         storedUriMatchTypes.remove(userId)
+        storedDefaultItemOrganizationId.remove(userId)
+        storedDefaultItemCollectionId.remove(userId)
         storedDisableAutoTotpCopy.remove(userId)
         storedDisableAutofillSavePrompt.remove(userId)
         storedPullToRefreshEnabled.remove(userId)
@@ -324,6 +334,8 @@ class FakeSettingsDiskSource(
         mutableVaultTimeoutInMinutesFlowMap.remove(userId)
         mutableLastSyncCallFlowMap.remove(userId)
         mutableShouldShowPlanBadgeFlow.remove(userId)
+        mutableDefaultItemOrganizationIdFlowMap.remove(userId)
+        mutableDefaultItemCollectionIdFlowMap.remove(userId)
     }
 
     override fun getLastSyncTime(userId: String): Instant? = storedLastSyncTime[userId]
@@ -383,6 +395,36 @@ class FakeSettingsDiskSource(
     ) {
         storedUriMatchTypes[userId] = uriMatchType
     }
+
+    override fun getDefaultItemOrganizationId(userId: String): String? =
+        storedDefaultItemOrganizationId[userId]
+
+    override fun storeDefaultItemOrganizationId(
+        userId: String,
+        organizationId: String?,
+    ) {
+        storedDefaultItemOrganizationId[userId] = organizationId
+        getMutableDefaultItemOrganizationIdFlow(userId = userId).tryEmit(organizationId)
+    }
+
+    override fun getDefaultItemOrganizationIdFlow(userId: String): Flow<String?> =
+        getMutableDefaultItemOrganizationIdFlow(userId = userId)
+            .onSubscription { emit(getDefaultItemOrganizationId(userId = userId)) }
+
+    override fun getDefaultItemCollectionId(userId: String): String? =
+        storedDefaultItemCollectionId[userId]
+
+    override fun storeDefaultItemCollectionId(
+        userId: String,
+        collectionId: String?,
+    ) {
+        storedDefaultItemCollectionId[userId] = collectionId
+        getMutableDefaultItemCollectionIdFlow(userId = userId).tryEmit(collectionId)
+    }
+
+    override fun getDefaultItemCollectionIdFlow(userId: String): Flow<String?> =
+        getMutableDefaultItemCollectionIdFlow(userId = userId)
+            .onSubscription { emit(getDefaultItemCollectionId(userId = userId)) }
 
     override fun getAutoCopyTotpDisabled(userId: String): Boolean? =
         storedDisableAutoTotpCopy[userId]
@@ -799,6 +841,20 @@ class FakeSettingsDiskSource(
         assertEquals(expected, storedBrowserAutofillDialogReshowTime)
     }
 
+    /**
+     * Asserts that the stored default item organization ID matches the [expected] one.
+     */
+    fun assertDefaultItemOrganizationId(userId: String, expected: String?) {
+        assertEquals(expected, storedDefaultItemOrganizationId[userId])
+    }
+
+    /**
+     * Asserts that the stored default item collection ID matches the [expected] one.
+     */
+    fun assertDefaultItemCollectionId(userId: String, expected: String?) {
+        assertEquals(expected, storedDefaultItemCollectionId[userId])
+    }
+
     //region Private helper functions
     private fun getMutableLastSyncTimeFlow(
         userId: String,
@@ -928,5 +984,19 @@ class FakeSettingsDiskSource(
     ): MutableSharedFlow<Boolean?> = mutableShowImportLoginsSettingBadgeFlowMap.getOrPut(userId) {
         bufferedMutableSharedFlow(replay = 1)
     }
+
+    private fun getMutableDefaultItemOrganizationIdFlow(
+        userId: String,
+    ): MutableSharedFlow<String?> =
+        mutableDefaultItemOrganizationIdFlowMap.getOrPut(userId) {
+            bufferedMutableSharedFlow(replay = 1)
+        }
+
+    private fun getMutableDefaultItemCollectionIdFlow(
+        userId: String,
+    ): MutableSharedFlow<String?> =
+        mutableDefaultItemCollectionIdFlowMap.getOrPut(userId) {
+            bufferedMutableSharedFlow(replay = 1)
+        }
     //endregion Private helper functions
 }

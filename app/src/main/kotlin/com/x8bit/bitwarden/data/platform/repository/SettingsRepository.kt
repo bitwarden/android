@@ -122,6 +122,30 @@ interface SettingsRepository : FlightRecorderManager {
     var defaultUriMatchType: UriMatchType
 
     /**
+     * The default organization ID for newly created items for the current user (or `null` for
+     * the personal vault). Cleared on logout when the user's settings data is cleared.
+     */
+    var defaultItemOrganizationId: String?
+
+    /**
+     * Tracks changes to [defaultItemOrganizationId] for the active user.
+     */
+    val defaultItemOrganizationIdStateFlow: StateFlow<String?>
+
+    /**
+     * The default collection ID for newly created items in the default organization for the
+     * current user (or `null` if none is selected). Non-null values are ignored (and any stale
+     * orphaned collection ID is cleared) when [defaultItemOrganizationId] is `null`. Cleared on
+     * logout when the user's settings data is cleared.
+     */
+    var defaultItemCollectionId: String?
+
+    /**
+     * Tracks changes to [defaultItemCollectionId] for the active user.
+     */
+    val defaultItemCollectionIdStateFlow: StateFlow<String?>
+
+    /**
      * Whether biometric unlocking is enabled for the current user.
      */
     val isUnlockWithBiometricsEnabled: Boolean

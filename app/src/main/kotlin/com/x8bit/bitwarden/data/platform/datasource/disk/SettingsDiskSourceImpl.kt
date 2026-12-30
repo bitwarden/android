@@ -28,6 +28,8 @@ private const val VAULT_LAST_SYNC_TIME = "vaultLastSyncTime"
 private const val VAULT_TIMEOUT_ACTION_KEY = "vaultTimeoutAction"
 private const val VAULT_TIME_IN_MINUTES_KEY = "vaultTimeout"
 private const val DEFAULT_URI_MATCH_TYPE_KEY = "defaultUriMatch"
+private const val DEFAULT_ITEM_ORGANIZATION_ID_KEY = "defaultItemOrganizationId"
+private const val DEFAULT_ITEM_COLLECTION_ID_KEY = "defaultItemCollectionId"
 private const val DISABLE_AUTO_TOTP_COPY_KEY = "disableAutoTotpCopy"
 private const val DISABLE_AUTOFILL_SAVE_PROMPT_KEY = "autofillDisableSavePrompt"
 private const val DISABLE_ICON_LOADING_KEY = "disableFavicon"
@@ -135,6 +137,12 @@ class SettingsDiskSourceImpl(
 
     private val mutableShouldOfferBiometricsRestoreFlowMap =
         mutableMapOf<String, MutableSharedFlow<Boolean?>>()
+
+    private val mutableDefaultItemOrganizationIdFlowMap =
+        mutableMapOf<String, MutableSharedFlow<String?>>()
+
+    private val mutableDefaultItemCollectionIdFlowMap =
+        mutableMapOf<String, MutableSharedFlow<String?>>()
 
     private val mutableIsIconLoadingDisabledFlow = bufferedMutableSharedFlow<Boolean?>()
 
@@ -311,6 +319,8 @@ class SettingsDiskSourceImpl(
         storeVaultTimeoutInMinutes(userId = userId, vaultTimeoutInMinutes = null)
         storeVaultTimeoutAction(userId = userId, vaultTimeoutAction = null)
         storeDefaultUriMatchType(userId = userId, uriMatchType = null)
+        storeDefaultItemOrganizationId(userId = userId, organizationId = null)
+        storeDefaultItemCollectionId(userId = userId, collectionId = null)
         storeAutoCopyTotpDisabled(userId = userId, isAutomaticallyCopyTotpDisabled = null)
         storeAutofillSavePromptDisabled(userId = userId, isAutofillSavePromptDisabled = null)
         storePullToRefreshEnabled(userId = userId, isPullToRefreshEnabled = null)
@@ -661,6 +671,46 @@ class SettingsDiskSourceImpl(
             value = uriMatchType?.value,
         )
     }
+
+    override fun getDefaultItemOrganizationId(userId: String): String? =
+        getString(
+            key = DEFAULT_ITEM_ORGANIZATION_ID_KEY.appendIdentifier(identifier = userId),
+        )
+
+    override fun storeDefaultItemOrganizationId(
+        userId: String,
+        organizationId: String?,
+    ) {
+        putString(
+            key = DEFAULT_ITEM_ORGANIZATION_ID_KEY.appendIdentifier(identifier = userId),
+            value = organizationId,
+        )
+        getMutableDefaultItemOrganizationIdFlow(userId = userId).tryEmit(organizationId)
+    }
+
+    override fun getDefaultItemOrganizationIdFlow(userId: String): Flow<String?> =
+        getMutableDefaultItemOrganizationIdFlow(userId = userId)
+            .onSubscription { emit(getDefaultItemOrganizationId(userId = userId)) }
+
+    override fun getDefaultItemCollectionId(userId: String): String? =
+        getString(
+            key = DEFAULT_ITEM_COLLECTION_ID_KEY.appendIdentifier(identifier = userId),
+        )
+
+    override fun storeDefaultItemCollectionId(
+        userId: String,
+        collectionId: String?,
+    ) {
+        putString(
+            key = DEFAULT_ITEM_COLLECTION_ID_KEY.appendIdentifier(identifier = userId),
+            value = collectionId,
+        )
+        getMutableDefaultItemCollectionIdFlow(userId = userId).tryEmit(collectionId)
+    }
+
+    override fun getDefaultItemCollectionIdFlow(userId: String): Flow<String?> =
+        getMutableDefaultItemCollectionIdFlow(userId = userId)
+            .onSubscription { emit(getDefaultItemCollectionId(userId = userId)) }
 
     override fun getAutofillSavePromptDisabled(userId: String): Boolean? =
         getBoolean(key = DISABLE_AUTOFILL_SAVE_PROMPT_KEY.appendIdentifier(userId))
@@ -1026,6 +1076,20 @@ class SettingsDiskSourceImpl(
         userId: String,
     ): MutableSharedFlow<Boolean?> =
         mutableShowImportLoginsSettingBadgeFlowMap.getOrPut(userId) {
+            bufferedMutableSharedFlow(replay = 1)
+        }
+
+    private fun getMutableDefaultItemOrganizationIdFlow(
+        userId: String,
+    ): MutableSharedFlow<String?> =
+        mutableDefaultItemOrganizationIdFlowMap.getOrPut(userId) {
+            bufferedMutableSharedFlow(replay = 1)
+        }
+
+    private fun getMutableDefaultItemCollectionIdFlow(
+        userId: String,
+    ): MutableSharedFlow<String?> =
+        mutableDefaultItemCollectionIdFlowMap.getOrPut(userId) {
             bufferedMutableSharedFlow(replay = 1)
         }
 

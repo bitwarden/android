@@ -46,6 +46,7 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import java.time.Clock
@@ -917,6 +918,757 @@ class CipherViewExtensionsTest {
             selectedCollectionId = null,
         )
         assertEquals(expected, result)
+    }
+
+    @Test
+    fun `appendFolderAndOwnerData should filter out disabled organizations`() {
+        val enabledOrg = createMockOrganization(
+            number = 1,
+            id = "org-enabled",
+            name = "Enabled Org",
+            keyConnectorUrl = null,
+            isEnabled = true,
+        )
+        val disabledOrg = createMockOrganization(
+            number = 2,
+            id = "org-disabled",
+            name = "Disabled Org",
+            keyConnectorUrl = null,
+            isEnabled = false,
+        )
+        val account = createAccount().copy(organizations = listOf(enabledOrg, disabledOrg))
+        val viewState = createSecureNoteViewState(
+            cipherView = createMockCipherView(number = 1, organizationId = "org-disabled"),
+            availableOwners = emptyList(),
+            availableFolders = emptyList(),
+            selectedOwnerId = null,
+            selectedFolderId = null,
+        )
+
+        val result = viewState.appendFolderAndOwnerData(
+            folderViewList = emptyList(),
+            collectionViewList = emptyList(),
+            activeAccount = account,
+            isIndividualVaultDisabled = false,
+            resourceManager = resourceManager,
+        ) as VaultAddEditState.ViewState.Content
+
+        assertEquals(null, result.common.selectedOwnerId)
+        assertEquals(
+            listOf(
+                USER_OWNER,
+                VaultAddEditState.Owner(
+                    id = "org-enabled",
+                    name = "Enabled Org".asText(),
+                    collections = emptyList(),
+                ),
+            ),
+            result.common.availableOwners,
+        )
+    }
+
+    @Test
+    fun `appendFolderAndOwnerData should apply default org and single writable collection`() {
+        val account = createAccount()
+        val collections = listOf(
+            createMockCollectionView(number = 1, name = "Writable", readOnly = false)
+                .copy(id = "col-writable", organizationId = "mockOrganizationId-1"),
+            createMockCollectionView(number = 2, name = "ReadOnly", readOnly = true)
+                .copy(id = "col-readonly", organizationId = "mockOrganizationId-1"),
+        )
+        val viewState = createSecureNoteViewState(
+            cipherView = null,
+            availableOwners = emptyList(),
+            availableFolders = emptyList(),
+            selectedOwnerId = null,
+            selectedFolderId = null,
+        )
+
+        val result = viewState.appendFolderAndOwnerData(
+            folderViewList = emptyList(),
+            collectionViewList = collections,
+            activeAccount = account,
+            isIndividualVaultDisabled = false,
+            resourceManager = resourceManager,
+            defaultOrganizationId = "mockOrganizationId-1",
+            defaultCollectionId = null,
+            shouldApplyDefaults = true,
+        ) as VaultAddEditState.ViewState.Content
+
+        assertEquals("mockOrganizationId-1", result.common.selectedOwnerId)
+        assertEquals(
+            listOf(
+                VaultCollection(
+                    id = "col-writable",
+                    name = "Writable",
+                    isSelected = true,
+                    isDefaultUserCollection = false,
+                ),
+                VaultCollection(
+                    id = "col-readonly",
+                    name = "ReadOnly",
+                    isSelected = false,
+                    isDefaultUserCollection = false,
+                ),
+            ),
+            result.common.selectedOwner?.collections,
+        )
+    }
+
+    @Test
+    fun `appendFolderAndOwnerData should prefer contextual collection over saved defaults`() {
+        val org1 = createMockOrganization(
+            number = 1,
+            id = "org-1",
+            name = "Org One",
+            keyConnectorUrl = null,
+        )
+        val org2 = createMockOrganization(
+            number = 2,
+            id = "org-2",
+            name = "Org Two",
+            keyConnectorUrl = null,
+        )
+        val account = createAccount().copy(organizations = listOf(org1, org2))
+        val collections = listOf(
+            createMockCollectionView(number = 1, name = "CtxCol", readOnly = false)
+                .copy(id = "col-ctx", organizationId = "org-1"),
+            createMockCollectionView(number = 2, name = "DefaultCol", readOnly = false)
+                .copy(id = "col-default", organizationId = "org-2"),
+        )
+        val viewState = createSecureNoteViewState(
+            cipherView = null,
+            availableOwners = emptyList(),
+            availableFolders = emptyList(),
+            selectedOwnerId = null,
+            selectedFolderId = null,
+            selectedCollectionId = "col-ctx",
+        )
+
+        val result = viewState.appendFolderAndOwnerData(
+            folderViewList = emptyList(),
+            collectionViewList = collections,
+            activeAccount = account,
+            isIndividualVaultDisabled = false,
+            resourceManager = resourceManager,
+            defaultOrganizationId = "org-2",
+            defaultCollectionId = "col-default",
+            shouldApplyDefaults = true,
+        ) as VaultAddEditState.ViewState.Content
+
+        assertEquals("org-1", result.common.selectedOwnerId)
+        assertEquals(
+            listOf(
+                VaultCollection(
+                    id = "col-ctx",
+                    name = "CtxCol",
+                    isSelected = true,
+                    isDefaultUserCollection = false,
+                ),
+            ),
+            result.common.selectedOwner?.collections,
+        )
+    }
+
+    @Test
+    fun `appendFolderAndOwnerData should preserve selection when flag is set`() {
+        val org1 = createMockOrganization(
+            number = 1,
+            id = "org-1",
+            name = "Org One",
+            keyConnectorUrl = null,
+        )
+        val account = createAccount().copy(organizations = listOf(org1))
+        val collections = listOf(
+            createMockCollectionView(number = 1, name = "Col1", readOnly = false)
+                .copy(id = "col-1", organizationId = "org-1"),
+            createMockCollectionView(number = 2, name = "Col2", readOnly = false)
+                .copy(id = "col-2", organizationId = "org-1"),
+        )
+        val viewState = createSecureNoteViewState(
+            cipherView = null,
+            availableOwners = listOf(
+                USER_OWNER,
+                VaultAddEditState.Owner(
+                    id = "org-1",
+                    name = "Org One".asText(),
+                    collections = listOf(
+                        VaultCollection(
+                            id = "col-1",
+                            name = "Col1",
+                            isSelected = false,
+                            isDefaultUserCollection = false,
+                        ),
+                        VaultCollection(
+                            id = "col-2",
+                            name = "Col2",
+                            isSelected = true,
+                            isDefaultUserCollection = false,
+                        ),
+                    ),
+                ),
+            ),
+            availableFolders = emptyList(),
+            selectedOwnerId = "org-1",
+            selectedFolderId = null,
+        )
+
+        val result = viewState.appendFolderAndOwnerData(
+            folderViewList = emptyList(),
+            collectionViewList = collections,
+            activeAccount = account,
+            isIndividualVaultDisabled = false,
+            resourceManager = resourceManager,
+            defaultOrganizationId = null,
+            defaultCollectionId = "col-1",
+            shouldApplyDefaults = false,
+            shouldPreserveSelection = true,
+        ) as VaultAddEditState.ViewState.Content
+
+        assertEquals(BitwardenString.my_vault.asText(), result.common.availableOwners.first().name)
+        assertEquals("org-1", result.common.selectedOwnerId)
+        assertEquals(
+            listOf(
+                VaultCollection(
+                    id = "col-1",
+                    name = "Col1",
+                    isSelected = false,
+                    isDefaultUserCollection = false,
+                ),
+                VaultCollection(
+                    id = "col-2",
+                    name = "Col2",
+                    isSelected = true,
+                    isDefaultUserCollection = false,
+                ),
+            ),
+            result.common.selectedOwner?.collections,
+        )
+    }
+
+    @Test
+    fun `appendFolderAndOwnerData should prefer saved default collection over policy fallback`() {
+        val account = createAccount()
+        val collections = listOf(
+            createMockCollectionView(
+                number = 1,
+                name = "Default User",
+                readOnly = false,
+                type = CollectionType.DEFAULT_USER_COLLECTION,
+            ).copy(id = "col-policy", organizationId = "mockOrganizationId-1"),
+            createMockCollectionView(
+                number = 2,
+                name = "Saved Default",
+                readOnly = false,
+            ).copy(id = "col-saved", organizationId = "mockOrganizationId-1"),
+        )
+        val viewState = createSecureNoteViewState(
+            cipherView = null,
+            availableOwners = emptyList(),
+            availableFolders = emptyList(),
+            selectedOwnerId = null,
+            selectedFolderId = null,
+        )
+
+        val result = viewState.appendFolderAndOwnerData(
+            folderViewList = emptyList(),
+            collectionViewList = collections,
+            activeAccount = account,
+            isIndividualVaultDisabled = true,
+            resourceManager = resourceManager,
+            defaultOrganizationId = "mockOrganizationId-1",
+            defaultCollectionId = "col-saved",
+            shouldApplyDefaults = true,
+            ownershipPolicyOrgIds = setOf("mockOrganizationId-1"),
+        ) as VaultAddEditState.ViewState.Content
+
+        assertEquals("mockOrganizationId-1", result.common.selectedOwnerId)
+        assertEquals(
+            listOf(
+                VaultCollection(
+                    id = "col-policy",
+                    name = "Default User",
+                    isSelected = false,
+                    isDefaultUserCollection = true,
+                ),
+                VaultCollection(
+                    id = "col-saved",
+                    name = "Saved Default",
+                    isSelected = true,
+                    isDefaultUserCollection = false,
+                ),
+            ),
+            result.common.selectedOwner?.collections,
+        )
+    }
+
+    @Test
+    fun `appendFolderAndOwnerData should select owner and single shared collection`() {
+        val account = createAccount()
+        val collections = listOf(
+            createMockCollectionView(
+                number = 1,
+                name = "Shared Only",
+                readOnly = false,
+                type = CollectionType.SHARED_COLLECTION,
+            ).copy(id = "col-shared", organizationId = "mockOrganizationId-1"),
+        )
+        val viewState = createSecureNoteViewState(
+            cipherView = null,
+            availableOwners = emptyList(),
+            availableFolders = emptyList(),
+            selectedOwnerId = null,
+            selectedFolderId = null,
+        )
+
+        val result = viewState.appendFolderAndOwnerData(
+            folderViewList = emptyList(),
+            collectionViewList = collections,
+            activeAccount = account,
+            isIndividualVaultDisabled = true,
+            resourceManager = resourceManager,
+            defaultOrganizationId = null,
+            defaultCollectionId = null,
+            shouldApplyDefaults = true,
+        ) as VaultAddEditState.ViewState.Content
+
+        assertEquals("mockOrganizationId-1", result.common.selectedOwnerId)
+        assertEquals(
+            listOf(
+                VaultCollection(
+                    id = "col-shared",
+                    name = "Shared Only",
+                    isSelected = true,
+                    isDefaultUserCollection = false,
+                ),
+            ),
+            result.common.selectedOwner?.collections,
+        )
+    }
+
+    @Test
+    fun `appendFolderAndOwnerData should set hasOrganizations false when all orgs are disabled`() {
+        val disabledOrg = createMockOrganization(
+            number = 1,
+            id = "org-disabled",
+            name = "Disabled",
+            keyConnectorUrl = null,
+            isEnabled = false,
+        )
+        val account = createAccount().copy(organizations = listOf(disabledOrg))
+        val viewState = createSecureNoteViewState(
+            cipherView = null,
+            availableOwners = emptyList(),
+            availableFolders = emptyList(),
+            selectedOwnerId = null,
+            selectedFolderId = null,
+        )
+
+        val result = viewState.appendFolderAndOwnerData(
+            folderViewList = emptyList(),
+            collectionViewList = emptyList(),
+            activeAccount = account,
+            isIndividualVaultDisabled = false,
+            resourceManager = resourceManager,
+        ) as VaultAddEditState.ViewState.Content
+
+        assertEquals(false, result.common.hasOrganizations)
+        assertEquals(listOf(USER_OWNER), result.common.availableOwners)
+    }
+
+    @Test
+    fun `appendFolderAndOwnerData should ignore disabled and read-only contextual collections`() {
+        val enabledOrg = createMockOrganization(
+            number = 1,
+            id = "org-enabled",
+            name = "Enabled",
+            keyConnectorUrl = null,
+            isEnabled = true,
+        )
+        val disabledOrg = createMockOrganization(
+            number = 2,
+            id = "org-disabled",
+            name = "Disabled",
+            keyConnectorUrl = null,
+            isEnabled = false,
+        )
+        val account = createAccount().copy(organizations = listOf(enabledOrg, disabledOrg))
+        val collections = listOf(
+            createMockCollectionView(number = 1, name = "DisabledCol", readOnly = false)
+                .copy(id = "col-disabled", organizationId = "org-disabled"),
+            createMockCollectionView(number = 2, name = "ReadOnlyCol", readOnly = true)
+                .copy(id = "col-ro", organizationId = "org-enabled"),
+            createMockCollectionView(number = 3, name = "DefaultCol", readOnly = false)
+                .copy(id = "col-default", organizationId = "org-enabled"),
+        )
+        val disabledCtxState = createSecureNoteViewState(
+            cipherView = null,
+            availableOwners = emptyList(),
+            availableFolders = emptyList(),
+            selectedOwnerId = null,
+            selectedFolderId = null,
+            selectedCollectionId = "col-disabled",
+        )
+        val readOnlyCtxState = disabledCtxState.copy(
+            common = disabledCtxState.common.copy(selectedCollectionId = "col-ro"),
+        )
+
+        val disabledResult = disabledCtxState.appendFolderAndOwnerData(
+            folderViewList = emptyList(),
+            collectionViewList = collections,
+            activeAccount = account,
+            isIndividualVaultDisabled = false,
+            resourceManager = resourceManager,
+            defaultOrganizationId = "org-enabled",
+            defaultCollectionId = "col-default",
+            shouldApplyDefaults = true,
+        ) as VaultAddEditState.ViewState.Content
+        val readOnlyResult = readOnlyCtxState.appendFolderAndOwnerData(
+            folderViewList = emptyList(),
+            collectionViewList = collections,
+            activeAccount = account,
+            isIndividualVaultDisabled = false,
+            resourceManager = resourceManager,
+            defaultOrganizationId = "org-enabled",
+            defaultCollectionId = "col-default",
+            shouldApplyDefaults = true,
+        ) as VaultAddEditState.ViewState.Content
+
+        assertEquals("org-enabled", disabledResult.common.selectedOwnerId)
+        assertEquals(
+            listOf("col-default"),
+            disabledResult.common.selectedOwner?.collections
+                ?.filter { it.isSelected }
+                ?.map { it.id },
+        )
+        assertEquals("org-enabled", readOnlyResult.common.selectedOwnerId)
+        assertEquals(
+            listOf("col-default"),
+            readOnlyResult.common.selectedOwner?.collections
+                ?.filter { it.isSelected }
+                ?.map { it.id },
+        )
+    }
+
+    @Test
+    fun `appendFolderAndOwnerData should scope DEFAULT_USER_COLLECTION fallback to selected org`() {
+        val org1 = createMockOrganization(
+            number = 1,
+            id = "org-1",
+            name = "Org One",
+            keyConnectorUrl = null,
+        )
+        val org2 = createMockOrganization(
+            number = 2,
+            id = "org-2",
+            name = "Org Two",
+            keyConnectorUrl = null,
+        )
+        val account = createAccount().copy(organizations = listOf(org1, org2))
+        val collections = listOf(
+            createMockCollectionView(
+                number = 1,
+                name = "Org1 Default",
+                readOnly = false,
+                type = CollectionType.DEFAULT_USER_COLLECTION,
+            ).copy(id = "col-org1-default", organizationId = "org-1"),
+            createMockCollectionView(number = 2, name = "Org2 A", readOnly = false)
+                .copy(id = "col-org2-a", organizationId = "org-2"),
+            createMockCollectionView(number = 3, name = "Org2 B", readOnly = false)
+                .copy(id = "col-org2-b", organizationId = "org-2"),
+        )
+        val viewState = createSecureNoteViewState(
+            cipherView = null,
+            availableOwners = emptyList(),
+            availableFolders = emptyList(),
+            selectedOwnerId = null,
+            selectedFolderId = null,
+        )
+
+        val result = viewState.appendFolderAndOwnerData(
+            folderViewList = emptyList(),
+            collectionViewList = collections,
+            activeAccount = account,
+            isIndividualVaultDisabled = true,
+            resourceManager = resourceManager,
+            defaultOrganizationId = "org-2",
+            defaultCollectionId = null,
+            shouldApplyDefaults = true,
+            ownershipPolicyOrgIds = setOf("org-1", "org-2"),
+        ) as VaultAddEditState.ViewState.Content
+
+        assertEquals("org-2", result.common.selectedOwnerId)
+        assertEquals(
+            emptyList<String>(),
+            result.common.selectedOwner?.collections
+                ?.filter { it.isSelected }
+                ?.map { it.id },
+        )
+    }
+
+    @Test
+    fun `appendFolderAndOwnerData should restrict owners and defaults to policy orgs`() {
+        val policyOrg = createMockOrganization(
+            number = 1,
+            id = "org-policy",
+            name = "Policy Org",
+            keyConnectorUrl = null,
+        )
+        val nonPolicyOrg = createMockOrganization(
+            number = 2,
+            id = "org-free",
+            name = "Free Org",
+            keyConnectorUrl = null,
+        )
+        val account = createAccount().copy(organizations = listOf(policyOrg, nonPolicyOrg))
+        val collections = listOf(
+            createMockCollectionView(number = 1, name = "Policy Col", readOnly = false)
+                .copy(id = "col-policy", organizationId = "org-policy"),
+            createMockCollectionView(number = 2, name = "Free Col", readOnly = false)
+                .copy(id = "col-free", organizationId = "org-free"),
+        )
+        val viewState = createSecureNoteViewState(
+            cipherView = null,
+            availableOwners = emptyList(),
+            availableFolders = emptyList(),
+            selectedOwnerId = null,
+            selectedFolderId = null,
+        )
+
+        val result = viewState.appendFolderAndOwnerData(
+            folderViewList = emptyList(),
+            collectionViewList = collections,
+            activeAccount = account,
+            isIndividualVaultDisabled = true,
+            resourceManager = resourceManager,
+            defaultOrganizationId = "org-free",
+            defaultCollectionId = "col-free",
+            shouldApplyDefaults = true,
+            ownershipPolicyOrgIds = setOf("org-policy"),
+        ) as VaultAddEditState.ViewState.Content
+
+        assertEquals("org-policy", result.common.selectedOwnerId)
+        assertEquals(
+            listOf(
+                VaultAddEditState.Owner(
+                    id = "org-policy",
+                    name = "Policy Org".asText(),
+                    collections = listOf(
+                        VaultCollection(
+                            id = "col-policy",
+                            name = "Policy Col",
+                            isSelected = true,
+                            isDefaultUserCollection = false,
+                        ),
+                    ),
+                ),
+            ),
+            result.common.availableOwners,
+        )
+    }
+
+    @Test
+    fun `appendFolderAndOwnerData should not select default collection for non-policy org`() {
+        val nonPolicyOrg = createMockOrganization(
+            number = 1,
+            id = "org-free",
+            name = "Free Org",
+            keyConnectorUrl = null,
+        )
+        val account = createAccount().copy(organizations = listOf(nonPolicyOrg))
+        val collections = listOf(
+            createMockCollectionView(number = 1, name = "Default", readOnly = false)
+                .copy(
+                    id = "col-default",
+                    organizationId = "org-free",
+                    type = CollectionType.DEFAULT_USER_COLLECTION,
+                ),
+            createMockCollectionView(number = 2, name = "Shared", readOnly = false)
+                .copy(
+                    id = "col-shared",
+                    organizationId = "org-free",
+                    type = CollectionType.SHARED_COLLECTION,
+                ),
+        )
+        val viewState = createSecureNoteViewState(
+            cipherView = null,
+            availableOwners = emptyList(),
+            availableFolders = emptyList(),
+            selectedOwnerId = null,
+            selectedFolderId = null,
+        )
+
+        val result = viewState.appendFolderAndOwnerData(
+            folderViewList = emptyList(),
+            collectionViewList = collections,
+            activeAccount = account,
+            isIndividualVaultDisabled = true,
+            resourceManager = resourceManager,
+            shouldApplyDefaults = true,
+            ownershipPolicyOrgIds = setOf("org-missing"),
+        ) as VaultAddEditState.ViewState.Content
+
+        assertEquals("org-free", result.common.selectedOwnerId)
+        assertEquals(
+            listOf(
+                VaultCollection(
+                    id = "col-default",
+                    name = "Default",
+                    isSelected = false,
+                    isDefaultUserCollection = true,
+                ),
+                VaultCollection(
+                    id = "col-shared",
+                    name = "Shared",
+                    isSelected = false,
+                    isDefaultUserCollection = false,
+                ),
+            ),
+            result.common.selectedOwner?.collections,
+        )
+    }
+
+    @Test
+    fun `appendFolderAndOwnerData should select default collection for policy org`() {
+        val policyOrg = createMockOrganization(
+            number = 1,
+            id = "org-policy",
+            name = "Policy Org",
+            keyConnectorUrl = null,
+        )
+        val account = createAccount().copy(organizations = listOf(policyOrg))
+        val collections = listOf(
+            createMockCollectionView(number = 1, name = "Default", readOnly = false)
+                .copy(
+                    id = "col-default",
+                    organizationId = "org-policy",
+                    type = CollectionType.DEFAULT_USER_COLLECTION,
+                ),
+            createMockCollectionView(number = 2, name = "Shared", readOnly = false)
+                .copy(
+                    id = "col-shared",
+                    organizationId = "org-policy",
+                    type = CollectionType.SHARED_COLLECTION,
+                ),
+        )
+        val viewState = createSecureNoteViewState(
+            cipherView = null,
+            availableOwners = emptyList(),
+            availableFolders = emptyList(),
+            selectedOwnerId = null,
+            selectedFolderId = null,
+        )
+
+        val result = viewState.appendFolderAndOwnerData(
+            folderViewList = emptyList(),
+            collectionViewList = collections,
+            activeAccount = account,
+            isIndividualVaultDisabled = true,
+            resourceManager = resourceManager,
+            defaultCollectionId = null,
+            shouldApplyDefaults = true,
+            ownershipPolicyOrgIds = setOf("org-policy"),
+        ) as VaultAddEditState.ViewState.Content
+
+        assertEquals("org-policy", result.common.selectedOwnerId)
+        assertEquals(
+            listOf(
+                VaultCollection(
+                    id = "col-default",
+                    name = "Default",
+                    isSelected = true,
+                    isDefaultUserCollection = true,
+                ),
+                VaultCollection(
+                    id = "col-shared",
+                    name = "Shared",
+                    isSelected = false,
+                    isDefaultUserCollection = false,
+                ),
+            ),
+            result.common.selectedOwner?.collections,
+        )
+    }
+
+    @Test
+    fun `appendFolderAndOwnerData should not fall back to first org when editing cipher`() {
+        val mockCipherView = createMockCipherView(number = 1, organizationId = null)
+        val viewState = createSecureNoteViewState(
+            cipherView = mockCipherView,
+            availableOwners = listOf(USER_OWNER, ORGANIZATION_OWNER),
+            availableFolders = emptyList(),
+            selectedOwnerId = null,
+            selectedFolderId = null,
+        )
+        val account = createAccount()
+        val collections = listOf(
+            createMockCollectionView(
+                number = 1,
+                name = "Shared",
+                readOnly = false,
+                type = CollectionType.SHARED_COLLECTION,
+            ).copy(id = "col-shared", organizationId = "mockOrganizationId-1"),
+        )
+
+        val result = viewState.appendFolderAndOwnerData(
+            folderViewList = emptyList(),
+            collectionViewList = collections,
+            activeAccount = account,
+            isIndividualVaultDisabled = true,
+            resourceManager = resourceManager,
+        ) as VaultAddEditState.ViewState.Content
+
+        assertNull(result.common.selectedOwnerId)
+    }
+
+    @Test
+    fun `appendFolderAndOwnerData should not select default collection without policy org`() {
+        val org = createMockOrganization(
+            number = 1,
+            id = "org-1",
+            name = "Org One",
+            keyConnectorUrl = null,
+        )
+        val account = createAccount().copy(organizations = listOf(org))
+        val collections = listOf(
+            createMockCollectionView(
+                number = 1,
+                name = "Default",
+                readOnly = false,
+                type = CollectionType.DEFAULT_USER_COLLECTION,
+            ).copy(id = "col-default", organizationId = "org-1"),
+            createMockCollectionView(
+                number = 2,
+                name = "Shared",
+                readOnly = false,
+                type = CollectionType.SHARED_COLLECTION,
+            ).copy(id = "col-shared", organizationId = "org-1"),
+        )
+        val viewState = createSecureNoteViewState(
+            cipherView = null,
+            availableOwners = emptyList(),
+            availableFolders = emptyList(),
+            selectedOwnerId = null,
+            selectedFolderId = null,
+        )
+
+        val result = viewState.appendFolderAndOwnerData(
+            folderViewList = emptyList(),
+            collectionViewList = collections,
+            activeAccount = account,
+            isIndividualVaultDisabled = true,
+            resourceManager = resourceManager,
+            shouldApplyDefaults = true,
+            ownershipPolicyOrgIds = emptySet(),
+        ) as VaultAddEditState.ViewState.Content
+
+        assertEquals("org-1", result.common.selectedOwnerId)
+        assertEquals(
+            emptyList<String>(),
+            result.common.selectedOwner?.collections
+                ?.filter { it.isSelected }
+                ?.map { it.id },
+        )
     }
 
     @Suppress("LongParameterList")
