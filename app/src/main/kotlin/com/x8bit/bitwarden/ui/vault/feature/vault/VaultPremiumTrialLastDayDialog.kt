@@ -26,10 +26,15 @@ fun VaultPremiumTrialLastDayDialog(
     if (isInAppUpgradeAvailable) {
         BitwardenTwoButtonDialog(
             title = title,
-            message = withMonthlyPrice(
-                text = stringResource(id = BitwardenString.upgrade_now_to_keep_using_premium),
-                monthlyPriceText = monthlyPriceText,
-            ),
+            message = monthlyPriceText
+                ?.let {
+                    stringResource(
+                        id = BitwardenString
+                            .upgrade_now_to_keep_using_premium_x_per_month_cancel_anytime,
+                        it,
+                    )
+                }
+                ?: stringResource(id = BitwardenString.upgrade_now_to_keep_using_premium),
             confirmButtonText = stringResource(id = BitwardenString.keep_premium),
             dismissButtonText = stringResource(id = BitwardenString.not_now),
             onConfirmClick = onKeepPremiumClick,
@@ -47,18 +52,3 @@ fun VaultPremiumTrialLastDayDialog(
         )
     }
 }
-
-/**
- * Returns the [text] of the reminder followed by the monthly price of Premium, or the [text]
- * alone when the [monthlyPriceText] is not known.
- */
-@Composable
-private fun withMonthlyPrice(
-    text: String,
-    monthlyPriceText: String?,
-): String =
-    monthlyPriceText
-        ?.let {
-            "$text ${stringResource(id = BitwardenString.x_per_month_cancel_anytime, it)}"
-        }
-        ?: text
