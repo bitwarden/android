@@ -176,7 +176,7 @@ class VaultViewModel @Inject constructor(
             premiumTrialRow = null,
             isInAppUpgradeAvailable = false,
             premiumTrialPrompt = PremiumTrialPrompt.NONE,
-            premiumMonthlyPriceText = null,
+            premiumMonthlyPrice = VaultState.PremiumMonthlyPrice.Pending,
             isPullToRefreshSettingEnabled = settingsRepository.getPullToRefreshEnabledFlow().value,
             baseIconUrl = activeAccount.environment.baseIconUrl,
             hasMasterPassword = activeAccount.hasMasterPassword,
@@ -1602,34 +1602,32 @@ class VaultViewModel @Inject constructor(
     private fun handlePremiumPricingResultReceive(
         action: VaultAction.Internal.PremiumPricingResultReceive,
     ) {
-        when (val result = action.result) {
+        val price = when (val result = action.result) {
             is PremiumPlanPricingResult.Success -> {
-                mutableStateFlow.update {
-                    it.copy(
-                        premiumMonthlyPriceText = result
-                            .annualPrice
-                            .toBigDecimal()
-                            .toMonthlyMoneyText(currencyFormatter),
-                    )
-                }
+                VaultState.PremiumMonthlyPrice.Available(
+                    text = result
+                        .annualPrice
+                        .toBigDecimal()
+                        .toMonthlyMoneyText(currencyFormatter),
+                )
             }
 
-            is PremiumPlanPricingResult.Error -> {
-                // The reminder leaves out the price until it can be fetched.
-            }
+            is PremiumPlanPricingResult.Error -> VaultState.PremiumMonthlyPrice.Unavailable
         }
+        mutableStateFlow.update { it.copy(premiumMonthlyPrice = price) }
     }
 
     /**
-     * Fetches the Premium price when the last day reminder, which shows it, can be displayed and
-     * the price is not yet known. A failed fetch is tried again the next time the reminder
-     * becomes displayable.
+     * Fetches the Premium price when the last day reminder, which shows it, is due and the price
+     * is not yet known. A failed fetch is tried again the next time the reminder becomes due.
      */
     private fun fetchPremiumPricingIfNeeded() {
         val isPriceShown = state.isInAppUpgradeAvailable &&
             state.premiumTrialPrompt == PremiumTrialPrompt.LAST_DAY
-        if (!isPriceShown || state.premiumMonthlyPriceText != null || premiumPricingJob.isActive) {
-            return
+        val isPriceKnown = state.premiumMonthlyPrice is VaultState.PremiumMonthlyPrice.Available
+        if (!isPriceShown || isPriceKnown || premiumPricingJob.isActive) return
+        mutableStateFlow.update {
+            it.copy(premiumMonthlyPrice = VaultState.PremiumMonthlyPrice.Pending)
         }
         premiumPricingJob = viewModelScope.launch {
             sendAction(
@@ -2165,7 +2163,7 @@ data class VaultState(
     val premiumTrialRow: PremiumTrialRow?,
     val isInAppUpgradeAvailable: Boolean,
     val premiumTrialPrompt: PremiumTrialPrompt,
-    val premiumMonthlyPriceText: String?,
+    val premiumMonthlyPrice: PremiumMonthlyPrice,
     val premiumTrialLengthDays: Int? = null,
     val isAwaitingKdfSync: Boolean = false,
     val validTotpIds: ImmutableSet<String>,
@@ -2264,10 +2262,24 @@ data class VaultState(
 
     /**
      * Whether the reminder shown on the last day of the reverse Premium trial should be
-     * displayed. It waits for any dialog to be dismissed.
+     * displayed. It waits for any dialog to be dismissed and, when it shows the price, for the
+     * price request to finish.
      */
     val isPremiumTrialLastDayDialogVisible: Boolean
-        get() = premiumTrialPrompt == PremiumTrialPrompt.LAST_DAY && dialog == null
+        get() = premiumTrialPrompt == PremiumTrialPrompt.LAST_DAY &&
+            dialog == null &&
+            (!isInAppUpgradeAvailable || premiumMonthlyPrice != PremiumMonthlyPrice.Pending)
+
+    /**
+     * The monthly Premium price to display, or null if it is not known.
+     */
+    val premiumMonthlyPriceText: String?
+        get() = when (val price = premiumMonthlyPrice) {
+            is PremiumMonthlyPrice.Available -> price.text
+            PremiumMonthlyPrice.Pending,
+            PremiumMonthlyPrice.Unavailable,
+                -> null
+        }
 
     /**
      * Whether the dialog telling the user that they are on the Free plan after their reverse
@@ -2827,6 +2839,29 @@ data class VaultState(
         val title: Text,
         val subtitle: Text?,
     ) : Parcelable
+
+    /**
+     * Models the monthly Premium price shown in the last day reminder.
+     */
+    sealed class PremiumMonthlyPrice : Parcelable {
+        /**
+         * The price has not been received yet.
+         */
+        @Parcelize
+        data object Pending : PremiumMonthlyPrice()
+
+        /**
+         * The price is known and is displayed as the given [text].
+         */
+        @Parcelize
+        data class Available(val text: String) : PremiumMonthlyPrice()
+
+        /**
+         * The price could not be fetched.
+         */
+        @Parcelize
+        data object Unavailable : PremiumMonthlyPrice()
+    }
 }
 
 /**

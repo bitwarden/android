@@ -106,6 +106,7 @@ import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.collections.immutable.toImmutableSet
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
@@ -5015,7 +5016,7 @@ class VaultViewModelTest : BaseViewModelTest() {
                 isPremiumTrialActive = true,
                 isInAppUpgradeAvailable = true,
                 premiumTrialPrompt = PremiumTrialPrompt.LAST_DAY,
-                premiumMonthlyPriceText = "$1.65",
+                premiumMonthlyPrice = VaultState.PremiumMonthlyPrice.Available(text = "$1.65"),
             )
             assertEquals(expectedState, viewModel.stateFlow.value)
 
@@ -5025,6 +5026,34 @@ class VaultViewModelTest : BaseViewModelTest() {
             assertEquals(expectedState, viewModel.stateFlow.value)
             coVerify(exactly = 1) { billingRepository.getPremiumPlanPricing() }
         }
+
+    @Test
+    fun `US last day reminder should wait for the price request to finish`() = runTest {
+        val pricingResult = CompletableDeferred<PremiumPlanPricingResult>()
+        coEvery { billingRepository.getPremiumPlanPricing() } coAnswers { pricingResult.await() }
+        mutableIsInAppUpgradeAvailableFlow.value = true
+        mutablePremiumTrialPromptStateFlow.value = PremiumTrialPrompt.LAST_DAY
+        val viewModel = createViewModelWithScreenResumed()
+
+        advanceTimeBy(1000.milliseconds)
+
+        val pendingState = DEFAULT_STATE.copy(
+            isInAppUpgradeAvailable = true,
+            premiumTrialPrompt = PremiumTrialPrompt.LAST_DAY,
+        )
+        assertEquals(pendingState, viewModel.stateFlow.value)
+        assertFalse(viewModel.stateFlow.value.isPremiumTrialLastDayDialogVisible)
+
+        pricingResult.complete(PremiumPlanPricingResult.Success(annualPrice = 19.80))
+
+        assertEquals(
+            pendingState.copy(
+                premiumMonthlyPrice = VaultState.PremiumMonthlyPrice.Available(text = "$1.65"),
+            ),
+            viewModel.stateFlow.value,
+        )
+        assertTrue(viewModel.stateFlow.value.isPremiumTrialLastDayDialogVisible)
+    }
 
     @Test
     fun `the monthly price should not be fetched for a Non-US user`() = runTest {
@@ -5071,18 +5100,32 @@ class VaultViewModelTest : BaseViewModelTest() {
             val stateWithoutPrice = DEFAULT_STATE.copy(
                 isInAppUpgradeAvailable = true,
                 premiumTrialPrompt = PremiumTrialPrompt.LAST_DAY,
+                premiumMonthlyPrice = VaultState.PremiumMonthlyPrice.Unavailable,
             )
             assertEquals(stateWithoutPrice, viewModel.stateFlow.value)
             assertTrue(viewModel.stateFlow.value.isPremiumTrialLastDayDialogVisible)
 
+            // The reminder waits again while the retry is pending.
+            val pricingResult = CompletableDeferred<PremiumPlanPricingResult>()
             coEvery {
                 billingRepository.getPremiumPlanPricing()
-            } returns PremiumPlanPricingResult.Success(annualPrice = 19.80)
+            } coAnswers { pricingResult.await() }
             mutablePremiumTrialPromptStateFlow.value = PremiumTrialPrompt.NONE
             mutablePremiumTrialPromptStateFlow.value = PremiumTrialPrompt.LAST_DAY
+            assertEquals(
+                stateWithoutPrice.copy(
+                    premiumMonthlyPrice = VaultState.PremiumMonthlyPrice.Pending,
+                ),
+                viewModel.stateFlow.value,
+            )
+            assertFalse(viewModel.stateFlow.value.isPremiumTrialLastDayDialogVisible)
+
+            pricingResult.complete(PremiumPlanPricingResult.Success(annualPrice = 19.80))
 
             assertEquals(
-                stateWithoutPrice.copy(premiumMonthlyPriceText = "$1.65"),
+                stateWithoutPrice.copy(
+                    premiumMonthlyPrice = VaultState.PremiumMonthlyPrice.Available(text = "$1.65"),
+                ),
                 viewModel.stateFlow.value,
             )
             coVerify(exactly = 2) { billingRepository.getPremiumPlanPricing() }
@@ -5105,6 +5148,7 @@ class VaultViewModelTest : BaseViewModelTest() {
                 DEFAULT_STATE.copy(
                     isInAppUpgradeAvailable = true,
                     premiumTrialPrompt = PremiumTrialPrompt.LAST_DAY,
+                    premiumMonthlyPrice = VaultState.PremiumMonthlyPrice.Unavailable,
                     premiumTrialLengthDays = 30,
                 ),
                 viewModel.stateFlow.value,
@@ -5257,7 +5301,7 @@ class VaultViewModelTest : BaseViewModelTest() {
             val shownState = DEFAULT_STATE.copy(
                 isInAppUpgradeAvailable = true,
                 premiumTrialPrompt = PremiumTrialPrompt.LAST_DAY,
-                premiumMonthlyPriceText = "$1.65",
+                premiumMonthlyPrice = VaultState.PremiumMonthlyPrice.Available(text = "$1.65"),
             )
             assertEquals(shownState, viewModel.stateFlow.value)
 
@@ -5284,7 +5328,7 @@ class VaultViewModelTest : BaseViewModelTest() {
             DEFAULT_STATE.copy(
                 isInAppUpgradeAvailable = true,
                 premiumTrialPrompt = PremiumTrialPrompt.LAST_DAY,
-                premiumMonthlyPriceText = "$1.65",
+                premiumMonthlyPrice = VaultState.PremiumMonthlyPrice.Available(text = "$1.65"),
             ),
             viewModel.stateFlow.value,
         )
@@ -5296,7 +5340,7 @@ class VaultViewModelTest : BaseViewModelTest() {
         assertEquals(
             DEFAULT_STATE.copy(
                 isInAppUpgradeAvailable = true,
-                premiumMonthlyPriceText = "$1.65",
+                premiumMonthlyPrice = VaultState.PremiumMonthlyPrice.Available(text = "$1.65"),
             ),
             state,
         )
@@ -6147,7 +6191,7 @@ private fun createMockVaultState(
         premiumTrialRow = null,
         isInAppUpgradeAvailable = false,
         premiumTrialPrompt = PremiumTrialPrompt.NONE,
-        premiumMonthlyPriceText = null,
+        premiumMonthlyPrice = VaultState.PremiumMonthlyPrice.Pending,
         isPullToRefreshSettingEnabled = false,
         baseIconUrl = Environment.Prod.Us.baseIconUrl,
         isIconLoadingDisabled = false,

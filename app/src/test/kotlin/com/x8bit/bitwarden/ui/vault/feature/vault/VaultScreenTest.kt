@@ -3213,7 +3213,7 @@ class VaultScreenTest : BitwardenComposeTest() {
         mutableStateFlow.update {
             it.copy(
                 isInAppUpgradeAvailable = true,
-                premiumMonthlyPriceText = "$1.65",
+                premiumMonthlyPrice = VaultState.PremiumMonthlyPrice.Available(text = "$1.65"),
                 premiumTrialPrompt = PremiumTrialPrompt.LAST_DAY,
             )
         }
@@ -3240,7 +3240,7 @@ class VaultScreenTest : BitwardenComposeTest() {
         mutableStateFlow.update {
             it.copy(
                 isInAppUpgradeAvailable = true,
-                premiumMonthlyPriceText = null,
+                premiumMonthlyPrice = VaultState.PremiumMonthlyPrice.Unavailable,
                 premiumTrialPrompt = PremiumTrialPrompt.LAST_DAY,
             )
         }
@@ -3259,6 +3259,7 @@ class VaultScreenTest : BitwardenComposeTest() {
         mutableStateFlow.update {
             it.copy(
                 isInAppUpgradeAvailable = true,
+                premiumMonthlyPrice = VaultState.PremiumMonthlyPrice.Available(text = "$1.65"),
                 premiumTrialPrompt = PremiumTrialPrompt.LAST_DAY,
             )
         }
@@ -3793,7 +3794,7 @@ private val DEFAULT_STATE: VaultState = VaultState(
     premiumTrialRow = null,
     isInAppUpgradeAvailable = false,
     premiumTrialPrompt = PremiumTrialPrompt.NONE,
-    premiumMonthlyPriceText = null,
+    premiumMonthlyPrice = VaultState.PremiumMonthlyPrice.Pending,
     isPullToRefreshSettingEnabled = false,
     baseIconUrl = Environment.Prod.Us.baseIconUrl,
     isIconLoadingDisabled = false,
