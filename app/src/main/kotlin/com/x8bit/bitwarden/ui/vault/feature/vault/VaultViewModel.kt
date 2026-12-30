@@ -116,6 +116,7 @@ import kotlin.time.Duration.Companion.milliseconds
 private const val VAULT_DATA_RECEIVED_DELAY: Long = 550L
 private const val LOGIN_SUCCESS_SNACKBAR_DELAY: Long = 550L
 private const val BROWSER_AUTOFILL_DIALOG_DELAY: Long = 550L
+private const val PREMIUM_TRIAL_PROMPT_DELAY: Long = 550L
 
 /**
  * Manages [VaultState], handles [VaultAction], and launches [VaultEvent] for the [VaultScreen].
@@ -216,6 +217,7 @@ class VaultViewModel @Inject constructor(
     private val currencyFormatter: NumberFormat = createCurrencyFormatter()
 
     private var premiumPricingJob: Job = Job().apply { complete() }
+    private var premiumTrialPromptJob: Job = Job().apply { complete() }
 
     init {
         // Force a sync if a KDF update is detected as necessary to ensure we have the latest KDF
@@ -400,13 +402,6 @@ class VaultViewModel @Inject constructor(
                         ?: vaultState.dialog,
                 )
             }
-            // Start listening for the trial prompt only after the browser autofill dialog has had
-            // its chance to show, so that the prompt is always shown last.
-            premiumTrialManager
-                .premiumTrialPromptStateFlow
-                .map { VaultAction.Internal.PremiumTrialPromptReceive(prompt = it) }
-                .onEach(::sendAction)
-                .launchIn(viewModelScope)
         }
     }
 
@@ -450,6 +445,7 @@ class VaultViewModel @Inject constructor(
 
             is VaultAction.Internal -> handleInternalAction(action)
             VaultAction.LifecycleResumed -> handleLifecycleResumed()
+            VaultAction.ScreenDrawn -> handleScreenDrawn()
             VaultAction.SelectAddItemType -> handleSelectAddItemType()
             VaultAction.DismissFlightRecorderSnackbar -> handleDismissFlightRecorderSnackbar()
             VaultAction.FlightRecorderGoToSettingsClick -> handleFlightRecorderGoToSettingsClick()
@@ -691,6 +687,20 @@ class VaultViewModel @Inject constructor(
 
         if (reviewPromptManager.shouldPromptForAppReview()) {
             sendEvent(VaultEvent.PromptForAppReview)
+        }
+    }
+
+    private fun handleScreenDrawn() {
+        if (premiumTrialPromptJob.isActive) return
+        premiumTrialPromptJob = viewModelScope.launch {
+            // The activity can be recreated shortly after an unlock. Waiting from the first drawn
+            // frame, however slow it is, prevents the prompt from disappearing and showing again.
+            // It also gives the browser autofill dialog its chance to show first.
+            delay(timeMillis = PREMIUM_TRIAL_PROMPT_DELAY)
+            premiumTrialManager
+                .premiumTrialPromptStateFlow
+                .map { VaultAction.Internal.PremiumTrialPromptReceive(prompt = it) }
+                .collect(::sendAction)
         }
     }
 
@@ -3202,6 +3212,11 @@ sealed class VaultAction {
      * The lifecycle of the VaultScreen has entered a resumed state.
      */
     data object LifecycleResumed : VaultAction()
+
+    /**
+     * The first frame of the VaultScreen has been drawn.
+     */
+    data object ScreenDrawn : VaultAction()
 
     /**
      * User has clicked button to bring up the add item selection dialog.

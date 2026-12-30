@@ -3592,6 +3592,12 @@ class VaultScreenTest : BitwardenComposeTest() {
     }
 
     @Test
+    fun `ScreenDrawn action is sent once when the screen is drawn`() {
+        composeTestRule.waitForIdle()
+        verify(exactly = 1) { viewModel.trySendAction(VaultAction.ScreenDrawn) }
+    }
+
+    @Test
     fun `PromptForAppReview triggers app review manager`() {
         mutableEventFlow.tryEmit(VaultEvent.PromptForAppReview)
         dispatcher.advanceTimeByAndRunCurrent(4000L)
