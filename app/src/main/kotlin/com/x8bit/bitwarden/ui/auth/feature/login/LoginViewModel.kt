@@ -285,10 +285,14 @@ class LoginViewModel @AssistedInject constructor(
     }
 
     private fun handlePasswordInputChanged(action: LoginAction.PasswordInputChanged) {
+        // A master password copied from a terminal often carries a trailing
+        // newline. The web vault drops it when pasting; do the same here so
+        // login does not fail with an invisible extra character.
+        val input = action.input.replace("\r", "").replace("\n", "")
         mutableStateFlow.update {
             it.copy(
-                passwordInput = action.input,
-                isLoginButtonEnabled = action.input.isNotBlank(),
+                passwordInput = input,
+                isLoginButtonEnabled = input.isNotBlank(),
             )
         }
     }
