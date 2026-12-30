@@ -152,7 +152,7 @@
 
         <activity
             android:name=".AutofillCallbackActivity"
-            android:exported="true"
+            android:exported="false"
             android:launchMode="singleTop"
             android:noHistory="true"
             android:theme="@style/AutofillCallbackTheme" />
