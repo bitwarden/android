@@ -1596,7 +1596,7 @@ class PlanScreenTest : BitwardenComposeTest() {
     }
 }
 
-private val US_TRIAL_DETAILS = PlanState.PremiumTrialDetails(
+private val US_TRIAL_DETAILS = PlanState.PremiumTrialDetails.Active(
     daysRemaining = 30,
     endDateText = "January 2, 2027",
     startDateText = "December 3, 2026",
@@ -1616,7 +1616,6 @@ private val US_TRIAL_STATE = PlanState(
     isSelfHosted = false,
     isInAppUpgradeAvailable = true,
     premiumTrial = US_TRIAL_DETAILS,
-    premiumTrialEnded = null,
     isShowingIncludedFeatures = false,
 )
 
@@ -1627,8 +1626,7 @@ private val NON_US_TRIAL_STATE = US_TRIAL_STATE.copy(
 )
 
 private val US_TRIAL_ENDED_STATE = US_TRIAL_STATE.copy(
-    premiumTrial = null,
-    premiumTrialEnded = PlanState.PremiumTrialEndedDetails(
+    premiumTrial = PlanState.PremiumTrialDetails.Ended(
         endDateText = "January 2, 2027",
         premiumPriceText = "$19.80",
     ),
@@ -1636,7 +1634,7 @@ private val US_TRIAL_ENDED_STATE = US_TRIAL_STATE.copy(
 
 private val NON_US_TRIAL_ENDED_STATE = US_TRIAL_ENDED_STATE.copy(
     viewState = PlanState.ViewState.Content.Free.PremiumTrial,
-    premiumTrialEnded = PlanState.PremiumTrialEndedDetails(
+    premiumTrial = PlanState.PremiumTrialDetails.Ended(
         endDateText = "January 2, 2027",
         premiumPriceText = null,
     ),
@@ -1655,7 +1653,6 @@ private val DEFAULT_FREE_STATE = PlanState(
     isSelfHosted = false,
     isInAppUpgradeAvailable = true,
     premiumTrial = null,
-    premiumTrialEnded = null,
     isShowingIncludedFeatures = false,
 )
 

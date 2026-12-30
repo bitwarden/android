@@ -758,7 +758,6 @@ class PlanViewModelTest : BaseViewModelTest() {
                     isSelfHosted = true,
                     isInAppUpgradeAvailable = true,
                     premiumTrial = null,
-                    premiumTrialEnded = null,
                     isShowingIncludedFeatures = false,
                 ),
                 awaitItem(),
@@ -819,7 +818,6 @@ class PlanViewModelTest : BaseViewModelTest() {
                         isSelfHosted = false,
                         isInAppUpgradeAvailable = true,
                         premiumTrial = null,
-                        premiumTrialEnded = null,
                         isShowingIncludedFeatures = false,
                     ),
                     awaitItem(),
@@ -849,7 +847,6 @@ class PlanViewModelTest : BaseViewModelTest() {
                         isSelfHosted = false,
                         isInAppUpgradeAvailable = true,
                         premiumTrial = null,
-                        premiumTrialEnded = null,
                         isShowingIncludedFeatures = false,
                     ),
                     awaitItem(),
@@ -879,7 +876,6 @@ class PlanViewModelTest : BaseViewModelTest() {
                         isSelfHosted = false,
                         isInAppUpgradeAvailable = true,
                         premiumTrial = null,
-                        premiumTrialEnded = null,
                         isShowingIncludedFeatures = false,
                     ),
                     awaitItem(),
@@ -903,7 +899,6 @@ class PlanViewModelTest : BaseViewModelTest() {
                         isSelfHosted = false,
                         isInAppUpgradeAvailable = true,
                         premiumTrial = null,
-                        premiumTrialEnded = null,
                         isShowingIncludedFeatures = false,
                     ),
                     awaitItem(),
@@ -1996,7 +1991,7 @@ class PlanViewModelTest : BaseViewModelTest() {
             }
             verify(exactly = 1) { mockPremiumTrialManager.acknowledgePremiumTrialEnd() }
             assertEquals(
-                DEFAULT_US_TRIAL_ENDED_STATE.copy(premiumTrialEnded = null),
+                DEFAULT_US_TRIAL_ENDED_STATE.copy(premiumTrial = null),
                 viewModel.stateFlow.value,
             )
         }
@@ -2116,6 +2111,22 @@ class PlanViewModelTest : BaseViewModelTest() {
             assertEquals(DEFAULT_US_TRIAL_ENDED_STATE, awaitItem())
         }
     }
+
+    @Test
+    fun `US trial extended after it ended should show the trial details with the price`() =
+        runTest {
+            setUpTrialUser()
+            val activeTrialState = mutablePremiumTrialStateFlow.value
+            mutablePremiumTrialStateFlow.value = PremiumTrialState.Ended(endDate = TRIAL_END_DATE)
+            val viewModel = createViewModel(planMode = PlanMode.Standard)
+
+            viewModel.stateFlow.test {
+                assertEquals(DEFAULT_US_TRIAL_ENDED_STATE, awaitItem())
+
+                mutablePremiumTrialStateFlow.value = activeTrialState
+                assertEquals(DEFAULT_US_TRIAL_STATE, awaitItem())
+            }
+        }
 
     @Test
     fun `Non-US trial ending should show the trial ended details`() = runTest {
@@ -2328,7 +2339,6 @@ private val DEFAULT_FREE_STATE = PlanState(
     isSelfHosted = false,
     isInAppUpgradeAvailable = true,
     premiumTrial = null,
-    premiumTrialEnded = null,
     isShowingIncludedFeatures = false,
 )
 
@@ -2381,14 +2391,13 @@ private val DEFAULT_PREMIUM_LOADED_STATE = PlanState(
     isSelfHosted = false,
     isInAppUpgradeAvailable = true,
     premiumTrial = null,
-    premiumTrialEnded = null,
     isShowingIncludedFeatures = false,
 )
 
 private val TRIAL_START_DATE: Instant = Instant.parse("2026-12-03T10:00:00Z")
 private val TRIAL_END_DATE: Instant = Instant.parse("2027-01-02T12:00:00Z")
 
-private val US_TRIAL_DETAILS = PlanState.PremiumTrialDetails(
+private val US_TRIAL_DETAILS = PlanState.PremiumTrialDetails.Active(
     daysRemaining = 30,
     endDateText = "January 2, 2027",
     startDateText = "December 3, 2026",
@@ -2409,7 +2418,7 @@ private val DEFAULT_NON_US_TRIAL_STATE = DEFAULT_FREE_STATE.copy(
 
 private val DEFAULT_US_TRIAL_ENDED_STATE = DEFAULT_FREE_STATE.copy(
     planMode = PlanMode.Standard,
-    premiumTrialEnded = PlanState.PremiumTrialEndedDetails(
+    premiumTrial = PlanState.PremiumTrialDetails.Ended(
         endDateText = "January 2, 2027",
         premiumPriceText = "$19.99",
     ),
@@ -2419,7 +2428,7 @@ private val DEFAULT_NON_US_TRIAL_ENDED_STATE = DEFAULT_FREE_STATE.copy(
     planMode = PlanMode.Standard,
     viewState = PlanState.ViewState.Content.Free.PremiumTrial,
     isInAppUpgradeAvailable = false,
-    premiumTrialEnded = PlanState.PremiumTrialEndedDetails(
+    premiumTrial = PlanState.PremiumTrialDetails.Ended(
         endDateText = "January 2, 2027",
         premiumPriceText = null,
     ),
@@ -2435,6 +2444,5 @@ private val DEFAULT_PREMIUM_LOADING_STATE = PlanState(
     isSelfHosted = false,
     isInAppUpgradeAvailable = true,
     premiumTrial = null,
-    premiumTrialEnded = null,
     isShowingIncludedFeatures = false,
 )

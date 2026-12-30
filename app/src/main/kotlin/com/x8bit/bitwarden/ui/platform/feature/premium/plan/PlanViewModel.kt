@@ -92,28 +92,36 @@ class PlanViewModel @AssistedInject constructor(
             premiumStateManager.subscriptionStatusStateFlow.value.isPremiumViewEligible()
         val isSelfHosted = premiumStateManager.isSelfHosted
         val isInAppUpgradeAvailable = premiumStateManager.isInAppUpgradeAvailableFlow.value
-        val trialState = premiumTrialManager.premiumTrialStateFlow.value
         // There are no trials on self-hosted servers.
         val isTrialShown = !showsPremiumView && !isSelfHosted
-        val premiumTrial = (trialState as? PremiumTrialState.Active)
-            ?.takeIf { isTrialShown }
-            ?.toPremiumTrialDetails(
-                trialStartDate = activeAccount?.creationDate,
-                // The price is added once the pricing has loaded.
-                premiumPriceText = null,
-                clock = clock,
-            )
-        val premiumTrialEnded = (trialState as? PremiumTrialState.Ended)
-            ?.takeIf { isTrialShown }
-            ?.takeUnless { premiumTrialManager.isPremiumTrialEndAcknowledgedFlow.value }
-            ?.toPremiumTrialEndedDetails(premiumPriceText = null, clock = clock)
+        val trialState = premiumTrialManager
+            .premiumTrialStateFlow
+            .value
+            .takeIf { isTrialShown }
+        // The price is added once the pricing has loaded.
+        val premiumTrial = when (trialState) {
+            is PremiumTrialState.Active -> {
+                trialState.toPremiumTrialDetails(
+                    trialStartDate = activeAccount?.creationDate,
+                    premiumPriceText = null,
+                    clock = clock,
+                )
+            }
+
+            is PremiumTrialState.Ended -> {
+                trialState
+                    .takeUnless { premiumTrialManager.isPremiumTrialEndAcknowledgedFlow.value }
+                    ?.toPremiumTrialDetails(premiumPriceText = null, clock = clock)
+            }
+
+            PremiumTrialState.None, null -> null
+        }
         PlanState(
             isSelfHosted = isSelfHosted,
             isInAppUpgradeAvailable = isInAppUpgradeAvailable,
             showsPremiumView = showsPremiumView,
             planMode = planMode,
             premiumTrial = premiumTrial,
-            premiumTrialEnded = premiumTrialEnded,
             isShowingIncludedFeatures = false,
             viewState = when {
                 showsPremiumView -> {
@@ -128,8 +136,7 @@ class PlanViewModel @AssistedInject constructor(
                     PlanState.ViewState.Content.Free.SelfHosted
                 }
 
-                (premiumTrial != null || premiumTrialEnded != null) &&
-                    !isInAppUpgradeAvailable -> {
+                premiumTrial != null && !isInAppUpgradeAvailable -> {
                     // The trial details need no pricing, as there is no in-app upgrade.
                     PlanState.ViewState.Content.Free.PremiumTrial
                 }
@@ -287,7 +294,7 @@ class PlanViewModel @AssistedInject constructor(
     private fun handleContinueWithFreePlanClick() {
         // The trial has already ended on the server, so this only acknowledges it on this device.
         premiumTrialManager.acknowledgePremiumTrialEnd()
-        mutableStateFlow.update { it.copy(premiumTrialEnded = null) }
+        mutableStateFlow.update { it.copy(premiumTrial = null) }
         sendEvent(PlanEvent.NavigateToVault)
     }
 
@@ -323,11 +330,9 @@ class PlanViewModel @AssistedInject constructor(
         }
         mutableStateFlow.update {
             it.copy(
-                premiumTrial = null,
-                premiumTrialEnded = trialState.toPremiumTrialEndedDetails(
+                premiumTrial = trialState.toPremiumTrialDetails(
                     // The price is loaded separately, so keep the one we already have.
-                    premiumPriceText = it.premiumTrialEnded?.premiumPriceText
-                        ?: it.premiumTrial?.premiumPriceText,
+                    premiumPriceText = it.premiumTrial?.premiumPriceText,
                     clock = clock,
                 ),
                 isShowingIncludedFeatures = false,
@@ -339,7 +344,6 @@ class PlanViewModel @AssistedInject constructor(
         mutableStateFlow.update {
             it.copy(
                 premiumTrial = null,
-                premiumTrialEnded = null,
                 isShowingIncludedFeatures = false,
             )
         }
@@ -789,7 +793,6 @@ class PlanViewModel @AssistedInject constructor(
                         message = BitwardenString.loading_subscription.asText(),
                     ),
                     premiumTrial = null,
-                    premiumTrialEnded = null,
                     isShowingIncludedFeatures = false,
                 )
             }
@@ -813,6 +816,7 @@ class PlanViewModel @AssistedInject constructor(
     ) {
         when (val result = action.result) {
             is PremiumPlanPricingResult.Success -> {
+                val premiumPriceText = currencyFormatter.format(result.annualPrice)
                 mutableStateFlow.update {
                     it.copy(
                         viewState = PlanState.ViewState.Content.Free.Cloud(
@@ -823,12 +827,17 @@ class PlanViewModel @AssistedInject constructor(
                                 .upgradeLifecycleStateFlow
                                 .value is UpgradeLifecycleState.UpgradePending,
                         ),
-                        premiumTrial = it.premiumTrial?.copy(
-                            premiumPriceText = currencyFormatter.format(result.annualPrice),
-                        ),
-                        premiumTrialEnded = it.premiumTrialEnded?.copy(
-                            premiumPriceText = currencyFormatter.format(result.annualPrice),
-                        ),
+                        premiumTrial = when (it.premiumTrial) {
+                            is PlanState.PremiumTrialDetails.Active -> {
+                                it.premiumTrial.copy(premiumPriceText = premiumPriceText)
+                            }
+
+                            is PlanState.PremiumTrialDetails.Ended -> {
+                                it.premiumTrial.copy(premiumPriceText = premiumPriceText)
+                            }
+
+                            null -> null
+                        },
                         dialogState = null,
                     )
                 }
@@ -926,10 +935,8 @@ enum class PlanMode {
 /**
  * Models state for the plan screen.
  *
- * @property premiumTrial The details of the user's active reverse Premium trial, or `null` when
- * the user is not in one.
- * @property premiumTrialEnded The details of the user's reverse Premium trial when it has ended
- * and the user has not yet acknowledged it, or `null` otherwise.
+ * @property premiumTrial The details of the user's reverse Premium trial, or `null` when the user
+ * has no trial or has acknowledged that it ended.
  * @property isShowingIncludedFeatures Whether a user in a Premium trial is looking at the Premium
  * features rather than at the trial details.
  */
@@ -942,7 +949,6 @@ data class PlanState(
     val isSelfHosted: Boolean,
     val isInAppUpgradeAvailable: Boolean,
     val premiumTrial: PremiumTrialDetails?,
-    val premiumTrialEnded: PremiumTrialEndedDetails?,
     val isShowingIncludedFeatures: Boolean,
 ) : Parcelable {
 
@@ -977,37 +983,44 @@ data class PlanState(
             showsPremiumView -> BitwardenString.plan
             viewState is ViewState.Content.Free.PremiumTrial -> BitwardenString.premium_trial
             premiumTrial != null && !isShowingIncludedFeatures -> BitwardenString.plan
-            premiumTrialEnded != null -> BitwardenString.plan
             else -> BitwardenString.premium
         }
 
     /**
      * The details of a reverse Premium trial, formatted for display.
-     *
-     * @property daysRemaining The number of days left in the trial.
-     * @property endDateText When the trial ends.
-     * @property startDateText When the trial started, or `null` when it is not known.
-     * @property premiumPriceText The yearly price of Premium, or `null` when it is not shown.
      */
-    @Parcelize
-    data class PremiumTrialDetails(
-        val daysRemaining: Int,
-        val endDateText: String,
-        val startDateText: String?,
-        val premiumPriceText: String?,
-    ) : Parcelable
+    sealed class PremiumTrialDetails : Parcelable {
+        /**
+         * The yearly price of Premium, or `null` when it is not shown.
+         */
+        abstract val premiumPriceText: String?
 
-    /**
-     * The details of a reverse Premium trial that has ended, formatted for display.
-     *
-     * @property endDateText When the trial ended.
-     * @property premiumPriceText The yearly price of Premium, or `null` when it is not shown.
-     */
-    @Parcelize
-    data class PremiumTrialEndedDetails(
-        val endDateText: String,
-        val premiumPriceText: String?,
-    ) : Parcelable
+        /**
+         * The details of a trial that has not ended yet.
+         *
+         * @property daysRemaining The number of days left in the trial.
+         * @property endDateText When the trial ends.
+         * @property startDateText When the trial started, or `null` when it is not known.
+         */
+        @Parcelize
+        data class Active(
+            val daysRemaining: Int,
+            val endDateText: String,
+            val startDateText: String?,
+            override val premiumPriceText: String?,
+        ) : PremiumTrialDetails()
+
+        /**
+         * The details of a trial that has ended.
+         *
+         * @property endDateText When the trial ended.
+         */
+        @Parcelize
+        data class Ended(
+            val endDateText: String,
+            override val premiumPriceText: String?,
+        ) : PremiumTrialDetails()
+    }
 
     /**
      * Models the content state of the plan screen.
@@ -1068,9 +1081,9 @@ data class PlanState(
                 data object SelfHosted : Free()
 
                 /**
-                 * Free user in a reverse Premium trial who cannot upgrade in the app — shows only
-                 * the trial details from [PlanState.premiumTrial], or from
-                 * [PlanState.premiumTrialEnded] once it has ended, with no price or checkout.
+                 * Free user with an active or ended reverse Premium trial who cannot upgrade in the
+                 * app — shows only the trial details from [PlanState.premiumTrial], with no price
+                 * or checkout.
                  */
                 @Parcelize
                 data object PremiumTrial : Free()
@@ -1405,14 +1418,14 @@ sealed class PlanAction {
 }
 
 /**
- * Returns the [PlanState.PremiumTrialEndedDetails] of this ended trial. The date is formatted for
+ * Returns the [PlanState.PremiumTrialDetails.Ended] of this ended trial. The date is formatted for
  * the user's locale in the [clock]'s time zone.
  */
-private fun PremiumTrialState.Ended.toPremiumTrialEndedDetails(
+private fun PremiumTrialState.Ended.toPremiumTrialDetails(
     premiumPriceText: String?,
     clock: Clock,
-): PlanState.PremiumTrialEndedDetails =
-    PlanState.PremiumTrialEndedDetails(
+): PlanState.PremiumTrialDetails.Ended =
+    PlanState.PremiumTrialDetails.Ended(
         endDateText = endDate.toFormattedDateStyle(
             dateStyle = FormatStyle.LONG,
             clock = clock,
@@ -1421,15 +1434,15 @@ private fun PremiumTrialState.Ended.toPremiumTrialEndedDetails(
     )
 
 /**
- * Returns the [PlanState.PremiumTrialDetails] of this active trial. The dates are formatted for
- * the user's locale in the [clock]'s time zone.
+ * Returns the [PlanState.PremiumTrialDetails.Active] of this active trial. The dates are formatted
+ * for the user's locale in the [clock]'s time zone.
  */
 private fun PremiumTrialState.Active.toPremiumTrialDetails(
     trialStartDate: Instant?,
     premiumPriceText: String?,
     clock: Clock,
-): PlanState.PremiumTrialDetails =
-    PlanState.PremiumTrialDetails(
+): PlanState.PremiumTrialDetails.Active =
+    PlanState.PremiumTrialDetails.Active(
         daysRemaining = daysRemaining,
         endDateText = endDate.toFormattedDateStyle(
             dateStyle = FormatStyle.LONG,

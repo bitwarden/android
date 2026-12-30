@@ -172,7 +172,6 @@ fun PlanScreen(
                     premiumTrial = state.premiumTrial.takeUnless {
                         state.isShowingIncludedFeatures
                     },
-                    premiumTrialEnded = state.premiumTrialEnded,
                     isInAppUpgradeAvailable = state.isInAppUpgradeAvailable,
                     handlers = handlers,
                 )
@@ -185,7 +184,6 @@ fun PlanScreen(
             is PlanState.ViewState.Content.Free.PremiumTrial -> {
                 NonUsPremiumTrialContent(
                     premiumTrial = state.premiumTrial,
-                    premiumTrialEnded = state.premiumTrialEnded,
                     handlers = handlers,
                 )
             }
@@ -452,7 +450,7 @@ private fun FreeSelfHostedContent(
 
 @Composable
 private fun PremiumTrialContent(
-    premiumTrial: PlanState.PremiumTrialDetails,
+    premiumTrial: PlanState.PremiumTrialDetails.Active,
     isInAppUpgradeAvailable: Boolean,
     isPremiumUpgradePending: Boolean,
     handlers: PlanHandlers,
@@ -504,12 +502,11 @@ private fun PremiumTrialContent(
 private fun FreeCloudOrPremiumTrialContent(
     viewState: PlanState.ViewState.Content.Free.Cloud,
     premiumTrial: PlanState.PremiumTrialDetails?,
-    premiumTrialEnded: PlanState.PremiumTrialEndedDetails?,
     isInAppUpgradeAvailable: Boolean,
     handlers: PlanHandlers,
 ) {
-    when {
-        premiumTrial != null -> {
+    when (premiumTrial) {
+        is PlanState.PremiumTrialDetails.Active -> {
             PremiumTrialContent(
                 premiumTrial = premiumTrial,
                 isInAppUpgradeAvailable = isInAppUpgradeAvailable,
@@ -518,16 +515,16 @@ private fun FreeCloudOrPremiumTrialContent(
             )
         }
 
-        premiumTrialEnded != null -> {
+        is PlanState.PremiumTrialDetails.Ended -> {
             PremiumTrialEndedContent(
-                premiumTrialEnded = premiumTrialEnded,
+                premiumTrial = premiumTrial,
                 isInAppUpgradeAvailable = isInAppUpgradeAvailable,
                 isPremiumUpgradePending = viewState.isPremiumUpgradePending,
                 handlers = handlers,
             )
         }
 
-        else -> {
+        null -> {
             FreeCloudContent(
                 viewState = viewState,
                 handlers = handlers,
@@ -539,29 +536,34 @@ private fun FreeCloudOrPremiumTrialContent(
 @Composable
 private fun NonUsPremiumTrialContent(
     premiumTrial: PlanState.PremiumTrialDetails?,
-    premiumTrialEnded: PlanState.PremiumTrialEndedDetails?,
     handlers: PlanHandlers,
 ) {
-    if (premiumTrial != null) {
-        PremiumTrialContent(
-            premiumTrial = premiumTrial,
-            isInAppUpgradeAvailable = false,
-            isPremiumUpgradePending = false,
-            handlers = handlers,
-        )
-    } else if (premiumTrialEnded != null) {
-        PremiumTrialEndedContent(
-            premiumTrialEnded = premiumTrialEnded,
-            isInAppUpgradeAvailable = false,
-            isPremiumUpgradePending = false,
-            handlers = handlers,
-        )
+    when (premiumTrial) {
+        is PlanState.PremiumTrialDetails.Active -> {
+            PremiumTrialContent(
+                premiumTrial = premiumTrial,
+                isInAppUpgradeAvailable = false,
+                isPremiumUpgradePending = false,
+                handlers = handlers,
+            )
+        }
+
+        is PlanState.PremiumTrialDetails.Ended -> {
+            PremiumTrialEndedContent(
+                premiumTrial = premiumTrial,
+                isInAppUpgradeAvailable = false,
+                isPremiumUpgradePending = false,
+                handlers = handlers,
+            )
+        }
+
+        null -> Unit
     }
 }
 
 @Composable
 private fun PremiumTrialEndedContent(
-    premiumTrialEnded: PlanState.PremiumTrialEndedDetails,
+    premiumTrial: PlanState.PremiumTrialDetails.Ended,
     isInAppUpgradeAvailable: Boolean,
     isPremiumUpgradePending: Boolean,
     handlers: PlanHandlers,
@@ -574,7 +576,7 @@ private fun PremiumTrialEndedContent(
     ) {
         Spacer(modifier = Modifier.height(height = 12.dp))
         PremiumTrialEndedCard(
-            premiumTrialEnded = premiumTrialEnded,
+            premiumTrial = premiumTrial,
             isInAppUpgradeAvailable = isInAppUpgradeAvailable,
             modifier = Modifier.standardHorizontalMargin(),
         )
@@ -644,7 +646,7 @@ private fun PremiumTrialEndedHeader(
 
 @Composable
 private fun PremiumTrialEndedCard(
-    premiumTrialEnded: PlanState.PremiumTrialEndedDetails,
+    premiumTrial: PlanState.PremiumTrialDetails.Ended,
     isInAppUpgradeAvailable: Boolean,
     modifier: Modifier = Modifier,
 ) {
@@ -665,13 +667,13 @@ private fun PremiumTrialEndedCard(
         BitwardenHorizontalDivider()
         SubscriptionLineItem(
             label = stringResource(id = BitwardenString.trial_ended),
-            value = premiumTrialEnded.endDateText,
+            value = premiumTrial.endDateText,
             testTag = "TrialEndedRow",
             modifier = Modifier
                 .fillMaxWidth()
                 .standardHorizontalMargin(),
         )
-        premiumTrialEnded.premiumPriceText
+        premiumTrial.premiumPriceText
             ?.takeIf { isInAppUpgradeAvailable }
             ?.let { premiumPriceText ->
                 BitwardenHorizontalDivider(modifier = Modifier.padding(start = 16.dp))
@@ -692,7 +694,7 @@ private fun PremiumTrialEndedCard(
 
 @Composable
 private fun PremiumTrialCard(
-    premiumTrial: PlanState.PremiumTrialDetails,
+    premiumTrial: PlanState.PremiumTrialDetails.Active,
     isInAppUpgradeAvailable: Boolean,
     modifier: Modifier = Modifier,
 ) {
@@ -720,7 +722,7 @@ private fun PremiumTrialCard(
 
 @Composable
 private fun PremiumTrialHeader(
-    premiumTrial: PlanState.PremiumTrialDetails,
+    premiumTrial: PlanState.PremiumTrialDetails.Active,
     isInAppUpgradeAvailable: Boolean,
     modifier: Modifier = Modifier,
 ) {
@@ -768,7 +770,7 @@ private fun PremiumTrialHeader(
 
 @Composable
 private fun ColumnScope.PremiumTrialLineItems(
-    premiumTrial: PlanState.PremiumTrialDetails,
+    premiumTrial: PlanState.PremiumTrialDetails.Active,
     isInAppUpgradeAvailable: Boolean,
 ) {
     BitwardenHorizontalDivider()
@@ -1315,7 +1317,7 @@ private fun PlanScreenPremiumTrial_preview() {
     BitwardenTheme {
         BitwardenScaffold {
             PremiumTrialContent(
-                premiumTrial = PlanState.PremiumTrialDetails(
+                premiumTrial = PlanState.PremiumTrialDetails.Active(
                     daysRemaining = 30,
                     endDateText = "January 2, 2027",
                     startDateText = "December 3, 2026",
