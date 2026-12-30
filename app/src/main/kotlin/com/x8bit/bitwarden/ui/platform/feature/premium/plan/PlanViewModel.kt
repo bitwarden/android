@@ -1210,7 +1210,7 @@ sealed class PlanEvent {
     data class LaunchBrowser(
         val url: String,
         val authTabData: AuthTabData,
-    ) : PlanEvent()
+    ) : PlanEvent(), DeferredBackgroundEvent
 
     /**
      * Launch the user's browser with the given portal [url].

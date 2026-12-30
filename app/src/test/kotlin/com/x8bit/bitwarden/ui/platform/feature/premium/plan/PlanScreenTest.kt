@@ -148,6 +148,35 @@ class PlanScreenTest : BitwardenComposeTest() {
         }
     }
 
+    @Test
+    fun `LaunchBrowser event while the screen is paused should call startAuthTab on resume`() {
+        val url = "https://checkout.stripe.com/session123"
+        val authTabData = AuthTabData.CustomScheme(
+            callbackUrl = PREMIUM_CHECKOUT_CALLBACK_URL,
+        )
+        lifecycleOwner.lifecycle.currentState = Lifecycle.State.STARTED
+        mutableEventFlow.tryEmit(
+            PlanEvent.LaunchBrowser(
+                url = url,
+                authTabData = authTabData,
+            ),
+        )
+        composeTestRule.waitForIdle()
+        verify(exactly = 0) {
+            intentManager.startAuthTab(uri = any(), authTabData = any(), launcher = any())
+        }
+
+        lifecycleOwner.lifecycle.currentState = Lifecycle.State.RESUMED
+        composeTestRule.waitForIdle()
+        verify(exactly = 1) {
+            intentManager.startAuthTab(
+                uri = url.toUri(),
+                authTabData = authTabData,
+                launcher = premiumCheckoutLauncher,
+            )
+        }
+    }
+
     // endregion Events
 
     // region Free content tests
