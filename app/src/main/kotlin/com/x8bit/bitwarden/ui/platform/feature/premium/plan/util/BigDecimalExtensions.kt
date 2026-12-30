@@ -5,7 +5,16 @@ import com.bitwarden.ui.util.Text
 import com.bitwarden.ui.util.asText
 import com.x8bit.bitwarden.data.billing.repository.model.PlanCadence
 import java.math.BigDecimal
+import java.math.RoundingMode
 import java.text.NumberFormat
+import java.util.Locale
+
+private const val MONTHS_PER_YEAR: Long = 12L
+
+/**
+ * Creates the formatter for prices, which are always shown in US dollars (e.g. "$10.00").
+ */
+fun createCurrencyFormatter(): NumberFormat = NumberFormat.getCurrencyInstance(Locale.US)
 
 /**
  * Formats this amount as a cadence-qualified billing rate (e.g. "$10.00 per year"), using
@@ -22,6 +31,18 @@ fun BigDecimal.toBillingAmountText(
     }
     return cadenceRes.asText(formatted)
 }
+
+/**
+ * Formats this yearly price as the price for one month (e.g. "$1.65" for 19.80).
+ */
+fun BigDecimal.toMonthlyMoneyText(currencyFormatter: NumberFormat): String =
+    currencyFormatter.format(
+        this.divide(
+            BigDecimal.valueOf(MONTHS_PER_YEAR),
+            currencyFormatter.maximumFractionDigits,
+            RoundingMode.HALF_EVEN,
+        ),
+    )
 
 /**
  * Formats this amount for an always-rendered line item. Null is coerced to zero so the row still

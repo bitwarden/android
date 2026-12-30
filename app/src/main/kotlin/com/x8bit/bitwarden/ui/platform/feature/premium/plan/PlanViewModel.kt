@@ -35,8 +35,10 @@ import com.x8bit.bitwarden.data.platform.manager.model.SpecialCircumstance
 import com.x8bit.bitwarden.data.platform.repository.EnvironmentRepository
 import com.x8bit.bitwarden.data.vault.manager.model.SyncVaultDataResult
 import com.x8bit.bitwarden.data.vault.repository.VaultRepository
+import com.x8bit.bitwarden.ui.platform.feature.premium.plan.util.createCurrencyFormatter
 import com.x8bit.bitwarden.ui.platform.feature.premium.plan.util.toBillingAmountText
 import com.x8bit.bitwarden.ui.platform.feature.premium.plan.util.toDiscountMoneyText
+import com.x8bit.bitwarden.ui.platform.feature.premium.plan.util.toMonthlyMoneyText
 import com.x8bit.bitwarden.ui.platform.feature.premium.plan.util.toPresentMoneyText
 import com.x8bit.bitwarden.ui.platform.feature.premium.plan.util.toRequiredMoneyText
 import dagger.assisted.Assisted
@@ -59,7 +61,6 @@ import java.time.format.FormatStyle
 import java.util.Locale
 
 private const val KEY_STATE = "state"
-private const val MONTHS_PER_YEAR = 12
 private const val PLACEHOLDER_TEXT = "--"
 
 /**
@@ -163,7 +164,7 @@ class PlanViewModel @AssistedInject constructor(
         fun create(planMode: PlanMode): PlanViewModel
     }
 
-    private val currencyFormatter: NumberFormat = NumberFormat.getCurrencyInstance(Locale.US)
+    private val currencyFormatter: NumberFormat = createCurrencyFormatter()
 
     init {
         stateFlow
@@ -820,7 +821,10 @@ class PlanViewModel @AssistedInject constructor(
                 mutableStateFlow.update {
                     it.copy(
                         viewState = PlanState.ViewState.Content.Free.Cloud(
-                            rate = currencyFormatter.format(result.annualPrice / MONTHS_PER_YEAR),
+                            rate = result
+                                .annualPrice
+                                .toBigDecimal()
+                                .toMonthlyMoneyText(currencyFormatter),
                             checkoutUrl = null,
                             isAwaitingPremiumStatus = false,
                             isPremiumUpgradePending = premiumStateManager

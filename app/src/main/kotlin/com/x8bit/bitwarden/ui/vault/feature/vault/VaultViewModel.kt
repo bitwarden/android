@@ -69,6 +69,8 @@ import com.x8bit.bitwarden.data.vault.repository.model.ArchiveCipherResult
 import com.x8bit.bitwarden.data.vault.repository.model.GenerateTotpResult
 import com.x8bit.bitwarden.data.vault.repository.model.UnarchiveCipherResult
 import com.x8bit.bitwarden.data.vault.repository.model.VaultData
+import com.x8bit.bitwarden.ui.platform.feature.premium.plan.util.createCurrencyFormatter
+import com.x8bit.bitwarden.ui.platform.feature.premium.plan.util.toMonthlyMoneyText
 import com.x8bit.bitwarden.ui.platform.model.SnackbarRelay
 import com.x8bit.bitwarden.ui.vault.components.model.CreateVaultItemType
 import com.x8bit.bitwarden.ui.vault.components.util.toVaultItemCipherTypeOrNull
@@ -107,14 +109,12 @@ import kotlinx.parcelize.Parcelize
 import timber.log.Timber
 import java.text.NumberFormat
 import java.time.Clock
-import java.util.Locale
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.milliseconds
 
 private const val VAULT_DATA_RECEIVED_DELAY: Long = 550L
 private const val LOGIN_SUCCESS_SNACKBAR_DELAY: Long = 550L
 private const val BROWSER_AUTOFILL_DIALOG_DELAY: Long = 550L
-private const val MONTHS_PER_YEAR: Int = 12
 
 /**
  * Manages [VaultState], handles [VaultAction], and launches [VaultEvent] for the [VaultScreen].
@@ -213,7 +213,7 @@ class VaultViewModel @Inject constructor(
     private val vaultFilterTypeOrDefault: VaultFilterType
         get() = state.vaultFilterData?.selectedVaultFilterType ?: VaultFilterType.AllVaults
 
-    private val currencyFormatter: NumberFormat = NumberFormat.getCurrencyInstance(Locale.US)
+    private val currencyFormatter: NumberFormat = createCurrencyFormatter()
 
     private var premiumPricingJob: Job = Job().apply { complete() }
 
@@ -1633,9 +1633,10 @@ class VaultViewModel @Inject constructor(
             is PremiumPlanPricingResult.Success -> {
                 mutableStateFlow.update {
                     it.copy(
-                        premiumMonthlyPriceText = currencyFormatter.format(
-                            result.annualPrice / MONTHS_PER_YEAR,
-                        ),
+                        premiumMonthlyPriceText = result
+                            .annualPrice
+                            .toBigDecimal()
+                            .toMonthlyMoneyText(currencyFormatter),
                     )
                 }
             }
