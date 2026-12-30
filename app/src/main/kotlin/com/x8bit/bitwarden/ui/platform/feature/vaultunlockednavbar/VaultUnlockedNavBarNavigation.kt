@@ -165,6 +165,9 @@ private fun VaultUnlockedNavBarNavigationControllers.vaultEntryProvider(
             settings.navigateToAutoFill()
         },
         onNavigateToPlan = { vaultUnlockedNavigationController.navigateToPlanModal() },
+        onNavigateToPremiumCheckout = {
+            vaultUnlockedNavigationController.navigateToPlanModal(shouldStartCheckout = true)
+        },
         onNavigateToPremiumTrial = {
             root.navigateToTopLevelRoute(route = VaultUnlockedNavBarGraph.Settings)
             settings.popUpTo<SettingsGraph.SettingsRoute>()

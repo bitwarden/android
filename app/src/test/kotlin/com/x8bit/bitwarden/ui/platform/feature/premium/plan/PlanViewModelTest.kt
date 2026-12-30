@@ -759,6 +759,7 @@ class PlanViewModelTest : BaseViewModelTest() {
                     isInAppUpgradeAvailable = true,
                     premiumTrial = null,
                     isShowingIncludedFeatures = false,
+                    isCheckoutPending = false,
                 ),
                 awaitItem(),
             )
@@ -819,6 +820,7 @@ class PlanViewModelTest : BaseViewModelTest() {
                         isInAppUpgradeAvailable = true,
                         premiumTrial = null,
                         isShowingIncludedFeatures = false,
+                        isCheckoutPending = false,
                     ),
                     awaitItem(),
                 )
@@ -848,6 +850,7 @@ class PlanViewModelTest : BaseViewModelTest() {
                         isInAppUpgradeAvailable = true,
                         premiumTrial = null,
                         isShowingIncludedFeatures = false,
+                        isCheckoutPending = false,
                     ),
                     awaitItem(),
                 )
@@ -877,6 +880,7 @@ class PlanViewModelTest : BaseViewModelTest() {
                         isInAppUpgradeAvailable = true,
                         premiumTrial = null,
                         isShowingIncludedFeatures = false,
+                        isCheckoutPending = false,
                     ),
                     awaitItem(),
                 )
@@ -900,6 +904,7 @@ class PlanViewModelTest : BaseViewModelTest() {
                         isInAppUpgradeAvailable = true,
                         premiumTrial = null,
                         isShowingIncludedFeatures = false,
+                        isCheckoutPending = false,
                     ),
                     awaitItem(),
                 )
@@ -2073,6 +2078,103 @@ class PlanViewModelTest : BaseViewModelTest() {
         }
 
     @Test
+    fun `a pending checkout should start once when the pricing has loaded`() = runTest {
+        setUpTrialUser()
+        coEvery {
+            mockBillingRepository.getCheckoutSessionUrl()
+        } returns CheckoutSessionResult.Success(url = "https://checkout.stripe.com/session")
+        val viewModel = createViewModel(planMode = PlanMode.Standard, shouldStartCheckout = true)
+
+        viewModel.eventFlow.test {
+            assertEquals(
+                PlanEvent.LaunchBrowser(
+                    url = "https://checkout.stripe.com/session",
+                    authTabData = AuthTabData.CustomScheme(
+                        callbackUrl = "bitwarden://premium-checkout-result",
+                    ),
+                ),
+                awaitItem(),
+            )
+
+            viewModel.trySendAction(PlanAction.RetryPricingClick)
+            expectNoEvents()
+        }
+        assertEquals(DEFAULT_US_TRIAL_STATE, viewModel.stateFlow.value)
+        coVerify(exactly = 1) { mockBillingRepository.getCheckoutSessionUrl() }
+    }
+
+    @Test
+    fun `a pending checkout should wait for the pricing to be retried after it failed`() = runTest {
+        setUpTrialUser()
+        coEvery { mockBillingRepository.getCheckoutSessionUrl() } coAnswers { awaitCancellation() }
+        val viewModel = createViewModel(
+            planMode = PlanMode.Standard,
+            shouldStartCheckout = true,
+            pricingResult = PremiumPlanPricingResult.Error(error = Throwable("Fail")),
+        )
+        assertEquals(
+            DEFAULT_US_TRIAL_STATE.copy(
+                viewState = PlanState.ViewState.Error(
+                    message = BitwardenString.pricing_unavailable.asText(),
+                    type = PlanState.ViewState.Error.Type.PRICING_UNAVAILABLE,
+                ),
+                premiumTrial = US_TRIAL_DETAILS.copy(premiumPriceText = null),
+                isCheckoutPending = true,
+            ),
+            viewModel.stateFlow.value,
+        )
+        coVerify(exactly = 0) { mockBillingRepository.getCheckoutSessionUrl() }
+
+        coEvery { mockBillingRepository.getPremiumPlanPricing() } returns DEFAULT_PRICING_SUCCESS
+        viewModel.trySendAction(PlanAction.RetryPricingClick)
+
+        assertEquals(
+            DEFAULT_US_TRIAL_STATE.copy(
+                dialogState = PlanState.DialogState.Loading(
+                    message = BitwardenString.opening_checkout.asText(),
+                ),
+            ),
+            viewModel.stateFlow.value,
+        )
+        coVerify(exactly = 1) { mockBillingRepository.getCheckoutSessionUrl() }
+    }
+
+    @Test
+    fun `a checkout that already started should not start again when the state is restored`() =
+        runTest {
+            setUpTrialUser()
+
+            val viewModel = createViewModel(
+                initialState = DEFAULT_US_TRIAL_STATE,
+                planMode = PlanMode.Standard,
+                shouldStartCheckout = true,
+            )
+
+            assertEquals(DEFAULT_US_TRIAL_STATE, viewModel.stateFlow.value)
+            coVerify(exactly = 0) { mockBillingRepository.getCheckoutSessionUrl() }
+        }
+
+    @Test
+    fun `a pending checkout should not start while an upgrade is pending`() = runTest {
+        setUpTrialUser()
+        mutableLifecycleStateFlow.value = UpgradeLifecycleState.UpgradePending
+
+        val viewModel = createViewModel(planMode = PlanMode.Standard, shouldStartCheckout = true)
+
+        assertEquals(
+            DEFAULT_US_TRIAL_STATE.copy(
+                viewState = DEFAULT_US_TRIAL_STATE.viewState.let {
+                    (it as PlanState.ViewState.Content.Free.Cloud).copy(
+                        isPremiumUpgradePending = true,
+                    )
+                },
+            ),
+            viewModel.stateFlow.value,
+        )
+        coVerify(exactly = 0) { mockBillingRepository.getCheckoutSessionUrl() }
+    }
+
+    @Test
     fun `trial days remaining updates should update the trial details`() = runTest {
         setUpTrialUser()
         val viewModel = createViewModel(planMode = PlanMode.Standard)
@@ -2259,6 +2361,7 @@ class PlanViewModelTest : BaseViewModelTest() {
     private fun createViewModel(
         initialState: PlanState? = null,
         planMode: PlanMode = PlanMode.Modal,
+        shouldStartCheckout: Boolean = false,
         pricingResult: PremiumPlanPricingResult? = DEFAULT_PRICING_SUCCESS,
         subscriptionResult: SubscriptionResult? = null,
         portalResult: CustomerPortalResult? = null,
@@ -2284,6 +2387,7 @@ class PlanViewModelTest : BaseViewModelTest() {
         }
         return PlanViewModel(
             planMode = planMode,
+            shouldStartCheckout = shouldStartCheckout,
             savedStateHandle = savedStateHandle,
             authRepository = mockAuthRepository,
             billingRepository = mockBillingRepository,
@@ -2340,6 +2444,7 @@ private val DEFAULT_FREE_STATE = PlanState(
     isInAppUpgradeAvailable = true,
     premiumTrial = null,
     isShowingIncludedFeatures = false,
+    isCheckoutPending = false,
 )
 
 private const val ANNUAL_PRICE = 19.99
@@ -2392,6 +2497,7 @@ private val DEFAULT_PREMIUM_LOADED_STATE = PlanState(
     isInAppUpgradeAvailable = true,
     premiumTrial = null,
     isShowingIncludedFeatures = false,
+    isCheckoutPending = false,
 )
 
 private val TRIAL_START_DATE: Instant = Instant.parse("2026-12-03T10:00:00Z")
@@ -2445,4 +2551,5 @@ private val DEFAULT_PREMIUM_LOADING_STATE = PlanState(
     isInAppUpgradeAvailable = true,
     premiumTrial = null,
     isShowingIncludedFeatures = false,
+    isCheckoutPending = false,
 )

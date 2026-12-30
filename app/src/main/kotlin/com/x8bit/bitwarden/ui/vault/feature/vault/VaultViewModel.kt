@@ -503,7 +503,7 @@ class VaultViewModel @Inject constructor(
 
     private fun handlePremiumTrialLastDayDialogKeepPremiumClick() {
         handlePremiumTrialLastDayDialogDismiss()
-        handleUpgradeToPremiumClick()
+        sendEvent(VaultEvent.NavigateToPremiumCheckout)
     }
 
     private fun handlePremiumTrialRowClick() {
@@ -2971,6 +2971,11 @@ sealed class VaultEvent {
      * Navigate to the premium upgrade plan screen.
      */
     data object NavigateToUpgradePremium : VaultEvent()
+
+    /**
+     * Navigate to the plan screen and start the Premium checkout.
+     */
+    data object NavigateToPremiumCheckout : VaultEvent()
 
     /**
      * Navigate to the Plan page in the Settings tab, which shows the Premium trial.

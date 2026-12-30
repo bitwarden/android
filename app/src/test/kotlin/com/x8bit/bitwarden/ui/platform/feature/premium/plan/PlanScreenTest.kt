@@ -1617,6 +1617,7 @@ private val US_TRIAL_STATE = PlanState(
     isInAppUpgradeAvailable = true,
     premiumTrial = US_TRIAL_DETAILS,
     isShowingIncludedFeatures = false,
+    isCheckoutPending = false,
 )
 
 private val NON_US_TRIAL_STATE = US_TRIAL_STATE.copy(
@@ -1654,6 +1655,7 @@ private val DEFAULT_FREE_STATE = PlanState(
     isInAppUpgradeAvailable = true,
     premiumTrial = null,
     isShowingIncludedFeatures = false,
+    isCheckoutPending = false,
 )
 
 private val DEFAULT_PREMIUM_VIEW_STATE = PlanState.ViewState.Content.Premium(

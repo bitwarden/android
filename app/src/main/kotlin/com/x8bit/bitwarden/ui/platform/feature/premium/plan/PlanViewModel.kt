@@ -76,6 +76,7 @@ const val PREMIUM_CHECKOUT_CALLBACK_URL = "bitwarden://premium-checkout-result"
 @HiltViewModel(assistedFactory = PlanViewModel.Factory::class)
 class PlanViewModel @AssistedInject constructor(
     @Assisted planMode: PlanMode,
+    @Assisted shouldStartCheckout: Boolean,
     savedStateHandle: SavedStateHandle,
     private val billingRepository: BillingRepository,
     private val authRepository: AuthRepository,
@@ -124,6 +125,7 @@ class PlanViewModel @AssistedInject constructor(
             planMode = planMode,
             premiumTrial = premiumTrial,
             isShowingIncludedFeatures = false,
+            isCheckoutPending = shouldStartCheckout,
             viewState = when {
                 showsPremiumView -> {
                     // We are loading the premium data.
@@ -159,9 +161,10 @@ class PlanViewModel @AssistedInject constructor(
     @AssistedFactory
     interface Factory {
         /**
-         * Creates a [PlanViewModel] for the given [planMode].
+         * Creates a [PlanViewModel] for the given [planMode]. When [shouldStartCheckout] is
+         * `true`, the checkout starts once the pricing has loaded.
          */
-        fun create(planMode: PlanMode): PlanViewModel
+        fun create(planMode: PlanMode, shouldStartCheckout: Boolean): PlanViewModel
     }
 
     private val currencyFormatter: NumberFormat = createCurrencyFormatter()
@@ -845,6 +848,7 @@ class PlanViewModel @AssistedInject constructor(
                         dialogState = null,
                     )
                 }
+                startPendingCheckout()
             }
 
             is PremiumPlanPricingResult.Error -> {
@@ -858,6 +862,15 @@ class PlanViewModel @AssistedInject constructor(
                     )
                 }
             }
+        }
+    }
+
+    private fun startPendingCheckout() {
+        if (!state.isCheckoutPending) return
+        mutableStateFlow.update { it.copy(isCheckoutPending = false) }
+        onFreeCloudContent { freeState ->
+            // The user has already paid when an upgrade is pending.
+            if (!freeState.isPremiumUpgradePending) handleUpgradeNowClick()
         }
     }
 
@@ -943,6 +956,7 @@ enum class PlanMode {
  * has no trial or has acknowledged that it ended.
  * @property isShowingIncludedFeatures Whether a user in a Premium trial is looking at the Premium
  * features rather than at the trial details.
+ * @property isCheckoutPending Whether the checkout should start once the pricing has loaded.
  */
 @Parcelize
 data class PlanState(
@@ -954,6 +968,7 @@ data class PlanState(
     val isInAppUpgradeAvailable: Boolean,
     val premiumTrial: PremiumTrialDetails?,
     val isShowingIncludedFeatures: Boolean,
+    val isCheckoutPending: Boolean,
 ) : Parcelable {
 
     /**

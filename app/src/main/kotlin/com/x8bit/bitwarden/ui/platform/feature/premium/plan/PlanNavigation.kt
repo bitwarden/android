@@ -23,7 +23,10 @@ fun EntryProviderScope<SettingsGraph>.planDestination(
 ) {
     pushEntry<SettingsGraph.PlanRoute> {
         PlanScreen(
-            viewModel = planViewModel(planMode = PlanMode.Standard),
+            viewModel = planViewModel(
+                planMode = PlanMode.Standard,
+                shouldStartCheckout = false,
+            ),
             onNavigateBack = onNavigateBack,
             onNavigateToUpgradedToPremium = onNavigateToUpgradedToPremium,
             onNavigateToVault = onNavigateToVault,
@@ -38,9 +41,12 @@ fun EntryProviderScope<VaultUnlockedGraph>.planModalDestination(
     onNavigateBack: () -> Unit,
     onNavigateToUpgradedToPremium: () -> Unit,
 ) {
-    slideUpEntry<VaultUnlockedGraph.PlanModalRoute> {
+    slideUpEntry<VaultUnlockedGraph.PlanModalRoute> { route ->
         PlanScreen(
-            viewModel = planViewModel(planMode = PlanMode.Modal),
+            viewModel = planViewModel(
+                planMode = PlanMode.Modal,
+                shouldStartCheckout = route.shouldStartCheckout,
+            ),
             onNavigateBack = onNavigateBack,
             onNavigateToUpgradedToPremium = onNavigateToUpgradedToPremium,
             onNavigateToVault = onNavigateBack,
@@ -51,8 +57,11 @@ fun EntryProviderScope<VaultUnlockedGraph>.planModalDestination(
 @Composable
 private fun planViewModel(
     planMode: PlanMode,
+    shouldStartCheckout: Boolean,
 ): PlanViewModel = hiltViewModel<PlanViewModel, PlanViewModel.Factory>(
-    creationCallback = { factory -> factory.create(planMode = planMode) },
+    creationCallback = { factory ->
+        factory.create(planMode = planMode, shouldStartCheckout = shouldStartCheckout)
+    },
 )
 
 /**
@@ -63,8 +72,13 @@ fun NavigationController<SettingsGraph>.navigateToPlan() {
 }
 
 /**
- * Navigate to the plan screen (modal, at the vault unlocked root level).
+ * Navigate to the plan screen (modal, at the vault unlocked root level). When
+ * [shouldStartCheckout] is `true`, the checkout starts without another tap.
  */
-fun NavigationController<VaultUnlockedGraph>.navigateToPlanModal() {
-    this.navigate(route = VaultUnlockedGraph.PlanModalRoute)
+fun NavigationController<VaultUnlockedGraph>.navigateToPlanModal(
+    shouldStartCheckout: Boolean = false,
+) {
+    this.navigate(
+        route = VaultUnlockedGraph.PlanModalRoute(shouldStartCheckout = shouldStartCheckout),
+    )
 }

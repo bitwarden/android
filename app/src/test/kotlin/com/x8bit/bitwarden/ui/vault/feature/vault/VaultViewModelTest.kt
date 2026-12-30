@@ -5195,9 +5195,8 @@ class VaultViewModelTest : BaseViewModelTest() {
 
     @Suppress("MaxLineLength")
     @Test
-    fun `PremiumTrialLastDayDialogKeepPremiumClick should mark the reminder shown and emit NavigateToUpgradePremium`() =
+    fun `PremiumTrialLastDayDialogKeepPremiumClick should mark the reminder shown and emit NavigateToPremiumCheckout`() =
         runTest {
-            every { premiumStateManager.isInAppUpgradeAvailable() } returns true
             mutableIsInAppUpgradeAvailableFlow.value = true
             mutablePremiumTrialPromptStateFlow.value = PremiumTrialPrompt.LAST_DAY
             val viewModel = createViewModel()
@@ -5211,7 +5210,7 @@ class VaultViewModelTest : BaseViewModelTest() {
 
             viewModel.eventFlow.test {
                 viewModel.trySendAction(VaultAction.PremiumTrialLastDayDialogKeepPremiumClick)
-                assertEquals(VaultEvent.NavigateToUpgradePremium, awaitItem())
+                assertEquals(VaultEvent.NavigateToPremiumCheckout, awaitItem())
             }
 
             verify(exactly = 1) { premiumTrialManager.markPremiumTrialLastDayDialogShown() }

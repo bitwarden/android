@@ -92,6 +92,7 @@ class VaultScreenTest : BitwardenComposeTest() {
     private var onNavigateToAboutCalled = false
     private var onNavigateToAutofillCalled = false
     private var onNavigateToPlanCalled = false
+    private var onNavigateToPremiumCheckoutCalled = false
     private var onNavigateToPremiumTrialCalled = false
     private var onNavigateToImportLoginsCalled = false
     private var onNavigateToSetupAutofillCalled = false
@@ -143,6 +144,7 @@ class VaultScreenTest : BitwardenComposeTest() {
                 onNavigateToAboutScreen = { onNavigateToAboutCalled = true },
                 onNavigateToAutofillScreen = { onNavigateToAutofillCalled = true },
                 onNavigateToPlan = { onNavigateToPlanCalled = true },
+                onNavigateToPremiumCheckout = { onNavigateToPremiumCheckoutCalled = true },
                 onNavigateToPremiumTrial = { onNavigateToPremiumTrialCalled = true },
             )
         }
@@ -3356,6 +3358,12 @@ class VaultScreenTest : BitwardenComposeTest() {
     fun `when NavigateToUpgradePremium is sent, it should call onNavigateToPlan`() {
         mutableEventFlow.tryEmit(VaultEvent.NavigateToUpgradePremium)
         assertTrue(onNavigateToPlanCalled)
+    }
+
+    @Test
+    fun `when NavigateToPremiumCheckout is sent, it should call onNavigateToPremiumCheckout`() {
+        mutableEventFlow.tryEmit(VaultEvent.NavigateToPremiumCheckout)
+        assertTrue(onNavigateToPremiumCheckoutCalled)
     }
 
     @Test
