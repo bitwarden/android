@@ -284,20 +284,20 @@ class PremiumTrialManagerImpl(
     }
 
     /**
-     * Emits the [PremiumTrialRowState] for the given [inputs]. When that is
-     * [PremiumTrialRowState.Ended], emits again once the row's 7 days are over.
+     * Emits the [PremiumTrialRowState] for the given [inputs]. When the trial has ended, emits
+     * again once the row's 7 days are over.
      */
     private fun premiumTrialRowStateChangesFlow(
         inputs: PremiumTrialRowInputs,
     ): Flow<PremiumTrialRowState> = flow {
-        val rowState = inputs.toPremiumTrialRowState(clock = clock)
-        emit(rowState)
-        if (rowState != PremiumTrialRowState.Ended) return@flow
-        val endedRowEndDate = (inputs.trialState as? PremiumTrialState.Ended)
-            ?.endedRowEndDate
-            ?: return@flow
-        val millisUntilRowEnds = Duration.between(clock.instant(), endedRowEndDate).toMillis()
-        delay(timeMillis = millisUntilRowEnds.coerceAtLeast(0L) + 1L)
+        emit(inputs.toPremiumTrialRowState(clock = clock))
+        if (inputs.trialState !is PremiumTrialState.Ended) return@flow
+        val timeUntilRowEnds = Duration.between(
+            clock.instant(),
+            inputs.trialState.endedRowEndDate,
+        )
+        // The extra millisecond makes up for toMillis rounding down.
+        delay(timeMillis = timeUntilRowEnds.toMillis() + 1L)
         emit(inputs.toPremiumTrialRowState(clock = clock))
     }
 }

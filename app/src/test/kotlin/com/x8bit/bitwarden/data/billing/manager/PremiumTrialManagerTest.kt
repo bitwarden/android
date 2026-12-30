@@ -635,6 +635,37 @@ class PremiumTrialManagerTest {
             assertEquals(PremiumTrialRowState.None, manager.premiumTrialRowStateFlow.value)
         }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Suppress("MaxLineLength")
+    @Test
+    fun `premiumTrialRowStateFlow should emit None when the 7 days end partway through a millisecond`() =
+        runTest {
+            val schedulerClock = mockk<Clock> {
+                every { instant() } answers {
+                    fixedClock.instant().plusMillis(testScheduler.currentTime)
+                }
+                every { zone } returns ZoneOffset.UTC
+            }
+            val rowEndDate = fixedClock.instant().plusNanos(1_500_000)
+            fakeAuthDiskSource.userState = userStateJsonWith(
+                account = createAccountJson(
+                    premiumTrialEndDate = rowEndDate.minus(Duration.ofDays(7)),
+                ),
+            )
+            val manager = createManager(
+                clock = schedulerClock,
+                dispatcherManager = FakeDispatcherManager(
+                    unconfined = UnconfinedTestDispatcher(testScheduler),
+                ),
+            )
+            assertEquals(PremiumTrialRowState.Ended, manager.premiumTrialRowStateFlow.value)
+
+            testScheduler.advanceTimeBy(delayTimeMillis = 2L)
+            testScheduler.runCurrent()
+
+            assertEquals(PremiumTrialRowState.None, manager.premiumTrialRowStateFlow.value)
+        }
+
     @Test
     fun `isPremiumTrialEndAcknowledgedFlow should follow acknowledgePremiumTrialEnd`() = runTest {
         val manager = createManager()
