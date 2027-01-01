@@ -31,7 +31,8 @@ internal class AccessibilityParserImpl(
             .findAccessibilityNodeInfoList(rootNode = rootNode) { it.isFillable }
         val focusedNodes = nodes.filter { it.isFocused }
         val isBrowser = rootNode.packageName?.toString()?.getSupportedBrowserOrNull() != null
-        if (!isBrowser && (focusedNodes.isEmpty() || focusedNodes.any { !it.hasWebRole })) {
+        val shouldUseNativeFields = focusedNodes.isEmpty() || focusedNodes.any { !it.hasWebRole }
+        if (!isBrowser && shouldUseNativeFields) {
             return buildFillableFields(uri = uri, nodes = nodes.filter { !it.hasWebRole })
         }
         val focusedNode = focusedNodes.singleOrNull()
