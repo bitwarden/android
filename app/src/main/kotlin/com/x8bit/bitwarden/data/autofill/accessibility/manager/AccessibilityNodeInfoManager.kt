@@ -17,11 +17,12 @@ interface AccessibilityNodeInfoManager {
      * A helper function for retrieving the appropriate nodes based on the given [predicate].
      *
      * This function is recursive but will stop recurring if the depth it reaches is greater than
-     * the [maxRecursionDepth].
+     * the [maxRecursionDepth]. The children of nodes that match [isBoundary] are not searched.
      */
     fun findAccessibilityNodeInfoList(
         rootNode: AccessibilityNodeInfo,
         maxRecursionDepth: Int = DEFAULT_MAX_RECURSION_DEPTH,
+        isBoundary: (AccessibilityNodeInfo) -> Boolean = { false },
         predicate: (AccessibilityNodeInfo) -> Boolean,
     ): List<AccessibilityNodeInfo>
 

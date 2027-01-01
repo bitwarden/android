@@ -7,6 +7,7 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
+import io.mockk.verify
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
@@ -44,11 +45,15 @@ class AccessibilityNodeInfoManagerTest {
 
     @Test
     fun `findAccessibilityNodeInfoList with a high recursion depth should return an empty list`() {
-        // This node will always returns itself, so it should recur until it hits the max depth
+        // These nodes always return each other, so it should recur until it hits the max depth
+        val childNode = mockk<AccessibilityNodeInfo> {
+            every { childCount } returns 1
+        }
         val accessibilityNodeInfo = mockk<AccessibilityNodeInfo> {
             every { childCount } returns 1
-            every { getChild(any()) } returns this
+            every { getChild(any()) } returns childNode
         }
+        every { childNode.getChild(any()) } returns accessibilityNodeInfo
 
         val result = accessibilityNodeInfoManager.findAccessibilityNodeInfoList(
             rootNode = accessibilityNodeInfo,
@@ -112,6 +117,47 @@ class AccessibilityNodeInfoManagerTest {
             ),
             result,
         )
+    }
+
+    @Test
+    fun `findAccessibilityNodeInfoList should not search a child that is the same as its parent`() {
+        val accessibilityNodeInfo = mockk<AccessibilityNodeInfo> {
+            every { childCount } returns 1
+            every { getChild(0) } returns this
+        }
+
+        val result = accessibilityNodeInfoManager.findAccessibilityNodeInfoList(
+            rootNode = accessibilityNodeInfo,
+            predicate = { false },
+        )
+
+        assertEquals(emptyList<AccessibilityNodeInfo>(), result)
+        verify(exactly = 1) { accessibilityNodeInfo.getChild(0) }
+    }
+
+    @Test
+    fun `findAccessibilityNodeInfoList should not search the children of a boundary`() {
+        val boundaryNode = mockk<AccessibilityNodeInfo> {
+            every { isPassword } returns false
+        }
+        val passwordNode = mockk<AccessibilityNodeInfo> {
+            every { isPassword } returns true
+        }
+        val rootNode = mockk<AccessibilityNodeInfo> {
+            every { isPassword } returns false
+            every { childCount } returns 2
+            every { getChild(0) } returns boundaryNode
+            every { getChild(1) } returns passwordNode
+        }
+
+        val result = accessibilityNodeInfoManager.findAccessibilityNodeInfoList(
+            rootNode = rootNode,
+            isBoundary = { it == boundaryNode },
+            predicate = { it.isPassword },
+        )
+
+        assertEquals(listOf(passwordNode), result)
+        verify(exactly = 0) { boundaryNode.getChild(any()) }
     }
 
     @Suppress("MaxLineLength")

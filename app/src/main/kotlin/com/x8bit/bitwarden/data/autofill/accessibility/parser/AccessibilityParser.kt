@@ -10,6 +10,9 @@ import com.x8bit.bitwarden.data.autofill.accessibility.model.FillableFields
 interface AccessibilityParser {
     /**
      * Parses the fillable fields from [rootNode].
+     *
+     * Web content is only fillable when one of its fields is focused, and only fields from the same
+     * document are returned.
      */
     fun parseForFillableFields(rootNode: AccessibilityNodeInfo, uri: Uri): FillableFields
 
