@@ -135,6 +135,31 @@ class AccessibilityNodeInfoManagerTest {
         verify(exactly = 1) { accessibilityNodeInfo.getChild(0) }
     }
 
+    @Test
+    fun `findAccessibilityNodeInfoList should not search the children of a boundary`() {
+        val boundaryNode = mockk<AccessibilityNodeInfo> {
+            every { isPassword } returns false
+        }
+        val passwordNode = mockk<AccessibilityNodeInfo> {
+            every { isPassword } returns true
+        }
+        val rootNode = mockk<AccessibilityNodeInfo> {
+            every { isPassword } returns false
+            every { childCount } returns 2
+            every { getChild(0) } returns boundaryNode
+            every { getChild(1) } returns passwordNode
+        }
+
+        val result = accessibilityNodeInfoManager.findAccessibilityNodeInfoList(
+            rootNode = rootNode,
+            isBoundary = { it == boundaryNode },
+            predicate = { it.isPassword },
+        )
+
+        assertEquals(listOf(passwordNode), result)
+        verify(exactly = 0) { boundaryNode.getChild(any()) }
+    }
+
     @Suppress("MaxLineLength")
     @Test
     fun `findUsernameAccessibilityNodeInfo with null uri path and no password fields should return null`() {

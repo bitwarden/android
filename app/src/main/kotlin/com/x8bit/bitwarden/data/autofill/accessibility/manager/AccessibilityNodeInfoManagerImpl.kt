@@ -15,12 +15,14 @@ class AccessibilityNodeInfoManagerImpl : AccessibilityNodeInfoManager {
     override fun findAccessibilityNodeInfoList(
         rootNode: AccessibilityNodeInfo,
         maxRecursionDepth: Int,
+        isBoundary: (AccessibilityNodeInfo) -> Boolean,
         predicate: (AccessibilityNodeInfo) -> Boolean,
     ): List<AccessibilityNodeInfo> =
         findAccessibilityNodeInfoList(
             rootNode = rootNode,
             maxRecursionDepth = maxRecursionDepth,
             currentRecursionDepth = 0,
+            isBoundary = isBoundary,
             predicate = predicate,
         )
 
@@ -54,9 +56,11 @@ class AccessibilityNodeInfoManagerImpl : AccessibilityNodeInfoManager {
         rootNode: AccessibilityNodeInfo,
         maxRecursionDepth: Int,
         currentRecursionDepth: Int,
+        isBoundary: (AccessibilityNodeInfo) -> Boolean,
         predicate: (AccessibilityNodeInfo) -> Boolean,
     ): List<AccessibilityNodeInfo> {
         if (predicate(rootNode)) return listOf(rootNode)
+        if (isBoundary(rootNode)) return emptyList()
         if (currentRecursionDepth >= maxRecursionDepth) return emptyList()
         val childNodeCount = rootNode.childCount - 1
         if (childNodeCount > MAX_NODE_COUNT) log(message = "Too many child iterations.")
@@ -70,6 +74,7 @@ class AccessibilityNodeInfoManagerImpl : AccessibilityNodeInfoManager {
                     rootNode = childNode,
                     maxRecursionDepth = maxRecursionDepth,
                     currentRecursionDepth = currentRecursionDepth + 1,
+                    isBoundary = isBoundary,
                     predicate = predicate,
                 )
             }
