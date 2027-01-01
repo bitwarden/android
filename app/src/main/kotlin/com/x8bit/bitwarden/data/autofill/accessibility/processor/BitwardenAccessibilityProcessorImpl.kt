@@ -13,6 +13,7 @@ import com.x8bit.bitwarden.data.autofill.accessibility.model.AccessibilityAction
 import com.x8bit.bitwarden.data.autofill.accessibility.model.FillableFields
 import com.x8bit.bitwarden.data.autofill.accessibility.parser.AccessibilityParser
 import com.x8bit.bitwarden.data.autofill.accessibility.util.fillTextField
+import com.x8bit.bitwarden.data.autofill.accessibility.util.isSameOriginOrApp
 import com.x8bit.bitwarden.data.autofill.accessibility.util.isSystemPackage
 import com.x8bit.bitwarden.data.autofill.accessibility.util.shouldSkipPackage
 import com.x8bit.bitwarden.data.autofill.model.AutofillSelectionData
@@ -118,6 +119,18 @@ class BitwardenAccessibilityProcessorImpl(
         attemptFill: AccessibilityAction.AttemptFill,
     ) {
         val loginView = attemptFill.cipherView.login ?: return
+        // Only fill the website or app that the login was selected for.
+        val isSameTarget = accessibilityParser
+            .parseForUriOrPackageName(rootNode = rootNode)
+            ?.isSameOriginOrApp(other = attemptFill.uri) == true
+        if (!isSameTarget) {
+            Timber.d("Skipping autofill since the current uri does not match the selected one.")
+            toastManager.show(
+                messageId = BitwardenString.the_website_or_app_changed_try_again,
+                duration = Toast.LENGTH_LONG,
+            )
+            return
+        }
         val fields = accessibilityParser.parseForFillableFields(
             rootNode = rootNode,
             uri = attemptFill.uri,

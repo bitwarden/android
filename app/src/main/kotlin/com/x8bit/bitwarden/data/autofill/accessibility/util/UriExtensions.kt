@@ -15,3 +15,9 @@ fun String.toUriOrNull(): Uri? =
     } catch (_: URISyntaxException) {
         null
     }
+
+/**
+ * Determines if this [Uri] and the [other] one represent the same website origin or app.
+ */
+fun Uri.isSameOriginOrApp(other: Uri): Boolean =
+    this.scheme == other.scheme && this.authority == other.authority

@@ -417,6 +417,7 @@ Scanning will happen automatically.</string>
     <string name="autofill_tile_uri_not_found">No password fields detected</string>
     <string name="select_a_username_or_password_field_and_try_again">Select a username or password field and try again</string>
     <string name="autofill_is_not_supported_in_embedded_forms">Autofill is not supported in embedded forms</string>
+    <string name="the_website_or_app_changed_try_again">The website or app changed. Try again.</string>
     <string name="soft_deleting">Sending to trash…</string>
     <string name="item_soft_deleted">Item has been sent to trash.</string>
     <string name="restore">Restore</string>

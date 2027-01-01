@@ -446,6 +446,7 @@ class BitwardenAccessibilityProcessorTest {
         every { launcherPackageNameManager.launcherPackages } returns emptyList()
         every { accessibilityAutofillManager.accessibilityAction } returns attemptFill
         every { accessibilityAutofillManager.accessibilityAction = null } just runs
+        every { accessibilityParser.parseForUriOrPackageName(rootNode = node) } returns uri
         every {
             accessibilityParser.parseForFillableFields(rootNode = node, uri = uri)
         } returns fillableFields
@@ -501,6 +502,7 @@ class BitwardenAccessibilityProcessorTest {
         every {
             accessibilityAutofillManager.accessibilityAction
         } returns AccessibilityAction.AttemptFill(cipherView = cipherView, uri = uri)
+        every { accessibilityParser.parseForUriOrPackageName(rootNode = node) } returns uri
         every {
             accessibilityParser.parseForFillableFields(rootNode = node, uri = uri)
         } returns FOCUS_REQUIRED_FIELDS
@@ -514,6 +516,41 @@ class BitwardenAccessibilityProcessorTest {
                 messageId = BitwardenString.select_a_username_or_password_field_and_try_again,
                 duration = Toast.LENGTH_LONG,
             )
+        }
+    }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `processAccessibilityEvent with AttemptFill and a non-matching uri should show toast`() {
+        val currentUris = listOf(
+            createMockUri(authority = "other.com"),
+            createMockUri(scheme = "http"),
+            createMockUri(scheme = "androidapp"),
+            null,
+        )
+        currentUris.forEach { currentUri ->
+            val node = setupValidNode()
+            val cipherView = mockk<CipherView> { every { login } returns mockk() }
+            every {
+                accessibilityAutofillManager.accessibilityAction
+            } returns AccessibilityAction.AttemptFill(cipherView = cipherView, uri = MOCK_URI)
+            every {
+                accessibilityParser.parseForUriOrPackageName(rootNode = node)
+            } returns currentUri
+
+            bitwardenAccessibilityProcessor.processAccessibilityEvent(
+                event = mockk { every { source } returns node },
+            ) { null }
+        }
+
+        verify(exactly = currentUris.size) {
+            toastManager.show(
+                messageId = BitwardenString.the_website_or_app_changed_try_again,
+                duration = Toast.LENGTH_LONG,
+            )
+        }
+        verify(exactly = 0) {
+            accessibilityParser.parseForFillableFields(rootNode = any(), uri = any())
         }
     }
 
