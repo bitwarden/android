@@ -62,7 +62,7 @@ class AccessibilityNodeInfoManagerImpl : AccessibilityNodeInfoManager {
         if (childNodeCount > MAX_NODE_COUNT) log(message = "Too many child iterations.")
         return (0..childNodeCount.coerceAtMost(maximumValue = MAX_NODE_COUNT)).flatMap {
             val childNode = rootNode.getChild(it) ?: return@flatMap emptyList()
-            if (childNode.hashCode() == this.hashCode()) {
+            if (childNode == rootNode) {
                 log(message = "Child node is the same as parent for some reason.")
                 emptyList()
             } else {
