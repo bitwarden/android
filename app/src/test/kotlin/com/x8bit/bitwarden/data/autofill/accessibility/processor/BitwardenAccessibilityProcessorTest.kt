@@ -291,7 +291,7 @@ class BitwardenAccessibilityProcessorTest {
         every { accessibilityParser.parseForUriOrPackageName(rootNode = node) } returns uri
         every {
             accessibilityParser.parseForFillableFields(rootNode = node, uri = uri)
-        } returns mockk { every { hasFields } returns false }
+        } returns FillableFields(usernameField = null, passwordFields = emptyList())
 
         bitwardenAccessibilityProcessor.processAccessibilityEvent(event = event) { rootNode }
 
@@ -428,7 +428,7 @@ class BitwardenAccessibilityProcessorTest {
             usernameField = mockUsernameField,
             passwordFields = listOf(mockPasswordField),
         )
-        val uri = mockk<Uri>()
+        val uri = MOCK_URI
         val attemptFill = AccessibilityAction.AttemptFill(cipherView = cipherView, uri = uri)
         val rootNode = mockk<AccessibilityNodeInfo> {
             every { packageName } returns testPackageName
@@ -465,4 +465,108 @@ class BitwardenAccessibilityProcessorTest {
             mockPasswordField.fillTextField(testPassword)
         }
     }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `processAccessibilityEvent with AttemptParseUri and focus required should show the focus toast`() {
+        val node = setupValidNode()
+        val uri = mockk<Uri>()
+        every {
+            accessibilityAutofillManager.accessibilityAction
+        } returns AccessibilityAction.AttemptParseUri
+        every { accessibilityParser.parseForUriOrPackageName(rootNode = node) } returns uri
+        every {
+            accessibilityParser.parseForFillableFields(rootNode = node, uri = uri)
+        } returns FOCUS_REQUIRED_FIELDS
+
+        bitwardenAccessibilityProcessor.processAccessibilityEvent(
+            event = mockk { every { source } returns node },
+        ) { null }
+
+        verify(exactly = 1) {
+            toastManager.show(
+                messageId = BitwardenString.select_a_username_or_password_field_and_try_again,
+                duration = Toast.LENGTH_LONG,
+            )
+        }
+        verify(exactly = 0) { context.startActivity(any()) }
+    }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `processAccessibilityEvent with AttemptFill and focus required should show the focus toast`() {
+        val node = setupValidNode()
+        val uri = MOCK_URI
+        val cipherView = mockk<CipherView> { every { login } returns mockk() }
+        every {
+            accessibilityAutofillManager.accessibilityAction
+        } returns AccessibilityAction.AttemptFill(cipherView = cipherView, uri = uri)
+        every {
+            accessibilityParser.parseForFillableFields(rootNode = node, uri = uri)
+        } returns FOCUS_REQUIRED_FIELDS
+
+        bitwardenAccessibilityProcessor.processAccessibilityEvent(
+            event = mockk { every { source } returns node },
+        ) { null }
+
+        verify(exactly = 1) {
+            toastManager.show(
+                messageId = BitwardenString.select_a_username_or_password_field_and_try_again,
+                duration = Toast.LENGTH_LONG,
+            )
+        }
+    }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `processAccessibilityEvent with AttemptParseUri and embedded document should show the embedded toast`() {
+        val node = setupValidNode()
+        every {
+            accessibilityAutofillManager.accessibilityAction
+        } returns AccessibilityAction.AttemptParseUri
+        every { accessibilityParser.parseForUriOrPackageName(rootNode = node) } returns MOCK_URI
+        every {
+            accessibilityParser.parseForFillableFields(rootNode = node, uri = MOCK_URI)
+        } returns FOCUS_REQUIRED_FIELDS.copy(
+            unfillableReason = FillableFields.UnfillableReason.EMBEDDED_DOCUMENT,
+        )
+
+        bitwardenAccessibilityProcessor.processAccessibilityEvent(
+            event = mockk { every { source } returns node },
+        ) { null }
+
+        verify(exactly = 1) {
+            toastManager.show(
+                messageId = BitwardenString.autofill_is_not_supported_in_embedded_forms,
+                duration = Toast.LENGTH_LONG,
+            )
+        }
+    }
+
+    private fun setupValidNode(): AccessibilityNodeInfo {
+        every { powerManager.isInteractive } returns true
+        every { launcherPackageNameManager.launcherPackages } returns emptyList()
+        every { accessibilityAutofillManager.accessibilityAction = null } just runs
+        return mockk {
+            every { isSystemPackage } returns false
+            every { shouldSkipPackage } returns false
+            every { packageName } returns "com.android.chrome"
+        }
+    }
 }
+
+private val FOCUS_REQUIRED_FIELDS: FillableFields = FillableFields(
+    usernameField = null,
+    passwordFields = emptyList(),
+    unfillableReason = FillableFields.UnfillableReason.FOCUS_REQUIRED,
+)
+
+private fun createMockUri(
+    scheme: String = "https",
+    authority: String = "example.com",
+): Uri = mockk {
+    every { this@mockk.scheme } returns scheme
+    every { this@mockk.authority } returns authority
+}
+
+private val MOCK_URI: Uri = createMockUri()

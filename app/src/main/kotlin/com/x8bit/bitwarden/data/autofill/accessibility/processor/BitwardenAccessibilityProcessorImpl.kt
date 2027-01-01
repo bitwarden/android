@@ -10,6 +10,7 @@ import com.bitwarden.ui.platform.resource.BitwardenString
 import com.x8bit.bitwarden.data.autofill.accessibility.manager.AccessibilityAutofillManager
 import com.x8bit.bitwarden.data.autofill.accessibility.manager.LauncherPackageNameManager
 import com.x8bit.bitwarden.data.autofill.accessibility.model.AccessibilityAction
+import com.x8bit.bitwarden.data.autofill.accessibility.model.FillableFields
 import com.x8bit.bitwarden.data.autofill.accessibility.parser.AccessibilityParser
 import com.x8bit.bitwarden.data.autofill.accessibility.util.fillTextField
 import com.x8bit.bitwarden.data.autofill.accessibility.util.isSystemPackage
@@ -94,29 +95,22 @@ class BitwardenAccessibilityProcessorImpl(
     }
 
     private fun handleAttemptParseUri(rootNode: AccessibilityNodeInfo) {
-        accessibilityParser
-            .parseForUriOrPackageName(rootNode = rootNode)
-            ?.takeIf {
-                accessibilityParser
-                    .parseForFillableFields(rootNode = rootNode, uri = it)
-                    .hasFields
-            }
-            ?.let { uri ->
-                context.startActivity(
-                    createAutofillSelectionIntent(
-                        context = context,
-                        framework = AutofillSelectionData.Framework.ACCESSIBILITY,
-                        type = AutofillSelectionData.Type.LOGIN,
-                        uri = uri.toString(),
-                    ),
-                )
-            }
-            ?: run {
-                toastManager.show(
-                    messageId = BitwardenString.autofill_tile_uri_not_found,
-                    duration = Toast.LENGTH_LONG,
-                )
-            }
+        val uri = accessibilityParser.parseForUriOrPackageName(rootNode = rootNode)
+        val fields = uri?.let {
+            accessibilityParser.parseForFillableFields(rootNode = rootNode, uri = it)
+        }
+        if (fields?.hasFields == true) {
+            context.startActivity(
+                createAutofillSelectionIntent(
+                    context = context,
+                    framework = AutofillSelectionData.Framework.ACCESSIBILITY,
+                    type = AutofillSelectionData.Type.LOGIN,
+                    uri = uri.toString(),
+                ),
+            )
+        } else {
+            showNoFieldsToast(reason = fields?.unfillableReason)
+        }
     }
 
     private fun handleAttemptFill(
@@ -128,9 +122,30 @@ class BitwardenAccessibilityProcessorImpl(
             rootNode = rootNode,
             uri = attemptFill.uri,
         )
+        if (!fields.hasFields) {
+            showNoFieldsToast(reason = fields.unfillableReason)
+            return
+        }
         fields.usernameField?.fillTextField(value = loginView.username)
         fields.passwordFields.forEach { passwordField ->
             passwordField.fillTextField(value = loginView.password)
         }
+    }
+
+    private fun showNoFieldsToast(reason: FillableFields.UnfillableReason?) {
+        toastManager.show(
+            messageId = when (reason) {
+                FillableFields.UnfillableReason.FOCUS_REQUIRED -> {
+                    BitwardenString.select_a_username_or_password_field_and_try_again
+                }
+
+                FillableFields.UnfillableReason.EMBEDDED_DOCUMENT -> {
+                    BitwardenString.autofill_is_not_supported_in_embedded_forms
+                }
+
+                null -> BitwardenString.autofill_tile_uri_not_found
+            },
+            duration = Toast.LENGTH_LONG,
+        )
     }
 }
