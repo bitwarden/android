@@ -353,6 +353,99 @@ class CipherMatchingManagerTest {
             assertEquals(expected, actual)
         }
 
+    @Suppress("MaxLineLength")
+    @Test
+    fun `filterCiphersForMatches with starts with matching should match the same host when the saved URI has no path`() =
+        runTest {
+            val cipher = createStartsWithCipher(savedUri = "https://example.com")
+
+            listOf(
+                "https://example.com",
+                "https://example.com/",
+                "https://example.com/login",
+                "https://example.com?a=b",
+                "https://example.com#a",
+            )
+                .forEach { matchUri ->
+                    setupMocksForUri(uri = matchUri)
+
+                    val actual = cipherMatchingManager.filterCiphersForMatches(
+                        cipherListViews = listOf(cipher),
+                        matchUri = matchUri,
+                    )
+
+                    assertEquals(listOf(cipher), actual, matchUri)
+                }
+        }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `filterCiphersForMatches with starts with matching should not match a different host or port when the saved URI has no path`() =
+        runTest {
+            val cipher = createStartsWithCipher(savedUri = "https://example.com")
+
+            listOf(
+                "https://example.com.test",
+                "https://example.community",
+                "https://example.com:8080",
+                "https://example.com@example.test",
+            )
+                .forEach { matchUri ->
+                    setupMocksForUri(uri = matchUri)
+
+                    val actual = cipherMatchingManager.filterCiphersForMatches(
+                        cipherListViews = listOf(cipher),
+                        matchUri = matchUri,
+                    )
+
+                    assertEquals(emptyList<CipherListView>(), actual, matchUri)
+                }
+        }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `filterCiphersForMatches with starts with matching should not match a longer host for any scheme`() =
+        runTest {
+            listOf(
+                "androidapp://com.example" to "androidapp://com.example.app",
+                "HTTPS://example.com" to "HTTPS://example.com.test",
+            )
+                .forEach { (savedUri, matchUri) ->
+                    val cipher = createStartsWithCipher(savedUri = savedUri)
+                    setupMocksForUri(uri = matchUri)
+
+                    val actual = cipherMatchingManager.filterCiphersForMatches(
+                        cipherListViews = listOf(cipher),
+                        matchUri = matchUri,
+                    )
+
+                    assertEquals(emptyList<CipherListView>(), actual, matchUri)
+                }
+        }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `filterCiphersForMatches with starts with matching should match by prefix when the saved URI has a path, query, fragment or no scheme`() =
+        runTest {
+            listOf(
+                "https://example.com/log" to "https://example.com/login",
+                "https://example.com?a" to "https://example.com?ab",
+                "https://example.com#a" to "https://example.com#ab",
+                "example.com" to "example.com.test",
+            )
+                .forEach { (savedUri, matchUri) ->
+                    val cipher = createStartsWithCipher(savedUri = savedUri)
+                    setupMocksForUri(uri = matchUri)
+
+                    val actual = cipherMatchingManager.filterCiphersForMatches(
+                        cipherListViews = listOf(cipher),
+                        matchUri = matchUri,
+                    )
+
+                    assertEquals(listOf(cipher), actual, matchUri)
+                }
+        }
+
     @Test
     fun `filterCiphersForMatches should skip ciphers without login details`() =
         runTest {
@@ -473,6 +566,31 @@ class CipherMatchingManagerTest {
         return mockk {
             every { type } returns CipherListViewType.Login(loginListView)
         }
+    }
+
+    /**
+     * Creates a cipher with a single [savedUri] that uses starts with matching.
+     */
+    private fun createStartsWithCipher(savedUri: String): CipherListView {
+        val loginUriView: LoginUriView = mockk {
+            every { match } returns UriMatchType.STARTS_WITH
+            every { uri } returns savedUri
+        }
+        val loginView: LoginListView = mockk {
+            every { uris } returns listOf(loginUriView)
+        }
+        return mockk {
+            every { type } returns CipherListViewType.Login(loginView)
+        }
+    }
+
+    /**
+     * Sets up the URI parsing mocks for a [uri].
+     */
+    private fun setupMocksForUri(uri: String) {
+        every { uri.isAndroidApp() } returns uri.startsWith("androidapp://")
+        every { uri.getDomainOrNull(resourceCacheManager = resourceCacheManager) } returns null
+        every { uri.getWebHostFromAndroidUriOrNull() } returns null
     }
 
     /**
