@@ -3,6 +3,18 @@
     {
       "type": "android",
       "info": {
+        "package_name": "com.ardia.browser.android",
+        "signatures": [
+          {
+            "build": "release",
+            "cert_fingerprint_sha256": "8A:B5:0E:90:D9:09:5D:F3:6A:0C:C7:EA:61:AD:AD:2B:DD:58:26:27:52:D2:9F:1B:83:D9:EA:69:62:41:98:BC"
+          }
+        ]
+      }
+    },
+    {
+      "type": "android",
+      "info": {
         "package_name": "com.iode.firefox",
         "signatures": [
           {
