@@ -28,6 +28,17 @@ import kotlinx.coroutines.flow.mapNotNull
 private const val GET_DOMAINS_TIMEOUT_MS: Long = 1_000L
 
 /**
+ * Matches a URI that has a scheme and a host but no path, query or fragment.
+ */
+private val HOST_ONLY_URI_REGEX =
+    Regex("""^[a-z][a-z0-9+.-]*://[^/?#]+$""", RegexOption.IGNORE_CASE)
+
+/**
+ * The characters that can directly follow the host in a URI.
+ */
+private const val HOST_TERMINATORS: String = "/?#"
+
+/**
  * The default [CipherMatchingManager] implementation. This class is responsible for matching
  * ciphers based on special criteria.
  */
@@ -245,7 +256,7 @@ private fun LoginUriView.checkForMatch(
                     ?: MatchResult.NONE
             }
 
-            UriMatchType.STARTS_WITH -> exactIfTrue(matchUri.startsWith(loginViewUri))
+            UriMatchType.STARTS_WITH -> exactIfTrue(matchUri.startsWithUri(loginViewUri))
         }
     } else {
         MatchResult.NONE
@@ -277,6 +288,16 @@ private fun checkUriForDomainMatch(
         }
     }
 }
+
+/**
+ * Whether this URI starts with [uri]. When [uri] has no path, query or fragment, its host must also
+ * be the complete host of this URI.
+ */
+private fun String.startsWithUri(uri: String): Boolean =
+    this.startsWith(uri) &&
+        (!uri.matches(HOST_ONLY_URI_REGEX) ||
+            this.length == uri.length ||
+            this[uri.length] in HOST_TERMINATORS)
 
 /**
  * Simple function to return [MatchResult.EXACT] if [condition] is true, and
